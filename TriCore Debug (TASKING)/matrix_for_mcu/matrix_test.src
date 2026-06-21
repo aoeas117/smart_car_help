@@ -1,0 +1,6725 @@
+	; Module start
+	.compiler_version	"TASKING VX-toolset for AURIX Development Studio (non-commercial): C compiler v1.1r8 Build 22011964"
+	.compiler_invocation	"ctc -f cc86416c -c99 --fp-model=3cflnrSTz -D__CPU__=tc26xb -D__CPU_TC26XB__ --core=tc1.6.x --fp-model=+float -D__CPU__=tc26xb -ID:\\\\Projects\\\\Aurix_Projects\\\\matrix_test -ID:\\\\Projects\\\\Aurix_Projects\\\\matrix_test\\\\Configurations -ID:\\\\Projects\\\\Aurix_Projects\\\\matrix_test\\\\Libraries -ID:\\\\Projects\\\\Aurix_Projects\\\\matrix_test\\\\Libraries\\\\Infra -ID:\\\\Projects\\\\Aurix_Projects\\\\matrix_test\\\\Libraries\\\\Infra\\\\Platform -ID:\\\\Projects\\\\Aurix_Projects\\\\matrix_test\\\\Libraries\\\\Infra\\\\Platform\\\\Tricore -ID:\\\\Projects\\\\Aurix_Projects\\\\matrix_test\\\\Libraries\\\\Infra\\\\Platform\\\\Tricore\\\\Compilers -ID:\\\\Projects\\\\Aurix_Projects\\\\matrix_test\\\\Libraries\\\\Infra\\\\Sfr -ID:\\\\Projects\\\\Aurix_Projects\\\\matrix_test\\\\Libraries\\\\Infra\\\\Sfr\\\\TC26B -ID:\\\\Projects\\\\Aurix_Projects\\\\matrix_test\\\\Libraries\\\\Infra\\\\Sfr\\\\TC26B\\\\_Reg -ID:\\\\Projects\\\\Aurix_Projects\\\\matrix_test\\\\Libraries\\\\Service -ID:\\\\Projects\\\\Aurix_Projects\\\\matrix_test\\\\Libraries\\\\Service\\\\CpuGeneric -ID:\\\\Projects\\\\Aurix_Projects\\\\matrix_test\\\\Libraries\\\\Service\\\\CpuGeneric\\\\_Utilities -ID:\\\\Projects\\\\Aurix_Projects\\\\matrix_test\\\\Libraries\\\\iLLD -ID:\\\\Projects\\\\Aurix_Projects\\\\matrix_test\\\\Libraries\\\\iLLD\\\\TC26B -ID:\\\\Projects\\\\Aurix_Projects\\\\matrix_test\\\\Libraries\\\\iLLD\\\\TC26B\\\\Tricore -ID:\\\\Projects\\\\Aurix_Projects\\\\matrix_test\\\\Libraries\\\\iLLD\\\\TC26B\\\\Tricore\\\\Cpu -ID:\\\\Projects\\\\Aurix_Projects\\\\matrix_test\\\\Libraries\\\\iLLD\\\\TC26B\\\\Tricore\\\\Cpu\\\\CStart -ID:\\\\Projects\\\\Aurix_Projects\\\\matrix_test\\\\Libraries\\\\iLLD\\\\TC26B\\\\Tricore\\\\Cpu\\\\Std -ID:\\\\Projects\\\\Aurix_Projects\\\\matrix_test\\\\Libraries\\\\iLLD\\\\TC26B\\\\Tricore\\\\Cpu\\\\Trap -ID:\\\\Projects\\\\Aurix_Projects\\\\matrix_test\\\\Libraries\\\\iLLD\\\\TC26B\\\\Tricore\\\\Gtm -ID:\\\\Projects\\\\Aurix_Projects\\\\matrix_test\\\\Libraries\\\\iLLD\\\\TC26B\\\\Tricore\\\\Gtm\\\\Std -ID:\\\\Projects\\\\Aurix_Projects\\\\matrix_test\\\\Libraries\\\\iLLD\\\\TC26B\\\\Tricore\\\\Mtu -ID:\\\\Projects\\\\Aurix_Projects\\\\matrix_test\\\\Libraries\\\\iLLD\\\\TC26B\\\\Tricore\\\\Mtu\\\\Std -ID:\\\\Projects\\\\Aurix_Projects\\\\matrix_test\\\\Libraries\\\\iLLD\\\\TC26B\\\\Tricore\\\\Port -ID:\\\\Projects\\\\Aurix_Projects\\\\matrix_test\\\\Libraries\\\\iLLD\\\\TC26B\\\\Tricore\\\\Port\\\\Std -ID:\\\\Projects\\\\Aurix_Projects\\\\matrix_test\\\\Libraries\\\\iLLD\\\\TC26B\\\\Tricore\\\\Scu -ID:\\\\Projects\\\\Aurix_Projects\\\\matrix_test\\\\Libraries\\\\iLLD\\\\TC26B\\\\Tricore\\\\Scu\\\\Std -ID:\\\\Projects\\\\Aurix_Projects\\\\matrix_test\\\\Libraries\\\\iLLD\\\\TC26B\\\\Tricore\\\\Src -ID:\\\\Projects\\\\Aurix_Projects\\\\matrix_test\\\\Libraries\\\\iLLD\\\\TC26B\\\\Tricore\\\\Src\\\\Std -ID:\\\\Projects\\\\Aurix_Projects\\\\matrix_test\\\\Libraries\\\\iLLD\\\\TC26B\\\\Tricore\\\\_Impl -ID:\\\\Projects\\\\Aurix_Projects\\\\matrix_test\\\\Libraries\\\\iLLD\\\\TC26B\\\\Tricore\\\\_PinMap -ID:\\\\Projects\\\\Aurix_Projects\\\\matrix_test\\\\matrix_for_mcu -g2 -w544 -w557 -t4 --language=+volatile -N0 -O0 -Y0 -Z0 --compact-max-size=200 --misrac-version=2012 --no-warnings -o matrix_for_mcu/matrix_test.src cc86416a.ic"
+	.compiler_name		"ctc"
+	;source	'../matrix_for_mcu/matrix_test.cpp'
+
+	
+$TC16X
+	
+	.sdecl	'.text.matrix_test._Z24TEST_MATRIX_CONSTRUCTORSv',code,cluster('_Z24TEST_MATRIX_CONSTRUCTORSv')
+	.sect	'.text.matrix_test._Z24TEST_MATRIX_CONSTRUCTORSv'
+	.align	2
+	
+	.global	_Z24TEST_MATRIX_CONSTRUCTORSv
+; Function _Z24TEST_MATRIX_CONSTRUCTORSv
+.L145:
+_Z24TEST_MATRIX_CONSTRUCTORSv:	.type	func
+	sub.a	a10,#160
+.L659:
+	lea	a4,[a10]0
+.L272:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+	ld.a	a15,[a15]
+.L786:
+	st.a	[a10]72,a15
+.L787:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+.L788:
+	lea	a2,[a10]72
+.L789:
+	st.a	[a15],a2
+.L790:
+	mov	d15,#6
+.L791:
+	st.b	[a10]76,d15
+.L792:
+	movh.a	a5,#@his(_999001___T2)
+	lea	a5,[a5]@los(_999001___T2)
+.L793:
+	mov	d4,#36
+	call	memcpy
+.L794:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+.L795:
+	ld.a	a2,[a10]72
+.L796:
+	st.a	[a15],a2
+.L273:
+	lea	a4,[a10]36
+.L277:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+	ld.a	a15,[a15]
+.L797:
+	st.a	[a10]72,a15
+.L798:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+.L799:
+	lea	a2,[a10]72
+.L800:
+	st.a	[a15],a2
+.L801:
+	mov	d15,#6
+.L802:
+	st.b	[a10]76,d15
+.L803:
+	movh.a	a5,#@his(_999001___T2)
+	lea	a5,[a5]@los(_999001___T2)
+.L804:
+	mov	d4,#36
+	call	memcpy
+.L805:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+.L806:
+	ld.a	a2,[a10]72
+.L807:
+	st.a	[a15],a2
+.L278:
+	ret
+.L267:
+	
+___Z24TEST_MATRIX_CONSTRUCTORSv_function_end:
+	.size	_Z24TEST_MATRIX_CONSTRUCTORSv,___Z24TEST_MATRIX_CONSTRUCTORSv_function_end-_Z24TEST_MATRIX_CONSTRUCTORSv
+.L186:
+	; End of function
+	
+	.sdecl	'.text.matrix_test._Z21TEST_MATRIX_ACCESSORSv',code,cluster('_Z21TEST_MATRIX_ACCESSORSv')
+	.sect	'.text.matrix_test._Z21TEST_MATRIX_ACCESSORSv'
+	.align	2
+	
+	.global	_Z21TEST_MATRIX_ACCESSORSv
+; Function _Z21TEST_MATRIX_ACCESSORSv
+.L147:
+_Z21TEST_MATRIX_ACCESSORSv:	.type	func
+	sub.a	a10,#144
+.L662:
+	movh.a	a15,#@his(.1.ini)
+	lea	a15,[a15]@los(.1.ini)
+	lea	a15,[a15]0
+.L812:
+	lea	a2,[a10]0
+	mov.a	a4,#8
+.L2:
+	ld.w	d15,[a15+]
+	st.w	[a2+],d15
+	loop	a4,.L2
+.L813:
+	movh.a	a15,#@his(.2.ini)
+	lea	a15,[a15]@los(.2.ini)
+	lea	a15,[a15]0
+.L814:
+	lea	a2,[a10]36
+	mov.a	a4,#8
+.L3:
+	ld.w	d15,[a15+]
+	st.w	[a2+],d15
+	loop	a4,.L3
+.L815:
+	lea	a12,[a10]72
+.L816:
+	lea	a13,[a10]0
+.L289:
+	movh.a	a5,#@his(_999002___T4)
+	lea	a5,[a5]@los(_999002___T4)
+.L817:
+	mov	d4,#36
+	mov.aa	a4,a12
+	call	memcpy
+.L297:
+	mov	d0,#0
+.L663:
+	j	.L4
+.L5:
+	mov	d1,#0
+.L664:
+	j	.L6
+.L7:
+	mul	d15,d1,#4
+.L818:
+	mul	d2,d0,#12
+	addsc.a	a15,a12,d2,#0
+.L819:
+	addsc.a	a15,a15,d15,#0
+.L820:
+	mov	d15,#3
+.L821:
+	madd	d15,d1,d0,d15
+.L822:
+	mul	d15,d15,#4
+	addsc.a	a2,a13,d15,#0
+	ld.w	d15,[a2]
+.L823:
+	st.w	[a15],d15
+.L824:
+	add	d1,#1
+.L6:
+	jlt.u	d1,#3,.L7
+.L301:
+	add	d0,#1
+.L4:
+	jlt.u	d0,#3,.L5
+.L290:
+	lea	a12,[a10]108
+.L825:
+	lea	a13,[a10]36
+.L305:
+	movh.a	a5,#@his(_999003___T6)
+	lea	a5,[a5]@los(_999003___T6)
+.L826:
+	mov	d4,#36
+	mov.aa	a4,a12
+	call	memcpy
+.L313:
+	mov	d0,#0
+.L665:
+	j	.L8
+.L9:
+	mov	d1,#0
+.L666:
+	j	.L10
+.L11:
+	mul	d15,d1,#4
+.L827:
+	mul	d2,d0,#12
+	addsc.a	a15,a12,d2,#0
+.L828:
+	addsc.a	a15,a15,d15,#0
+.L829:
+	mul	d15,d1,#4
+.L830:
+	mul	d2,d0,#12
+	addsc.a	a2,a13,d2,#0
+.L831:
+	addsc.a	a2,a2,d15,#0
+	ld.w	d15,[a2]
+.L832:
+	st.w	[a15],d15
+.L833:
+	add	d1,#1
+.L10:
+	jlt.u	d1,#3,.L11
+.L317:
+	add	d0,#1
+.L8:
+	jlt.u	d0,#3,.L9
+.L306:
+	ld.w	d15,[a10]120
+.L667:
+	st.w	[a10]156,d15
+.L834:
+	ret
+.L279:
+	
+___Z21TEST_MATRIX_ACCESSORSv_function_end:
+	.size	_Z21TEST_MATRIX_ACCESSORSv,___Z21TEST_MATRIX_ACCESSORSv_function_end-_Z21TEST_MATRIX_ACCESSORSv
+.L191:
+	; End of function
+	
+	.sdecl	'.text.matrix_test._Z20TEST_MATRIX_OPERATORv',code,cluster('_Z20TEST_MATRIX_OPERATORv')
+	.sect	'.text.matrix_test._Z20TEST_MATRIX_OPERATORv'
+	.align	2
+	
+	.global	_Z20TEST_MATRIX_OPERATORv
+; Function _Z20TEST_MATRIX_OPERATORv
+.L149:
+_Z20TEST_MATRIX_OPERATORv:	.type	func
+	lea	a10,[a10]-264
+.L668:
+	movh.a	a15,#@his(.1.ini)
+	lea	a15,[a15]@los(.1.ini)
+	lea	a15,[a15]0
+.L839:
+	lea	a2,[a10]36
+	mov.a	a4,#8
+.L12:
+	ld.w	d15,[a15+]
+	st.w	[a2+],d15
+	loop	a4,.L12
+.L840:
+	movh.a	a15,#@his(.2.ini)
+	lea	a15,[a15]@los(.2.ini)
+	lea	a15,[a15]0
+.L841:
+	lea	a2,[a10]72
+	mov.a	a4,#8
+.L13:
+	ld.w	d15,[a15+]
+	st.w	[a2+],d15
+	loop	a4,.L13
+.L842:
+	lea	a12,[a10]108
+.L843:
+	lea	a13,[a10]36
+.L325:
+	movh.a	a5,#@his(_999002___T4)
+	lea	a5,[a5]@los(_999002___T4)
+.L844:
+	mov	d4,#36
+	mov.aa	a4,a12
+	call	memcpy
+.L329:
+	mov	d0,#0
+.L675:
+	j	.L14
+.L15:
+	mov	d1,#0
+.L676:
+	j	.L16
+.L17:
+	mul	d15,d1,#4
+.L845:
+	mul	d2,d0,#12
+	addsc.a	a15,a12,d2,#0
+.L846:
+	addsc.a	a15,a15,d15,#0
+.L847:
+	mov	d15,#3
+.L848:
+	madd	d15,d1,d0,d15
+.L849:
+	mul	d15,d15,#4
+	addsc.a	a2,a13,d15,#0
+	ld.w	d15,[a2]
+.L850:
+	st.w	[a15],d15
+.L851:
+	add	d1,#1
+.L16:
+	jlt.u	d1,#3,.L17
+.L331:
+	add	d0,#1
+.L14:
+	jlt.u	d0,#3,.L15
+.L326:
+	lea	a12,[a10]144
+.L852:
+	lea	a13,[a10]72
+.L333:
+	movh.a	a5,#@his(_999003___T6)
+	lea	a5,[a5]@los(_999003___T6)
+.L853:
+	mov	d4,#36
+	mov.aa	a4,a12
+	call	memcpy
+.L337:
+	mov	d0,#0
+.L677:
+	j	.L18
+.L19:
+	mov	d1,#0
+.L679:
+	j	.L20
+.L21:
+	mul	d15,d1,#4
+.L854:
+	mul	d2,d0,#12
+	addsc.a	a15,a12,d2,#0
+.L855:
+	addsc.a	a15,a15,d15,#0
+.L856:
+	mul	d15,d1,#4
+.L857:
+	mul	d2,d0,#12
+	addsc.a	a2,a13,d2,#0
+.L858:
+	addsc.a	a2,a2,d15,#0
+	ld.w	d15,[a2]
+.L859:
+	st.w	[a15],d15
+.L860:
+	add	d1,#1
+.L20:
+	jlt.u	d1,#3,.L21
+.L339:
+	add	d0,#1
+.L18:
+	jlt.u	d0,#3,.L19
+.L334:
+	lea	a12,[a10]0
+.L861:
+	lea	a13,[a10]108
+.L862:
+	lea	a14,[a10]144
+.L342:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+	ld.a	a15,[a15]
+.L863:
+	st.a	[a10]180,a15
+.L864:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+.L865:
+	lea	a2,[a10]180
+.L866:
+	st.a	[a15],a2
+.L867:
+	mov	d15,#6
+.L868:
+	st.b	[a10]184,d15
+.L869:
+	movh.a	a5,#@his(_999001___T2)
+	lea	a5,[a5]@los(_999001___T2)
+.L870:
+	mov	d4,#36
+	mov.aa	a4,a12
+	call	memcpy
+.L678:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+.L871:
+	ld.a	a2,[a10]180
+.L872:
+	st.a	[a15],a2
+.L352:
+	mov	d0,#0
+.L680:
+	j	.L22
+.L23:
+	mov	d1,#0
+.L682:
+	j	.L24
+.L25:
+	mul	d15,d1,#4
+.L873:
+	mul	d2,d0,#12
+	addsc.a	a15,a12,d2,#0
+.L874:
+	addsc.a	a15,a15,d15,#0
+.L875:
+	mul	d15,d1,#4
+.L876:
+	mul	d2,d0,#12
+	addsc.a	a2,a13,d2,#0
+.L877:
+	addsc.a	a2,a2,d15,#0
+.L878:
+	ld.w	d2,[a2]
+.L879:
+	mul	d15,d1,#4
+.L880:
+	mul	d3,d0,#12
+	addsc.a	a2,a14,d3,#0
+.L881:
+	addsc.a	a2,a2,d15,#0
+.L882:
+	ld.w	d15,[a2]
+.L883:
+	add.f	d15,d2,d15
+.L884:
+	st.w	[a15],d15
+.L885:
+	add	d1,#1
+.L24:
+	jlt.u	d1,#3,.L25
+.L359:
+	add	d0,#1
+.L22:
+	jlt.u	d0,#3,.L23
+.L355:
+	j	.L26
+.L26:
+	lea	a15,[a10]108
+.L886:
+	lea	a2,[a10]0
+.L363:
+	jeq.a	a15,a2,.L27
+.L370:
+	mov	d0,#0
+.L681:
+	j	.L28
+.L29:
+	mov	d1,#0
+.L683:
+	j	.L30
+.L31:
+	mul	d15,d1,#4
+.L887:
+	mul	d2,d0,#12
+	addsc.a	a4,a15,d2,#0
+.L888:
+	addsc.a	a4,a4,d15,#0
+.L889:
+	mul	d15,d1,#4
+.L890:
+	mul	d2,d0,#12
+	addsc.a	a5,a2,d2,#0
+.L891:
+	addsc.a	a5,a5,d15,#0
+.L892:
+	ld.w	d15,[a5]
+.L893:
+	st.w	[a4],d15
+.L894:
+	add	d1,#1
+.L30:
+	jlt.u	d1,#3,.L31
+.L377:
+	add	d0,#1
+.L28:
+	jlt.u	d0,#3,.L29
+.L27:
+	j	.L32
+.L32:
+	lea	a12,[a10]0
+.L895:
+	lea	a13,[a10]108
+.L896:
+	lea	a14,[a10]144
+.L381:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+	ld.a	a15,[a15]
+.L897:
+	st.a	[a10]180,a15
+.L898:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+.L899:
+	lea	a2,[a10]180
+.L900:
+	st.a	[a15],a2
+.L901:
+	mov	d15,#6
+.L902:
+	st.b	[a10]184,d15
+.L903:
+	movh.a	a5,#@his(_999001___T2)
+	lea	a5,[a5]@los(_999001___T2)
+.L904:
+	mov	d4,#36
+	mov.aa	a4,a12
+	call	memcpy
+.L905:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+.L906:
+	ld.a	a2,[a10]180
+.L907:
+	st.a	[a15],a2
+.L391:
+	mov	d0,#0
+.L684:
+	j	.L33
+.L34:
+	mov	d1,#0
+.L686:
+	j	.L35
+.L36:
+	mul	d15,d1,#4
+.L908:
+	mul	d2,d0,#12
+	addsc.a	a15,a12,d2,#0
+.L909:
+	addsc.a	a15,a15,d15,#0
+.L910:
+	mul	d15,d1,#4
+.L911:
+	mul	d2,d0,#12
+	addsc.a	a2,a13,d2,#0
+.L912:
+	addsc.a	a2,a2,d15,#0
+.L913:
+	ld.w	d2,[a2]
+.L914:
+	mul	d15,d1,#4
+.L915:
+	mul	d3,d0,#12
+	addsc.a	a2,a14,d3,#0
+.L916:
+	addsc.a	a2,a2,d15,#0
+.L917:
+	ld.w	d15,[a2]
+.L918:
+	sub.f	d15,d2,d15
+.L919:
+	st.w	[a15],d15
+.L920:
+	add	d1,#1
+.L35:
+	jlt.u	d1,#3,.L36
+.L397:
+	add	d0,#1
+.L33:
+	jlt.u	d0,#3,.L34
+.L393:
+	j	.L37
+.L37:
+	lea	a15,[a10]108
+.L921:
+	lea	a2,[a10]0
+.L400:
+	jeq.a	a15,a2,.L38
+.L401:
+	mov	d0,#0
+.L685:
+	j	.L39
+.L40:
+	mov	d1,#0
+.L687:
+	j	.L41
+.L42:
+	mul	d15,d1,#4
+.L922:
+	mul	d2,d0,#12
+	addsc.a	a4,a15,d2,#0
+.L923:
+	addsc.a	a4,a4,d15,#0
+.L924:
+	mul	d15,d1,#4
+.L925:
+	mul	d2,d0,#12
+	addsc.a	a5,a2,d2,#0
+.L926:
+	addsc.a	a5,a5,d15,#0
+.L927:
+	ld.w	d15,[a5]
+.L928:
+	st.w	[a4],d15
+.L929:
+	add	d1,#1
+.L41:
+	jlt.u	d1,#3,.L42
+.L404:
+	add	d0,#1
+.L39:
+	jlt.u	d0,#3,.L40
+.L38:
+	j	.L43
+.L43:
+	lea	a12,[a10]0
+.L930:
+	lea	a13,[a10]108
+.L931:
+	lea	a14,[a10]144
+.L407:
+	mov	d4,#0
+.L932:
+	mov	d5,#36
+	mov.aa	a4,a12
+	call	memset
+.L417:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+	ld.a	a15,[a15]
+.L933:
+	st.a	[a10]180,a15
+.L934:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+.L935:
+	lea	a2,[a10]180
+.L936:
+	st.a	[a15],a2
+.L937:
+	mov	d15,#6
+.L938:
+	st.b	[a10]184,d15
+.L939:
+	movh.a	a5,#@his(_999001___T2)
+	lea	a5,[a5]@los(_999001___T2)
+.L940:
+	mov	d4,#36
+	mov.aa	a4,a12
+	call	memcpy
+.L941:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+.L942:
+	ld.a	a2,[a10]180
+.L943:
+	st.a	[a15],a2
+.L418:
+	mov	d0,#0
+.L688:
+	j	.L44
+.L45:
+	mov	d1,#0
+.L690:
+	j	.L46
+.L47:
+	mov	d2,#0
+.L691:
+	j	.L48
+.L49:
+	mul	d15,d1,#4
+.L944:
+	mul	d3,d0,#12
+	addsc.a	a15,a12,d3,#0
+.L945:
+	addsc.a	a15,a15,d15,#0
+.L946:
+	mul	d15,d2,#4
+.L947:
+	mul	d3,d0,#12
+	addsc.a	a2,a13,d3,#0
+.L948:
+	addsc.a	a2,a2,d15,#0
+.L949:
+	ld.w	d3,[a2]
+.L950:
+	mul	d15,d1,#4
+.L951:
+	mul	d4,d2,#12
+	addsc.a	a2,a14,d4,#0
+.L952:
+	addsc.a	a2,a2,d15,#0
+.L953:
+	ld.w	d4,[a2]
+.L954:
+	mul	d15,d1,#4
+.L955:
+	mul	d5,d0,#12
+	addsc.a	a2,a12,d5,#0
+.L956:
+	addsc.a	a2,a2,d15,#0
+	ld.w	d15,[a2]
+.L957:
+	madd.f	d15,d15,d3,d4
+	st.w	[a15],d15
+.L958:
+	add	d2,#1
+.L48:
+	jlt.u	d2,#3,.L49
+.L428:
+	add	d1,#1
+.L46:
+	jlt.u	d1,#3,.L47
+.L424:
+	add	d0,#1
+.L44:
+	jlt.u	d0,#3,.L45
+.L420:
+	j	.L50
+.L50:
+	lea	a15,[a10]108
+.L959:
+	lea	a2,[a10]0
+.L431:
+	jeq.a	a15,a2,.L51
+.L432:
+	mov	d0,#0
+.L689:
+	j	.L52
+.L53:
+	mov	d1,#0
+.L692:
+	j	.L54
+.L55:
+	mul	d15,d1,#4
+.L960:
+	mul	d2,d0,#12
+	addsc.a	a4,a15,d2,#0
+.L961:
+	addsc.a	a4,a4,d15,#0
+.L962:
+	mul	d15,d1,#4
+.L963:
+	mul	d2,d0,#12
+	addsc.a	a5,a2,d2,#0
+.L964:
+	addsc.a	a5,a5,d15,#0
+.L965:
+	ld.w	d15,[a5]
+.L966:
+	st.w	[a4],d15
+.L967:
+	add	d1,#1
+.L54:
+	jlt.u	d1,#3,.L55
+.L435:
+	add	d0,#1
+.L52:
+	jlt.u	d0,#3,.L53
+.L51:
+	j	.L56
+.L56:
+	lea	a12,[a10]0
+.L968:
+	lea	a13,[a10]108
+.L969:
+	lea	a14,[a10]144
+.L438:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+	ld.a	a15,[a15]
+.L970:
+	st.a	[a10]180,a15
+.L971:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+.L972:
+	lea	a2,[a10]180
+.L973:
+	st.a	[a15],a2
+.L974:
+	mov	d15,#6
+.L975:
+	st.b	[a10]184,d15
+.L976:
+	movh.a	a5,#@his(_999001___T2)
+	lea	a5,[a5]@los(_999001___T2)
+.L977:
+	mov	d4,#36
+	mov.aa	a4,a12
+	call	memcpy
+.L978:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+.L979:
+	ld.a	a2,[a10]180
+.L980:
+	st.a	[a15],a2
+.L448:
+	mov	d0,#0
+.L693:
+	j	.L57
+.L58:
+	mov	d1,#0
+.L695:
+	j	.L59
+.L60:
+	mul	d15,d1,#4
+.L981:
+	mul	d2,d0,#12
+	addsc.a	a15,a12,d2,#0
+.L982:
+	addsc.a	a15,a15,d15,#0
+.L983:
+	mul	d15,d1,#4
+.L984:
+	mul	d2,d0,#12
+	addsc.a	a2,a13,d2,#0
+.L985:
+	addsc.a	a2,a2,d15,#0
+.L986:
+	ld.w	d2,[a2]
+.L987:
+	mul	d15,d1,#4
+.L988:
+	mul	d3,d0,#12
+	addsc.a	a2,a14,d3,#0
+.L989:
+	addsc.a	a2,a2,d15,#0
+.L990:
+	ld.w	d15,[a2]
+.L991:
+	mul.f	d15,d2,d15
+.L992:
+	st.w	[a15],d15
+.L993:
+	add	d1,#1
+.L59:
+	jlt.u	d1,#3,.L60
+.L454:
+	add	d0,#1
+.L57:
+	jlt.u	d0,#3,.L58
+.L450:
+	j	.L61
+.L61:
+	lea	a15,[a10]108
+.L994:
+	lea	a2,[a10]0
+.L457:
+	jeq.a	a15,a2,.L62
+.L458:
+	mov	d0,#0
+.L694:
+	j	.L63
+.L64:
+	mov	d1,#0
+.L696:
+	j	.L65
+.L66:
+	mul	d15,d1,#4
+.L995:
+	mul	d2,d0,#12
+	addsc.a	a4,a15,d2,#0
+.L996:
+	addsc.a	a4,a4,d15,#0
+.L997:
+	mul	d15,d1,#4
+.L998:
+	mul	d2,d0,#12
+	addsc.a	a5,a2,d2,#0
+.L999:
+	addsc.a	a5,a5,d15,#0
+.L1000:
+	ld.w	d15,[a5]
+.L1001:
+	st.w	[a4],d15
+.L1002:
+	add	d1,#1
+.L65:
+	jlt.u	d1,#3,.L66
+.L461:
+	add	d0,#1
+.L63:
+	jlt.u	d0,#3,.L64
+.L62:
+	j	.L67
+.L67:
+	lea	a12,[a10]0
+.L1003:
+	lea	a13,[a10]108
+.L1004:
+	lea	a14,[a10]144
+.L464:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+	ld.a	a15,[a15]
+.L1005:
+	st.a	[a10]180,a15
+.L1006:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+.L1007:
+	lea	a2,[a10]180
+.L1008:
+	st.a	[a15],a2
+.L1009:
+	mov	d15,#6
+.L1010:
+	st.b	[a10]184,d15
+.L1011:
+	movh.a	a5,#@his(_999001___T2)
+	lea	a5,[a5]@los(_999001___T2)
+.L1012:
+	mov	d4,#36
+	mov.aa	a4,a12
+	call	memcpy
+.L1013:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+.L1014:
+	ld.a	a2,[a10]180
+.L1015:
+	st.a	[a15],a2
+.L474:
+	mov	d0,#0
+.L697:
+	j	.L68
+.L69:
+	mov	d1,#0
+.L699:
+	j	.L70
+.L71:
+	mul	d15,d1,#4
+.L1016:
+	mul	d2,d0,#12
+	addsc.a	a15,a12,d2,#0
+.L1017:
+	addsc.a	a15,a15,d15,#0
+.L1018:
+	mul	d15,d1,#4
+.L1019:
+	mul	d2,d0,#12
+	addsc.a	a2,a13,d2,#0
+.L1020:
+	addsc.a	a2,a2,d15,#0
+.L1021:
+	ld.w	d2,[a2]
+.L1022:
+	mul	d15,d1,#4
+.L1023:
+	mul	d3,d0,#12
+	addsc.a	a2,a14,d3,#0
+.L1024:
+	addsc.a	a2,a2,d15,#0
+.L1025:
+	ld.w	d15,[a2]
+.L1026:
+	div.f	d15,d2,d15
+.L1027:
+	st.w	[a15],d15
+.L1028:
+	add	d1,#1
+.L70:
+	jlt.u	d1,#3,.L71
+.L480:
+	add	d0,#1
+.L68:
+	jlt.u	d0,#3,.L69
+.L476:
+	j	.L72
+.L72:
+	lea	a15,[a10]108
+.L1029:
+	lea	a2,[a10]0
+.L483:
+	jeq.a	a15,a2,.L73
+.L484:
+	mov	d0,#0
+.L698:
+	j	.L74
+.L75:
+	mov	d1,#0
+.L700:
+	j	.L76
+.L77:
+	mul	d15,d1,#4
+.L1030:
+	mul	d2,d0,#12
+	addsc.a	a4,a15,d2,#0
+.L1031:
+	addsc.a	a4,a4,d15,#0
+.L1032:
+	mul	d15,d1,#4
+.L1033:
+	mul	d2,d0,#12
+	addsc.a	a5,a2,d2,#0
+.L1034:
+	addsc.a	a5,a5,d15,#0
+.L1035:
+	ld.w	d15,[a5]
+.L1036:
+	st.w	[a4],d15
+.L1037:
+	add	d1,#1
+.L76:
+	jlt.u	d1,#3,.L77
+.L487:
+	add	d0,#1
+.L74:
+	jlt.u	d0,#3,.L75
+.L73:
+	j	.L78
+.L78:
+	lea	a15,[a10]108
+.L1038:
+	mov.u	d0,#39322
+	addih	d0,d0,#16281
+.L490:
+	mov	d1,#0
+.L701:
+	j	.L79
+.L80:
+	mov	d2,#0
+.L703:
+	j	.L81
+.L82:
+	mul	d15,d2,#4
+.L1039:
+	mul	d3,d1,#12
+	addsc.a	a2,a15,d3,#0
+.L1040:
+	addsc.a	a2,a2,d15,#0
+	mul	d15,d2,#4
+.L1041:
+	mul	d3,d1,#12
+	addsc.a	a4,a15,d3,#0
+.L1042:
+	addsc.a	a4,a4,d15,#0
+	ld.w	d15,[a4]
+.L1043:
+	add.f	d15,d15,d0
+	st.w	[a2],d15
+.L1044:
+	add	d2,#1
+.L81:
+	jlt.u	d2,#3,.L82
+.L503:
+	add	d1,#1
+.L79:
+	jlt.u	d1,#3,.L80
+.L491:
+	lea	a15,[a10]108
+.L1045:
+	mov.u	d0,#52429
+	addih	d0,d0,#16396
+.L507:
+	mov	d1,#0
+.L702:
+	j	.L83
+.L84:
+	mov	d2,#0
+.L704:
+	j	.L85
+.L86:
+	mul	d15,d2,#4
+.L1046:
+	mul	d3,d1,#12
+	addsc.a	a2,a15,d3,#0
+.L1047:
+	addsc.a	a2,a2,d15,#0
+	mul	d15,d2,#4
+.L1048:
+	mul	d3,d1,#12
+	addsc.a	a4,a15,d3,#0
+.L1049:
+	addsc.a	a4,a4,d15,#0
+	ld.w	d15,[a4]
+.L1050:
+	div.f	d15,d15,d0
+	st.w	[a2],d15
+.L1051:
+	add	d2,#1
+.L85:
+	jlt.u	d2,#3,.L86
+.L520:
+	add	d1,#1
+.L83:
+	jlt.u	d1,#3,.L84
+.L508:
+	ret
+.L320:
+	
+___Z20TEST_MATRIX_OPERATORv_function_end:
+	.size	_Z20TEST_MATRIX_OPERATORv,___Z20TEST_MATRIX_OPERATORv_function_end-_Z20TEST_MATRIX_OPERATORv
+.L196:
+	; End of function
+	
+	.sdecl	'.text.Matrix._ZN6matrix6MatrixIfLj3ELj3EEC1Ev',code,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC1Ev')
+	.sect	'.text.Matrix._ZN6matrix6MatrixIfLj3ELj3EEC1Ev'
+	.align	2
+	
+	.global	_ZN6matrix6MatrixIfLj3ELj3EEC1Ev
+; Function _ZN6matrix6MatrixIfLj3ELj3EEC1Ev
+.L151:
+_ZN6matrix6MatrixIfLj3ELj3EEC1Ev:	.type	func
+	sub.a	a10,#88
+.L705:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+	ld.a	a15,[a15]
+.L1056:
+	st.a	[a10],a15
+.L1057:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+.L1058:
+	lea	a2,[a10]0
+.L1059:
+	st.a	[a15],a2
+.L1060:
+	mov	d15,#6
+.L1061:
+	st.b	[a10]4,d15
+.L1062:
+	movh.a	a5,#@his(_999001___T2)
+	lea	a5,[a5]@los(_999001___T2)
+.L1063:
+	mov	d4,#36
+	call	memcpy
+.L707:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+.L1064:
+	ld.a	a2,[a10]
+.L1065:
+	st.a	[a15],a2
+.L1066:
+	ret
+.L523:
+	
+___ZN6matrix6MatrixIfLj3ELj3EEC1Ev_function_end:
+	.size	_ZN6matrix6MatrixIfLj3ELj3EEC1Ev,___ZN6matrix6MatrixIfLj3ELj3EEC1Ev_function_end-_ZN6matrix6MatrixIfLj3ELj3EEC1Ev
+.L201:
+	; End of function
+	
+	.sdecl	'.text.Matrix._ZN6matrix6MatrixIfLj3ELj3EEC2Ev',code,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC2Ev')
+	.sect	'.text.Matrix._ZN6matrix6MatrixIfLj3ELj3EEC2Ev'
+	.align	2
+	
+	.global	_ZN6matrix6MatrixIfLj3ELj3EEC2Ev
+; Function _ZN6matrix6MatrixIfLj3ELj3EEC2Ev
+.L153:
+_ZN6matrix6MatrixIfLj3ELj3EEC2Ev:	.type	func
+	sub.a	a10,#88
+.L528:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+	ld.a	a15,[a15]
+.L1071:
+	st.a	[a10],a15
+.L1072:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+.L1073:
+	lea	a2,[a10]0
+.L1074:
+	st.a	[a15],a2
+.L1075:
+	mov	d15,#6
+.L1076:
+	st.b	[a10]4,d15
+.L1077:
+	movh.a	a5,#@his(_999001___T2)
+	lea	a5,[a5]@los(_999001___T2)
+.L1078:
+	mov	d4,#36
+	call	memcpy
+.L709:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+.L1079:
+	ld.a	a2,[a10]
+.L1080:
+	st.a	[a15],a2
+.L529:
+	ret
+.L525:
+	
+___ZN6matrix6MatrixIfLj3ELj3EEC2Ev_function_end:
+	.size	_ZN6matrix6MatrixIfLj3ELj3EEC2Ev,___ZN6matrix6MatrixIfLj3ELj3EEC2Ev_function_end-_ZN6matrix6MatrixIfLj3ELj3EEC2Ev
+.L206:
+	; End of function
+	
+	.sdecl	'.text.Matrix._ZN6matrix6MatrixIfLj3ELj3EEC1EPKf',code,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC1EPKf')
+	.sect	'.text.Matrix._ZN6matrix6MatrixIfLj3ELj3EEC1EPKf'
+	.align	2
+	
+	.global	_ZN6matrix6MatrixIfLj3ELj3EEC1EPKf
+; Function _ZN6matrix6MatrixIfLj3ELj3EEC1EPKf
+.L155:
+_ZN6matrix6MatrixIfLj3ELj3EEC1EPKf:	.type	func
+	mov.aa	a12,a4
+.L711:
+	mov.aa	a13,a5
+.L712:
+	movh.a	a5,#@his(_999002___T4)
+.L710:
+	lea	a5,[a5]@los(_999002___T4)
+.L1085:
+	mov	d4,#36
+	mov.aa	a4,a12
+	call	memcpy
+.L534:
+	mov	d0,#0
+.L713:
+	j	.L87
+.L88:
+	mov	d1,#0
+.L714:
+	j	.L89
+.L90:
+	mul	d15,d1,#4
+.L1086:
+	mul	d2,d0,#12
+	addsc.a	a15,a12,d2,#0
+.L1087:
+	addsc.a	a15,a15,d15,#0
+.L1088:
+	mov	d15,#3
+.L1089:
+	madd	d15,d1,d0,d15
+.L1090:
+	mul	d15,d15,#4
+	addsc.a	a2,a13,d15,#0
+	ld.w	d15,[a2]
+.L1091:
+	st.w	[a15],d15
+.L1092:
+	add	d1,#1
+.L89:
+	jlt.u	d1,#3,.L90
+.L537:
+	add	d0,#1
+.L87:
+	jlt.u	d0,#3,.L88
+.L535:
+	ret
+.L531:
+	
+___ZN6matrix6MatrixIfLj3ELj3EEC1EPKf_function_end:
+	.size	_ZN6matrix6MatrixIfLj3ELj3EEC1EPKf,___ZN6matrix6MatrixIfLj3ELj3EEC1EPKf_function_end-_ZN6matrix6MatrixIfLj3ELj3EEC1EPKf
+.L211:
+	; End of function
+	
+	.sdecl	'.text.Matrix._ZN6matrix6MatrixIfLj3ELj3EEC2EPKf',code,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC2EPKf')
+	.sect	'.text.Matrix._ZN6matrix6MatrixIfLj3ELj3EEC2EPKf'
+	.align	2
+	
+	.global	_ZN6matrix6MatrixIfLj3ELj3EEC2EPKf
+; Function _ZN6matrix6MatrixIfLj3ELj3EEC2EPKf
+.L157:
+_ZN6matrix6MatrixIfLj3ELj3EEC2EPKf:	.type	func
+	mov.aa	a12,a4
+.L716:
+	mov.aa	a13,a5
+.L544:
+	movh.a	a5,#@his(_999002___T4)
+.L715:
+	lea	a5,[a5]@los(_999002___T4)
+.L1097:
+	mov	d4,#36
+	mov.aa	a4,a12
+	call	memcpy
+.L548:
+	mov	d0,#0
+.L717:
+	j	.L91
+.L92:
+	mov	d1,#0
+.L718:
+	j	.L93
+.L94:
+	mul	d15,d1,#4
+.L1098:
+	mul	d2,d0,#12
+	addsc.a	a15,a12,d2,#0
+.L1099:
+	addsc.a	a15,a15,d15,#0
+.L1100:
+	mov	d15,#3
+.L1101:
+	madd	d15,d1,d0,d15
+.L1102:
+	mul	d15,d15,#4
+	addsc.a	a2,a13,d15,#0
+	ld.w	d15,[a2]
+.L1103:
+	st.w	[a15],d15
+.L1104:
+	add	d1,#1
+.L93:
+	jlt.u	d1,#3,.L94
+.L550:
+	add	d0,#1
+.L91:
+	jlt.u	d0,#3,.L92
+.L545:
+	ret
+.L539:
+	
+___ZN6matrix6MatrixIfLj3ELj3EEC2EPKf_function_end:
+	.size	_ZN6matrix6MatrixIfLj3ELj3EEC2EPKf,___ZN6matrix6MatrixIfLj3ELj3EEC2EPKf_function_end-_ZN6matrix6MatrixIfLj3ELj3EEC2EPKf
+.L216:
+	; End of function
+	
+	.sdecl	'.text.Matrix._ZN6matrix6MatrixIfLj3ELj3EEC1EPA3_Kf',code,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC1EPA3_Kf')
+	.sect	'.text.Matrix._ZN6matrix6MatrixIfLj3ELj3EEC1EPA3_Kf'
+	.align	2
+	
+	.global	_ZN6matrix6MatrixIfLj3ELj3EEC1EPA3_Kf
+; Function _ZN6matrix6MatrixIfLj3ELj3EEC1EPA3_Kf
+.L159:
+_ZN6matrix6MatrixIfLj3ELj3EEC1EPA3_Kf:	.type	func
+	mov.aa	a12,a4
+.L720:
+	mov.aa	a13,a5
+.L721:
+	movh.a	a5,#@his(_999003___T6)
+.L719:
+	lea	a5,[a5]@los(_999003___T6)
+.L1109:
+	mov	d4,#36
+	mov.aa	a4,a12
+	call	memcpy
+.L555:
+	mov	d0,#0
+.L722:
+	j	.L95
+.L96:
+	mov	d1,#0
+.L723:
+	j	.L97
+.L98:
+	mul	d15,d1,#4
+.L1110:
+	mul	d2,d0,#12
+	addsc.a	a15,a12,d2,#0
+.L1111:
+	addsc.a	a15,a15,d15,#0
+.L1112:
+	mul	d15,d1,#4
+.L1113:
+	mul	d2,d0,#12
+	addsc.a	a2,a13,d2,#0
+.L1114:
+	addsc.a	a2,a2,d15,#0
+	ld.w	d15,[a2]
+.L1115:
+	st.w	[a15],d15
+.L1116:
+	add	d1,#1
+.L97:
+	jlt.u	d1,#3,.L98
+.L558:
+	add	d0,#1
+.L95:
+	jlt.u	d0,#3,.L96
+.L556:
+	ret
+.L552:
+	
+___ZN6matrix6MatrixIfLj3ELj3EEC1EPA3_Kf_function_end:
+	.size	_ZN6matrix6MatrixIfLj3ELj3EEC1EPA3_Kf,___ZN6matrix6MatrixIfLj3ELj3EEC1EPA3_Kf_function_end-_ZN6matrix6MatrixIfLj3ELj3EEC1EPA3_Kf
+.L221:
+	; End of function
+	
+	.sdecl	'.text.Matrix._ZN6matrix6MatrixIfLj3ELj3EEC2EPA3_Kf',code,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC2EPA3_Kf')
+	.sect	'.text.Matrix._ZN6matrix6MatrixIfLj3ELj3EEC2EPA3_Kf'
+	.align	2
+	
+	.global	_ZN6matrix6MatrixIfLj3ELj3EEC2EPA3_Kf
+; Function _ZN6matrix6MatrixIfLj3ELj3EEC2EPA3_Kf
+.L161:
+_ZN6matrix6MatrixIfLj3ELj3EEC2EPA3_Kf:	.type	func
+	mov.aa	a12,a4
+.L725:
+	mov.aa	a13,a5
+.L565:
+	movh.a	a5,#@his(_999003___T6)
+.L724:
+	lea	a5,[a5]@los(_999003___T6)
+.L1121:
+	mov	d4,#36
+	mov.aa	a4,a12
+	call	memcpy
+.L569:
+	mov	d0,#0
+.L726:
+	j	.L99
+.L100:
+	mov	d1,#0
+.L727:
+	j	.L101
+.L102:
+	mul	d15,d1,#4
+.L1122:
+	mul	d2,d0,#12
+	addsc.a	a15,a12,d2,#0
+.L1123:
+	addsc.a	a15,a15,d15,#0
+.L1124:
+	mul	d15,d1,#4
+.L1125:
+	mul	d2,d0,#12
+	addsc.a	a2,a13,d2,#0
+.L1126:
+	addsc.a	a2,a2,d15,#0
+	ld.w	d15,[a2]
+.L1127:
+	st.w	[a15],d15
+.L1128:
+	add	d1,#1
+.L101:
+	jlt.u	d1,#3,.L102
+.L571:
+	add	d0,#1
+.L99:
+	jlt.u	d0,#3,.L100
+.L566:
+	ret
+.L560:
+	
+___ZN6matrix6MatrixIfLj3ELj3EEC2EPA3_Kf_function_end:
+	.size	_ZN6matrix6MatrixIfLj3ELj3EEC2EPA3_Kf,___ZN6matrix6MatrixIfLj3ELj3EEC2EPA3_Kf_function_end-_ZN6matrix6MatrixIfLj3ELj3EEC2EPA3_Kf
+.L226:
+	; End of function
+	
+	.sdecl	'.text.Matrix._ZN6matrix6MatrixIfLj3ELj3EEaSERKS1_',code,cluster('_ZN6matrix6MatrixIfLj3ELj3EEaSERKS1_')
+	.sect	'.text.Matrix._ZN6matrix6MatrixIfLj3ELj3EEaSERKS1_'
+	.align	2
+	
+	.global	_ZN6matrix6MatrixIfLj3ELj3EEaSERKS1_
+; Function _ZN6matrix6MatrixIfLj3ELj3EEaSERKS1_
+.L163:
+_ZN6matrix6MatrixIfLj3ELj3EEaSERKS1_:	.type	func
+	jeq.a	a4,a5,.L103
+.L576:
+	mov	d0,#0
+.L728:
+	j	.L104
+.L105:
+	mov	d1,#0
+.L729:
+	j	.L106
+.L107:
+	mul	d15,d1,#4
+.L1133:
+	mul	d2,d0,#12
+	addsc.a	a15,a4,d2,#0
+.L1134:
+	addsc.a	a15,a15,d15,#0
+.L1135:
+	mul	d15,d1,#4
+.L1136:
+	mul	d2,d0,#12
+	addsc.a	a2,a5,d2,#0
+.L1137:
+	addsc.a	a2,a2,d15,#0
+.L1138:
+	ld.w	d15,[a2]
+.L1139:
+	st.w	[a15],d15
+.L1140:
+	add	d1,#1
+.L106:
+	jlt.u	d1,#3,.L107
+.L579:
+	add	d0,#1
+.L104:
+	jlt.u	d0,#3,.L105
+.L103:
+	mov.aa	a2,a4
+.L730:
+	j	.L108
+.L108:
+	ret
+.L573:
+	
+___ZN6matrix6MatrixIfLj3ELj3EEaSERKS1__function_end:
+	.size	_ZN6matrix6MatrixIfLj3ELj3EEaSERKS1_,___ZN6matrix6MatrixIfLj3ELj3EEaSERKS1__function_end-_ZN6matrix6MatrixIfLj3ELj3EEaSERKS1_
+.L231:
+	; End of function
+	
+	.sdecl	'.text.Matrix._ZNK6matrix6MatrixIfLj3ELj3EEplERKS1_',code,cluster('_ZNK6matrix6MatrixIfLj3ELj3EEplERKS1_')
+	.sect	'.text.Matrix._ZNK6matrix6MatrixIfLj3ELj3EEplERKS1_'
+	.align	2
+	
+	.global	_ZNK6matrix6MatrixIfLj3ELj3EEplERKS1_
+; Function _ZNK6matrix6MatrixIfLj3ELj3EEplERKS1_
+.L165:
+_ZNK6matrix6MatrixIfLj3ELj3EEplERKS1_:	.type	func
+	sub.a	a10,#88
+.L731:
+	mov.aa	a12,a4
+.L735:
+	mov.aa	a13,a5
+.L736:
+	mov.aa	a14,a6
+.L586:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+	ld.a	a15,[a15]
+.L1145:
+	st.a	[a10],a15
+.L1146:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+.L1147:
+	lea	a2,[a10]0
+.L1148:
+	st.a	[a15],a2
+.L1149:
+	mov	d15,#6
+.L1150:
+	st.b	[a10]4,d15
+.L1151:
+	movh.a	a5,#@his(_999001___T2)
+.L734:
+	lea	a5,[a5]@los(_999001___T2)
+.L1152:
+	mov	d4,#36
+	mov.aa	a4,a12
+	call	memcpy
+.L732:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+.L1153:
+	ld.a	a2,[a10]
+.L1154:
+	st.a	[a15],a2
+.L587:
+	mov	d0,#0
+.L737:
+	j	.L109
+.L110:
+	mov	d1,#0
+.L738:
+	j	.L111
+.L112:
+	mul	d15,d1,#4
+.L1155:
+	mul	d2,d0,#12
+	addsc.a	a15,a12,d2,#0
+.L1156:
+	addsc.a	a15,a15,d15,#0
+.L1157:
+	mul	d15,d1,#4
+.L1158:
+	mul	d2,d0,#12
+	addsc.a	a2,a13,d2,#0
+.L1159:
+	addsc.a	a2,a2,d15,#0
+.L1160:
+	ld.w	d2,[a2]
+.L1161:
+	mul	d15,d1,#4
+.L1162:
+	mul	d3,d0,#12
+	addsc.a	a2,a14,d3,#0
+.L1163:
+	addsc.a	a2,a2,d15,#0
+.L1164:
+	ld.w	d15,[a2]
+.L1165:
+	add.f	d15,d2,d15
+.L1166:
+	st.w	[a15],d15
+.L1167:
+	add	d1,#1
+.L111:
+	jlt.u	d1,#3,.L112
+.L591:
+	add	d0,#1
+.L109:
+	jlt.u	d0,#3,.L110
+.L589:
+	j	.L113
+.L113:
+	ret
+.L581:
+	
+___ZNK6matrix6MatrixIfLj3ELj3EEplERKS1__function_end:
+	.size	_ZNK6matrix6MatrixIfLj3ELj3EEplERKS1_,___ZNK6matrix6MatrixIfLj3ELj3EEplERKS1__function_end-_ZNK6matrix6MatrixIfLj3ELj3EEplERKS1_
+.L236:
+	; End of function
+	
+	.sdecl	'.text.Matrix._ZNK6matrix6MatrixIfLj3ELj3EEmiERKS1_',code,cluster('_ZNK6matrix6MatrixIfLj3ELj3EEmiERKS1_')
+	.sect	'.text.Matrix._ZNK6matrix6MatrixIfLj3ELj3EEmiERKS1_'
+	.align	2
+	
+	.global	_ZNK6matrix6MatrixIfLj3ELj3EEmiERKS1_
+; Function _ZNK6matrix6MatrixIfLj3ELj3EEmiERKS1_
+.L167:
+_ZNK6matrix6MatrixIfLj3ELj3EEmiERKS1_:	.type	func
+	sub.a	a10,#88
+.L739:
+	mov.aa	a12,a4
+.L743:
+	mov.aa	a13,a5
+.L744:
+	mov.aa	a14,a6
+.L598:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+	ld.a	a15,[a15]
+.L1172:
+	st.a	[a10],a15
+.L1173:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+.L1174:
+	lea	a2,[a10]0
+.L1175:
+	st.a	[a15],a2
+.L1176:
+	mov	d15,#6
+.L1177:
+	st.b	[a10]4,d15
+.L1178:
+	movh.a	a5,#@his(_999001___T2)
+.L742:
+	lea	a5,[a5]@los(_999001___T2)
+.L1179:
+	mov	d4,#36
+	mov.aa	a4,a12
+	call	memcpy
+.L740:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+.L1180:
+	ld.a	a2,[a10]
+.L1181:
+	st.a	[a15],a2
+.L599:
+	mov	d0,#0
+.L745:
+	j	.L114
+.L115:
+	mov	d1,#0
+.L746:
+	j	.L116
+.L117:
+	mul	d15,d1,#4
+.L1182:
+	mul	d2,d0,#12
+	addsc.a	a15,a12,d2,#0
+.L1183:
+	addsc.a	a15,a15,d15,#0
+.L1184:
+	mul	d15,d1,#4
+.L1185:
+	mul	d2,d0,#12
+	addsc.a	a2,a13,d2,#0
+.L1186:
+	addsc.a	a2,a2,d15,#0
+.L1187:
+	ld.w	d2,[a2]
+.L1188:
+	mul	d15,d1,#4
+.L1189:
+	mul	d3,d0,#12
+	addsc.a	a2,a14,d3,#0
+.L1190:
+	addsc.a	a2,a2,d15,#0
+.L1191:
+	ld.w	d15,[a2]
+.L1192:
+	sub.f	d15,d2,d15
+.L1193:
+	st.w	[a15],d15
+.L1194:
+	add	d1,#1
+.L116:
+	jlt.u	d1,#3,.L117
+.L603:
+	add	d0,#1
+.L114:
+	jlt.u	d0,#3,.L115
+.L601:
+	j	.L118
+.L118:
+	ret
+.L593:
+	
+___ZNK6matrix6MatrixIfLj3ELj3EEmiERKS1__function_end:
+	.size	_ZNK6matrix6MatrixIfLj3ELj3EEmiERKS1_,___ZNK6matrix6MatrixIfLj3ELj3EEmiERKS1__function_end-_ZNK6matrix6MatrixIfLj3ELj3EEmiERKS1_
+.L241:
+	; End of function
+	
+	.sdecl	'.text.Matrix._ZNK6matrix6MatrixIfLj3ELj3EE5emultERKS1_',code,cluster('_ZNK6matrix6MatrixIfLj3ELj3EE5emultERKS1_')
+	.sect	'.text.Matrix._ZNK6matrix6MatrixIfLj3ELj3EE5emultERKS1_'
+	.align	2
+	
+	.global	_ZNK6matrix6MatrixIfLj3ELj3EE5emultERKS1_
+; Function _ZNK6matrix6MatrixIfLj3ELj3EE5emultERKS1_
+.L169:
+_ZNK6matrix6MatrixIfLj3ELj3EE5emultERKS1_:	.type	func
+	sub.a	a10,#88
+.L747:
+	mov.aa	a12,a4
+.L751:
+	mov.aa	a13,a5
+.L752:
+	mov.aa	a14,a6
+.L610:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+	ld.a	a15,[a15]
+.L1199:
+	st.a	[a10],a15
+.L1200:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+.L1201:
+	lea	a2,[a10]0
+.L1202:
+	st.a	[a15],a2
+.L1203:
+	mov	d15,#6
+.L1204:
+	st.b	[a10]4,d15
+.L1205:
+	movh.a	a5,#@his(_999001___T2)
+.L750:
+	lea	a5,[a5]@los(_999001___T2)
+.L1206:
+	mov	d4,#36
+	mov.aa	a4,a12
+	call	memcpy
+.L748:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+.L1207:
+	ld.a	a2,[a10]
+.L1208:
+	st.a	[a15],a2
+.L611:
+	mov	d0,#0
+.L753:
+	j	.L119
+.L120:
+	mov	d1,#0
+.L754:
+	j	.L121
+.L122:
+	mul	d15,d1,#4
+.L1209:
+	mul	d2,d0,#12
+	addsc.a	a15,a12,d2,#0
+.L1210:
+	addsc.a	a15,a15,d15,#0
+.L1211:
+	mul	d15,d1,#4
+.L1212:
+	mul	d2,d0,#12
+	addsc.a	a2,a13,d2,#0
+.L1213:
+	addsc.a	a2,a2,d15,#0
+.L1214:
+	ld.w	d2,[a2]
+.L1215:
+	mul	d15,d1,#4
+.L1216:
+	mul	d3,d0,#12
+	addsc.a	a2,a14,d3,#0
+.L1217:
+	addsc.a	a2,a2,d15,#0
+.L1218:
+	ld.w	d15,[a2]
+.L1219:
+	mul.f	d15,d2,d15
+.L1220:
+	st.w	[a15],d15
+.L1221:
+	add	d1,#1
+.L121:
+	jlt.u	d1,#3,.L122
+.L615:
+	add	d0,#1
+.L119:
+	jlt.u	d0,#3,.L120
+.L613:
+	j	.L123
+.L123:
+	ret
+.L605:
+	
+___ZNK6matrix6MatrixIfLj3ELj3EE5emultERKS1__function_end:
+	.size	_ZNK6matrix6MatrixIfLj3ELj3EE5emultERKS1_,___ZNK6matrix6MatrixIfLj3ELj3EE5emultERKS1__function_end-_ZNK6matrix6MatrixIfLj3ELj3EE5emultERKS1_
+.L246:
+	; End of function
+	
+	.sdecl	'.text.Matrix._ZNK6matrix6MatrixIfLj3ELj3EE7edivideERKS1_',code,cluster('_ZNK6matrix6MatrixIfLj3ELj3EE7edivideERKS1_')
+	.sect	'.text.Matrix._ZNK6matrix6MatrixIfLj3ELj3EE7edivideERKS1_'
+	.align	2
+	
+	.global	_ZNK6matrix6MatrixIfLj3ELj3EE7edivideERKS1_
+; Function _ZNK6matrix6MatrixIfLj3ELj3EE7edivideERKS1_
+.L171:
+_ZNK6matrix6MatrixIfLj3ELj3EE7edivideERKS1_:	.type	func
+	sub.a	a10,#88
+.L755:
+	mov.aa	a12,a4
+.L759:
+	mov.aa	a13,a5
+.L760:
+	mov.aa	a14,a6
+.L622:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+	ld.a	a15,[a15]
+.L1226:
+	st.a	[a10],a15
+.L1227:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+.L1228:
+	lea	a2,[a10]0
+.L1229:
+	st.a	[a15],a2
+.L1230:
+	mov	d15,#6
+.L1231:
+	st.b	[a10]4,d15
+.L1232:
+	movh.a	a5,#@his(_999001___T2)
+.L758:
+	lea	a5,[a5]@los(_999001___T2)
+.L1233:
+	mov	d4,#36
+	mov.aa	a4,a12
+	call	memcpy
+.L756:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+.L1234:
+	ld.a	a2,[a10]
+.L1235:
+	st.a	[a15],a2
+.L623:
+	mov	d0,#0
+.L761:
+	j	.L124
+.L125:
+	mov	d1,#0
+.L762:
+	j	.L126
+.L127:
+	mul	d15,d1,#4
+.L1236:
+	mul	d2,d0,#12
+	addsc.a	a15,a12,d2,#0
+.L1237:
+	addsc.a	a15,a15,d15,#0
+.L1238:
+	mul	d15,d1,#4
+.L1239:
+	mul	d2,d0,#12
+	addsc.a	a2,a13,d2,#0
+.L1240:
+	addsc.a	a2,a2,d15,#0
+.L1241:
+	ld.w	d2,[a2]
+.L1242:
+	mul	d15,d1,#4
+.L1243:
+	mul	d3,d0,#12
+	addsc.a	a2,a14,d3,#0
+.L1244:
+	addsc.a	a2,a2,d15,#0
+.L1245:
+	ld.w	d15,[a2]
+.L1246:
+	div.f	d15,d2,d15
+.L1247:
+	st.w	[a15],d15
+.L1248:
+	add	d1,#1
+.L126:
+	jlt.u	d1,#3,.L127
+.L627:
+	add	d0,#1
+.L124:
+	jlt.u	d0,#3,.L125
+.L625:
+	j	.L128
+.L128:
+	ret
+.L617:
+	
+___ZNK6matrix6MatrixIfLj3ELj3EE7edivideERKS1__function_end:
+	.size	_ZNK6matrix6MatrixIfLj3ELj3EE7edivideERKS1_,___ZNK6matrix6MatrixIfLj3ELj3EE7edivideERKS1__function_end-_ZNK6matrix6MatrixIfLj3ELj3EE7edivideERKS1_
+.L251:
+	; End of function
+	
+	.sdecl	'.text.Matrix._ZN6matrix6MatrixIfLj3ELj3EEpLEf',code,cluster('_ZN6matrix6MatrixIfLj3ELj3EEpLEf')
+	.sect	'.text.Matrix._ZN6matrix6MatrixIfLj3ELj3EEpLEf'
+	.align	2
+	
+	.global	_ZN6matrix6MatrixIfLj3ELj3EEpLEf
+; Function _ZN6matrix6MatrixIfLj3ELj3EEpLEf
+.L173:
+_ZN6matrix6MatrixIfLj3ELj3EEpLEf:	.type	func
+	mov	d0,#0
+.L763:
+	j	.L129
+.L130:
+	mov	d1,#0
+.L764:
+	j	.L131
+.L132:
+	mul	d15,d1,#4
+.L1253:
+	mul	d2,d0,#12
+	addsc.a	a15,a4,d2,#0
+.L1254:
+	addsc.a	a15,a15,d15,#0
+	mul	d15,d1,#4
+.L1255:
+	mul	d2,d0,#12
+	addsc.a	a2,a4,d2,#0
+.L1256:
+	addsc.a	a2,a2,d15,#0
+	ld.w	d15,[a2]
+.L1257:
+	add.f	d15,d15,d4
+	st.w	[a15],d15
+.L1258:
+	add	d1,#1
+.L131:
+	jlt.u	d1,#3,.L132
+.L635:
+	add	d0,#1
+.L129:
+	jlt.u	d0,#3,.L130
+.L633:
+	ret
+.L629:
+	
+___ZN6matrix6MatrixIfLj3ELj3EEpLEf_function_end:
+	.size	_ZN6matrix6MatrixIfLj3ELj3EEpLEf,___ZN6matrix6MatrixIfLj3ELj3EEpLEf_function_end-_ZN6matrix6MatrixIfLj3ELj3EEpLEf
+.L256:
+	; End of function
+	
+	.sdecl	'.text.Matrix._ZN6matrix6MatrixIfLj3ELj3EEdVEf',code,cluster('_ZN6matrix6MatrixIfLj3ELj3EEdVEf')
+	.sect	'.text.Matrix._ZN6matrix6MatrixIfLj3ELj3EEdVEf'
+	.align	2
+	
+	.global	_ZN6matrix6MatrixIfLj3ELj3EEdVEf
+; Function _ZN6matrix6MatrixIfLj3ELj3EEdVEf
+.L175:
+_ZN6matrix6MatrixIfLj3ELj3EEdVEf:	.type	func
+	mov	d0,#0
+.L765:
+	j	.L133
+.L134:
+	mov	d1,#0
+.L766:
+	j	.L135
+.L136:
+	mul	d15,d1,#4
+.L1263:
+	mul	d2,d0,#12
+	addsc.a	a15,a4,d2,#0
+.L1264:
+	addsc.a	a15,a15,d15,#0
+	mul	d15,d1,#4
+.L1265:
+	mul	d2,d0,#12
+	addsc.a	a2,a4,d2,#0
+.L1266:
+	addsc.a	a2,a2,d15,#0
+	ld.w	d15,[a2]
+.L1267:
+	div.f	d15,d15,d4
+	st.w	[a15],d15
+.L1268:
+	add	d1,#1
+.L135:
+	jlt.u	d1,#3,.L136
+.L643:
+	add	d0,#1
+.L133:
+	jlt.u	d0,#3,.L134
+.L641:
+	ret
+.L637:
+	
+___ZN6matrix6MatrixIfLj3ELj3EEdVEf_function_end:
+	.size	_ZN6matrix6MatrixIfLj3ELj3EEdVEf,___ZN6matrix6MatrixIfLj3ELj3EEdVEf_function_end-_ZN6matrix6MatrixIfLj3ELj3EEdVEf
+.L261:
+	; End of function
+	
+	.sdecl	'.text.Matrix._ZNK6matrix6MatrixIfLj3ELj3EEmlILj3EEENS0_IfLj3EXT_EEERKNS0_IfLj3EXT_EEE',code,cluster('_ZNK6matrix6MatrixIfLj3ELj3EEmlILj3EEENS0_IfLj3EXT_EEERKNS0_IfLj3EXT_EEE')
+	.sect	'.text.Matrix._ZNK6matrix6MatrixIfLj3ELj3EEmlILj3EEENS0_IfLj3EXT_EEERKNS0_IfLj3EXT_EEE'
+	.align	2
+	
+	.global	_ZNK6matrix6MatrixIfLj3ELj3EEmlILj3EEENS0_IfLj3EXT_EEERKNS0_IfLj3EXT_EEE
+; Function _ZNK6matrix6MatrixIfLj3ELj3EEmlILj3EEENS0_IfLj3EXT_EEERKNS0_IfLj3EXT_EEE
+.L177:
+_ZNK6matrix6MatrixIfLj3ELj3EEmlILj3EEENS0_IfLj3EXT_EEERKNS0_IfLj3EXT_EEE:	.type	func
+	sub.a	a10,#88
+.L767:
+	mov.aa	a12,a4
+.L769:
+	mov.aa	a13,a5
+.L770:
+	mov.aa	a14,a6
+.L771:
+	mov	d4,#0
+.L1273:
+	mov	d5,#36
+	mov.aa	a4,a12
+	call	memset
+.L650:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+	ld.a	a15,[a15]
+.L1274:
+	st.a	[a10],a15
+.L1275:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+.L1276:
+	lea	a2,[a10]0
+.L1277:
+	st.a	[a15],a2
+.L1278:
+	mov	d15,#6
+.L1279:
+	st.b	[a10]4,d15
+.L1280:
+	movh.a	a5,#@his(_999001___T2)
+	lea	a5,[a5]@los(_999001___T2)
+.L1281:
+	mov	d4,#36
+	mov.aa	a4,a12
+.L772:
+	call	memcpy
+.L773:
+	movh.a	a15,#@his(__curr_eh_stack_entry)
+	lea	a15,[a15]@los(__curr_eh_stack_entry)
+.L1282:
+	ld.a	a2,[a10]
+.L1283:
+	st.a	[a15],a2
+.L651:
+	mov	d0,#0
+.L774:
+	j	.L137
+.L138:
+	mov	d1,#0
+.L775:
+	j	.L139
+.L140:
+	mov	d2,#0
+.L776:
+	j	.L141
+.L142:
+	mul	d15,d1,#4
+.L1284:
+	mul	d3,d0,#12
+	addsc.a	a15,a12,d3,#0
+.L1285:
+	addsc.a	a15,a15,d15,#0
+.L1286:
+	mul	d15,d2,#4
+.L1287:
+	mul	d3,d0,#12
+	addsc.a	a2,a13,d3,#0
+.L1288:
+	addsc.a	a2,a2,d15,#0
+.L1289:
+	ld.w	d3,[a2]
+.L1290:
+	mul	d15,d1,#4
+.L1291:
+	mul	d4,d2,#12
+	addsc.a	a2,a14,d4,#0
+.L1292:
+	addsc.a	a2,a2,d15,#0
+.L1293:
+	ld.w	d4,[a2]
+.L1294:
+	mul	d15,d1,#4
+.L1295:
+	mul	d5,d0,#12
+	addsc.a	a2,a12,d5,#0
+.L1296:
+	addsc.a	a2,a2,d15,#0
+	ld.w	d15,[a2]
+.L1297:
+	madd.f	d15,d15,d3,d4
+	st.w	[a15],d15
+.L1298:
+	add	d2,#1
+.L141:
+	jlt.u	d2,#3,.L142
+.L657:
+	add	d1,#1
+.L139:
+	jlt.u	d1,#3,.L140
+.L655:
+	add	d0,#1
+.L137:
+	jlt.u	d0,#3,.L138
+.L653:
+	j	.L143
+.L143:
+	ret
+.L645:
+	
+___ZNK6matrix6MatrixIfLj3ELj3EEmlILj3EEENS0_IfLj3EXT_EEERKNS0_IfLj3EXT_EEE_function_end:
+	.size	_ZNK6matrix6MatrixIfLj3ELj3EEmlILj3EEENS0_IfLj3EXT_EEERKNS0_IfLj3EXT_EEE,___ZNK6matrix6MatrixIfLj3ELj3EEmlILj3EEENS0_IfLj3EXT_EEERKNS0_IfLj3EXT_EEE_function_end-_ZNK6matrix6MatrixIfLj3ELj3EEmlILj3EEENS0_IfLj3EXT_EEERKNS0_IfLj3EXT_EEE
+.L266:
+	; End of function
+	
+	.sdecl	'.rodata.matrix_test..1.ini',data,rom
+	.sect	'.rodata.matrix_test..1.ini'
+	.align	2
+.1.ini:	.type	object
+	.size	.1.ini,36
+	.word	1065353216,1073741824,1077936128,1082130432,1084227584,1086324736,1088421888,1090519040
+	.word	1091567616
+	.sdecl	'.rodata.matrix_test..2.ini',data,rom
+	.sect	'.rodata.matrix_test..2.ini'
+	.align	2
+.2.ini:	.type	object
+	.size	.2.ini,36
+	.word	1077936128,1073741824,1065353216,1077936128,1073741824,1065353216,1077936128,1073741824
+	.word	1065353216
+	.sdecl	'.rodata.Matrix._999001___T2',data,rom,cluster('_999001___T2')
+	.sect	'.rodata.Matrix._999001___T2'
+	.align	2
+_999001___T2:	.type	object
+	.size	_999001___T2,36
+	.space	36
+	.sdecl	'.rodata.Matrix._999002___T4',data,rom,cluster('_999002___T4')
+	.sect	'.rodata.Matrix._999002___T4'
+	.align	2
+_999002___T4:	.type	object
+	.size	_999002___T4,36
+	.space	36
+	.sdecl	'.rodata.Matrix._999003___T6',data,rom,cluster('_999003___T6')
+	.sect	'.rodata.Matrix._999003___T6'
+	.align	2
+_999003___T6:	.type	object
+	.size	_999003___T6,36
+	.space	36
+	.calls	'_Z24TEST_MATRIX_CONSTRUCTORSv','memcpy'
+	.calls	'_Z21TEST_MATRIX_ACCESSORSv','memcpy'
+	.calls	'_Z20TEST_MATRIX_OPERATORv','memcpy'
+	.calls	'_Z20TEST_MATRIX_OPERATORv','memset'
+	.calls	'_ZN6matrix6MatrixIfLj3ELj3EEC1Ev','memcpy'
+	.calls	'_ZN6matrix6MatrixIfLj3ELj3EEC2Ev','memcpy'
+	.calls	'_ZN6matrix6MatrixIfLj3ELj3EEC1EPKf','memcpy'
+	.calls	'_ZN6matrix6MatrixIfLj3ELj3EEC2EPKf','memcpy'
+	.calls	'_ZN6matrix6MatrixIfLj3ELj3EEC1EPA3_Kf','memcpy'
+	.calls	'_ZN6matrix6MatrixIfLj3ELj3EEC2EPA3_Kf','memcpy'
+	.calls	'_ZNK6matrix6MatrixIfLj3ELj3EEplERKS1_','memcpy'
+	.calls	'_ZNK6matrix6MatrixIfLj3ELj3EEmiERKS1_','memcpy'
+	.calls	'_ZNK6matrix6MatrixIfLj3ELj3EE5emultERKS1_','memcpy'
+	.calls	'_ZNK6matrix6MatrixIfLj3ELj3EE7edivideERKS1_','memcpy'
+	.calls	'_ZNK6matrix6MatrixIfLj3ELj3EEmlILj3EEENS0_IfLj3EXT_EEERKNS0_IfLj3EXT_EEE','memset'
+	.calls	'_ZNK6matrix6MatrixIfLj3ELj3EEmlILj3EEENS0_IfLj3EXT_EEERKNS0_IfLj3EXT_EEE','memcpy'
+	.calls	'_Z24TEST_MATRIX_CONSTRUCTORSv','',160
+	.calls	'_Z21TEST_MATRIX_ACCESSORSv','',144
+	.calls	'_Z20TEST_MATRIX_OPERATORv','',264
+	.calls	'_ZN6matrix6MatrixIfLj3ELj3EEC1Ev','',88
+	.calls	'_ZN6matrix6MatrixIfLj3ELj3EEC2Ev','',88
+	.calls	'_ZN6matrix6MatrixIfLj3ELj3EEC1EPKf','',0
+	.calls	'_ZN6matrix6MatrixIfLj3ELj3EEC2EPKf','',0
+	.calls	'_ZN6matrix6MatrixIfLj3ELj3EEC1EPA3_Kf','',0
+	.calls	'_ZN6matrix6MatrixIfLj3ELj3EEC2EPA3_Kf','',0
+	.calls	'_ZN6matrix6MatrixIfLj3ELj3EEaSERKS1_','',0
+	.calls	'_ZNK6matrix6MatrixIfLj3ELj3EEplERKS1_','',88
+	.calls	'_ZNK6matrix6MatrixIfLj3ELj3EEmiERKS1_','',88
+	.calls	'_ZNK6matrix6MatrixIfLj3ELj3EE5emultERKS1_','',88
+	.calls	'_ZNK6matrix6MatrixIfLj3ELj3EE7edivideERKS1_','',88
+	.calls	'_ZN6matrix6MatrixIfLj3ELj3EEpLEf','',0
+	.calls	'_ZN6matrix6MatrixIfLj3ELj3EEdVEf','',0
+	.extern	memcpy
+	.extern	memset
+	.weak	_ZN6matrix6MatrixIfLj3ELj3EEC1Ev
+	.weak	_ZN6matrix6MatrixIfLj3ELj3EEC2Ev
+	.weak	_ZN6matrix6MatrixIfLj3ELj3EEC1EPKf
+	.weak	_ZN6matrix6MatrixIfLj3ELj3EEC2EPKf
+	.weak	_ZN6matrix6MatrixIfLj3ELj3EEC1EPA3_Kf
+	.weak	_ZN6matrix6MatrixIfLj3ELj3EEC2EPA3_Kf
+	.weak	_ZN6matrix6MatrixIfLj3ELj3EEaSERKS1_
+	.weak	_ZNK6matrix6MatrixIfLj3ELj3EEplERKS1_
+	.weak	_ZNK6matrix6MatrixIfLj3ELj3EEmiERKS1_
+	.weak	_ZNK6matrix6MatrixIfLj3ELj3EE5emultERKS1_
+	.weak	_ZNK6matrix6MatrixIfLj3ELj3EE7edivideERKS1_
+	.weak	_ZN6matrix6MatrixIfLj3ELj3EEpLEf
+	.weak	_ZN6matrix6MatrixIfLj3ELj3EEdVEf
+	.weak	_ZNK6matrix6MatrixIfLj3ELj3EEmlILj3EEENS0_IfLj3EXT_EEERKNS0_IfLj3EXT_EEE
+	.extern	__curr_eh_stack_entry
+	.calls	'_ZNK6matrix6MatrixIfLj3ELj3EEmlILj3EEENS0_IfLj3EXT_EEERKNS0_IfLj3EXT_EEE','',88
+	.sdecl	'.debug_info',debug
+	.sect	'.debug_info'
+.L179:
+	.word	2671
+	.half	3
+	.word	.L180
+	.byte	4
+.L178:
+	.byte	1
+	.byte	'../matrix_for_mcu/matrix_test.cpp',0
+	.byte	'TASKING VX-toolset for AURIX Development Studio (non-commercial): C compiler',0
+	.byte	'D:\\Projects\\Aurix_Projects\\matrix_test\\TriCore Debug (TASKING)\\',0,12,1
+	.word	.L181
+.L286:
+	.byte	2
+	.byte	'float',0,4,4,3,12
+	.word	193
+	.byte	4,2,0
+.L282:
+	.byte	3,36
+	.word	202
+	.byte	4,2,0
+.L268:
+	.byte	5
+	.byte	'_ZN6matrix6MatrixIfLj3ELj3EEE',0,1,24,8,36,6
+	.byte	'_data',0
+	.word	211
+	.byte	36,2,35,0,0,7
+	.word	220
+	.byte	8
+	.word	271
+.L271:
+	.byte	9
+	.byte	'_ZN6matrix6MatrixIfLj3ELj3EEC1Ev',0,3,1,33,13,1,1
+.L274:
+	.byte	10
+	.byte	'this',0,1,33,91
+	.word	276
+.L276:
+	.byte	11,0,8
+	.word	271
+	.byte	8
+	.word	193
+.L542:
+	.byte	7
+	.word	341
+	.byte	2
+	.byte	'unsigned int',0,4,7
+.L288:
+	.byte	9
+	.byte	'_ZN6matrix6MatrixIfLj3ELj3EEC1EPKf',0,3,1,36,13,1,1
+.L291:
+	.byte	10
+	.byte	'this',0,1,36,93
+	.word	336
+.L293:
+	.byte	10
+	.byte	'__5694_32_data_',0,1,36,113
+	.word	346
+.L295:
+	.byte	12
+.L296:
+	.byte	12
+.L298:
+	.byte	13
+	.byte	'__5696_20_i',0,1,38,25
+	.word	351
+.L300:
+	.byte	12
+.L302:
+	.byte	13
+	.byte	'__5697_24_j',0,1,39,25
+	.word	351
+	.byte	0,0,0,0,8
+	.word	271
+	.byte	8
+	.word	202
+.L563:
+	.byte	7
+	.word	498
+.L304:
+	.byte	9
+	.byte	'_ZN6matrix6MatrixIfLj3ELj3EEC1EPA3_Kf',0,3,1,46,13,1,1
+.L307:
+	.byte	10
+	.byte	'this',0,1,46,96
+	.word	493
+.L309:
+	.byte	10
+	.byte	'__5704_32_data_',0,1,46,117
+	.word	503
+.L311:
+	.byte	12
+.L312:
+	.byte	12
+.L314:
+	.byte	13
+	.byte	'__5706_20_i',0,1,48,25
+	.word	351
+.L316:
+	.byte	12
+.L318:
+	.byte	13
+	.byte	'__5707_24_j',0,1,49,25
+	.word	351
+	.byte	0,0,0,0,8
+	.word	271
+	.byte	8
+	.word	220
+	.byte	7
+	.word	642
+.L362:
+	.byte	14
+	.byte	'_ZN6matrix6MatrixIfLj3ELj3EEaSERKS1_',0,3,1,94,46
+	.word	271
+	.byte	1,1
+.L364:
+	.byte	10
+	.byte	'this',0,1,94,128,1
+	.word	637
+.L366:
+	.byte	10
+	.byte	'__5752_61_other',0,1,94,179,1
+	.word	647
+.L368:
+	.byte	12
+.L369:
+	.byte	12
+.L371:
+	.byte	13
+	.byte	'__5755_33_self',0,1,97,44
+	.word	271
+.L373:
+	.byte	12
+.L374:
+	.byte	13
+	.byte	'__5756_24_i',0,1,98,25
+	.word	351
+.L376:
+	.byte	12
+.L378:
+	.byte	13
+	.byte	'__5757_28_j',0,1,99,25
+	.word	351
+	.byte	0,0,0,0,0,8
+	.word	647
+.L341:
+	.byte	9
+	.byte	'_ZNK6matrix6MatrixIfLj3ELj3EEplERKS1_',0,3,1,134,1,13,1,1
+.L343:
+	.byte	10
+	.byte	'__T8',0,1,134,1,90
+	.word	271
+.L345:
+	.byte	10
+	.byte	'this',0,1,134,1,147,1
+	.word	811
+.L347:
+	.byte	10
+	.byte	'__5792_60_other',0,1,134,1,198,1
+	.word	647
+.L349:
+	.byte	12
+.L350:
+	.byte	13
+	.byte	'__5795_35_self',0,1,137,1,50
+	.word	647
+.L354:
+	.byte	12
+.L356:
+	.byte	13
+	.byte	'__5797_20_i',0,1,139,1,25
+	.word	351
+.L358:
+	.byte	12
+.L360:
+	.byte	13
+	.byte	'__5798_24_j',0,1,140,1,25
+	.word	351
+	.byte	0,0,0,0,8
+	.word	647
+.L380:
+	.byte	9
+	.byte	'_ZNK6matrix6MatrixIfLj3ELj3EEmiERKS1_',0,3,1,149,1,13,1,1
+.L382:
+	.byte	10
+	.byte	'__T9',0,1,149,1,90
+	.word	271
+.L384:
+	.byte	10
+	.byte	'this',0,1,149,1,147,1
+	.word	990
+.L386:
+	.byte	10
+	.byte	'__5807_60_other',0,1,149,1,198,1
+	.word	647
+.L388:
+	.byte	12
+.L389:
+	.byte	13
+	.byte	'__5810_35_self',0,1,152,1,50
+	.word	647
+.L392:
+	.byte	12
+.L394:
+	.byte	13
+	.byte	'__5812_20_i',0,1,154,1,25
+	.word	351
+.L396:
+	.byte	12
+.L398:
+	.byte	13
+	.byte	'__5813_24_j',0,1,155,1,25
+	.word	351
+	.byte	0,0,0,0,8
+	.word	647
+.L437:
+	.byte	9
+	.byte	'_ZNK6matrix6MatrixIfLj3ELj3EE5emultERKS1_',0,3,1,227,1,13,1,1
+.L439:
+	.byte	10
+	.byte	'__T10',0,1,227,1,94
+	.word	271
+.L441:
+	.byte	10
+	.byte	'this',0,1,227,1,152,1
+	.word	1169
+.L443:
+	.byte	10
+	.byte	'__5885_56_other',0,1,227,1,203,1
+	.word	647
+.L445:
+	.byte	12
+.L446:
+	.byte	13
+	.byte	'__5888_35_self',0,1,230,1,50
+	.word	647
+.L449:
+	.byte	12
+.L451:
+	.byte	13
+	.byte	'__5890_20_i',0,1,232,1,25
+	.word	351
+.L453:
+	.byte	12
+.L455:
+	.byte	13
+	.byte	'__5891_24_j',0,1,233,1,25
+	.word	351
+	.byte	0,0,0,0,8
+	.word	647
+.L463:
+	.byte	9
+	.byte	'_ZNK6matrix6MatrixIfLj3ELj3EE7edivideERKS1_',0,3,1,242,1,13,1,1
+.L465:
+	.byte	10
+	.byte	'__T11',0,1,242,1,96
+	.word	271
+.L467:
+	.byte	10
+	.byte	'this',0,1,242,1,154,1
+	.word	1353
+.L469:
+	.byte	10
+	.byte	'__5900_58_other',0,1,242,1,205,1
+	.word	647
+.L471:
+	.byte	12
+.L472:
+	.byte	13
+	.byte	'__5903_35_self',0,1,245,1,50
+	.word	647
+.L475:
+	.byte	12
+.L477:
+	.byte	13
+	.byte	'__5905_20_i',0,1,247,1,25
+	.word	351
+.L479:
+	.byte	12
+.L481:
+	.byte	13
+	.byte	'__5906_24_j',0,1,248,1,25
+	.word	351
+	.byte	0,0,0,0,8
+	.word	271
+.L489:
+	.byte	9
+	.byte	'_ZN6matrix6MatrixIfLj3ELj3EEpLEf',0,3,1,192,2,13,1,1
+.L492:
+	.byte	10
+	.byte	'this',0,1,192,2,91
+	.word	1539
+.L494:
+	.byte	10
+	.byte	'__5978_26_scalar',0,1,192,2,104
+	.word	193
+.L496:
+	.byte	12
+.L497:
+	.byte	13
+	.byte	'__5980_29_self',0,1,194,2,44
+	.word	271
+.L499:
+	.byte	12
+.L500:
+	.byte	13
+	.byte	'__5982_20_i',0,1,196,2,25
+	.word	351
+.L502:
+	.byte	12
+.L504:
+	.byte	13
+	.byte	'__5983_24_j',0,1,197,2,25
+	.word	351
+	.byte	0,0,0,0,8
+	.word	271
+.L506:
+	.byte	9
+	.byte	'_ZN6matrix6MatrixIfLj3ELj3EEdVEf',0,3,1,228,2,13,1,1
+.L509:
+	.byte	10
+	.byte	'this',0,1,228,2,91
+	.word	1698
+.L511:
+	.byte	10
+	.byte	'__6014_26_scalar',0,1,228,2,104
+	.word	193
+.L513:
+	.byte	12
+.L514:
+	.byte	13
+	.byte	'__6016_29_self',0,1,230,2,44
+	.word	271
+.L516:
+	.byte	12
+.L517:
+	.byte	13
+	.byte	'__6018_20_i',0,1,232,2,25
+	.word	351
+.L519:
+	.byte	12
+.L521:
+	.byte	13
+	.byte	'__6019_24_j',0,1,233,2,25
+	.word	351
+	.byte	0,0,0,0,8
+	.word	647
+.L406:
+	.byte	9
+	.byte	'_ZNK6matrix6MatrixIfLj3ELj3EEmlILj3EEENS0_IfLj3EXT_EEERKNS0_IfLj3EXT_EEE',0,3,1,180,1,13,1,1
+.L408:
+	.byte	10
+	.byte	'__T12',0,1,180,1,125
+	.word	271
+.L410:
+	.byte	10
+	.byte	'this',0,1,180,1,183,1
+	.word	1857
+.L412:
+	.byte	10
+	.byte	'__5838_60_other',0,1,180,1,234,1
+	.word	647
+.L414:
+	.byte	12
+.L415:
+	.byte	13
+	.byte	'__5840_35_self',0,1,182,1,50
+	.word	647
+.L419:
+	.byte	12
+.L421:
+	.byte	13
+	.byte	'__5843_20_i',0,1,185,1,25
+	.word	351
+.L423:
+	.byte	12
+.L425:
+	.byte	13
+	.byte	'__5844_24_k',0,1,186,1,25
+	.word	351
+.L427:
+	.byte	12
+.L429:
+	.byte	13
+	.byte	'__5845_28_j',0,1,187,1,25
+	.word	351
+	.byte	0,0,0,0,0,15
+	.byte	'void',0,7
+	.word	2095
+	.byte	16
+	.byte	'memcpy',0,2,4,7
+	.word	2101
+	.byte	1,1,1,16
+	.byte	'memset',0,2,4,23
+	.word	2101
+	.byte	1,1,1
+.L280:
+	.byte	3,36
+	.word	193
+	.byte	4,8,0
+.L526:
+	.byte	8
+	.word	271
+.L540:
+	.byte	8
+	.word	271
+.L561:
+	.byte	8
+	.word	271
+	.byte	17,1,7
+	.word	2166
+	.byte	18
+	.byte	'__codeptr',0,3,1,1
+	.word	2168
+	.byte	18
+	.byte	'_ZSt6size_t',0,4,31,18
+	.word	351
+	.byte	2
+	.byte	'unsigned char',0,1,8,2
+	.byte	'int',0,4,5,3,64
+	.word	2228
+	.byte	4,15,0,19
+	.byte	'__C5',0,3,1,47,1,7
+	.word	2244
+	.byte	2
+	.byte	'unsigned short int',0,2,7,5
+	.byte	'__C6',0,1,24,164,1,76,6
+	.byte	'setjmp_buffer',0
+	.word	2235
+	.byte	64,2,35,0,6
+	.byte	'catch_entries',0
+	.word	2254
+	.byte	4,2,35,64,6
+	.byte	'rtinfo',0
+	.word	2101
+	.byte	4,2,35,68,6
+	.byte	'region_number',0
+	.word	2259
+	.byte	2,2,35,72,0,19
+	.byte	'__C2',0,3,1,21,1,7
+	.word	2378
+	.byte	7
+	.word	2101
+	.byte	19
+	.byte	'__C1',0,3,1,8,1,7
+	.word	2398
+	.byte	5
+	.byte	'__C3',0,1,24,46,16,6
+	.byte	'regions',0
+	.word	2388
+	.byte	4,2,35,0,6
+	.byte	'obj_table',0
+	.word	2393
+	.byte	4,2,35,4,6
+	.byte	'array_table',0
+	.word	2408
+	.byte	4,2,35,8,6
+	.byte	'saved_region_number',0
+	.word	2259
+	.byte	2,2,35,12,0,20
+	.byte	'__C7',0,1,24,146,2,76,6
+	.byte	'try_block',0
+	.word	2281
+	.byte	76,2,35,0,6
+	.byte	'function',0
+	.word	2413
+	.byte	16,2,35,0,6
+	.byte	'throw_spec',0
+	.word	2254
+	.byte	4,2,35,0,0,5
+	.byte	'__C8',0,1,24,68,84,6
+	.byte	'next',0
+	.word	.L777-.L179
+	.byte	4,2,35,0,6
+	.byte	'kind',0
+	.word	2211
+	.byte	1,2,35,4,6
+	.byte	'variant',0
+	.word	2510
+	.byte	76,2,35,8,0
+.L777:
+	.byte	7
+	.word	2579
+	.byte	21
+	.byte	'__curr_eh_stack_entry',0,1,180,1,255,1
+	.word	2635
+	.byte	1,1,0
+	.sdecl	'.debug_abbrev',debug
+	.sect	'.debug_abbrev'
+.L180:
+	.byte	1,17,1,3,8,37,8,27,8,19,15,128,70,12,16,6,0,0,2,36,0,3,8,11,15,62,15,0,0,3,1,1,11,15,73,19,0,0,4,33,0
+	.byte	47,15,0,0,5,19,1,3,8,58,15,59,15,57,15,11,15,0,0,6,13,0,3,8,73,19,11,15,56,9,0,0,7,15,0,73,19,0,0,8,38
+	.byte	0,73,19,0,0,9,46,1,3,8,32,13,58,15,59,15,57,15,54,15,39,12,0,0,10,5,0,3,8,58,15,59,15,57,15,73,19,0,0
+	.byte	11,11,0,0,0,12,11,1,0,0,13,52,0,3,8,58,15,59,15,57,15,73,19,0,0,14,46,1,3,8,32,13,58,15,59,15,57,15,73
+	.byte	19,54,15,39,12,0,0,15,59,0,3,8,0,0,16,46,0,3,8,58,15,59,15,57,15,73,19,54,15,63,12,60,12,0,0,17,21,0,54
+	.byte	15,0,0,18,22,0,3,8,58,15,59,15,57,15,73,19,0,0,19,19,0,3,8,58,15,59,15,57,15,60,12,0,0,20,23,1,3,8,58
+	.byte	15,59,15,57,15,11,15,0,0,21,52,0,3,8,58,15,59,15,57,15,73,19,63,12,60,12,0,0,0
+	.sdecl	'.debug_line',debug
+	.sect	'.debug_line'
+.L181:
+	.word	.L779-.L778
+.L778:
+	.half	3
+	.word	.L781-.L780
+.L780:
+	.byte	2,1,-4,9,10,0,1,1,1,1,0,0,0,1,0
+	.byte	'../matrix_for_mcu/Matrix.hpp',0,0,0,0
+	.byte	'cc86416a.ic',0,0,0,0
+	.byte	'../matrix_for_mcu/matrix_test.cpp',0,0,0,0
+	.byte	'D:\\Programs\\AURIX-Studio\\tools\\Compilers\\Tasking_1.1r8\\ctc\\include.stl\\../include/stdio.h',0
+	.byte	0,0,0,0
+.L781:
+.L779:
+	.sdecl	'.debug_info',debug,cluster('_Z24TEST_MATRIX_CONSTRUCTORSv')
+	.sect	'.debug_info'
+.L182:
+	.word	381
+	.half	3
+	.word	.L183
+	.byte	4,1
+	.byte	'../matrix_for_mcu/matrix_test.cpp',0
+	.byte	'TASKING VX-toolset for AURIX Development Studio (non-commercial): C compiler',0
+	.byte	'D:\\Projects\\Aurix_Projects\\matrix_test\\TriCore Debug (TASKING)\\',0,12,1
+	.word	.L185,.L184
+	.byte	2
+	.word	.L178
+	.byte	3
+	.byte	'_Z24TEST_MATRIX_CONSTRUCTORSv',0,1,4,6,1,1,1
+	.word	.L145,.L267,.L144
+	.byte	4
+	.word	.L145,.L267
+	.byte	5
+	.byte	'__6099_31_m1',0,1,6,43
+	.word	.L268,.L269
+	.byte	5
+	.byte	'__6100_31_m2',0,1,7,43
+	.word	.L268,.L270
+	.byte	6
+	.word	.L271,.L272,.L273
+	.byte	7
+	.word	.L274,.L275
+	.byte	8
+	.word	.L276,.L272,.L273
+	.byte	0,6
+	.word	.L271,.L277,.L278
+	.byte	7
+	.word	.L274,.L275
+	.byte	8
+	.word	.L276,.L277,.L278
+	.byte	0,0,0,0
+	.sdecl	'.debug_abbrev',debug,cluster('_Z24TEST_MATRIX_CONSTRUCTORSv')
+	.sect	'.debug_abbrev'
+.L183:
+	.byte	1,17,1,3,8,37,8,27,8,19,15,128,70,12,85,6,16,6,0,0,2,61,0,24,16,0,0,3,46,1,3,8,58,15,59,15,57,15,54,15
+	.byte	39,12,63,12,17,1,18,1,64,6,0,0,4,11,1,17,1,18,1,0,0,5,52,0,3,8,58,15,59,15,57,15,73,16,2,6,0,0,6,29,1
+	.byte	49,16,17,1,18,1,0,0,7,5,0,49,16,2,6,0,0,8,11,0,49,16,17,1,18,1,0,0,0
+	.sdecl	'.debug_line',debug,cluster('_Z24TEST_MATRIX_CONSTRUCTORSv')
+	.sect	'.debug_line'
+.L184:
+	.word	.L783-.L782
+.L782:
+	.half	3
+	.word	.L785-.L784
+.L784:
+	.byte	2,1,-4,9,10,0,1,1,1,1,0,0,0,1,0
+	.byte	'../matrix_for_mcu/matrix_test.cpp',0,0,0,0
+	.byte	'../matrix_for_mcu/Matrix.hpp',0,0,0,0,0
+.L785:
+	.byte	5,6,7,0,5,2
+	.word	.L145
+	.byte	3,3,1,5,36,9
+	.half	.L659-.L145
+	.byte	3,2,1,4,2,5,176,1,9
+	.half	.L272-.L659
+	.byte	3,27,1,5,174,1,9
+	.half	.L786-.L272
+	.byte	1,5,199,1,9
+	.half	.L787-.L786
+	.byte	1,5,225,1,9
+	.half	.L788-.L787
+	.byte	1,5,221,1,9
+	.half	.L789-.L788
+	.byte	1,5,247,1,9
+	.half	.L790-.L789
+	.byte	1,5,244,1,9
+	.half	.L791-.L790
+	.byte	1,5,13,9
+	.half	.L792-.L791
+	.byte	1,5,18,9
+	.half	.L793-.L792
+	.byte	1,5,25,9
+	.half	.L794-.L793
+	.byte	1,5,54,9
+	.half	.L795-.L794
+	.byte	1,5,47,9
+	.half	.L796-.L795
+	.byte	1,4,1,5,36,9
+	.half	.L273-.L796
+	.byte	3,102,1,4,2,5,176,1,9
+	.half	.L277-.L273
+	.byte	3,26,1,5,174,1,9
+	.half	.L797-.L277
+	.byte	1,5,199,1,9
+	.half	.L798-.L797
+	.byte	1,5,225,1,9
+	.half	.L799-.L798
+	.byte	1,5,221,1,9
+	.half	.L800-.L799
+	.byte	1,5,247,1,9
+	.half	.L801-.L800
+	.byte	1,5,244,1,9
+	.half	.L802-.L801
+	.byte	1,5,13,9
+	.half	.L803-.L802
+	.byte	1,5,18,9
+	.half	.L804-.L803
+	.byte	1,5,25,9
+	.half	.L805-.L804
+	.byte	1,5,54,9
+	.half	.L806-.L805
+	.byte	1,5,47,9
+	.half	.L807-.L806
+	.byte	1,4,1,5,1,9
+	.half	.L278-.L807
+	.byte	3,103,1,7,9
+	.half	.L186-.L278
+	.byte	0,1,1
+.L783:
+	.sdecl	'.debug_ranges',debug,cluster('_Z24TEST_MATRIX_CONSTRUCTORSv')
+	.sect	'.debug_ranges'
+.L185:
+	.word	-1,.L145,0,.L186-.L145,0,0
+	.sdecl	'.debug_info',debug,cluster('_Z21TEST_MATRIX_ACCESSORSv')
+	.sect	'.debug_info'
+.L187:
+	.word	572
+	.half	3
+	.word	.L188
+	.byte	4,1
+	.byte	'../matrix_for_mcu/matrix_test.cpp',0
+	.byte	'TASKING VX-toolset for AURIX Development Studio (non-commercial): C compiler',0
+	.byte	'D:\\Projects\\Aurix_Projects\\matrix_test\\TriCore Debug (TASKING)\\',0,12,1
+	.word	.L190,.L189
+	.byte	2
+	.word	.L178
+	.byte	3
+	.byte	'_Z21TEST_MATRIX_ACCESSORSv',0,1,10,6,1,1,1
+	.word	.L147,.L279,.L146
+	.byte	4
+	.word	.L147,.L279
+	.byte	5
+	.byte	'__6105_11_array1',0,1,12,12
+	.word	.L280,.L281
+	.byte	5
+	.byte	'__6106_11_array2',0,1,13,12
+	.word	.L282,.L283
+	.byte	5
+	.byte	'__6111_31_m1',0,1,18,43
+	.word	.L268,.L284
+	.byte	5
+	.byte	'__6112_31_m2',0,1,19,43
+	.word	.L268,.L285
+	.byte	5
+	.byte	'__6114_11_a',0,1,21,12
+	.word	.L286,.L287
+	.byte	6
+	.word	.L288,.L289,.L290
+	.byte	7
+	.word	.L291,.L292
+	.byte	7
+	.word	.L293,.L294
+	.byte	8
+	.word	.L295,.L289,.L290
+	.byte	8
+	.word	.L296,.L297,.L290
+	.byte	9
+	.word	.L298,.L299
+	.byte	8
+	.word	.L300,.L5,.L301
+	.byte	9
+	.word	.L302,.L303
+	.byte	0,0,0,0,6
+	.word	.L304,.L305,.L306
+	.byte	7
+	.word	.L307,.L308
+	.byte	7
+	.word	.L309,.L310
+	.byte	8
+	.word	.L311,.L305,.L306
+	.byte	8
+	.word	.L312,.L313,.L306
+	.byte	9
+	.word	.L314,.L315
+	.byte	8
+	.word	.L316,.L9,.L317
+	.byte	9
+	.word	.L318,.L319
+	.byte	0,0,0,0,0,0,0
+	.sdecl	'.debug_abbrev',debug,cluster('_Z21TEST_MATRIX_ACCESSORSv')
+	.sect	'.debug_abbrev'
+.L188:
+	.byte	1,17,1,3,8,37,8,27,8,19,15,128,70,12,85,6,16,6,0,0,2,61,0,24,16,0,0,3,46,1,3,8,58,15,59,15,57,15,54,15
+	.byte	39,12,63,12,17,1,18,1,64,6,0,0,4,11,1,17,1,18,1,0,0,5,52,0,3,8,58,15,59,15,57,15,73,16,2,6,0,0,6,29,1
+	.byte	49,16,17,1,18,1,0,0,7,5,0,49,16,2,6,0,0,8,11,1,49,16,17,1,18,1,0,0,9,52,0,49,16,2,6,0,0,0
+	.sdecl	'.debug_line',debug,cluster('_Z21TEST_MATRIX_ACCESSORSv')
+	.sect	'.debug_line'
+.L189:
+	.word	.L809-.L808
+.L808:
+	.half	3
+	.word	.L811-.L810
+.L810:
+	.byte	2,1,-4,9,10,0,1,1,1,1,0,0,0,1,0
+	.byte	'../matrix_for_mcu/matrix_test.cpp',0,0,0,0
+	.byte	'../matrix_for_mcu/Matrix.hpp',0,0,0,0,0
+.L811:
+	.byte	5,6,7,0,5,2
+	.word	.L147
+	.byte	3,9,1,5,34,9
+	.half	.L662-.L147
+	.byte	3,2,1,5,32,9
+	.half	.L812-.L662
+	.byte	1,5,37,9
+	.half	.L813-.L812
+	.byte	3,1,1,5,35,9
+	.half	.L814-.L813
+	.byte	1,5,38,9
+	.half	.L815-.L814
+	.byte	3,5,1,5,70,9
+	.half	.L816-.L815
+	.byte	1,4,2,5,88,9
+	.half	.L289-.L816
+	.byte	3,19,1,5,93,9
+	.half	.L817-.L289
+	.byte	1,5,50,9
+	.half	.L297-.L817
+	.byte	3,1,1,5,81,9
+	.half	.L663-.L297
+	.byte	1,5,50,9
+	.half	.L5-.L663
+	.byte	3,1,1,5,81,9
+	.half	.L664-.L5
+	.byte	1,5,34,9
+	.half	.L7-.L664
+	.byte	3,1,1,5,19,9
+	.half	.L818-.L7
+	.byte	1,5,34,9
+	.half	.L819-.L818
+	.byte	1,5,70,9
+	.half	.L820-.L819
+	.byte	1,5,88,9
+	.half	.L821-.L820
+	.byte	1,5,67,9
+	.half	.L822-.L821
+	.byte	1,5,49,9
+	.half	.L823-.L822
+	.byte	1,5,94,9
+	.half	.L824-.L823
+	.byte	3,127,1,5,81,9
+	.half	.L6-.L824
+	.byte	1,5,94,7,9
+	.half	.L301-.L6
+	.byte	3,127,1,5,81,9
+	.half	.L4-.L301
+	.byte	1,4,1,5,41,7,9
+	.half	.L290-.L4
+	.byte	3,109,1,5,78,9
+	.half	.L825-.L290
+	.byte	1,4,2,5,88,9
+	.half	.L305-.L825
+	.byte	3,28,1,5,93,9
+	.half	.L826-.L305
+	.byte	1,5,50,9
+	.half	.L313-.L826
+	.byte	3,1,1,5,81,9
+	.half	.L665-.L313
+	.byte	1,5,50,9
+	.half	.L9-.L665
+	.byte	3,1,1,5,81,9
+	.half	.L666-.L9
+	.byte	1,5,34,9
+	.half	.L11-.L666
+	.byte	3,1,1,5,19,9
+	.half	.L827-.L11
+	.byte	1,5,34,9
+	.half	.L828-.L827
+	.byte	1,5,84,9
+	.half	.L829-.L828
+	.byte	1,5,69,9
+	.half	.L830-.L829
+	.byte	1,5,84,9
+	.half	.L831-.L830
+	.byte	1,5,49,9
+	.half	.L832-.L831
+	.byte	1,5,94,9
+	.half	.L833-.L832
+	.byte	3,127,1,5,81,9
+	.half	.L10-.L833
+	.byte	1,5,94,7,9
+	.half	.L317-.L10
+	.byte	3,127,1,5,81,9
+	.half	.L8-.L317
+	.byte	1,4,1,5,16,7,9
+	.half	.L306-.L8
+	.byte	3,101,1,5,42,9
+	.half	.L667-.L306
+	.byte	3,1,1,5,1,9
+	.half	.L834-.L667
+	.byte	3,1,1,7,9
+	.half	.L191-.L834
+	.byte	0,1,1
+.L809:
+	.sdecl	'.debug_ranges',debug,cluster('_Z21TEST_MATRIX_ACCESSORSv')
+	.sect	'.debug_ranges'
+.L190:
+	.word	-1,.L147,0,.L191-.L147,0,0
+	.sdecl	'.debug_info',debug,cluster('_Z20TEST_MATRIX_OPERATORv')
+	.sect	'.debug_info'
+.L192:
+	.word	2077
+	.half	3
+	.word	.L193
+	.byte	4,1
+	.byte	'../matrix_for_mcu/matrix_test.cpp',0
+	.byte	'TASKING VX-toolset for AURIX Development Studio (non-commercial): C compiler',0
+	.byte	'D:\\Projects\\Aurix_Projects\\matrix_test\\TriCore Debug (TASKING)\\',0,12,1
+	.word	.L195,.L194
+	.byte	2
+	.word	.L178
+	.byte	3
+	.byte	'_Z20TEST_MATRIX_OPERATORv',0,1,25,6,1,1,1
+	.word	.L149,.L320,.L148
+	.byte	4
+	.word	.L149,.L320
+	.byte	5
+	.byte	'__6120_11_array1',0,1,27,12
+	.word	.L280,.L321
+	.byte	5
+	.byte	'__6121_11_array2',0,1,28,12
+	.word	.L282,.L322
+	.byte	5
+	.byte	'__6126_31_m1',0,1,33,43
+	.word	.L268,.L323
+	.byte	5
+	.byte	'__6127_31_m2',0,1,34,43
+	.word	.L268,.L324
+	.byte	6
+	.word	.L288,.L325,.L326
+	.byte	7
+	.word	.L291,.L327
+	.byte	7
+	.word	.L293,.L328
+	.byte	8
+	.word	.L295,.L325,.L326
+	.byte	8
+	.word	.L296,.L329,.L326
+	.byte	9
+	.word	.L298,.L330
+	.byte	8
+	.word	.L300,.L15,.L331
+	.byte	9
+	.word	.L302,.L332
+	.byte	0,0,0,0,6
+	.word	.L304,.L333,.L334
+	.byte	7
+	.word	.L307,.L335
+	.byte	7
+	.word	.L309,.L336
+	.byte	8
+	.word	.L311,.L333,.L334
+	.byte	8
+	.word	.L312,.L337,.L334
+	.byte	9
+	.word	.L314,.L338
+	.byte	8
+	.word	.L316,.L19,.L339
+	.byte	9
+	.word	.L318,.L340
+	.byte	0,0,0,0,6
+	.word	.L341,.L342,.L26
+	.byte	7
+	.word	.L343,.L344
+	.byte	7
+	.word	.L345,.L346
+	.byte	7
+	.word	.L347,.L348
+	.byte	8
+	.word	.L349,.L342,.L26
+	.byte	9
+	.word	.L350,.L351
+	.byte	6
+	.word	.L271,.L342,.L352
+	.byte	7
+	.word	.L274,.L353
+	.byte	10
+	.word	.L276,.L342,.L352
+	.byte	0,8
+	.word	.L354,.L352,.L355
+	.byte	9
+	.word	.L356,.L357
+	.byte	8
+	.word	.L358,.L23,.L359
+	.byte	9
+	.word	.L360,.L361
+	.byte	0,0,0,0,6
+	.word	.L362,.L363,.L32
+	.byte	7
+	.word	.L364,.L365
+	.byte	7
+	.word	.L366,.L367
+	.byte	8
+	.word	.L368,.L363,.L32
+	.byte	8
+	.word	.L369,.L370,.L27
+	.byte	9
+	.word	.L371,.L372
+	.byte	8
+	.word	.L373,.L370,.L27
+	.byte	9
+	.word	.L374,.L375
+	.byte	8
+	.word	.L376,.L29,.L377
+	.byte	9
+	.word	.L378,.L379
+	.byte	0,0,0,0,0,6
+	.word	.L380,.L381,.L37
+	.byte	7
+	.word	.L382,.L383
+	.byte	7
+	.word	.L384,.L385
+	.byte	7
+	.word	.L386,.L387
+	.byte	8
+	.word	.L388,.L381,.L37
+	.byte	9
+	.word	.L389,.L390
+	.byte	6
+	.word	.L271,.L381,.L391
+	.byte	7
+	.word	.L274,.L353
+	.byte	10
+	.word	.L276,.L381,.L391
+	.byte	0,8
+	.word	.L392,.L391,.L393
+	.byte	9
+	.word	.L394,.L395
+	.byte	8
+	.word	.L396,.L34,.L397
+	.byte	9
+	.word	.L398,.L399
+	.byte	0,0,0,0,6
+	.word	.L362,.L400,.L43
+	.byte	7
+	.word	.L364,.L365
+	.byte	7
+	.word	.L366,.L367
+	.byte	8
+	.word	.L368,.L400,.L43
+	.byte	8
+	.word	.L369,.L401,.L38
+	.byte	9
+	.word	.L371,.L402
+	.byte	8
+	.word	.L373,.L401,.L38
+	.byte	9
+	.word	.L374,.L403
+	.byte	8
+	.word	.L376,.L40,.L404
+	.byte	9
+	.word	.L378,.L405
+	.byte	0,0,0,0,0,6
+	.word	.L406,.L407,.L50
+	.byte	7
+	.word	.L408,.L409
+	.byte	7
+	.word	.L410,.L411
+	.byte	7
+	.word	.L412,.L413
+	.byte	8
+	.word	.L414,.L407,.L50
+	.byte	9
+	.word	.L415,.L416
+	.byte	6
+	.word	.L271,.L417,.L418
+	.byte	7
+	.word	.L274,.L353
+	.byte	10
+	.word	.L276,.L417,.L418
+	.byte	0,8
+	.word	.L419,.L418,.L420
+	.byte	9
+	.word	.L421,.L422
+	.byte	8
+	.word	.L423,.L45,.L424
+	.byte	9
+	.word	.L425,.L426
+	.byte	8
+	.word	.L427,.L47,.L428
+	.byte	9
+	.word	.L429,.L430
+	.byte	0,0,0,0,0,6
+	.word	.L362,.L431,.L56
+	.byte	7
+	.word	.L364,.L365
+	.byte	7
+	.word	.L366,.L367
+	.byte	8
+	.word	.L368,.L431,.L56
+	.byte	8
+	.word	.L369,.L432,.L51
+	.byte	9
+	.word	.L371,.L433
+	.byte	8
+	.word	.L373,.L432,.L51
+	.byte	9
+	.word	.L374,.L434
+	.byte	8
+	.word	.L376,.L53,.L435
+	.byte	9
+	.word	.L378,.L436
+	.byte	0,0,0,0,0,6
+	.word	.L437,.L438,.L61
+	.byte	7
+	.word	.L439,.L440
+	.byte	7
+	.word	.L441,.L442
+	.byte	7
+	.word	.L443,.L444
+	.byte	8
+	.word	.L445,.L438,.L61
+	.byte	9
+	.word	.L446,.L447
+	.byte	6
+	.word	.L271,.L438,.L448
+	.byte	7
+	.word	.L274,.L353
+	.byte	10
+	.word	.L276,.L438,.L448
+	.byte	0,8
+	.word	.L449,.L448,.L450
+	.byte	9
+	.word	.L451,.L452
+	.byte	8
+	.word	.L453,.L58,.L454
+	.byte	9
+	.word	.L455,.L456
+	.byte	0,0,0,0,6
+	.word	.L362,.L457,.L67
+	.byte	7
+	.word	.L364,.L365
+	.byte	7
+	.word	.L366,.L367
+	.byte	8
+	.word	.L368,.L457,.L67
+	.byte	8
+	.word	.L369,.L458,.L62
+	.byte	9
+	.word	.L371,.L459
+	.byte	8
+	.word	.L373,.L458,.L62
+	.byte	9
+	.word	.L374,.L460
+	.byte	8
+	.word	.L376,.L64,.L461
+	.byte	9
+	.word	.L378,.L462
+	.byte	0,0,0,0,0,6
+	.word	.L463,.L464,.L72
+	.byte	7
+	.word	.L465,.L466
+	.byte	7
+	.word	.L467,.L468
+	.byte	7
+	.word	.L469,.L470
+	.byte	8
+	.word	.L471,.L464,.L72
+	.byte	9
+	.word	.L472,.L473
+	.byte	6
+	.word	.L271,.L464,.L474
+	.byte	7
+	.word	.L274,.L353
+	.byte	10
+	.word	.L276,.L464,.L474
+	.byte	0,8
+	.word	.L475,.L474,.L476
+	.byte	9
+	.word	.L477,.L478
+	.byte	8
+	.word	.L479,.L69,.L480
+	.byte	9
+	.word	.L481,.L482
+	.byte	0,0,0,0,6
+	.word	.L362,.L483,.L78
+	.byte	7
+	.word	.L364,.L365
+	.byte	7
+	.word	.L366,.L367
+	.byte	8
+	.word	.L368,.L483,.L78
+	.byte	8
+	.word	.L369,.L484,.L73
+	.byte	9
+	.word	.L371,.L485
+	.byte	8
+	.word	.L373,.L484,.L73
+	.byte	9
+	.word	.L374,.L486
+	.byte	8
+	.word	.L376,.L75,.L487
+	.byte	9
+	.word	.L378,.L488
+	.byte	0,0,0,0,0,6
+	.word	.L489,.L490,.L491
+	.byte	7
+	.word	.L492,.L493
+	.byte	7
+	.word	.L494,.L495
+	.byte	8
+	.word	.L496,.L490,.L491
+	.byte	9
+	.word	.L497,.L498
+	.byte	8
+	.word	.L499,.L490,.L491
+	.byte	9
+	.word	.L500,.L501
+	.byte	8
+	.word	.L502,.L80,.L503
+	.byte	9
+	.word	.L504,.L505
+	.byte	0,0,0,0,6
+	.word	.L506,.L507,.L508
+	.byte	7
+	.word	.L509,.L510
+	.byte	7
+	.word	.L511,.L512
+	.byte	8
+	.word	.L513,.L507,.L508
+	.byte	9
+	.word	.L514,.L515
+	.byte	8
+	.word	.L516,.L507,.L508
+	.byte	9
+	.word	.L517,.L518
+	.byte	8
+	.word	.L519,.L84,.L520
+	.byte	9
+	.word	.L521,.L522
+	.byte	0,0,0,0,0,0,0
+	.sdecl	'.debug_abbrev',debug,cluster('_Z20TEST_MATRIX_OPERATORv')
+	.sect	'.debug_abbrev'
+.L193:
+	.byte	1,17,1,3,8,37,8,27,8,19,15,128,70,12,85,6,16,6,0,0,2,61,0,24,16,0,0,3,46,1,3,8,58,15,59,15,57,15,54,15
+	.byte	39,12,63,12,17,1,18,1,64,6,0,0,4,11,1,17,1,18,1,0,0,5,52,0,3,8,58,15,59,15,57,15,73,16,2,6,0,0,6,29,1
+	.byte	49,16,17,1,18,1,0,0,7,5,0,49,16,2,6,0,0,8,11,1,49,16,17,1,18,1,0,0,9,52,0,49,16,2,6,0,0,10,11,0,49,16
+	.byte	17,1,18,1,0,0,0
+	.sdecl	'.debug_line',debug,cluster('_Z20TEST_MATRIX_OPERATORv')
+	.sect	'.debug_line'
+.L194:
+	.word	.L836-.L835
+.L835:
+	.half	3
+	.word	.L838-.L837
+.L837:
+	.byte	2,1,-4,9,10,0,1,1,1,1,0,0,0,1,0
+	.byte	'../matrix_for_mcu/matrix_test.cpp',0,0,0,0
+	.byte	'../matrix_for_mcu/Matrix.hpp',0,0,0,0,0
+.L838:
+	.byte	5,6,7,0,5,2
+	.word	.L149
+	.byte	3,24,1,5,34,9
+	.half	.L668-.L149
+	.byte	3,2,1,5,32,9
+	.half	.L839-.L668
+	.byte	1,5,37,9
+	.half	.L840-.L839
+	.byte	3,1,1,5,35,9
+	.half	.L841-.L840
+	.byte	1,5,38,9
+	.half	.L842-.L841
+	.byte	3,5,1,5,70,9
+	.half	.L843-.L842
+	.byte	1,4,2,5,88,9
+	.half	.L325-.L843
+	.byte	3,4,1,5,93,9
+	.half	.L844-.L325
+	.byte	1,5,50,9
+	.half	.L329-.L844
+	.byte	3,1,1,5,81,9
+	.half	.L675-.L329
+	.byte	1,5,50,9
+	.half	.L15-.L675
+	.byte	3,1,1,5,81,9
+	.half	.L676-.L15
+	.byte	1,5,34,9
+	.half	.L17-.L676
+	.byte	3,1,1,5,19,9
+	.half	.L845-.L17
+	.byte	1,5,34,9
+	.half	.L846-.L845
+	.byte	1,5,70,9
+	.half	.L847-.L846
+	.byte	1,5,88,9
+	.half	.L848-.L847
+	.byte	1,5,67,9
+	.half	.L849-.L848
+	.byte	1,5,49,9
+	.half	.L850-.L849
+	.byte	1,5,94,9
+	.half	.L851-.L850
+	.byte	3,127,1,5,81,9
+	.half	.L16-.L851
+	.byte	1,5,94,7,9
+	.half	.L331-.L16
+	.byte	3,127,1,5,81,9
+	.half	.L14-.L331
+	.byte	1,4,1,5,41,7,9
+	.half	.L326-.L14
+	.byte	3,124,1,5,78,9
+	.half	.L852-.L326
+	.byte	1,4,2,5,88,9
+	.half	.L333-.L852
+	.byte	3,13,1,5,93,9
+	.half	.L853-.L333
+	.byte	1,5,50,9
+	.half	.L337-.L853
+	.byte	3,1,1,5,81,9
+	.half	.L677-.L337
+	.byte	1,5,50,9
+	.half	.L19-.L677
+	.byte	3,1,1,5,81,9
+	.half	.L679-.L19
+	.byte	1,5,34,9
+	.half	.L21-.L679
+	.byte	3,1,1,5,19,9
+	.half	.L854-.L21
+	.byte	1,5,34,9
+	.half	.L855-.L854
+	.byte	1,5,84,9
+	.half	.L856-.L855
+	.byte	1,5,69,9
+	.half	.L857-.L856
+	.byte	1,5,84,9
+	.half	.L858-.L857
+	.byte	1,5,49,9
+	.half	.L859-.L858
+	.byte	1,5,94,9
+	.half	.L860-.L859
+	.byte	3,127,1,5,81,9
+	.half	.L20-.L860
+	.byte	1,5,94,7,9
+	.half	.L339-.L20
+	.byte	3,127,1,5,81,9
+	.half	.L18-.L339
+	.byte	1,4,1,5,97,7,9
+	.half	.L334-.L18
+	.byte	3,116,1,5,153,1,9
+	.half	.L861-.L334
+	.byte	1,5,218,1,9
+	.half	.L862-.L861
+	.byte	1,4,2,5,176,1,9
+	.half	.L342-.L862
+	.byte	3,125,1,5,174,1,9
+	.half	.L863-.L342
+	.byte	1,5,199,1,9
+	.half	.L864-.L863
+	.byte	1,5,225,1,9
+	.half	.L865-.L864
+	.byte	1,5,221,1,9
+	.half	.L866-.L865
+	.byte	1,5,247,1,9
+	.half	.L867-.L866
+	.byte	1,5,244,1,9
+	.half	.L868-.L867
+	.byte	1,5,13,9
+	.half	.L869-.L868
+	.byte	1,5,18,9
+	.half	.L870-.L869
+	.byte	1,5,25,9
+	.half	.L678-.L870
+	.byte	1,5,54,9
+	.half	.L871-.L678
+	.byte	1,5,47,9
+	.half	.L872-.L871
+	.byte	1,5,50,9
+	.half	.L352-.L872
+	.byte	3,234,0,1,5,81,9
+	.half	.L680-.L352
+	.byte	1,5,50,9
+	.half	.L23-.L680
+	.byte	3,1,1,5,81,9
+	.half	.L682-.L23
+	.byte	1,5,37,9
+	.half	.L25-.L682
+	.byte	3,1,1,5,21,9
+	.half	.L873-.L25
+	.byte	1,5,37,9
+	.half	.L874-.L873
+	.byte	1,5,102,9
+	.half	.L875-.L874
+	.byte	1,5,86,9
+	.half	.L876-.L875
+	.byte	1,5,102,9
+	.half	.L877-.L876
+	.byte	1,5,57,9
+	.half	.L878-.L877
+	.byte	1,5,167,1,9
+	.half	.L879-.L878
+	.byte	1,5,151,1,9
+	.half	.L880-.L879
+	.byte	1,5,167,1,9
+	.half	.L881-.L880
+	.byte	1,5,121,9
+	.half	.L882-.L881
+	.byte	1,5,118,9
+	.half	.L883-.L882
+	.byte	1,5,53,9
+	.half	.L884-.L883
+	.byte	1,5,94,9
+	.half	.L885-.L884
+	.byte	3,127,1,5,81,9
+	.half	.L24-.L885
+	.byte	1,5,94,7,9
+	.half	.L359-.L24
+	.byte	3,127,1,5,81,9
+	.half	.L22-.L359
+	.byte	1,5,1,7,9
+	.half	.L355-.L22
+	.byte	3,6,1,4,1,5,40,9
+	.half	.L26-.L355
+	.byte	3,147,127,1,5,158,2,9
+	.half	.L886-.L26
+	.byte	1,4,2,5,1,9
+	.half	.L363-.L886
+	.byte	3,60,1,5,50,7,9
+	.half	.L370-.L363
+	.byte	3,2,1,5,81,9
+	.half	.L681-.L370
+	.byte	1,5,50,9
+	.half	.L29-.L681
+	.byte	3,1,1,5,81,9
+	.half	.L683-.L29
+	.byte	1,5,47,9
+	.half	.L31-.L683
+	.byte	3,1,1,5,31,9
+	.half	.L887-.L31
+	.byte	1,5,47,9
+	.half	.L888-.L887
+	.byte	1,5,112,9
+	.half	.L889-.L888
+	.byte	1,5,96,9
+	.half	.L890-.L889
+	.byte	1,5,112,9
+	.half	.L891-.L890
+	.byte	1,5,66,9
+	.half	.L892-.L891
+	.byte	1,5,63,9
+	.half	.L893-.L892
+	.byte	1,5,94,9
+	.half	.L894-.L893
+	.byte	3,127,1,5,81,9
+	.half	.L30-.L894
+	.byte	1,5,94,7,9
+	.half	.L377-.L30
+	.byte	3,127,1,5,81,9
+	.half	.L28-.L377
+	.byte	1,5,1,7,9
+	.half	.L27-.L28
+	.byte	3,6,1,4,1,5,97,9
+	.half	.L32-.L27
+	.byte	3,189,127,1,5,153,1,9
+	.half	.L895-.L32
+	.byte	1,5,218,1,9
+	.half	.L896-.L895
+	.byte	1,4,2,5,176,1,9
+	.half	.L381-.L896
+	.byte	3,124,1,5,174,1,9
+	.half	.L897-.L381
+	.byte	1,5,199,1,9
+	.half	.L898-.L897
+	.byte	1,5,225,1,9
+	.half	.L899-.L898
+	.byte	1,5,221,1,9
+	.half	.L900-.L899
+	.byte	1,5,247,1,9
+	.half	.L901-.L900
+	.byte	1,5,244,1,9
+	.half	.L902-.L901
+	.byte	1,5,13,9
+	.half	.L903-.L902
+	.byte	1,5,18,9
+	.half	.L904-.L903
+	.byte	1,5,25,9
+	.half	.L905-.L904
+	.byte	1,5,54,9
+	.half	.L906-.L905
+	.byte	1,5,47,9
+	.half	.L907-.L906
+	.byte	1,5,50,9
+	.half	.L391-.L907
+	.byte	3,249,0,1,5,81,9
+	.half	.L684-.L391
+	.byte	1,5,50,9
+	.half	.L34-.L684
+	.byte	3,1,1,5,81,9
+	.half	.L686-.L34
+	.byte	1,5,37,9
+	.half	.L36-.L686
+	.byte	3,1,1,5,21,9
+	.half	.L908-.L36
+	.byte	1,5,37,9
+	.half	.L909-.L908
+	.byte	1,5,102,9
+	.half	.L910-.L909
+	.byte	1,5,86,9
+	.half	.L911-.L910
+	.byte	1,5,102,9
+	.half	.L912-.L911
+	.byte	1,5,57,9
+	.half	.L913-.L912
+	.byte	1,5,167,1,9
+	.half	.L914-.L913
+	.byte	1,5,151,1,9
+	.half	.L915-.L914
+	.byte	1,5,167,1,9
+	.half	.L916-.L915
+	.byte	1,5,121,9
+	.half	.L917-.L916
+	.byte	1,5,118,9
+	.half	.L918-.L917
+	.byte	1,5,53,9
+	.half	.L919-.L918
+	.byte	1,5,94,9
+	.half	.L920-.L919
+	.byte	3,127,1,5,81,9
+	.half	.L35-.L920
+	.byte	1,5,94,7,9
+	.half	.L397-.L35
+	.byte	3,127,1,5,81,9
+	.half	.L33-.L397
+	.byte	1,5,1,7,9
+	.half	.L393-.L33
+	.byte	3,6,1,4,1,5,40,9
+	.half	.L37-.L393
+	.byte	3,133,127,1,5,158,2,9
+	.half	.L921-.L37
+	.byte	1,4,2,5,1,9
+	.half	.L400-.L921
+	.byte	3,59,1,5,50,7,9
+	.half	.L401-.L400
+	.byte	3,2,1,5,81,9
+	.half	.L685-.L401
+	.byte	1,5,50,9
+	.half	.L40-.L685
+	.byte	3,1,1,5,81,9
+	.half	.L687-.L40
+	.byte	1,5,47,9
+	.half	.L42-.L687
+	.byte	3,1,1,5,31,9
+	.half	.L922-.L42
+	.byte	1,5,47,9
+	.half	.L923-.L922
+	.byte	1,5,112,9
+	.half	.L924-.L923
+	.byte	1,5,96,9
+	.half	.L925-.L924
+	.byte	1,5,112,9
+	.half	.L926-.L925
+	.byte	1,5,66,9
+	.half	.L927-.L926
+	.byte	1,5,63,9
+	.half	.L928-.L927
+	.byte	1,5,94,9
+	.half	.L929-.L928
+	.byte	3,127,1,5,81,9
+	.half	.L41-.L929
+	.byte	1,5,94,7,9
+	.half	.L404-.L41
+	.byte	3,127,1,5,81,9
+	.half	.L39-.L404
+	.byte	1,5,1,7,9
+	.half	.L38-.L39
+	.byte	3,6,1,4,1,5,132,1,9
+	.half	.L43-.L38
+	.byte	3,190,127,1,5,188,1,9
+	.half	.L930-.L43
+	.byte	1,5,253,1,9
+	.half	.L931-.L930
+	.byte	1,4,2,5,113,9
+	.half	.L407-.L931
+	.byte	3,144,1,1,5,116,9
+	.half	.L932-.L407
+	.byte	1,5,176,1,9
+	.half	.L417-.L932
+	.byte	3,235,126,1,5,174,1,9
+	.half	.L933-.L417
+	.byte	1,5,199,1,9
+	.half	.L934-.L933
+	.byte	1,5,225,1,9
+	.half	.L935-.L934
+	.byte	1,5,221,1,9
+	.half	.L936-.L935
+	.byte	1,5,247,1,9
+	.half	.L937-.L936
+	.byte	1,5,244,1,9
+	.half	.L938-.L937
+	.byte	1,5,13,9
+	.half	.L939-.L938
+	.byte	1,5,18,9
+	.half	.L940-.L939
+	.byte	1,5,25,9
+	.half	.L941-.L940
+	.byte	1,5,54,9
+	.half	.L942-.L941
+	.byte	1,5,47,9
+	.half	.L943-.L942
+	.byte	1,5,50,9
+	.half	.L418-.L943
+	.byte	3,152,1,1,5,81,9
+	.half	.L688-.L418
+	.byte	1,5,50,9
+	.half	.L45-.L688
+	.byte	3,1,1,5,81,9
+	.half	.L690-.L45
+	.byte	1,5,50,9
+	.half	.L47-.L690
+	.byte	3,1,1,5,81,9
+	.half	.L691-.L47
+	.byte	1,5,38,9
+	.half	.L49-.L691
+	.byte	3,1,1,5,22,9
+	.half	.L944-.L49
+	.byte	1,5,38,9
+	.half	.L945-.L944
+	.byte	1,5,104,9
+	.half	.L946-.L945
+	.byte	1,5,88,9
+	.half	.L947-.L946
+	.byte	1,5,104,9
+	.half	.L948-.L947
+	.byte	1,5,59,9
+	.half	.L949-.L948
+	.byte	1,5,169,1,9
+	.half	.L950-.L949
+	.byte	1,5,153,1,9
+	.half	.L951-.L950
+	.byte	1,5,169,1,9
+	.half	.L952-.L951
+	.byte	1,5,123,9
+	.half	.L953-.L952
+	.byte	1,5,38,9
+	.half	.L954-.L953
+	.byte	1,5,22,9
+	.half	.L955-.L954
+	.byte	1,5,38,9
+	.half	.L956-.L955
+	.byte	1,5,54,9
+	.half	.L957-.L956
+	.byte	1,5,94,9
+	.half	.L958-.L957
+	.byte	3,127,1,5,81,9
+	.half	.L48-.L958
+	.byte	1,5,94,7,9
+	.half	.L428-.L48
+	.byte	3,127,1,5,81,9
+	.half	.L46-.L428
+	.byte	1,5,94,7,9
+	.half	.L424-.L46
+	.byte	3,127,1,5,81,9
+	.half	.L44-.L424
+	.byte	1,5,1,7,9
+	.half	.L420-.L44
+	.byte	3,8,1,4,1,5,40,9
+	.half	.L50-.L420
+	.byte	3,229,126,1,5,34,9
+	.half	.L959-.L50
+	.byte	1,4,2,5,1,9
+	.half	.L431-.L959
+	.byte	3,58,1,5,50,7,9
+	.half	.L432-.L431
+	.byte	3,2,1,5,81,9
+	.half	.L689-.L432
+	.byte	1,5,50,9
+	.half	.L53-.L689
+	.byte	3,1,1,5,81,9
+	.half	.L692-.L53
+	.byte	1,5,47,9
+	.half	.L55-.L692
+	.byte	3,1,1,5,31,9
+	.half	.L960-.L55
+	.byte	1,5,47,9
+	.half	.L961-.L960
+	.byte	1,5,112,9
+	.half	.L962-.L961
+	.byte	1,5,96,9
+	.half	.L963-.L962
+	.byte	1,5,112,9
+	.half	.L964-.L963
+	.byte	1,5,66,9
+	.half	.L965-.L964
+	.byte	1,5,63,9
+	.half	.L966-.L965
+	.byte	1,5,94,9
+	.half	.L967-.L966
+	.byte	3,127,1,5,81,9
+	.half	.L54-.L967
+	.byte	1,5,94,7,9
+	.half	.L435-.L54
+	.byte	3,127,1,5,81,9
+	.half	.L52-.L435
+	.byte	1,5,1,7,9
+	.half	.L51-.L52
+	.byte	3,6,1,4,1,5,101,9
+	.half	.L56-.L51
+	.byte	3,191,127,1,5,157,1,9
+	.half	.L968-.L56
+	.byte	1,5,222,1,9
+	.half	.L969-.L968
+	.byte	1,4,2,5,176,1,9
+	.half	.L438-.L969
+	.byte	3,122,1,5,174,1,9
+	.half	.L970-.L438
+	.byte	1,5,199,1,9
+	.half	.L971-.L970
+	.byte	1,5,225,1,9
+	.half	.L972-.L971
+	.byte	1,5,221,1,9
+	.half	.L973-.L972
+	.byte	1,5,247,1,9
+	.half	.L974-.L973
+	.byte	1,5,244,1,9
+	.half	.L975-.L974
+	.byte	1,5,13,9
+	.half	.L976-.L975
+	.byte	1,5,18,9
+	.half	.L977-.L976
+	.byte	1,5,25,9
+	.half	.L978-.L977
+	.byte	1,5,54,9
+	.half	.L979-.L978
+	.byte	1,5,47,9
+	.half	.L980-.L979
+	.byte	1,5,50,9
+	.half	.L448-.L980
+	.byte	3,199,1,1,5,81,9
+	.half	.L693-.L448
+	.byte	1,5,50,9
+	.half	.L58-.L693
+	.byte	3,1,1,5,81,9
+	.half	.L695-.L58
+	.byte	1,5,38,9
+	.half	.L60-.L695
+	.byte	3,1,1,5,22,9
+	.half	.L981-.L60
+	.byte	1,5,38,9
+	.half	.L982-.L981
+	.byte	1,5,103,9
+	.half	.L983-.L982
+	.byte	1,5,87,9
+	.half	.L984-.L983
+	.byte	1,5,103,9
+	.half	.L985-.L984
+	.byte	1,5,58,9
+	.half	.L986-.L985
+	.byte	1,5,168,1,9
+	.half	.L987-.L986
+	.byte	1,5,152,1,9
+	.half	.L988-.L987
+	.byte	1,5,168,1,9
+	.half	.L989-.L988
+	.byte	1,5,122,9
+	.half	.L990-.L989
+	.byte	1,5,119,9
+	.half	.L991-.L990
+	.byte	1,5,54,9
+	.half	.L992-.L991
+	.byte	1,5,94,9
+	.half	.L993-.L992
+	.byte	3,127,1,5,81,9
+	.half	.L59-.L993
+	.byte	1,5,94,7,9
+	.half	.L454-.L59
+	.byte	3,127,1,5,81,9
+	.half	.L57-.L454
+	.byte	1,5,1,7,9
+	.half	.L450-.L57
+	.byte	3,6,1,4,1,5,40,9
+	.half	.L61-.L450
+	.byte	3,185,126,1,5,162,2,9
+	.half	.L994-.L61
+	.byte	1,4,2,5,1,9
+	.half	.L457-.L994
+	.byte	3,57,1,5,50,7,9
+	.half	.L458-.L457
+	.byte	3,2,1,5,81,9
+	.half	.L694-.L458
+	.byte	1,5,50,9
+	.half	.L64-.L694
+	.byte	3,1,1,5,81,9
+	.half	.L696-.L64
+	.byte	1,5,47,9
+	.half	.L66-.L696
+	.byte	3,1,1,5,31,9
+	.half	.L995-.L66
+	.byte	1,5,47,9
+	.half	.L996-.L995
+	.byte	1,5,112,9
+	.half	.L997-.L996
+	.byte	1,5,96,9
+	.half	.L998-.L997
+	.byte	1,5,112,9
+	.half	.L999-.L998
+	.byte	1,5,66,9
+	.half	.L1000-.L999
+	.byte	1,5,63,9
+	.half	.L1001-.L1000
+	.byte	1,5,94,9
+	.half	.L1002-.L1001
+	.byte	3,127,1,5,81,9
+	.half	.L65-.L1002
+	.byte	1,5,94,7,9
+	.half	.L461-.L65
+	.byte	3,127,1,5,81,9
+	.half	.L63-.L461
+	.byte	1,5,1,7,9
+	.half	.L62-.L63
+	.byte	3,6,1,4,1,5,103,9
+	.half	.L67-.L62
+	.byte	3,64,1,5,159,1,9
+	.half	.L1003-.L67
+	.byte	1,5,224,1,9
+	.half	.L1004-.L1003
+	.byte	1,4,2,5,176,1,9
+	.half	.L464-.L1004
+	.byte	3,121,1,5,174,1,9
+	.half	.L1005-.L464
+	.byte	1,5,199,1,9
+	.half	.L1006-.L1005
+	.byte	1,5,225,1,9
+	.half	.L1007-.L1006
+	.byte	1,5,221,1,9
+	.half	.L1008-.L1007
+	.byte	1,5,247,1,9
+	.half	.L1009-.L1008
+	.byte	1,5,244,1,9
+	.half	.L1010-.L1009
+	.byte	1,5,13,9
+	.half	.L1011-.L1010
+	.byte	1,5,18,9
+	.half	.L1012-.L1011
+	.byte	1,5,25,9
+	.half	.L1013-.L1012
+	.byte	1,5,54,9
+	.half	.L1014-.L1013
+	.byte	1,5,47,9
+	.half	.L1015-.L1014
+	.byte	1,5,50,9
+	.half	.L474-.L1015
+	.byte	3,214,1,1,5,81,9
+	.half	.L697-.L474
+	.byte	1,5,50,9
+	.half	.L69-.L697
+	.byte	3,1,1,5,81,9
+	.half	.L699-.L69
+	.byte	1,5,38,9
+	.half	.L71-.L699
+	.byte	3,1,1,5,22,9
+	.half	.L1016-.L71
+	.byte	1,5,38,9
+	.half	.L1017-.L1016
+	.byte	1,5,103,9
+	.half	.L1018-.L1017
+	.byte	1,5,87,9
+	.half	.L1019-.L1018
+	.byte	1,5,103,9
+	.half	.L1020-.L1019
+	.byte	1,5,58,9
+	.half	.L1021-.L1020
+	.byte	1,5,168,1,9
+	.half	.L1022-.L1021
+	.byte	1,5,152,1,9
+	.half	.L1023-.L1022
+	.byte	1,5,168,1,9
+	.half	.L1024-.L1023
+	.byte	1,5,122,9
+	.half	.L1025-.L1024
+	.byte	1,5,119,9
+	.half	.L1026-.L1025
+	.byte	1,5,54,9
+	.half	.L1027-.L1026
+	.byte	1,5,94,9
+	.half	.L1028-.L1027
+	.byte	3,127,1,5,81,9
+	.half	.L70-.L1028
+	.byte	1,5,94,7,9
+	.half	.L480-.L70
+	.byte	3,127,1,5,81,9
+	.half	.L68-.L480
+	.byte	1,5,1,7,9
+	.half	.L476-.L68
+	.byte	3,6,1,4,1,5,40,9
+	.half	.L72-.L476
+	.byte	3,171,126,1,5,164,2,9
+	.half	.L1029-.L72
+	.byte	1,4,2,5,1,9
+	.half	.L483-.L1029
+	.byte	3,56,1,5,50,7,9
+	.half	.L484-.L483
+	.byte	3,2,1,5,81,9
+	.half	.L698-.L484
+	.byte	1,5,50,9
+	.half	.L75-.L698
+	.byte	3,1,1,5,81,9
+	.half	.L700-.L75
+	.byte	1,5,47,9
+	.half	.L77-.L700
+	.byte	3,1,1,5,31,9
+	.half	.L1030-.L77
+	.byte	1,5,47,9
+	.half	.L1031-.L1030
+	.byte	1,5,112,9
+	.half	.L1032-.L1031
+	.byte	1,5,96,9
+	.half	.L1033-.L1032
+	.byte	1,5,112,9
+	.half	.L1034-.L1033
+	.byte	1,5,66,9
+	.half	.L1035-.L1034
+	.byte	1,5,63,9
+	.half	.L1036-.L1035
+	.byte	1,5,94,9
+	.half	.L1037-.L1036
+	.byte	3,127,1,5,81,9
+	.half	.L76-.L1037
+	.byte	1,5,94,7,9
+	.half	.L487-.L76
+	.byte	3,127,1,5,81,9
+	.half	.L74-.L487
+	.byte	1,5,1,7,9
+	.half	.L73-.L74
+	.byte	3,6,1,4,1,5,36,9
+	.half	.L78-.L73
+	.byte	3,66,1,5,52,9
+	.half	.L1038-.L78
+	.byte	1,4,2,5,50,9
+	.half	.L490-.L1038
+	.byte	3,154,2,1,5,81,9
+	.half	.L701-.L490
+	.byte	1,5,50,9
+	.half	.L80-.L701
+	.byte	3,1,1,5,81,9
+	.half	.L703-.L80
+	.byte	1,5,47,9
+	.half	.L82-.L703
+	.byte	3,1,1,5,31,9
+	.half	.L1039-.L82
+	.byte	1,5,47,9
+	.half	.L1040-.L1039
+	.byte	1,5,31,9
+	.half	.L1041-.L1040
+	.byte	1,5,47,9
+	.half	.L1042-.L1041
+	.byte	1,5,63,9
+	.half	.L1043-.L1042
+	.byte	1,5,94,9
+	.half	.L1044-.L1043
+	.byte	3,127,1,5,81,9
+	.half	.L81-.L1044
+	.byte	1,5,94,7,9
+	.half	.L503-.L81
+	.byte	3,127,1,5,81,9
+	.half	.L79-.L503
+	.byte	1,4,1,5,36,7,9
+	.half	.L491-.L79
+	.byte	3,231,125,1,5,52,9
+	.half	.L1045-.L491
+	.byte	1,4,2,5,50,9
+	.half	.L507-.L1045
+	.byte	3,189,2,1,5,81,9
+	.half	.L702-.L507
+	.byte	1,5,50,9
+	.half	.L84-.L702
+	.byte	3,1,1,5,81,9
+	.half	.L704-.L84
+	.byte	1,5,47,9
+	.half	.L86-.L704
+	.byte	3,1,1,5,31,9
+	.half	.L1046-.L86
+	.byte	1,5,47,9
+	.half	.L1047-.L1046
+	.byte	1,5,31,9
+	.half	.L1048-.L1047
+	.byte	1,5,47,9
+	.half	.L1049-.L1048
+	.byte	1,5,63,9
+	.half	.L1050-.L1049
+	.byte	1,5,94,9
+	.half	.L1051-.L1050
+	.byte	3,127,1,5,81,9
+	.half	.L85-.L1051
+	.byte	1,5,94,7,9
+	.half	.L520-.L85
+	.byte	3,127,1,5,81,9
+	.half	.L83-.L520
+	.byte	1,4,1,5,1,7,9
+	.half	.L508-.L83
+	.byte	3,196,125,1,7,9
+	.half	.L196-.L508
+	.byte	0,1,1
+.L836:
+	.sdecl	'.debug_ranges',debug,cluster('_Z20TEST_MATRIX_OPERATORv')
+	.sect	'.debug_ranges'
+.L195:
+	.word	-1,.L149,0,.L196-.L149,0,0
+	.sdecl	'.debug_info',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC1Ev')
+	.sect	'.debug_info'
+.L197:
+	.word	231
+	.half	3
+	.word	.L198
+	.byte	4,1
+	.byte	'../matrix_for_mcu/Matrix.hpp',0
+	.byte	'TASKING VX-toolset for AURIX Development Studio (non-commercial): C compiler',0
+	.byte	'D:\\Projects\\Aurix_Projects\\matrix_test\\TriCore Debug (TASKING)\\',0,12,1
+	.word	.L200,.L199
+	.byte	2
+	.word	.L178
+	.byte	3
+	.word	.L271
+	.byte	1
+	.word	.L151,.L523,.L150
+	.byte	4
+	.word	.L274,.L524
+	.byte	5
+	.word	.L151,.L523
+	.byte	0,0
+	.sdecl	'.debug_abbrev',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC1Ev')
+	.sect	'.debug_abbrev'
+.L198:
+	.byte	1,17,1,3,8,37,8,27,8,19,15,128,70,12,85,6,16,6,0,0,2,61,0,24,16,0,0,3,46,1,49,16,63,12,17,1,18,1,64,6
+	.byte	0,0,4,5,0,49,16,2,6,0,0,5,11,0,17,1,18,1,0,0,0
+	.sdecl	'.debug_line',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC1Ev')
+	.sect	'.debug_line'
+.L199:
+	.word	.L1053-.L1052
+.L1052:
+	.half	3
+	.word	.L1055-.L1054
+.L1054:
+	.byte	2,1,-4,9,10,0,1,1,1,1,0,0,0,1,0
+	.byte	'../matrix_for_mcu/Matrix.hpp',0,0,0,0,0
+.L1055:
+	.byte	5,13,7,0,5,2
+	.word	.L151
+	.byte	3,32,1,5,176,1,9
+	.half	.L705-.L151
+	.byte	1,5,174,1,9
+	.half	.L1056-.L705
+	.byte	1,5,199,1,9
+	.half	.L1057-.L1056
+	.byte	1,5,225,1,9
+	.half	.L1058-.L1057
+	.byte	1,5,221,1,9
+	.half	.L1059-.L1058
+	.byte	1,5,247,1,9
+	.half	.L1060-.L1059
+	.byte	1,5,244,1,9
+	.half	.L1061-.L1060
+	.byte	1,5,13,9
+	.half	.L1062-.L1061
+	.byte	1,5,18,9
+	.half	.L1063-.L1062
+	.byte	1,5,25,9
+	.half	.L707-.L1063
+	.byte	1,5,54,9
+	.half	.L1064-.L707
+	.byte	1,5,47,9
+	.half	.L1065-.L1064
+	.byte	1,5,65,9
+	.half	.L1066-.L1065
+	.byte	1,7,9
+	.half	.L201-.L1066
+	.byte	0,1,1
+.L1053:
+	.sdecl	'.debug_ranges',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC1Ev')
+	.sect	'.debug_ranges'
+.L200:
+	.word	-1,.L151,0,.L201-.L151,0,0
+	.sdecl	'.debug_info',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC2Ev')
+	.sect	'.debug_info'
+.L202:
+	.word	312
+	.half	3
+	.word	.L203
+	.byte	4,1
+	.byte	'../matrix_for_mcu/Matrix.hpp',0
+	.byte	'TASKING VX-toolset for AURIX Development Studio (non-commercial): C compiler',0
+	.byte	'D:\\Projects\\Aurix_Projects\\matrix_test\\TriCore Debug (TASKING)\\',0,12,1
+	.word	.L205,.L204
+	.byte	2
+	.word	.L178
+	.byte	3
+	.byte	'_ZN6matrix6MatrixIfLj3ELj3EEC2Ev',0,2,1,33,79,1,1,1
+	.word	.L153,.L525,.L152
+	.byte	4
+	.byte	'this',0,1,33,157,1
+	.word	.L526,.L527
+	.byte	5
+	.word	.L153,.L525
+	.byte	6
+	.word	.L271,.L528,.L529
+	.byte	7
+	.word	.L274,.L530
+	.byte	8
+	.word	.L276,.L528,.L529
+	.byte	0,0,0,0
+	.sdecl	'.debug_abbrev',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC2Ev')
+	.sect	'.debug_abbrev'
+.L203:
+	.byte	1,17,1,3,8,37,8,27,8,19,15,128,70,12,85,6,16,6,0,0,2,61,0,24,16,0,0,3,46,1,3,8,32,13,58,15,59,15,57,15
+	.byte	54,15,39,12,63,12,17,1,18,1,64,6,0,0,4,5,0,3,8,58,15,59,15,57,15,73,16,2,6,0,0,5,11,1,17,1,18,1,0,0,6
+	.byte	29,1,49,16,17,1,18,1,0,0,7,5,0,49,16,2,6,0,0,8,11,0,49,16,17,1,18,1,0,0,0
+	.sdecl	'.debug_line',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC2Ev')
+	.sect	'.debug_line'
+.L204:
+	.word	.L1068-.L1067
+.L1067:
+	.half	3
+	.word	.L1070-.L1069
+.L1069:
+	.byte	2,1,-4,9,10,0,1,1,1,1,0,0,0,1,0
+	.byte	'../matrix_for_mcu/Matrix.hpp',0,0,0,0,0
+.L1070:
+	.byte	5,79,7,0,5,2
+	.word	.L153
+	.byte	3,32,1,5,176,1,9
+	.half	.L528-.L153
+	.byte	1,5,174,1,9
+	.half	.L1071-.L528
+	.byte	1,5,199,1,9
+	.half	.L1072-.L1071
+	.byte	1,5,225,1,9
+	.half	.L1073-.L1072
+	.byte	1,5,221,1,9
+	.half	.L1074-.L1073
+	.byte	1,5,247,1,9
+	.half	.L1075-.L1074
+	.byte	1,5,244,1,9
+	.half	.L1076-.L1075
+	.byte	1,5,13,9
+	.half	.L1077-.L1076
+	.byte	1,5,18,9
+	.half	.L1078-.L1077
+	.byte	1,5,25,9
+	.half	.L709-.L1078
+	.byte	1,5,54,9
+	.half	.L1079-.L709
+	.byte	1,5,47,9
+	.half	.L1080-.L1079
+	.byte	1,5,207,1,9
+	.half	.L529-.L1080
+	.byte	1,7,9
+	.half	.L206-.L529
+	.byte	0,1,1
+.L1068:
+	.sdecl	'.debug_ranges',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC2Ev')
+	.sect	'.debug_ranges'
+.L205:
+	.word	-1,.L153,0,.L206-.L153,0,0
+	.sdecl	'.debug_info',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC1EPKf')
+	.sect	'.debug_info'
+.L207:
+	.word	279
+	.half	3
+	.word	.L208
+	.byte	4,1
+	.byte	'../matrix_for_mcu/Matrix.hpp',0
+	.byte	'TASKING VX-toolset for AURIX Development Studio (non-commercial): C compiler',0
+	.byte	'D:\\Projects\\Aurix_Projects\\matrix_test\\TriCore Debug (TASKING)\\',0,12,1
+	.word	.L210,.L209
+	.byte	2
+	.word	.L178
+	.byte	3
+	.word	.L288
+	.byte	1
+	.word	.L155,.L531,.L154
+	.byte	4
+	.word	.L291,.L532
+	.byte	4
+	.word	.L293,.L533
+	.byte	5
+	.word	.L155,.L531
+	.byte	5
+	.word	.L534,.L535
+	.byte	6
+	.word	.L298,.L536
+	.byte	5
+	.word	.L88,.L537
+	.byte	6
+	.word	.L302,.L538
+	.byte	0,0,0,0,0
+	.sdecl	'.debug_abbrev',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC1EPKf')
+	.sect	'.debug_abbrev'
+.L208:
+	.byte	1,17,1,3,8,37,8,27,8,19,15,128,70,12,85,6,16,6,0,0,2,61,0,24,16,0,0,3,46,1,49,16,63,12,17,1,18,1,64,6
+	.byte	0,0,4,5,0,49,16,2,6,0,0,5,11,1,17,1,18,1,0,0,6,52,0,49,16,2,6,0,0,0
+	.sdecl	'.debug_line',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC1EPKf')
+	.sect	'.debug_line'
+.L209:
+	.word	.L1082-.L1081
+.L1081:
+	.half	3
+	.word	.L1084-.L1083
+.L1083:
+	.byte	2,1,-4,9,10,0,1,1,1,1,0,0,0,1,0
+	.byte	'../matrix_for_mcu/Matrix.hpp',0,0,0,0,0
+.L1084:
+	.byte	5,13,7,0,5,2
+	.word	.L155
+	.byte	3,35,1,5,88,9
+	.half	.L712-.L155
+	.byte	3,1,1,5,93,9
+	.half	.L1085-.L712
+	.byte	1,5,50,9
+	.half	.L534-.L1085
+	.byte	3,1,1,5,81,9
+	.half	.L713-.L534
+	.byte	1,5,50,9
+	.half	.L88-.L713
+	.byte	3,1,1,5,81,9
+	.half	.L714-.L88
+	.byte	1,5,34,9
+	.half	.L90-.L714
+	.byte	3,1,1,5,19,9
+	.half	.L1086-.L90
+	.byte	1,5,34,9
+	.half	.L1087-.L1086
+	.byte	1,5,70,9
+	.half	.L1088-.L1087
+	.byte	1,5,88,9
+	.half	.L1089-.L1088
+	.byte	1,5,67,9
+	.half	.L1090-.L1089
+	.byte	1,5,49,9
+	.half	.L1091-.L1090
+	.byte	1,5,94,9
+	.half	.L1092-.L1091
+	.byte	3,127,1,5,81,9
+	.half	.L89-.L1092
+	.byte	1,5,94,7,9
+	.half	.L537-.L89
+	.byte	3,127,1,5,81,9
+	.half	.L87-.L537
+	.byte	1,5,1,7,9
+	.half	.L535-.L87
+	.byte	3,5,1,7,9
+	.half	.L211-.L535
+	.byte	0,1,1
+.L1082:
+	.sdecl	'.debug_ranges',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC1EPKf')
+	.sect	'.debug_ranges'
+.L210:
+	.word	-1,.L155,0,.L211-.L155,0,0
+	.sdecl	'.debug_info',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC2EPKf')
+	.sect	'.debug_info'
+.L212:
+	.word	386
+	.half	3
+	.word	.L213
+	.byte	4,1
+	.byte	'../matrix_for_mcu/Matrix.hpp',0
+	.byte	'TASKING VX-toolset for AURIX Development Studio (non-commercial): C compiler',0
+	.byte	'D:\\Projects\\Aurix_Projects\\matrix_test\\TriCore Debug (TASKING)\\',0,12,1
+	.word	.L215,.L214
+	.byte	2
+	.word	.L178
+	.byte	3
+	.byte	'_ZN6matrix6MatrixIfLj3ELj3EEC2EPKf',0,2,1,43,15,1,1,1
+	.word	.L157,.L539,.L156
+	.byte	4
+	.byte	'this',0,1,43,95
+	.word	.L540,.L541
+	.byte	4
+	.byte	'__T5',0,1,43,115
+	.word	.L542,.L543
+	.byte	5
+	.word	.L157,.L539
+	.byte	6
+	.word	.L288,.L544,.L545
+	.byte	7
+	.word	.L291,.L546
+	.byte	7
+	.word	.L293,.L547
+	.byte	8
+	.word	.L295,.L544,.L545
+	.byte	8
+	.word	.L296,.L548,.L545
+	.byte	9
+	.word	.L298,.L549
+	.byte	8
+	.word	.L300,.L92,.L550
+	.byte	9
+	.word	.L302,.L551
+	.byte	0,0,0,0,0,0,0
+	.sdecl	'.debug_abbrev',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC2EPKf')
+	.sect	'.debug_abbrev'
+.L213:
+	.byte	1,17,1,3,8,37,8,27,8,19,15,128,70,12,85,6,16,6,0,0,2,61,0,24,16,0,0,3,46,1,3,8,32,13,58,15,59,15,57,15
+	.byte	54,15,39,12,63,12,17,1,18,1,64,6,0,0,4,5,0,3,8,58,15,59,15,57,15,73,16,2,6,0,0,5,11,1,17,1,18,1,0,0,6
+	.byte	29,1,49,16,17,1,18,1,0,0,7,5,0,49,16,2,6,0,0,8,11,1,49,16,17,1,18,1,0,0,9,52,0,49,16,2,6,0,0,0
+	.sdecl	'.debug_line',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC2EPKf')
+	.sect	'.debug_line'
+.L214:
+	.word	.L1094-.L1093
+.L1093:
+	.half	3
+	.word	.L1096-.L1095
+.L1095:
+	.byte	2,1,-4,9,10,0,1,1,1,1,0,0,0,1,0
+	.byte	'../matrix_for_mcu/Matrix.hpp',0,0,0,0,0
+.L1096:
+	.byte	5,15,7,0,5,2
+	.word	.L157
+	.byte	3,42,1,5,88,9
+	.half	.L544-.L157
+	.byte	3,122,1,5,93,9
+	.half	.L1097-.L544
+	.byte	1,5,50,9
+	.half	.L548-.L1097
+	.byte	3,1,1,5,81,9
+	.half	.L717-.L548
+	.byte	1,5,50,9
+	.half	.L92-.L717
+	.byte	3,1,1,5,81,9
+	.half	.L718-.L92
+	.byte	1,5,34,9
+	.half	.L94-.L718
+	.byte	3,1,1,5,19,9
+	.half	.L1098-.L94
+	.byte	1,5,34,9
+	.half	.L1099-.L1098
+	.byte	1,5,70,9
+	.half	.L1100-.L1099
+	.byte	1,5,88,9
+	.half	.L1101-.L1100
+	.byte	1,5,67,9
+	.half	.L1102-.L1101
+	.byte	1,5,49,9
+	.half	.L1103-.L1102
+	.byte	1,5,94,9
+	.half	.L1104-.L1103
+	.byte	3,127,1,5,81,9
+	.half	.L93-.L1104
+	.byte	1,5,94,7,9
+	.half	.L550-.L93
+	.byte	3,127,1,5,81,9
+	.half	.L91-.L550
+	.byte	1,5,173,1,7,9
+	.half	.L545-.L91
+	.byte	3,5,1,7,9
+	.half	.L216-.L545
+	.byte	0,1,1
+.L1094:
+	.sdecl	'.debug_ranges',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC2EPKf')
+	.sect	'.debug_ranges'
+.L215:
+	.word	-1,.L157,0,.L216-.L157,0,0
+	.sdecl	'.debug_info',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC1EPA3_Kf')
+	.sect	'.debug_info'
+.L217:
+	.word	279
+	.half	3
+	.word	.L218
+	.byte	4,1
+	.byte	'../matrix_for_mcu/Matrix.hpp',0
+	.byte	'TASKING VX-toolset for AURIX Development Studio (non-commercial): C compiler',0
+	.byte	'D:\\Projects\\Aurix_Projects\\matrix_test\\TriCore Debug (TASKING)\\',0,12,1
+	.word	.L220,.L219
+	.byte	2
+	.word	.L178
+	.byte	3
+	.word	.L304
+	.byte	1
+	.word	.L159,.L552,.L158
+	.byte	4
+	.word	.L307,.L553
+	.byte	4
+	.word	.L309,.L554
+	.byte	5
+	.word	.L159,.L552
+	.byte	5
+	.word	.L555,.L556
+	.byte	6
+	.word	.L314,.L557
+	.byte	5
+	.word	.L96,.L558
+	.byte	6
+	.word	.L318,.L559
+	.byte	0,0,0,0,0
+	.sdecl	'.debug_abbrev',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC1EPA3_Kf')
+	.sect	'.debug_abbrev'
+.L218:
+	.byte	1,17,1,3,8,37,8,27,8,19,15,128,70,12,85,6,16,6,0,0,2,61,0,24,16,0,0,3,46,1,49,16,63,12,17,1,18,1,64,6
+	.byte	0,0,4,5,0,49,16,2,6,0,0,5,11,1,17,1,18,1,0,0,6,52,0,49,16,2,6,0,0,0
+	.sdecl	'.debug_line',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC1EPA3_Kf')
+	.sect	'.debug_line'
+.L219:
+	.word	.L1106-.L1105
+.L1105:
+	.half	3
+	.word	.L1108-.L1107
+.L1107:
+	.byte	2,1,-4,9,10,0,1,1,1,1,0,0,0,1,0
+	.byte	'../matrix_for_mcu/Matrix.hpp',0,0,0,0,0
+.L1108:
+	.byte	5,13,7,0,5,2
+	.word	.L159
+	.byte	3,45,1,5,88,9
+	.half	.L721-.L159
+	.byte	3,1,1,5,93,9
+	.half	.L1109-.L721
+	.byte	1,5,50,9
+	.half	.L555-.L1109
+	.byte	3,1,1,5,81,9
+	.half	.L722-.L555
+	.byte	1,5,50,9
+	.half	.L96-.L722
+	.byte	3,1,1,5,81,9
+	.half	.L723-.L96
+	.byte	1,5,34,9
+	.half	.L98-.L723
+	.byte	3,1,1,5,19,9
+	.half	.L1110-.L98
+	.byte	1,5,34,9
+	.half	.L1111-.L1110
+	.byte	1,5,84,9
+	.half	.L1112-.L1111
+	.byte	1,5,69,9
+	.half	.L1113-.L1112
+	.byte	1,5,84,9
+	.half	.L1114-.L1113
+	.byte	1,5,49,9
+	.half	.L1115-.L1114
+	.byte	1,5,94,9
+	.half	.L1116-.L1115
+	.byte	3,127,1,5,81,9
+	.half	.L97-.L1116
+	.byte	1,5,94,7,9
+	.half	.L558-.L97
+	.byte	3,127,1,5,81,9
+	.half	.L95-.L558
+	.byte	1,5,1,7,9
+	.half	.L556-.L95
+	.byte	3,5,1,7,9
+	.half	.L221-.L556
+	.byte	0,1,1
+.L1106:
+	.sdecl	'.debug_ranges',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC1EPA3_Kf')
+	.sect	'.debug_ranges'
+.L220:
+	.word	-1,.L159,0,.L221-.L159,0,0
+	.sdecl	'.debug_info',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC2EPA3_Kf')
+	.sect	'.debug_info'
+.L222:
+	.word	389
+	.half	3
+	.word	.L223
+	.byte	4,1
+	.byte	'../matrix_for_mcu/Matrix.hpp',0
+	.byte	'TASKING VX-toolset for AURIX Development Studio (non-commercial): C compiler',0
+	.byte	'D:\\Projects\\Aurix_Projects\\matrix_test\\TriCore Debug (TASKING)\\',0,12,1
+	.word	.L225,.L224
+	.byte	2
+	.word	.L178
+	.byte	3
+	.byte	'_ZN6matrix6MatrixIfLj3ELj3EEC2EPA3_Kf',0,2,1,53,15,1,1,1
+	.word	.L161,.L560,.L160
+	.byte	4
+	.byte	'this',0,1,53,98
+	.word	.L561,.L562
+	.byte	4
+	.byte	'__T7',0,1,53,119
+	.word	.L563,.L564
+	.byte	5
+	.word	.L161,.L560
+	.byte	6
+	.word	.L304,.L565,.L566
+	.byte	7
+	.word	.L307,.L567
+	.byte	7
+	.word	.L309,.L568
+	.byte	8
+	.word	.L311,.L565,.L566
+	.byte	8
+	.word	.L312,.L569,.L566
+	.byte	9
+	.word	.L314,.L570
+	.byte	8
+	.word	.L316,.L100,.L571
+	.byte	9
+	.word	.L318,.L572
+	.byte	0,0,0,0,0,0,0
+	.sdecl	'.debug_abbrev',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC2EPA3_Kf')
+	.sect	'.debug_abbrev'
+.L223:
+	.byte	1,17,1,3,8,37,8,27,8,19,15,128,70,12,85,6,16,6,0,0,2,61,0,24,16,0,0,3,46,1,3,8,32,13,58,15,59,15,57,15
+	.byte	54,15,39,12,63,12,17,1,18,1,64,6,0,0,4,5,0,3,8,58,15,59,15,57,15,73,16,2,6,0,0,5,11,1,17,1,18,1,0,0,6
+	.byte	29,1,49,16,17,1,18,1,0,0,7,5,0,49,16,2,6,0,0,8,11,1,49,16,17,1,18,1,0,0,9,52,0,49,16,2,6,0,0,0
+	.sdecl	'.debug_line',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC2EPA3_Kf')
+	.sect	'.debug_line'
+.L224:
+	.word	.L1118-.L1117
+.L1117:
+	.half	3
+	.word	.L1120-.L1119
+.L1119:
+	.byte	2,1,-4,9,10,0,1,1,1,1,0,0,0,1,0
+	.byte	'../matrix_for_mcu/Matrix.hpp',0,0,0,0,0
+.L1120:
+	.byte	5,15,7,0,5,2
+	.word	.L161
+	.byte	3,52,1,5,88,9
+	.half	.L565-.L161
+	.byte	3,122,1,5,93,9
+	.half	.L1121-.L565
+	.byte	1,5,50,9
+	.half	.L569-.L1121
+	.byte	3,1,1,5,81,9
+	.half	.L726-.L569
+	.byte	1,5,50,9
+	.half	.L100-.L726
+	.byte	3,1,1,5,81,9
+	.half	.L727-.L100
+	.byte	1,5,34,9
+	.half	.L102-.L727
+	.byte	3,1,1,5,19,9
+	.half	.L1122-.L102
+	.byte	1,5,34,9
+	.half	.L1123-.L1122
+	.byte	1,5,84,9
+	.half	.L1124-.L1123
+	.byte	1,5,69,9
+	.half	.L1125-.L1124
+	.byte	1,5,84,9
+	.half	.L1126-.L1125
+	.byte	1,5,49,9
+	.half	.L1127-.L1126
+	.byte	1,5,94,9
+	.half	.L1128-.L1127
+	.byte	3,127,1,5,81,9
+	.half	.L101-.L1128
+	.byte	1,5,94,7,9
+	.half	.L571-.L101
+	.byte	3,127,1,5,81,9
+	.half	.L99-.L571
+	.byte	1,5,184,1,7,9
+	.half	.L566-.L99
+	.byte	3,5,1,7,9
+	.half	.L226-.L566
+	.byte	0,1,1
+.L1118:
+	.sdecl	'.debug_ranges',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC2EPA3_Kf')
+	.sect	'.debug_ranges'
+.L225:
+	.word	-1,.L161,0,.L226-.L161,0,0
+	.sdecl	'.debug_info',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEaSERKS1_')
+	.sect	'.debug_info'
+.L227:
+	.word	298
+	.half	3
+	.word	.L228
+	.byte	4,1
+	.byte	'../matrix_for_mcu/Matrix.hpp',0
+	.byte	'TASKING VX-toolset for AURIX Development Studio (non-commercial): C compiler',0
+	.byte	'D:\\Projects\\Aurix_Projects\\matrix_test\\TriCore Debug (TASKING)\\',0,12,1
+	.word	.L230,.L229
+	.byte	2
+	.word	.L178
+	.byte	3
+	.word	.L362
+	.byte	1
+	.word	.L163,.L573,.L162
+	.byte	4
+	.word	.L364,.L574
+	.byte	4
+	.word	.L366,.L575
+	.byte	5
+	.word	.L163,.L573
+	.byte	5
+	.word	.L576,.L103
+	.byte	6
+	.word	.L371,.L577
+	.byte	5
+	.word	.L576,.L103
+	.byte	6
+	.word	.L374,.L578
+	.byte	5
+	.word	.L105,.L579
+	.byte	6
+	.word	.L378,.L580
+	.byte	0,0,0,0,0,0
+	.sdecl	'.debug_abbrev',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEaSERKS1_')
+	.sect	'.debug_abbrev'
+.L228:
+	.byte	1,17,1,3,8,37,8,27,8,19,15,128,70,12,85,6,16,6,0,0,2,61,0,24,16,0,0,3,46,1,49,16,63,12,17,1,18,1,64,6
+	.byte	0,0,4,5,0,49,16,2,6,0,0,5,11,1,17,1,18,1,0,0,6,52,0,49,16,2,6,0,0,0
+	.sdecl	'.debug_line',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEaSERKS1_')
+	.sect	'.debug_line'
+.L229:
+	.word	.L1130-.L1129
+.L1129:
+	.half	3
+	.word	.L1132-.L1131
+.L1131:
+	.byte	2,1,-4,9,10,0,1,1,1,1,0,0,0,1,0
+	.byte	'../matrix_for_mcu/Matrix.hpp',0,0,0,0,0
+.L1132:
+	.byte	5,1,7,0,5,2
+	.word	.L163
+	.byte	3,223,0,1,5,50,7,9
+	.half	.L576-.L163
+	.byte	3,2,1,5,81,9
+	.half	.L728-.L576
+	.byte	1,5,50,9
+	.half	.L105-.L728
+	.byte	3,1,1,5,81,9
+	.half	.L729-.L105
+	.byte	1,5,47,9
+	.half	.L107-.L729
+	.byte	3,1,1,5,31,9
+	.half	.L1133-.L107
+	.byte	1,5,47,9
+	.half	.L1134-.L1133
+	.byte	1,5,112,9
+	.half	.L1135-.L1134
+	.byte	1,5,96,9
+	.half	.L1136-.L1135
+	.byte	1,5,112,9
+	.half	.L1137-.L1136
+	.byte	1,5,66,9
+	.half	.L1138-.L1137
+	.byte	1,5,63,9
+	.half	.L1139-.L1138
+	.byte	1,5,94,9
+	.half	.L1140-.L1139
+	.byte	3,127,1,5,81,9
+	.half	.L106-.L1140
+	.byte	1,5,94,7,9
+	.half	.L579-.L106
+	.byte	3,127,1,5,81,9
+	.half	.L104-.L579
+	.byte	1,5,1,7,9
+	.half	.L103-.L104
+	.byte	3,6,1,9
+	.half	.L108-.L103
+	.byte	3,1,1,7,9
+	.half	.L231-.L108
+	.byte	0,1,1
+.L1130:
+	.sdecl	'.debug_ranges',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEaSERKS1_')
+	.sect	'.debug_ranges'
+.L230:
+	.word	-1,.L163,0,.L231-.L163,0,0
+	.sdecl	'.debug_info',debug,cluster('_ZNK6matrix6MatrixIfLj3ELj3EEplERKS1_')
+	.sect	'.debug_info'
+.L232:
+	.word	333
+	.half	3
+	.word	.L233
+	.byte	4,1
+	.byte	'../matrix_for_mcu/Matrix.hpp',0
+	.byte	'TASKING VX-toolset for AURIX Development Studio (non-commercial): C compiler',0
+	.byte	'D:\\Projects\\Aurix_Projects\\matrix_test\\TriCore Debug (TASKING)\\',0,12,1
+	.word	.L235,.L234
+	.byte	2
+	.word	.L178
+	.byte	3
+	.word	.L341
+	.byte	1
+	.word	.L165,.L581,.L164
+	.byte	4
+	.word	.L343,.L582
+	.byte	4
+	.word	.L345,.L583
+	.byte	4
+	.word	.L347,.L584
+	.byte	5
+	.word	.L165,.L581
+	.byte	6
+	.word	.L350,.L585
+	.byte	7
+	.word	.L271,.L586,.L587
+	.byte	4
+	.word	.L274,.L588
+	.byte	8
+	.word	.L276,.L586,.L587
+	.byte	0,5
+	.word	.L587,.L589
+	.byte	6
+	.word	.L356,.L590
+	.byte	5
+	.word	.L110,.L591
+	.byte	6
+	.word	.L360,.L592
+	.byte	0,0,0,0,0
+	.sdecl	'.debug_abbrev',debug,cluster('_ZNK6matrix6MatrixIfLj3ELj3EEplERKS1_')
+	.sect	'.debug_abbrev'
+.L233:
+	.byte	1,17,1,3,8,37,8,27,8,19,15,128,70,12,85,6,16,6,0,0,2,61,0,24,16,0,0,3,46,1,49,16,63,12,17,1,18,1,64,6
+	.byte	0,0,4,5,0,49,16,2,6,0,0,5,11,1,17,1,18,1,0,0,6,52,0,49,16,2,6,0,0,7,29,1,49,16,17,1,18,1,0,0,8,11,0,49
+	.byte	16,17,1,18,1,0,0,0
+	.sdecl	'.debug_line',debug,cluster('_ZNK6matrix6MatrixIfLj3ELj3EEplERKS1_')
+	.sect	'.debug_line'
+.L234:
+	.word	.L1142-.L1141
+.L1141:
+	.half	3
+	.word	.L1144-.L1143
+.L1143:
+	.byte	2,1,-4,9,10,0,1,1,1,1,0,0,0,1,0
+	.byte	'../matrix_for_mcu/Matrix.hpp',0,0,0,0,0
+.L1144:
+	.byte	5,13,7,0,5,2
+	.word	.L165
+	.byte	3,133,1,1,5,176,1,9
+	.half	.L586-.L165
+	.byte	3,155,127,1,5,174,1,9
+	.half	.L1145-.L586
+	.byte	1,5,199,1,9
+	.half	.L1146-.L1145
+	.byte	1,5,225,1,9
+	.half	.L1147-.L1146
+	.byte	1,5,221,1,9
+	.half	.L1148-.L1147
+	.byte	1,5,247,1,9
+	.half	.L1149-.L1148
+	.byte	1,5,244,1,9
+	.half	.L1150-.L1149
+	.byte	1,5,13,9
+	.half	.L1151-.L1150
+	.byte	1,5,18,9
+	.half	.L1152-.L1151
+	.byte	1,5,25,9
+	.half	.L732-.L1152
+	.byte	1,5,54,9
+	.half	.L1153-.L732
+	.byte	1,5,47,9
+	.half	.L1154-.L1153
+	.byte	1,5,50,9
+	.half	.L587-.L1154
+	.byte	3,234,0,1,5,81,9
+	.half	.L737-.L587
+	.byte	1,5,50,9
+	.half	.L110-.L737
+	.byte	3,1,1,5,81,9
+	.half	.L738-.L110
+	.byte	1,5,37,9
+	.half	.L112-.L738
+	.byte	3,1,1,5,21,9
+	.half	.L1155-.L112
+	.byte	1,5,37,9
+	.half	.L1156-.L1155
+	.byte	1,5,102,9
+	.half	.L1157-.L1156
+	.byte	1,5,86,9
+	.half	.L1158-.L1157
+	.byte	1,5,102,9
+	.half	.L1159-.L1158
+	.byte	1,5,57,9
+	.half	.L1160-.L1159
+	.byte	1,5,167,1,9
+	.half	.L1161-.L1160
+	.byte	1,5,151,1,9
+	.half	.L1162-.L1161
+	.byte	1,5,167,1,9
+	.half	.L1163-.L1162
+	.byte	1,5,121,9
+	.half	.L1164-.L1163
+	.byte	1,5,118,9
+	.half	.L1165-.L1164
+	.byte	1,5,53,9
+	.half	.L1166-.L1165
+	.byte	1,5,94,9
+	.half	.L1167-.L1166
+	.byte	3,127,1,5,81,9
+	.half	.L111-.L1167
+	.byte	1,5,94,7,9
+	.half	.L591-.L111
+	.byte	3,127,1,5,81,9
+	.half	.L109-.L591
+	.byte	1,5,1,7,9
+	.half	.L589-.L109
+	.byte	3,6,1,9
+	.half	.L113-.L589
+	.byte	3,1,1,7,9
+	.half	.L236-.L113
+	.byte	0,1,1
+.L1142:
+	.sdecl	'.debug_ranges',debug,cluster('_ZNK6matrix6MatrixIfLj3ELj3EEplERKS1_')
+	.sect	'.debug_ranges'
+.L235:
+	.word	-1,.L165,0,.L236-.L165,0,0
+	.sdecl	'.debug_info',debug,cluster('_ZNK6matrix6MatrixIfLj3ELj3EEmiERKS1_')
+	.sect	'.debug_info'
+.L237:
+	.word	333
+	.half	3
+	.word	.L238
+	.byte	4,1
+	.byte	'../matrix_for_mcu/Matrix.hpp',0
+	.byte	'TASKING VX-toolset for AURIX Development Studio (non-commercial): C compiler',0
+	.byte	'D:\\Projects\\Aurix_Projects\\matrix_test\\TriCore Debug (TASKING)\\',0,12,1
+	.word	.L240,.L239
+	.byte	2
+	.word	.L178
+	.byte	3
+	.word	.L380
+	.byte	1
+	.word	.L167,.L593,.L166
+	.byte	4
+	.word	.L382,.L594
+	.byte	4
+	.word	.L384,.L595
+	.byte	4
+	.word	.L386,.L596
+	.byte	5
+	.word	.L167,.L593
+	.byte	6
+	.word	.L389,.L597
+	.byte	7
+	.word	.L271,.L598,.L599
+	.byte	4
+	.word	.L274,.L600
+	.byte	8
+	.word	.L276,.L598,.L599
+	.byte	0,5
+	.word	.L599,.L601
+	.byte	6
+	.word	.L394,.L602
+	.byte	5
+	.word	.L115,.L603
+	.byte	6
+	.word	.L398,.L604
+	.byte	0,0,0,0,0
+	.sdecl	'.debug_abbrev',debug,cluster('_ZNK6matrix6MatrixIfLj3ELj3EEmiERKS1_')
+	.sect	'.debug_abbrev'
+.L238:
+	.byte	1,17,1,3,8,37,8,27,8,19,15,128,70,12,85,6,16,6,0,0,2,61,0,24,16,0,0,3,46,1,49,16,63,12,17,1,18,1,64,6
+	.byte	0,0,4,5,0,49,16,2,6,0,0,5,11,1,17,1,18,1,0,0,6,52,0,49,16,2,6,0,0,7,29,1,49,16,17,1,18,1,0,0,8,11,0,49
+	.byte	16,17,1,18,1,0,0,0
+	.sdecl	'.debug_line',debug,cluster('_ZNK6matrix6MatrixIfLj3ELj3EEmiERKS1_')
+	.sect	'.debug_line'
+.L239:
+	.word	.L1169-.L1168
+.L1168:
+	.half	3
+	.word	.L1171-.L1170
+.L1170:
+	.byte	2,1,-4,9,10,0,1,1,1,1,0,0,0,1,0
+	.byte	'../matrix_for_mcu/Matrix.hpp',0,0,0,0,0
+.L1171:
+	.byte	5,13,7,0,5,2
+	.word	.L167
+	.byte	3,148,1,1,5,176,1,9
+	.half	.L598-.L167
+	.byte	3,140,127,1,5,174,1,9
+	.half	.L1172-.L598
+	.byte	1,5,199,1,9
+	.half	.L1173-.L1172
+	.byte	1,5,225,1,9
+	.half	.L1174-.L1173
+	.byte	1,5,221,1,9
+	.half	.L1175-.L1174
+	.byte	1,5,247,1,9
+	.half	.L1176-.L1175
+	.byte	1,5,244,1,9
+	.half	.L1177-.L1176
+	.byte	1,5,13,9
+	.half	.L1178-.L1177
+	.byte	1,5,18,9
+	.half	.L1179-.L1178
+	.byte	1,5,25,9
+	.half	.L740-.L1179
+	.byte	1,5,54,9
+	.half	.L1180-.L740
+	.byte	1,5,47,9
+	.half	.L1181-.L1180
+	.byte	1,5,50,9
+	.half	.L599-.L1181
+	.byte	3,249,0,1,5,81,9
+	.half	.L745-.L599
+	.byte	1,5,50,9
+	.half	.L115-.L745
+	.byte	3,1,1,5,81,9
+	.half	.L746-.L115
+	.byte	1,5,37,9
+	.half	.L117-.L746
+	.byte	3,1,1,5,21,9
+	.half	.L1182-.L117
+	.byte	1,5,37,9
+	.half	.L1183-.L1182
+	.byte	1,5,102,9
+	.half	.L1184-.L1183
+	.byte	1,5,86,9
+	.half	.L1185-.L1184
+	.byte	1,5,102,9
+	.half	.L1186-.L1185
+	.byte	1,5,57,9
+	.half	.L1187-.L1186
+	.byte	1,5,167,1,9
+	.half	.L1188-.L1187
+	.byte	1,5,151,1,9
+	.half	.L1189-.L1188
+	.byte	1,5,167,1,9
+	.half	.L1190-.L1189
+	.byte	1,5,121,9
+	.half	.L1191-.L1190
+	.byte	1,5,118,9
+	.half	.L1192-.L1191
+	.byte	1,5,53,9
+	.half	.L1193-.L1192
+	.byte	1,5,94,9
+	.half	.L1194-.L1193
+	.byte	3,127,1,5,81,9
+	.half	.L116-.L1194
+	.byte	1,5,94,7,9
+	.half	.L603-.L116
+	.byte	3,127,1,5,81,9
+	.half	.L114-.L603
+	.byte	1,5,1,7,9
+	.half	.L601-.L114
+	.byte	3,6,1,9
+	.half	.L118-.L601
+	.byte	3,1,1,7,9
+	.half	.L241-.L118
+	.byte	0,1,1
+.L1169:
+	.sdecl	'.debug_ranges',debug,cluster('_ZNK6matrix6MatrixIfLj3ELj3EEmiERKS1_')
+	.sect	'.debug_ranges'
+.L240:
+	.word	-1,.L167,0,.L241-.L167,0,0
+	.sdecl	'.debug_info',debug,cluster('_ZNK6matrix6MatrixIfLj3ELj3EE5emultERKS1_')
+	.sect	'.debug_info'
+.L242:
+	.word	333
+	.half	3
+	.word	.L243
+	.byte	4,1
+	.byte	'../matrix_for_mcu/Matrix.hpp',0
+	.byte	'TASKING VX-toolset for AURIX Development Studio (non-commercial): C compiler',0
+	.byte	'D:\\Projects\\Aurix_Projects\\matrix_test\\TriCore Debug (TASKING)\\',0,12,1
+	.word	.L245,.L244
+	.byte	2
+	.word	.L178
+	.byte	3
+	.word	.L437
+	.byte	1
+	.word	.L169,.L605,.L168
+	.byte	4
+	.word	.L439,.L606
+	.byte	4
+	.word	.L441,.L607
+	.byte	4
+	.word	.L443,.L608
+	.byte	5
+	.word	.L169,.L605
+	.byte	6
+	.word	.L446,.L609
+	.byte	7
+	.word	.L271,.L610,.L611
+	.byte	4
+	.word	.L274,.L612
+	.byte	8
+	.word	.L276,.L610,.L611
+	.byte	0,5
+	.word	.L611,.L613
+	.byte	6
+	.word	.L451,.L614
+	.byte	5
+	.word	.L120,.L615
+	.byte	6
+	.word	.L455,.L616
+	.byte	0,0,0,0,0
+	.sdecl	'.debug_abbrev',debug,cluster('_ZNK6matrix6MatrixIfLj3ELj3EE5emultERKS1_')
+	.sect	'.debug_abbrev'
+.L243:
+	.byte	1,17,1,3,8,37,8,27,8,19,15,128,70,12,85,6,16,6,0,0,2,61,0,24,16,0,0,3,46,1,49,16,63,12,17,1,18,1,64,6
+	.byte	0,0,4,5,0,49,16,2,6,0,0,5,11,1,17,1,18,1,0,0,6,52,0,49,16,2,6,0,0,7,29,1,49,16,17,1,18,1,0,0,8,11,0,49
+	.byte	16,17,1,18,1,0,0,0
+	.sdecl	'.debug_line',debug,cluster('_ZNK6matrix6MatrixIfLj3ELj3EE5emultERKS1_')
+	.sect	'.debug_line'
+.L244:
+	.word	.L1196-.L1195
+.L1195:
+	.half	3
+	.word	.L1198-.L1197
+.L1197:
+	.byte	2,1,-4,9,10,0,1,1,1,1,0,0,0,1,0
+	.byte	'../matrix_for_mcu/Matrix.hpp',0,0,0,0,0
+.L1198:
+	.byte	5,13,7,0,5,2
+	.word	.L169
+	.byte	3,226,1,1,5,176,1,9
+	.half	.L610-.L169
+	.byte	3,190,126,1,5,174,1,9
+	.half	.L1199-.L610
+	.byte	1,5,199,1,9
+	.half	.L1200-.L1199
+	.byte	1,5,225,1,9
+	.half	.L1201-.L1200
+	.byte	1,5,221,1,9
+	.half	.L1202-.L1201
+	.byte	1,5,247,1,9
+	.half	.L1203-.L1202
+	.byte	1,5,244,1,9
+	.half	.L1204-.L1203
+	.byte	1,5,13,9
+	.half	.L1205-.L1204
+	.byte	1,5,18,9
+	.half	.L1206-.L1205
+	.byte	1,5,25,9
+	.half	.L748-.L1206
+	.byte	1,5,54,9
+	.half	.L1207-.L748
+	.byte	1,5,47,9
+	.half	.L1208-.L1207
+	.byte	1,5,50,9
+	.half	.L611-.L1208
+	.byte	3,199,1,1,5,81,9
+	.half	.L753-.L611
+	.byte	1,5,50,9
+	.half	.L120-.L753
+	.byte	3,1,1,5,81,9
+	.half	.L754-.L120
+	.byte	1,5,38,9
+	.half	.L122-.L754
+	.byte	3,1,1,5,22,9
+	.half	.L1209-.L122
+	.byte	1,5,38,9
+	.half	.L1210-.L1209
+	.byte	1,5,103,9
+	.half	.L1211-.L1210
+	.byte	1,5,87,9
+	.half	.L1212-.L1211
+	.byte	1,5,103,9
+	.half	.L1213-.L1212
+	.byte	1,5,58,9
+	.half	.L1214-.L1213
+	.byte	1,5,168,1,9
+	.half	.L1215-.L1214
+	.byte	1,5,152,1,9
+	.half	.L1216-.L1215
+	.byte	1,5,168,1,9
+	.half	.L1217-.L1216
+	.byte	1,5,122,9
+	.half	.L1218-.L1217
+	.byte	1,5,119,9
+	.half	.L1219-.L1218
+	.byte	1,5,54,9
+	.half	.L1220-.L1219
+	.byte	1,5,94,9
+	.half	.L1221-.L1220
+	.byte	3,127,1,5,81,9
+	.half	.L121-.L1221
+	.byte	1,5,94,7,9
+	.half	.L615-.L121
+	.byte	3,127,1,5,81,9
+	.half	.L119-.L615
+	.byte	1,5,1,7,9
+	.half	.L613-.L119
+	.byte	3,6,1,9
+	.half	.L123-.L613
+	.byte	3,1,1,7,9
+	.half	.L246-.L123
+	.byte	0,1,1
+.L1196:
+	.sdecl	'.debug_ranges',debug,cluster('_ZNK6matrix6MatrixIfLj3ELj3EE5emultERKS1_')
+	.sect	'.debug_ranges'
+.L245:
+	.word	-1,.L169,0,.L246-.L169,0,0
+	.sdecl	'.debug_info',debug,cluster('_ZNK6matrix6MatrixIfLj3ELj3EE7edivideERKS1_')
+	.sect	'.debug_info'
+.L247:
+	.word	333
+	.half	3
+	.word	.L248
+	.byte	4,1
+	.byte	'../matrix_for_mcu/Matrix.hpp',0
+	.byte	'TASKING VX-toolset for AURIX Development Studio (non-commercial): C compiler',0
+	.byte	'D:\\Projects\\Aurix_Projects\\matrix_test\\TriCore Debug (TASKING)\\',0,12,1
+	.word	.L250,.L249
+	.byte	2
+	.word	.L178
+	.byte	3
+	.word	.L463
+	.byte	1
+	.word	.L171,.L617,.L170
+	.byte	4
+	.word	.L465,.L618
+	.byte	4
+	.word	.L467,.L619
+	.byte	4
+	.word	.L469,.L620
+	.byte	5
+	.word	.L171,.L617
+	.byte	6
+	.word	.L472,.L621
+	.byte	7
+	.word	.L271,.L622,.L623
+	.byte	4
+	.word	.L274,.L624
+	.byte	8
+	.word	.L276,.L622,.L623
+	.byte	0,5
+	.word	.L623,.L625
+	.byte	6
+	.word	.L477,.L626
+	.byte	5
+	.word	.L125,.L627
+	.byte	6
+	.word	.L481,.L628
+	.byte	0,0,0,0,0
+	.sdecl	'.debug_abbrev',debug,cluster('_ZNK6matrix6MatrixIfLj3ELj3EE7edivideERKS1_')
+	.sect	'.debug_abbrev'
+.L248:
+	.byte	1,17,1,3,8,37,8,27,8,19,15,128,70,12,85,6,16,6,0,0,2,61,0,24,16,0,0,3,46,1,49,16,63,12,17,1,18,1,64,6
+	.byte	0,0,4,5,0,49,16,2,6,0,0,5,11,1,17,1,18,1,0,0,6,52,0,49,16,2,6,0,0,7,29,1,49,16,17,1,18,1,0,0,8,11,0,49
+	.byte	16,17,1,18,1,0,0,0
+	.sdecl	'.debug_line',debug,cluster('_ZNK6matrix6MatrixIfLj3ELj3EE7edivideERKS1_')
+	.sect	'.debug_line'
+.L249:
+	.word	.L1223-.L1222
+.L1222:
+	.half	3
+	.word	.L1225-.L1224
+.L1224:
+	.byte	2,1,-4,9,10,0,1,1,1,1,0,0,0,1,0
+	.byte	'../matrix_for_mcu/Matrix.hpp',0,0,0,0,0
+.L1225:
+	.byte	5,13,7,0,5,2
+	.word	.L171
+	.byte	3,241,1,1,5,176,1,9
+	.half	.L622-.L171
+	.byte	3,175,126,1,5,174,1,9
+	.half	.L1226-.L622
+	.byte	1,5,199,1,9
+	.half	.L1227-.L1226
+	.byte	1,5,225,1,9
+	.half	.L1228-.L1227
+	.byte	1,5,221,1,9
+	.half	.L1229-.L1228
+	.byte	1,5,247,1,9
+	.half	.L1230-.L1229
+	.byte	1,5,244,1,9
+	.half	.L1231-.L1230
+	.byte	1,5,13,9
+	.half	.L1232-.L1231
+	.byte	1,5,18,9
+	.half	.L1233-.L1232
+	.byte	1,5,25,9
+	.half	.L756-.L1233
+	.byte	1,5,54,9
+	.half	.L1234-.L756
+	.byte	1,5,47,9
+	.half	.L1235-.L1234
+	.byte	1,5,50,9
+	.half	.L623-.L1235
+	.byte	3,214,1,1,5,81,9
+	.half	.L761-.L623
+	.byte	1,5,50,9
+	.half	.L125-.L761
+	.byte	3,1,1,5,81,9
+	.half	.L762-.L125
+	.byte	1,5,38,9
+	.half	.L127-.L762
+	.byte	3,1,1,5,22,9
+	.half	.L1236-.L127
+	.byte	1,5,38,9
+	.half	.L1237-.L1236
+	.byte	1,5,103,9
+	.half	.L1238-.L1237
+	.byte	1,5,87,9
+	.half	.L1239-.L1238
+	.byte	1,5,103,9
+	.half	.L1240-.L1239
+	.byte	1,5,58,9
+	.half	.L1241-.L1240
+	.byte	1,5,168,1,9
+	.half	.L1242-.L1241
+	.byte	1,5,152,1,9
+	.half	.L1243-.L1242
+	.byte	1,5,168,1,9
+	.half	.L1244-.L1243
+	.byte	1,5,122,9
+	.half	.L1245-.L1244
+	.byte	1,5,119,9
+	.half	.L1246-.L1245
+	.byte	1,5,54,9
+	.half	.L1247-.L1246
+	.byte	1,5,94,9
+	.half	.L1248-.L1247
+	.byte	3,127,1,5,81,9
+	.half	.L126-.L1248
+	.byte	1,5,94,7,9
+	.half	.L627-.L126
+	.byte	3,127,1,5,81,9
+	.half	.L124-.L627
+	.byte	1,5,1,7,9
+	.half	.L625-.L124
+	.byte	3,6,1,9
+	.half	.L128-.L625
+	.byte	3,1,1,7,9
+	.half	.L251-.L128
+	.byte	0,1,1
+.L1223:
+	.sdecl	'.debug_ranges',debug,cluster('_ZNK6matrix6MatrixIfLj3ELj3EE7edivideERKS1_')
+	.sect	'.debug_ranges'
+.L250:
+	.word	-1,.L171,0,.L251-.L171,0,0
+	.sdecl	'.debug_info',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEpLEf')
+	.sect	'.debug_info'
+.L252:
+	.word	288
+	.half	3
+	.word	.L253
+	.byte	4,1
+	.byte	'../matrix_for_mcu/Matrix.hpp',0
+	.byte	'TASKING VX-toolset for AURIX Development Studio (non-commercial): C compiler',0
+	.byte	'D:\\Projects\\Aurix_Projects\\matrix_test\\TriCore Debug (TASKING)\\',0,12,1
+	.word	.L255,.L254
+	.byte	2
+	.word	.L178
+	.byte	3
+	.word	.L489
+	.byte	1
+	.word	.L173,.L629,.L172
+	.byte	4
+	.word	.L492,.L630
+	.byte	4
+	.word	.L494,.L631
+	.byte	5
+	.word	.L173,.L629
+	.byte	6
+	.word	.L497,.L632
+	.byte	5
+	.word	.L173,.L633
+	.byte	6
+	.word	.L500,.L634
+	.byte	5
+	.word	.L130,.L635
+	.byte	6
+	.word	.L504,.L636
+	.byte	0,0,0,0,0
+	.sdecl	'.debug_abbrev',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEpLEf')
+	.sect	'.debug_abbrev'
+.L253:
+	.byte	1,17,1,3,8,37,8,27,8,19,15,128,70,12,85,6,16,6,0,0,2,61,0,24,16,0,0,3,46,1,49,16,63,12,17,1,18,1,64,6
+	.byte	0,0,4,5,0,49,16,2,6,0,0,5,11,1,17,1,18,1,0,0,6,52,0,49,16,2,6,0,0,0
+	.sdecl	'.debug_line',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEpLEf')
+	.sect	'.debug_line'
+.L254:
+	.word	.L1250-.L1249
+.L1249:
+	.half	3
+	.word	.L1252-.L1251
+.L1251:
+	.byte	2,1,-4,9,10,0,1,1,1,1,0,0,0,1,0
+	.byte	'../matrix_for_mcu/Matrix.hpp',0,0,0,0,0
+.L1252:
+	.byte	5,50,7,0,5,2
+	.word	.L173
+	.byte	3,195,2,1,5,81,9
+	.half	.L763-.L173
+	.byte	1,5,50,9
+	.half	.L130-.L763
+	.byte	3,1,1,5,81,9
+	.half	.L764-.L130
+	.byte	1,5,47,9
+	.half	.L132-.L764
+	.byte	3,1,1,5,31,9
+	.half	.L1253-.L132
+	.byte	1,5,47,9
+	.half	.L1254-.L1253
+	.byte	1,5,31,9
+	.half	.L1255-.L1254
+	.byte	1,5,47,9
+	.half	.L1256-.L1255
+	.byte	1,5,63,9
+	.half	.L1257-.L1256
+	.byte	1,5,94,9
+	.half	.L1258-.L1257
+	.byte	3,127,1,5,81,9
+	.half	.L131-.L1258
+	.byte	1,5,94,7,9
+	.half	.L635-.L131
+	.byte	3,127,1,5,81,9
+	.half	.L129-.L635
+	.byte	1,5,1,7,9
+	.half	.L633-.L129
+	.byte	3,5,1,7,9
+	.half	.L256-.L633
+	.byte	0,1,1
+.L1250:
+	.sdecl	'.debug_ranges',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEpLEf')
+	.sect	'.debug_ranges'
+.L255:
+	.word	-1,.L173,0,.L256-.L173,0,0
+	.sdecl	'.debug_info',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEdVEf')
+	.sect	'.debug_info'
+.L257:
+	.word	288
+	.half	3
+	.word	.L258
+	.byte	4,1
+	.byte	'../matrix_for_mcu/Matrix.hpp',0
+	.byte	'TASKING VX-toolset for AURIX Development Studio (non-commercial): C compiler',0
+	.byte	'D:\\Projects\\Aurix_Projects\\matrix_test\\TriCore Debug (TASKING)\\',0,12,1
+	.word	.L260,.L259
+	.byte	2
+	.word	.L178
+	.byte	3
+	.word	.L506
+	.byte	1
+	.word	.L175,.L637,.L174
+	.byte	4
+	.word	.L509,.L638
+	.byte	4
+	.word	.L511,.L639
+	.byte	5
+	.word	.L175,.L637
+	.byte	6
+	.word	.L514,.L640
+	.byte	5
+	.word	.L175,.L641
+	.byte	6
+	.word	.L517,.L642
+	.byte	5
+	.word	.L134,.L643
+	.byte	6
+	.word	.L521,.L644
+	.byte	0,0,0,0,0
+	.sdecl	'.debug_abbrev',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEdVEf')
+	.sect	'.debug_abbrev'
+.L258:
+	.byte	1,17,1,3,8,37,8,27,8,19,15,128,70,12,85,6,16,6,0,0,2,61,0,24,16,0,0,3,46,1,49,16,63,12,17,1,18,1,64,6
+	.byte	0,0,4,5,0,49,16,2,6,0,0,5,11,1,17,1,18,1,0,0,6,52,0,49,16,2,6,0,0,0
+	.sdecl	'.debug_line',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEdVEf')
+	.sect	'.debug_line'
+.L259:
+	.word	.L1260-.L1259
+.L1259:
+	.half	3
+	.word	.L1262-.L1261
+.L1261:
+	.byte	2,1,-4,9,10,0,1,1,1,1,0,0,0,1,0
+	.byte	'../matrix_for_mcu/Matrix.hpp',0,0,0,0,0
+.L1262:
+	.byte	5,50,7,0,5,2
+	.word	.L175
+	.byte	3,231,2,1,5,81,9
+	.half	.L765-.L175
+	.byte	1,5,50,9
+	.half	.L134-.L765
+	.byte	3,1,1,5,81,9
+	.half	.L766-.L134
+	.byte	1,5,47,9
+	.half	.L136-.L766
+	.byte	3,1,1,5,31,9
+	.half	.L1263-.L136
+	.byte	1,5,47,9
+	.half	.L1264-.L1263
+	.byte	1,5,31,9
+	.half	.L1265-.L1264
+	.byte	1,5,47,9
+	.half	.L1266-.L1265
+	.byte	1,5,63,9
+	.half	.L1267-.L1266
+	.byte	1,5,94,9
+	.half	.L1268-.L1267
+	.byte	3,127,1,5,81,9
+	.half	.L135-.L1268
+	.byte	1,5,94,7,9
+	.half	.L643-.L135
+	.byte	3,127,1,5,81,9
+	.half	.L133-.L643
+	.byte	1,5,1,7,9
+	.half	.L641-.L133
+	.byte	3,5,1,7,9
+	.half	.L261-.L641
+	.byte	0,1,1
+.L1260:
+	.sdecl	'.debug_ranges',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEdVEf')
+	.sect	'.debug_ranges'
+.L260:
+	.word	-1,.L175,0,.L261-.L175,0,0
+	.sdecl	'.debug_info',debug,cluster('_ZNK6matrix6MatrixIfLj3ELj3EEmlILj3EEENS0_IfLj3EXT_EEERKNS0_IfLj3EXT_EEE')
+	.sect	'.debug_info'
+.L262:
+	.word	352
+	.half	3
+	.word	.L263
+	.byte	4,1
+	.byte	'../matrix_for_mcu/Matrix.hpp',0
+	.byte	'TASKING VX-toolset for AURIX Development Studio (non-commercial): C compiler',0
+	.byte	'D:\\Projects\\Aurix_Projects\\matrix_test\\TriCore Debug (TASKING)\\',0,12,1
+	.word	.L265,.L264
+	.byte	2
+	.word	.L178
+	.byte	3
+	.word	.L406
+	.byte	1
+	.word	.L177,.L645,.L176
+	.byte	4
+	.word	.L408,.L646
+	.byte	4
+	.word	.L410,.L647
+	.byte	4
+	.word	.L412,.L648
+	.byte	5
+	.word	.L177,.L645
+	.byte	6
+	.word	.L415,.L649
+	.byte	7
+	.word	.L271,.L650,.L651
+	.byte	4
+	.word	.L274,.L652
+	.byte	8
+	.word	.L276,.L650,.L651
+	.byte	0,5
+	.word	.L651,.L653
+	.byte	6
+	.word	.L421,.L654
+	.byte	5
+	.word	.L138,.L655
+	.byte	6
+	.word	.L425,.L656
+	.byte	5
+	.word	.L140,.L657
+	.byte	6
+	.word	.L429,.L658
+	.byte	0,0,0,0,0,0
+	.sdecl	'.debug_abbrev',debug,cluster('_ZNK6matrix6MatrixIfLj3ELj3EEmlILj3EEENS0_IfLj3EXT_EEERKNS0_IfLj3EXT_EEE')
+	.sect	'.debug_abbrev'
+.L263:
+	.byte	1,17,1,3,8,37,8,27,8,19,15,128,70,12,85,6,16,6,0,0,2,61,0,24,16,0,0,3,46,1,49,16,63,12,17,1,18,1,64,6
+	.byte	0,0,4,5,0,49,16,2,6,0,0,5,11,1,17,1,18,1,0,0,6,52,0,49,16,2,6,0,0,7,29,1,49,16,17,1,18,1,0,0,8,11,0,49
+	.byte	16,17,1,18,1,0,0,0
+	.sdecl	'.debug_line',debug,cluster('_ZNK6matrix6MatrixIfLj3ELj3EEmlILj3EEENS0_IfLj3EXT_EEERKNS0_IfLj3EXT_EEE')
+	.sect	'.debug_line'
+.L264:
+	.word	.L1270-.L1269
+.L1269:
+	.half	3
+	.word	.L1272-.L1271
+.L1271:
+	.byte	2,1,-4,9,10,0,1,1,1,1,0,0,0,1,0
+	.byte	'../matrix_for_mcu/Matrix.hpp',0,0,0,0,0
+.L1272:
+	.byte	5,13,7,0,5,2
+	.word	.L177
+	.byte	3,179,1,1,5,113,9
+	.half	.L771-.L177
+	.byte	3,2,1,5,116,9
+	.half	.L1273-.L771
+	.byte	1,5,176,1,9
+	.half	.L650-.L1273
+	.byte	3,235,126,1,5,174,1,9
+	.half	.L1274-.L650
+	.byte	1,5,199,1,9
+	.half	.L1275-.L1274
+	.byte	1,5,225,1,9
+	.half	.L1276-.L1275
+	.byte	1,5,221,1,9
+	.half	.L1277-.L1276
+	.byte	1,5,247,1,9
+	.half	.L1278-.L1277
+	.byte	1,5,244,1,9
+	.half	.L1279-.L1278
+	.byte	1,5,13,9
+	.half	.L1280-.L1279
+	.byte	1,5,18,9
+	.half	.L1281-.L1280
+	.byte	1,5,25,9
+	.half	.L773-.L1281
+	.byte	1,5,54,9
+	.half	.L1282-.L773
+	.byte	1,5,47,9
+	.half	.L1283-.L1282
+	.byte	1,5,50,9
+	.half	.L651-.L1283
+	.byte	3,152,1,1,5,81,9
+	.half	.L774-.L651
+	.byte	1,5,50,9
+	.half	.L138-.L774
+	.byte	3,1,1,5,81,9
+	.half	.L775-.L138
+	.byte	1,5,50,9
+	.half	.L140-.L775
+	.byte	3,1,1,5,81,9
+	.half	.L776-.L140
+	.byte	1,5,38,9
+	.half	.L142-.L776
+	.byte	3,1,1,5,22,9
+	.half	.L1284-.L142
+	.byte	1,5,38,9
+	.half	.L1285-.L1284
+	.byte	1,5,104,9
+	.half	.L1286-.L1285
+	.byte	1,5,88,9
+	.half	.L1287-.L1286
+	.byte	1,5,104,9
+	.half	.L1288-.L1287
+	.byte	1,5,59,9
+	.half	.L1289-.L1288
+	.byte	1,5,169,1,9
+	.half	.L1290-.L1289
+	.byte	1,5,153,1,9
+	.half	.L1291-.L1290
+	.byte	1,5,169,1,9
+	.half	.L1292-.L1291
+	.byte	1,5,123,9
+	.half	.L1293-.L1292
+	.byte	1,5,38,9
+	.half	.L1294-.L1293
+	.byte	1,5,22,9
+	.half	.L1295-.L1294
+	.byte	1,5,38,9
+	.half	.L1296-.L1295
+	.byte	1,5,54,9
+	.half	.L1297-.L1296
+	.byte	1,5,94,9
+	.half	.L1298-.L1297
+	.byte	3,127,1,5,81,9
+	.half	.L141-.L1298
+	.byte	1,5,94,7,9
+	.half	.L657-.L141
+	.byte	3,127,1,5,81,9
+	.half	.L139-.L657
+	.byte	1,5,94,7,9
+	.half	.L655-.L139
+	.byte	3,127,1,5,81,9
+	.half	.L137-.L655
+	.byte	1,5,1,7,9
+	.half	.L653-.L137
+	.byte	3,8,1,9
+	.half	.L143-.L653
+	.byte	3,1,1,7,9
+	.half	.L266-.L143
+	.byte	0,1,1
+.L1270:
+	.sdecl	'.debug_ranges',debug,cluster('_ZNK6matrix6MatrixIfLj3ELj3EEmlILj3EEENS0_IfLj3EXT_EEERKNS0_IfLj3EXT_EEE')
+	.sect	'.debug_ranges'
+.L265:
+	.word	-1,.L177,0,.L266-.L177,0,0
+	.sdecl	'.debug_loc',debug,cluster('_Z20TEST_MATRIX_OPERATORv')
+	.sect	'.debug_loc'
+.L148:
+	.word	-1,.L149,0,.L668-.L149
+	.half	2
+	.byte	138,0
+	.word	.L668-.L149,.L320-.L149
+	.half	3
+	.byte	138,136,2
+	.word	.L320-.L149,.L320-.L149
+	.half	2
+	.byte	138,0
+	.word	0,0
+.L328:
+	.word	0,0
+.L330:
+	.word	-1,.L149,.L675-.L149,.L337-.L149
+	.half	5
+	.byte	144,32,157,32,0
+	.word	0,0
+.L332:
+	.word	-1,.L149,.L676-.L149,.L14-.L149
+	.half	1
+	.byte	81
+	.word	0,0
+.L336:
+	.word	0,0
+.L338:
+	.word	-1,.L149,.L677-.L149,.L678-.L149
+	.half	5
+	.byte	144,32,157,32,0
+	.word	0,0
+.L340:
+	.word	-1,.L149,.L679-.L149,.L18-.L149
+	.half	1
+	.byte	81
+	.word	0,0
+.L367:
+	.word	0,0
+.L372:
+	.word	0,0
+.L459:
+	.word	0,0
+.L485:
+	.word	0,0
+.L433:
+	.word	0,0
+.L402:
+	.word	0,0
+.L434:
+	.word	-1,.L149,.L689-.L149,.L51-.L149
+	.half	5
+	.byte	144,32,157,32,0
+	.word	0,0
+.L375:
+	.word	-1,.L149,.L681-.L149,.L27-.L149
+	.half	5
+	.byte	144,32,157,32,0
+	.word	0,0
+.L486:
+	.word	-1,.L149,.L698-.L149,.L73-.L149
+	.half	5
+	.byte	144,32,157,32,0
+	.word	0,0
+.L403:
+	.word	-1,.L149,.L685-.L149,.L38-.L149
+	.half	5
+	.byte	144,32,157,32,0
+	.word	0,0
+.L460:
+	.word	-1,.L149,.L694-.L149,.L62-.L149
+	.half	5
+	.byte	144,32,157,32,0
+	.word	0,0
+.L436:
+	.word	-1,.L149,.L692-.L149,.L52-.L149
+	.half	1
+	.byte	81
+	.word	0,0
+.L379:
+	.word	-1,.L149,.L683-.L149,.L28-.L149
+	.half	1
+	.byte	81
+	.word	0,0
+.L405:
+	.word	-1,.L149,.L687-.L149,.L39-.L149
+	.half	1
+	.byte	81
+	.word	0,0
+.L488:
+	.word	-1,.L149,.L700-.L149,.L74-.L149
+	.half	1
+	.byte	81
+	.word	0,0
+.L462:
+	.word	-1,.L149,.L696-.L149,.L63-.L149
+	.half	1
+	.byte	81
+	.word	0,0
+.L348:
+	.word	0,0
+.L351:
+	.word	0,0
+.L357:
+	.word	-1,.L149,.L680-.L149,.L681-.L149
+	.half	5
+	.byte	144,32,157,32,0
+	.word	0,0
+.L361:
+	.word	-1,.L149,.L682-.L149,.L22-.L149
+	.half	1
+	.byte	81
+	.word	0,0
+.L387:
+	.word	0,0
+.L390:
+	.word	0,0
+.L395:
+	.word	-1,.L149,.L684-.L149,.L685-.L149
+	.half	5
+	.byte	144,32,157,32,0
+	.word	0,0
+.L399:
+	.word	-1,.L149,.L686-.L149,.L33-.L149
+	.half	1
+	.byte	81
+	.word	0,0
+.L413:
+	.word	0,0
+.L416:
+	.word	0,0
+.L422:
+	.word	-1,.L149,.L688-.L149,.L689-.L149
+	.half	5
+	.byte	144,32,157,32,0
+	.word	0,0
+.L426:
+	.word	-1,.L149,.L690-.L149,.L44-.L149
+	.half	1
+	.byte	81
+	.word	0,0
+.L430:
+	.word	-1,.L149,.L691-.L149,.L46-.L149
+	.half	1
+	.byte	82
+	.word	0,0
+.L444:
+	.word	0,0
+.L447:
+	.word	0,0
+.L452:
+	.word	-1,.L149,.L693-.L149,.L694-.L149
+	.half	5
+	.byte	144,32,157,32,0
+	.word	0,0
+.L456:
+	.word	-1,.L149,.L695-.L149,.L57-.L149
+	.half	1
+	.byte	81
+	.word	0,0
+.L470:
+	.word	0,0
+.L473:
+	.word	0,0
+.L478:
+	.word	-1,.L149,.L697-.L149,.L698-.L149
+	.half	5
+	.byte	144,32,157,32,0
+	.word	0,0
+.L482:
+	.word	-1,.L149,.L699-.L149,.L68-.L149
+	.half	1
+	.byte	81
+	.word	0,0
+.L495:
+	.word	0,0
+.L498:
+	.word	0,0
+.L501:
+	.word	-1,.L149,.L701-.L149,.L702-.L149
+	.half	1
+	.byte	81
+	.word	0,0
+.L505:
+	.word	-1,.L149,.L703-.L149,.L79-.L149
+	.half	1
+	.byte	82
+	.word	0,0
+.L512:
+	.word	0,0
+.L515:
+	.word	0,0
+.L518:
+	.word	-1,.L149,.L702-.L149,.L320-.L149
+	.half	1
+	.byte	81
+	.word	0,0
+.L522:
+	.word	-1,.L149,.L704-.L149,.L83-.L149
+	.half	1
+	.byte	82
+	.word	0,0
+.L321:
+	.word	-1,.L149,0,.L320-.L149
+	.half	3
+	.byte	145,156,126
+	.word	0,0
+.L322:
+	.word	-1,.L149,0,.L320-.L149
+	.half	3
+	.byte	145,192,126
+	.word	0,0
+.L323:
+	.word	-1,.L149,0,.L320-.L149
+	.half	3
+	.byte	145,228,126
+	.word	0,0
+.L324:
+	.word	-1,.L149,0,.L320-.L149
+	.half	3
+	.byte	145,136,127
+	.word	0,0
+.L669:
+	.word	-1,.L149,0,.L320-.L149
+	.half	3
+	.byte	145,248,125
+	.word	0,0
+.L440:
+	.word	0,0
+.L466:
+	.word	0,0
+.L409:
+	.word	0,0
+.L674:
+	.word	-1,.L149,0,.L320-.L149
+	.half	3
+	.byte	145,172,127
+	.word	0,0
+.L673:
+	.word	-1,.L149,0,.L320-.L149
+	.half	3
+	.byte	145,172,127
+	.word	0,0
+.L671:
+	.word	-1,.L149,0,.L320-.L149
+	.half	3
+	.byte	145,172,127
+	.word	0,0
+.L670:
+	.word	-1,.L149,0,.L320-.L149
+	.half	3
+	.byte	145,172,127
+	.word	0,0
+.L672:
+	.word	-1,.L149,0,.L320-.L149
+	.half	3
+	.byte	145,172,127
+	.word	0,0
+.L344:
+	.word	0,0
+.L383:
+	.word	0,0
+.L353:
+	.word	0,0
+.L327:
+	.word	0,0
+.L335:
+	.word	0,0
+.L365:
+	.word	0,0
+.L346:
+	.word	0,0
+.L385:
+	.word	0,0
+.L411:
+	.word	0,0
+.L442:
+	.word	0,0
+.L468:
+	.word	0,0
+.L493:
+	.word	0,0
+.L510:
+	.word	0,0
+	.sdecl	'.debug_loc',debug,cluster('_Z21TEST_MATRIX_ACCESSORSv')
+	.sect	'.debug_loc'
+.L146:
+	.word	-1,.L147,0,.L662-.L147
+	.half	2
+	.byte	138,0
+	.word	.L662-.L147,.L279-.L147
+	.half	3
+	.byte	138,144,1
+	.word	.L279-.L147,.L279-.L147
+	.half	2
+	.byte	138,0
+	.word	0,0
+.L294:
+	.word	0,0
+.L299:
+	.word	-1,.L147,.L663-.L147,.L313-.L147
+	.half	5
+	.byte	144,32,157,32,0
+	.word	0,0
+.L303:
+	.word	-1,.L147,.L664-.L147,.L4-.L147
+	.half	1
+	.byte	81
+	.word	0,0
+.L310:
+	.word	0,0
+.L315:
+	.word	-1,.L147,.L665-.L147,.L279-.L147
+	.half	5
+	.byte	144,32,157,32,0
+	.word	0,0
+.L319:
+	.word	-1,.L147,.L666-.L147,.L8-.L147
+	.half	1
+	.byte	81
+	.word	0,0
+.L281:
+	.word	-1,.L147,0,.L279-.L147
+	.half	3
+	.byte	145,240,126
+	.word	0,0
+.L283:
+	.word	-1,.L147,0,.L279-.L147
+	.half	3
+	.byte	145,148,127
+	.word	0,0
+.L284:
+	.word	-1,.L147,0,.L279-.L147
+	.half	3
+	.byte	145,184,127
+	.word	0,0
+.L285:
+	.word	-1,.L147,0,.L279-.L147
+	.half	2
+	.byte	145,92
+	.word	0,0
+.L287:
+	.word	-1,.L147,.L667-.L147,.L279-.L147
+	.half	1
+	.byte	95
+	.word	0,0
+.L292:
+	.word	0,0
+.L308:
+	.word	0,0
+	.sdecl	'.debug_loc',debug,cluster('_Z24TEST_MATRIX_CONSTRUCTORSv')
+	.sect	'.debug_loc'
+.L144:
+	.word	-1,.L145,0,.L659-.L145
+	.half	2
+	.byte	138,0
+	.word	.L659-.L145,.L267-.L145
+	.half	3
+	.byte	138,160,1
+	.word	.L267-.L145,.L267-.L145
+	.half	2
+	.byte	138,0
+	.word	0,0
+.L269:
+	.word	-1,.L145,0,.L267-.L145
+	.half	3
+	.byte	145,224,126
+	.word	0,0
+.L270:
+	.word	-1,.L145,0,.L267-.L145
+	.half	3
+	.byte	145,132,127
+	.word	0,0
+.L661:
+	.word	-1,.L145,0,.L267-.L145
+	.half	3
+	.byte	145,168,127
+	.word	0,0
+.L660:
+	.word	-1,.L145,0,.L267-.L145
+	.half	3
+	.byte	145,168,127
+	.word	0,0
+.L275:
+	.word	0,0
+	.sdecl	'.debug_loc',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC1EPA3_Kf')
+	.sect	'.debug_loc'
+.L158:
+	.word	-1,.L159,0,.L552-.L159
+	.half	2
+	.byte	138,0
+	.word	0,0
+.L554:
+	.word	-1,.L159,0,.L719-.L159
+	.half	1
+	.byte	101
+	.word	.L721-.L159,.L552-.L159
+	.half	1
+	.byte	109
+	.word	0,0
+.L557:
+	.word	-1,.L159,.L722-.L159,.L552-.L159
+	.half	5
+	.byte	144,32,157,32,0
+	.word	0,0
+.L559:
+	.word	-1,.L159,.L723-.L159,.L95-.L159
+	.half	1
+	.byte	81
+	.word	0,0
+.L553:
+	.word	-1,.L159,0,.L555-.L159
+	.half	1
+	.byte	100
+	.word	.L720-.L159,.L552-.L159
+	.half	1
+	.byte	108
+	.word	0,0
+	.sdecl	'.debug_loc',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC1EPKf')
+	.sect	'.debug_loc'
+.L154:
+	.word	-1,.L155,0,.L531-.L155
+	.half	2
+	.byte	138,0
+	.word	0,0
+.L533:
+	.word	-1,.L155,0,.L710-.L155
+	.half	1
+	.byte	101
+	.word	.L712-.L155,.L531-.L155
+	.half	1
+	.byte	109
+	.word	0,0
+.L536:
+	.word	-1,.L155,.L713-.L155,.L531-.L155
+	.half	5
+	.byte	144,32,157,32,0
+	.word	0,0
+.L538:
+	.word	-1,.L155,.L714-.L155,.L87-.L155
+	.half	1
+	.byte	81
+	.word	0,0
+.L532:
+	.word	-1,.L155,0,.L534-.L155
+	.half	1
+	.byte	100
+	.word	.L711-.L155,.L531-.L155
+	.half	1
+	.byte	108
+	.word	0,0
+	.sdecl	'.debug_loc',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC1Ev')
+	.sect	'.debug_loc'
+.L150:
+	.word	-1,.L151,0,.L705-.L151
+	.half	2
+	.byte	138,0
+	.word	.L705-.L151,.L523-.L151
+	.half	3
+	.byte	138,216,0
+	.word	.L523-.L151,.L523-.L151
+	.half	2
+	.byte	138,0
+	.word	0,0
+.L706:
+	.word	-1,.L151,0,.L523-.L151
+	.half	3
+	.byte	145,168,127
+	.word	0,0
+.L524:
+	.word	-1,.L151,0,.L707-.L151
+	.half	1
+	.byte	100
+	.word	0,0
+	.sdecl	'.debug_loc',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC2EPA3_Kf')
+	.sect	'.debug_loc'
+.L160:
+	.word	-1,.L161,0,.L560-.L161
+	.half	2
+	.byte	138,0
+	.word	0,0
+.L568:
+	.word	0,0
+.L570:
+	.word	-1,.L161,.L726-.L161,.L560-.L161
+	.half	5
+	.byte	144,32,157,32,0
+	.word	0,0
+.L572:
+	.word	-1,.L161,.L727-.L161,.L99-.L161
+	.half	1
+	.byte	81
+	.word	0,0
+.L564:
+	.word	-1,.L161,0,.L724-.L161
+	.half	1
+	.byte	101
+	.word	.L565-.L161,.L560-.L161
+	.half	1
+	.byte	109
+	.word	0,0
+.L567:
+	.word	0,0
+.L562:
+	.word	-1,.L161,0,.L569-.L161
+	.half	1
+	.byte	100
+	.word	.L725-.L161,.L560-.L161
+	.half	1
+	.byte	108
+	.word	0,0
+	.sdecl	'.debug_loc',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC2EPKf')
+	.sect	'.debug_loc'
+.L156:
+	.word	-1,.L157,0,.L539-.L157
+	.half	2
+	.byte	138,0
+	.word	0,0
+.L547:
+	.word	0,0
+.L549:
+	.word	-1,.L157,.L717-.L157,.L539-.L157
+	.half	5
+	.byte	144,32,157,32,0
+	.word	0,0
+.L551:
+	.word	-1,.L157,.L718-.L157,.L91-.L157
+	.half	1
+	.byte	81
+	.word	0,0
+.L543:
+	.word	-1,.L157,0,.L715-.L157
+	.half	1
+	.byte	101
+	.word	.L544-.L157,.L539-.L157
+	.half	1
+	.byte	109
+	.word	0,0
+.L546:
+	.word	0,0
+.L541:
+	.word	-1,.L157,0,.L548-.L157
+	.half	1
+	.byte	100
+	.word	.L716-.L157,.L539-.L157
+	.half	1
+	.byte	108
+	.word	0,0
+	.sdecl	'.debug_loc',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC2Ev')
+	.sect	'.debug_loc'
+.L152:
+	.word	-1,.L153,0,.L528-.L153
+	.half	2
+	.byte	138,0
+	.word	.L528-.L153,.L525-.L153
+	.half	3
+	.byte	138,216,0
+	.word	.L525-.L153,.L525-.L153
+	.half	2
+	.byte	138,0
+	.word	0,0
+.L708:
+	.word	-1,.L153,0,.L525-.L153
+	.half	3
+	.byte	145,168,127
+	.word	0,0
+.L530:
+	.word	0,0
+.L527:
+	.word	-1,.L153,0,.L709-.L153
+	.half	1
+	.byte	100
+	.word	0,0
+	.sdecl	'.debug_loc',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEaSERKS1_')
+	.sect	'.debug_loc'
+.L162:
+	.word	-1,.L163,0,.L573-.L163
+	.half	2
+	.byte	138,0
+	.word	0,0
+.L575:
+	.word	-1,.L163,0,.L573-.L163
+	.half	1
+	.byte	101
+	.word	0,0
+.L577:
+	.word	0,0
+.L578:
+	.word	-1,.L163,.L728-.L163,.L103-.L163
+	.half	5
+	.byte	144,32,157,32,0
+	.word	0,0
+.L580:
+	.word	-1,.L163,.L729-.L163,.L104-.L163
+	.half	1
+	.byte	81
+	.word	0,0
+.L574:
+	.word	-1,.L163,0,.L573-.L163
+	.half	1
+	.byte	100
+	.word	.L730-.L163,.L573-.L163
+	.half	1
+	.byte	98
+	.word	0,0
+	.sdecl	'.debug_loc',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEdVEf')
+	.sect	'.debug_loc'
+.L174:
+	.word	-1,.L175,0,.L637-.L175
+	.half	2
+	.byte	138,0
+	.word	0,0
+.L639:
+	.word	-1,.L175,0,.L637-.L175
+	.half	1
+	.byte	84
+	.word	0,0
+.L640:
+	.word	0,0
+.L642:
+	.word	-1,.L175,.L765-.L175,.L637-.L175
+	.half	5
+	.byte	144,32,157,32,0
+	.word	0,0
+.L644:
+	.word	-1,.L175,.L766-.L175,.L133-.L175
+	.half	1
+	.byte	81
+	.word	0,0
+.L638:
+	.word	-1,.L175,0,.L637-.L175
+	.half	1
+	.byte	100
+	.word	0,0
+	.sdecl	'.debug_loc',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEpLEf')
+	.sect	'.debug_loc'
+.L172:
+	.word	-1,.L173,0,.L629-.L173
+	.half	2
+	.byte	138,0
+	.word	0,0
+.L631:
+	.word	-1,.L173,0,.L629-.L173
+	.half	1
+	.byte	84
+	.word	0,0
+.L632:
+	.word	0,0
+.L634:
+	.word	-1,.L173,.L763-.L173,.L629-.L173
+	.half	5
+	.byte	144,32,157,32,0
+	.word	0,0
+.L636:
+	.word	-1,.L173,.L764-.L173,.L129-.L173
+	.half	1
+	.byte	81
+	.word	0,0
+.L630:
+	.word	-1,.L173,0,.L629-.L173
+	.half	1
+	.byte	100
+	.word	0,0
+	.sdecl	'.debug_loc',debug,cluster('_ZNK6matrix6MatrixIfLj3ELj3EE5emultERKS1_')
+	.sect	'.debug_loc'
+.L168:
+	.word	-1,.L169,0,.L747-.L169
+	.half	2
+	.byte	138,0
+	.word	.L747-.L169,.L605-.L169
+	.half	3
+	.byte	138,216,0
+	.word	.L605-.L169,.L605-.L169
+	.half	2
+	.byte	138,0
+	.word	0,0
+.L608:
+	.word	-1,.L169,0,.L748-.L169
+	.half	1
+	.byte	102
+	.word	.L610-.L169,.L605-.L169
+	.half	1
+	.byte	110
+	.word	0,0
+.L609:
+	.word	0,0
+.L614:
+	.word	-1,.L169,.L753-.L169,.L605-.L169
+	.half	5
+	.byte	144,32,157,32,0
+	.word	0,0
+.L616:
+	.word	-1,.L169,.L754-.L169,.L119-.L169
+	.half	1
+	.byte	81
+	.word	0,0
+.L606:
+	.word	-1,.L169,0,.L748-.L169
+	.half	1
+	.byte	100
+	.word	.L751-.L169,.L605-.L169
+	.half	1
+	.byte	108
+	.word	0,0
+.L749:
+	.word	-1,.L169,0,.L605-.L169
+	.half	3
+	.byte	145,168,127
+	.word	0,0
+.L612:
+	.word	0,0
+.L607:
+	.word	-1,.L169,0,.L750-.L169
+	.half	1
+	.byte	101
+	.word	.L752-.L169,.L605-.L169
+	.half	1
+	.byte	109
+	.word	0,0
+	.sdecl	'.debug_loc',debug,cluster('_ZNK6matrix6MatrixIfLj3ELj3EE7edivideERKS1_')
+	.sect	'.debug_loc'
+.L170:
+	.word	-1,.L171,0,.L755-.L171
+	.half	2
+	.byte	138,0
+	.word	.L755-.L171,.L617-.L171
+	.half	3
+	.byte	138,216,0
+	.word	.L617-.L171,.L617-.L171
+	.half	2
+	.byte	138,0
+	.word	0,0
+.L620:
+	.word	-1,.L171,0,.L756-.L171
+	.half	1
+	.byte	102
+	.word	.L622-.L171,.L617-.L171
+	.half	1
+	.byte	110
+	.word	0,0
+.L621:
+	.word	0,0
+.L626:
+	.word	-1,.L171,.L761-.L171,.L617-.L171
+	.half	5
+	.byte	144,32,157,32,0
+	.word	0,0
+.L628:
+	.word	-1,.L171,.L762-.L171,.L124-.L171
+	.half	1
+	.byte	81
+	.word	0,0
+.L618:
+	.word	-1,.L171,0,.L756-.L171
+	.half	1
+	.byte	100
+	.word	.L759-.L171,.L617-.L171
+	.half	1
+	.byte	108
+	.word	0,0
+.L757:
+	.word	-1,.L171,0,.L617-.L171
+	.half	3
+	.byte	145,168,127
+	.word	0,0
+.L624:
+	.word	0,0
+.L619:
+	.word	-1,.L171,0,.L758-.L171
+	.half	1
+	.byte	101
+	.word	.L760-.L171,.L617-.L171
+	.half	1
+	.byte	109
+	.word	0,0
+	.sdecl	'.debug_loc',debug,cluster('_ZNK6matrix6MatrixIfLj3ELj3EEmiERKS1_')
+	.sect	'.debug_loc'
+.L166:
+	.word	-1,.L167,0,.L739-.L167
+	.half	2
+	.byte	138,0
+	.word	.L739-.L167,.L593-.L167
+	.half	3
+	.byte	138,216,0
+	.word	.L593-.L167,.L593-.L167
+	.half	2
+	.byte	138,0
+	.word	0,0
+.L596:
+	.word	-1,.L167,0,.L740-.L167
+	.half	1
+	.byte	102
+	.word	.L598-.L167,.L593-.L167
+	.half	1
+	.byte	110
+	.word	0,0
+.L597:
+	.word	0,0
+.L602:
+	.word	-1,.L167,.L745-.L167,.L593-.L167
+	.half	5
+	.byte	144,32,157,32,0
+	.word	0,0
+.L604:
+	.word	-1,.L167,.L746-.L167,.L114-.L167
+	.half	1
+	.byte	81
+	.word	0,0
+.L741:
+	.word	-1,.L167,0,.L593-.L167
+	.half	3
+	.byte	145,168,127
+	.word	0,0
+.L594:
+	.word	-1,.L167,0,.L740-.L167
+	.half	1
+	.byte	100
+	.word	.L743-.L167,.L593-.L167
+	.half	1
+	.byte	108
+	.word	0,0
+.L600:
+	.word	0,0
+.L595:
+	.word	-1,.L167,0,.L742-.L167
+	.half	1
+	.byte	101
+	.word	.L744-.L167,.L593-.L167
+	.half	1
+	.byte	109
+	.word	0,0
+	.sdecl	'.debug_loc',debug,cluster('_ZNK6matrix6MatrixIfLj3ELj3EEmlILj3EEENS0_IfLj3EXT_EEERKNS0_IfLj3EXT_EEE')
+	.sect	'.debug_loc'
+.L176:
+	.word	-1,.L177,0,.L767-.L177
+	.half	2
+	.byte	138,0
+	.word	.L767-.L177,.L645-.L177
+	.half	3
+	.byte	138,216,0
+	.word	.L645-.L177,.L645-.L177
+	.half	2
+	.byte	138,0
+	.word	0,0
+.L648:
+	.word	-1,.L177,0,.L650-.L177
+	.half	1
+	.byte	102
+	.word	.L771-.L177,.L645-.L177
+	.half	1
+	.byte	110
+	.word	0,0
+.L649:
+	.word	0,0
+.L654:
+	.word	-1,.L177,.L774-.L177,.L645-.L177
+	.half	5
+	.byte	144,32,157,32,0
+	.word	0,0
+.L656:
+	.word	-1,.L177,.L775-.L177,.L137-.L177
+	.half	1
+	.byte	81
+	.word	0,0
+.L658:
+	.word	-1,.L177,.L776-.L177,.L139-.L177
+	.half	1
+	.byte	82
+	.word	0,0
+.L646:
+	.word	-1,.L177,0,.L650-.L177
+	.half	1
+	.byte	100
+	.word	.L769-.L177,.L645-.L177
+	.half	1
+	.byte	108
+	.word	.L772-.L177,.L773-.L177
+	.half	1
+	.byte	100
+	.word	0,0
+.L768:
+	.word	-1,.L177,0,.L645-.L177
+	.half	3
+	.byte	145,168,127
+	.word	0,0
+.L652:
+	.word	0,0
+.L647:
+	.word	-1,.L177,0,.L650-.L177
+	.half	1
+	.byte	101
+	.word	.L770-.L177,.L645-.L177
+	.half	1
+	.byte	109
+	.word	0,0
+	.sdecl	'.debug_loc',debug,cluster('_ZNK6matrix6MatrixIfLj3ELj3EEplERKS1_')
+	.sect	'.debug_loc'
+.L164:
+	.word	-1,.L165,0,.L731-.L165
+	.half	2
+	.byte	138,0
+	.word	.L731-.L165,.L581-.L165
+	.half	3
+	.byte	138,216,0
+	.word	.L581-.L165,.L581-.L165
+	.half	2
+	.byte	138,0
+	.word	0,0
+.L584:
+	.word	-1,.L165,0,.L732-.L165
+	.half	1
+	.byte	102
+	.word	.L586-.L165,.L581-.L165
+	.half	1
+	.byte	110
+	.word	0,0
+.L585:
+	.word	0,0
+.L590:
+	.word	-1,.L165,.L737-.L165,.L581-.L165
+	.half	5
+	.byte	144,32,157,32,0
+	.word	0,0
+.L592:
+	.word	-1,.L165,.L738-.L165,.L109-.L165
+	.half	1
+	.byte	81
+	.word	0,0
+.L733:
+	.word	-1,.L165,0,.L581-.L165
+	.half	3
+	.byte	145,168,127
+	.word	0,0
+.L582:
+	.word	-1,.L165,0,.L732-.L165
+	.half	1
+	.byte	100
+	.word	.L735-.L165,.L581-.L165
+	.half	1
+	.byte	108
+	.word	0,0
+.L588:
+	.word	0,0
+.L583:
+	.word	-1,.L165,0,.L734-.L165
+	.half	1
+	.byte	101
+	.word	.L736-.L165,.L581-.L165
+	.half	1
+	.byte	109
+	.word	0,0
+	.sdecl	'.debug_frame',debug
+	.sect	'.debug_frame'
+.L1299:
+	.word	48
+	.word	-1
+	.byte	3,0,2,1,27,12,26,0,8,26,8,27,8,30,8,29,8,28,8,16,8,17,8,24,8,25,8,31,8,32,8,33,8,34,8,35,8,36,8,37,8,38
+	.byte	8,39
+	.sdecl	'.debug_frame',debug,cluster('_Z24TEST_MATRIX_CONSTRUCTORSv')
+	.sect	'.debug_frame'
+	.word	36
+	.word	.L1299,.L145,.L267-.L145
+	.byte	4
+	.word	(.L659-.L145)/2
+	.byte	19,160,1,22,26,4,19,138,160,1,4
+	.word	(.L267-.L659)/2
+	.byte	19,0,8,26
+	.sdecl	'.debug_frame',debug,cluster('_Z21TEST_MATRIX_ACCESSORSv')
+	.sect	'.debug_frame'
+	.word	36
+	.word	.L1299,.L147,.L279-.L147
+	.byte	4
+	.word	(.L662-.L147)/2
+	.byte	19,144,1,22,26,4,19,138,144,1,4
+	.word	(.L279-.L662)/2
+	.byte	19,0,8,26
+	.sdecl	'.debug_frame',debug,cluster('_Z20TEST_MATRIX_OPERATORv')
+	.sect	'.debug_frame'
+	.word	36
+	.word	.L1299,.L149,.L320-.L149
+	.byte	4
+	.word	(.L668-.L149)/2
+	.byte	19,136,2,22,26,4,19,138,136,2,4
+	.word	(.L320-.L668)/2
+	.byte	19,0,8,26
+	.sdecl	'.debug_frame',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC1Ev')
+	.sect	'.debug_frame'
+	.word	36
+	.word	.L1299,.L151,.L523-.L151
+	.byte	4
+	.word	(.L705-.L151)/2
+	.byte	19,216,0,22,26,4,19,138,216,0,4
+	.word	(.L523-.L705)/2
+	.byte	19,0,8,26
+	.sdecl	'.debug_frame',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC2Ev')
+	.sect	'.debug_frame'
+	.word	36
+	.word	.L1299,.L153,.L525-.L153
+	.byte	4
+	.word	(.L528-.L153)/2
+	.byte	19,216,0,22,26,4,19,138,216,0,4
+	.word	(.L525-.L528)/2
+	.byte	19,0,8,26
+	.sdecl	'.debug_frame',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC1EPKf')
+	.sect	'.debug_frame'
+	.word	12
+	.word	.L1299,.L155,.L531-.L155
+	.sdecl	'.debug_frame',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC2EPKf')
+	.sect	'.debug_frame'
+	.word	12
+	.word	.L1299,.L157,.L539-.L157
+	.sdecl	'.debug_frame',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC1EPA3_Kf')
+	.sect	'.debug_frame'
+	.word	12
+	.word	.L1299,.L159,.L552-.L159
+	.sdecl	'.debug_frame',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEC2EPA3_Kf')
+	.sect	'.debug_frame'
+	.word	12
+	.word	.L1299,.L161,.L560-.L161
+	.sdecl	'.debug_frame',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEaSERKS1_')
+	.sect	'.debug_frame'
+	.word	20
+	.word	.L1299,.L163,.L573-.L163
+	.byte	8,19,8,22,8,23,0,0
+	.sdecl	'.debug_frame',debug,cluster('_ZNK6matrix6MatrixIfLj3ELj3EEplERKS1_')
+	.sect	'.debug_frame'
+	.word	36
+	.word	.L1299,.L165,.L581-.L165
+	.byte	4
+	.word	(.L731-.L165)/2
+	.byte	19,216,0,22,26,4,19,138,216,0,4
+	.word	(.L581-.L731)/2
+	.byte	19,0,8,26
+	.sdecl	'.debug_frame',debug,cluster('_ZNK6matrix6MatrixIfLj3ELj3EEmiERKS1_')
+	.sect	'.debug_frame'
+	.word	36
+	.word	.L1299,.L167,.L593-.L167
+	.byte	4
+	.word	(.L739-.L167)/2
+	.byte	19,216,0,22,26,4,19,138,216,0,4
+	.word	(.L593-.L739)/2
+	.byte	19,0,8,26
+	.sdecl	'.debug_frame',debug,cluster('_ZNK6matrix6MatrixIfLj3ELj3EE5emultERKS1_')
+	.sect	'.debug_frame'
+	.word	36
+	.word	.L1299,.L169,.L605-.L169
+	.byte	4
+	.word	(.L747-.L169)/2
+	.byte	19,216,0,22,26,4,19,138,216,0,4
+	.word	(.L605-.L747)/2
+	.byte	19,0,8,26
+	.sdecl	'.debug_frame',debug,cluster('_ZNK6matrix6MatrixIfLj3ELj3EE7edivideERKS1_')
+	.sect	'.debug_frame'
+	.word	36
+	.word	.L1299,.L171,.L617-.L171
+	.byte	4
+	.word	(.L755-.L171)/2
+	.byte	19,216,0,22,26,4,19,138,216,0,4
+	.word	(.L617-.L755)/2
+	.byte	19,0,8,26
+	.sdecl	'.debug_frame',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEpLEf')
+	.sect	'.debug_frame'
+	.word	20
+	.word	.L1299,.L173,.L629-.L173
+	.byte	8,19,8,21,8,22,8,23
+	.sdecl	'.debug_frame',debug,cluster('_ZN6matrix6MatrixIfLj3ELj3EEdVEf')
+	.sect	'.debug_frame'
+	.word	20
+	.word	.L1299,.L175,.L637-.L175
+	.byte	8,19,8,21,8,22,8,23
+	.sdecl	'.debug_frame',debug,cluster('_ZNK6matrix6MatrixIfLj3ELj3EEmlILj3EEENS0_IfLj3EXT_EEERKNS0_IfLj3EXT_EEE')
+	.sect	'.debug_frame'
+	.word	36
+	.word	.L1299,.L177,.L645-.L177
+	.byte	4
+	.word	(.L767-.L177)/2
+	.byte	19,216,0,22,26,4,19,138,216,0,4
+	.word	(.L645-.L767)/2
+	.byte	19,0,8,26
+	; Module end
