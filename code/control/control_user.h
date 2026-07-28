@@ -1,0 +1,101 @@
+/**********************************************************************************************************************
+ * \file control_user.h
+ * \brief Top-level application loop — mode state machine + task scheduling.
+ *
+ * Uses ins_middleware directly (no nav_location / control_attitude wrappers).
+ *
+ * ─────────────────────────── 双核分工 ───────────────────────────
+ *
+ *  CPU0 (底盘核)                          CPU1 (定位核)
+ *  ─────────────────────────────────────  ─────────────────────────────────
+ *  control_init()      BLOCKING            sensor_init()      BLOCKING
+ *    chassis + remote                        ins_mw_init(): IMU/GPS/对准
+ *
+ *  ┌ CCU60_CH0 ISR  4ms / 250Hz ┐         ┌ CCU60_CH1 ISR  1ms / 1kHz ┐
+ *  │ control_isr_ctrl()          │         │ sensor_tick_isr()          │
+ *  │   chassis_measure()  编码器 │         │   g_sensor_tick++  (仅计数)│
+ *  │   发布 g_wheel_speed_pub    │         └───────────────────────────┘
+ *  │   模式分发                  │         ┌ while(1) 消费节拍 ────────┐
+ *  │   chassis_control() PID+PWM │         │ sensor_solution()         │
+ *  └────────────────────────────┘         │   ins_mw_predict()   1kHz │
+ *  ┌ while(1) 自由跑 ───────────┐         │   [÷5]  vehicle_fuse 200Hz│
+ *  │ control_loop_telemetry()    │         │   [÷25] odom_fuse     40Hz│
+ *  │   remote_task(): RCP + 遥测 │         │   [÷50] gps_fuse      20Hz│
+ *  └────────────────────────────┘         └───────────────────────────┘
+ *
+ *  EKF 只被 CPU1 的主循环访问 (ISR 不碰), 底盘只被 CPU0 访问。
+ *  唯一跨核数据是 g_wheel_speed_pub。中断归核的配置见 user/isr.c 顶部。
+ *
+ * \copyright BSD 3-Clause
+ *********************************************************************************************************************/
+
+#ifndef CONTROL_USER_H_
+#define CONTROL_USER_H_
+
+#include "control_common.h"
+#include "control_chassis.h"
+#include "control_remote.h"
+#include "ins_middleware.h"
+#include "control_pid.h"
+#include "control_fuzzy.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef enum {
+    APP_MODE_INIT         = 0,   /* 初始化, 等待传感器就绪            */
+    APP_MODE_RAW_REMOTE   = 1,   /* 直接 PWM 遥控 (无闭环)           */
+    APP_MODE_CLOSE_REMOTE = 2,   /* 轮速 + 舵角闭环遥控              */
+    APP_MODE_STATE_REMOTE = 3,   /* (v,ω) 自行车模型遥控             */
+    APP_MODE_AUTO         = 4,   /* 自主路径跟踪                     */
+    APP_MODE_FOLLOW       = 5,   /* 跟随控制 (保留接口)              */
+} app_mode_t;
+
+extern chassis_t   g_chassis;
+extern app_mode_t  g_app_mode;
+
+/* ---- CPU0: 底盘 ---- */
+void      control_init(void);           // 控制器初始化 (CPU0, BLOCKING)
+void      control_isr_ctrl(void);       // 250Hz 控制中断 (CPU0 上下文)
+void      control_loop_telemetry(void); // 通讯循环 (CPU0 主循环)
+
+/* ---- CPU1: 定位 ---- */
+void      sensor_init(void);            // 传感器初始化 (CPU1, BLOCKING)
+void      sensor_tick_isr(void);        // 1kHz 节拍中断 (CPU1 上下文, 仅计数)
+void      sensor_solution(void);        // 传感器解算 (CPU1 主循环, 消费节拍)
+
+/** 取 sensor_solution() 累计丢失的 1kHz 节拍数 (解算跟不上时增长, 正常应为 0) */
+uint32_t  sensor_get_overrun(void);
+
+void      control_set_mode(app_mode_t mode);
+app_mode_t control_get_mode(void);
+
+/* =========================================================================
+ *  急停 / 遥控链路失控保护
+ *
+ *  两条独立闩锁, 任一生效即急停 (control_get_estop() 返回真):
+ *    手动闩锁   —— RCP "estop" 信号置位, RCP "arm" 信号解除
+ *    链路闩锁   —— 超过 RC_LINK_TIMEOUT_MS 没收到有效遥控帧自动置位;
+ *                  上电即为置位态, 链路恢复且油门回中后自动解除
+ *
+ *  急停在 control_isr_ctrl() 里优先于一切模式指令, 对所有模式生效
+ *  (含 AUTO)。参数见 control_kconfig.h 第 10 节。
+ * ========================================================================= */
+
+/** 置/清手动急停闩锁。置位会立即 chassis_estop()。 */
+void      control_set_estop(bool on);
+
+/** 任一闩锁生效即为真。 */
+bool      control_get_estop(void);
+
+/** 收到校验通过的遥控帧时调用, 刷新链路时间戳 (在 UART2 RX 中断中)。 */
+void      control_rc_link_alive(void);
+
+/** 遥控链路是否在线 (链路闩锁未置位)。 */
+bool      control_rc_link_ok(void);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* CONTROL_USER_H_ */

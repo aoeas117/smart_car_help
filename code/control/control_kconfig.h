@@ -1,0 +1,183 @@
+/**********************************************************************************************************************
+ * \file control_kconfig.h
+ * \brief Hardware & algorithm configuration constants.
+ *
+ * All pin mappings, frequencies, limits, and tuning defaults live here.
+ * Change these to adapt to a different vehicle or wiring.
+ *
+ * Sections:
+ *   1. Motor PWM hardware
+ *   2. Incremental encoder hardware
+ *   3. Servo PWM hardware
+ *   4. Absolute encoder (SPI) hardware
+ *   5. Ackermann vehicle parameters
+ *   6. Speed PID defaults
+ *   7. Path planner defaults
+ *
+ * \copyright BSD 3-Clause
+ *********************************************************************************************************************/
+
+#ifndef CONTROL_KCONFIG_H_
+#define CONTROL_KCONFIG_H_
+
+/* =========================================================================
+ * 1. Motor Drive — Left (rear-left wheel)
+ * ========================================================================= */
+#define MOTOR_DRV_OUTMAX        (5000)
+#define MOTOR_DRV_FRE           (20000)
+#define MOTOR_DRV_L_EN          (P00_8)
+#define MOTOR_DRV_L_PH          (ATOM3_CH3_P00_12)
+#define MOTOR_DRV_R_EN          (P02_7)
+#define MOTOR_DRV_R_PH          (ATOM0_CH6_P02_6)
+#define MOTOR_DRV_ZERO_PH       (5000)
+
+#define MOTOR_DRV_SILID_EN      (0)
+#define MOTOR_DRV_SILID_SIZE    (4)
+#define MOTOR_DRV_LOWPASS_EN    (0)
+#define MOTOR_DRV_LOWPASS_ALPHA (0.7f)
+
+/* =========================================================================
+ * 2. Incremental Encoders — Left & Right rear wheels
+ * ========================================================================= */
+#define MOTOR_ENC_L_TIMER       (TIM4_ENCODER)
+#define MOTOR_ENC_L_CH1         (TIM4_ENCODER_CH1_P02_8)
+#define MOTOR_ENC_L_CH2         (TIM4_ENCODER_CH2_P00_9)
+#define MOTOR_ENC_R_TIMER       (TIM5_ENCODER)
+#define MOTOR_ENC_R_CH1         (TIM5_ENCODER_CH1_P10_3)
+#define MOTOR_ENC_R_CH2         (TIM5_ENCODER_CH2_P10_1)
+
+#define MOTOR_ENC_SILID_EN      (0)
+#define MOTOR_ENC_SILID_SIZE    (4)
+#define MOTOR_ENC_LOWPASS_EN    (0)
+#define MOTOR_ENC_LOWPASS_ALPHA (0.7f)
+
+/* =========================================================================
+ * 3. Steering Motor — 380 motor + gearbox + absolute encoder
+ *
+ * Same PWM freq / zero / outmax as drive motors (section 1).
+ * Only the pin assignments differ.
+ * ========================================================================= */
+#define STEER_DRV_EN            (P15_1)
+#define STEER_DRV_PH            (ATOM2_CH3_P15_0)
+
+#define STEER_DRV_SILID_EN      (0)
+#define STEER_DRV_SILID_SIZE    (4)
+#define STEER_DRV_LOWPASS_EN    (0)
+#define STEER_DRV_LOWPASS_ALPHA (0.7f)
+
+/* =========================================================================
+ * 4. Absolute Encoder — Steering angle (SPI)
+ * ========================================================================= */
+#define SERVO_ENC_SPI           (SPI_0)
+#define SERVO_ENC_MOSI          (SPI0_MOSI_P20_14)
+#define SERVO_ENC_MISO          (SPI0_MISO_P20_12)
+#define SERVO_ENC_SCLK          (SPI0_SCLK_P20_11)
+#define SERVO_ENC_CS            (P20_9)     /* P20_13 conflicts with ICM42688 CS */
+
+#define SERVO_ENC_SILID_EN      (0)
+#define SERVO_ENC_SILID_SIZE    (4)
+#define SERVO_ENC_LOWPASS_EN    (0)
+#define SERVO_ENC_LOWPASS_ALPHA (0.7f)
+
+/* =========================================================================
+ * 5. Ackermann Vehicle Parameters
+ *
+ * These MUST be calibrated per vehicle!
+ * ========================================================================= */
+
+/* ---- Geometry ---- */
+#define ACK_WHEELBASE_M          (0.30f)     /* L: front-rear axle distance  */
+#define ACK_TRACK_WIDTH_M        (0.20f)     /* W: rear wheel track width   */
+#define ACK_WHEEL_RADIUS_M       (0.035f)    /* r: effective rolling radius */
+
+/* ---- Steering limits ---- */
+#define ACK_MAX_STEER_ANGLE_RAD  (0.5236f)   /* ~30° mechanical limit       */
+#define ACK_MAX_STEER_RATE_RADS  (3.0f)      /* Max steering rate [rad/s]   */
+
+/* 逆运动学 δ = atan(ω·L/v) 里 |v| 的下限, 防近零速除法爆掉。
+ * 取值意义: 低于此速度时转向角按该速度计算, 通常会饱和到机械限位
+ * (= 以最小转弯半径转), 这是近零速下的正确响应。 */
+#define BICYCLE_V_EPS_MS         (0.05f)
+
+/* 最小转弯半径 R_min = L / tan(δ_max)。倒车入库的圆弧半径必须 >= 这个值。
+ * 默认几何: 0.30 / tan(30°) = 0.30 / 0.57735 ≈ 0.52 m */
+#define ACK_MIN_TURN_RADIUS_M    (ACK_WHEELBASE_M / 0.57735f)
+
+/* ---- Encoder ---- */
+#define ACK_ENC_COUNTS_PER_REV   (1320.0f)   /* 330 lines × 4 (quadrature)  */
+
+/* ---- Servo calibration ---- */
+#define ACK_STEER_DUTY_CENTER    (5000)      /* PWM duty at steer = 0°      */
+#define ACK_STEER_DEG_PER_DUTY   (0.087890625f) /* ° per duty tick          */
+
+/* =========================================================================
+ * 6. Speed PID Default Gains
+ *
+ * duty range: ±5000 ticks,  speed range: ~±2.5 m/s
+ * ========================================================================= */
+#define SPEED_KP_DEFAULT         (800.0f)
+#define SPEED_KI_DEFAULT         (200.0f)
+#define SPEED_KD_DEFAULT         (0.0f)
+#define SPEED_FF_DEFAULT         (1500.0f)    /* duty per m/s feed-forward */
+#define SPEED_INTEG_LIMIT        (1500.0f)
+#define SPEED_OUTPUT_LIMIT       (5000.0f)
+#define SPEED_ACCEL_LIMIT        (25000.0f)   /* ticks/s² (full range in 0.2s) */
+#define SPEED_DEADZONE_MS        (0.01f)      /* 1 cm/s dead-zone */
+
+/* =========================================================================
+ * 7. Steer PID Defaults
+ * ========================================================================= */
+#define STEER_KP_DEFAULT         (50.0f)      /* duty ticks per degree error  */
+#define STEER_KI_DEFAULT         (5.0f)
+#define STEER_KD_DEFAULT         (0.0f)
+#define STEER_OUTPUT_LIMIT       (4000.0f)
+#define STEER_INTEG_LIMIT        (1000.0f)
+#define STEER_DEADZONE_DEG       (0.1f)
+#define STEER_MAX_ANGLE_DEG      (30.0f)
+
+/* =========================================================================
+ * 8. Path Planner Defaults
+ * ========================================================================= */
+#define PATH_LOOKAHEAD_MIN_M     (0.5f)       /* Min lookahead distance      */
+#define PATH_LOOKAHEAD_GAIN_S    (0.3f)       /* Speed-dependent gain [s]    */
+#define PATH_MAX_SPEED_MS        (2.0f)       /* Max forward speed           */
+#define PATH_MAX_ACCEL_MS2       (1.0f)       /* Max acceleration            */
+#define PATH_MAX_DECEL_MS2       (1.5f)       /* Max deceleration            */
+#define PATH_MAX_OMEGA_RADS      (3.0f)       /* Max angular rate            */
+#define PATH_GOAL_TOLERANCE_M    (0.2f)       /* Waypoint arrival radius     */
+
+/* =========================================================================
+ * 9. Control Loop Rates
+ * ========================================================================= */
+#define CONTROL_ISR_RATE_HZ      (1000)       /* IMU + encoder read          */
+#define CONTROL_LOOP_RATE_HZ     (200)        /* Chassis control + RC        */
+#define CONTROL_TELEM_RATE_HZ    (10)         /* GPS + telemetry             */
+#define CONTROL_ODOM_EKF_RATE_HZ (40)         /* Wheel odom → EKF feed      */
+
+/* =========================================================================
+ * 10. 遥控链路失控保护 (RC link failsafe)
+ *
+ *  !! 上板前必须确认: 上位机/遥控端要 *周期性* 发送 ANO 遥控帧 (功能码
+ *     0x40), 而不是只在摇杆变化时才发。判活依据是收到校验通过的 0x40 帧,
+ *     要求发送频率 >= 1000/RC_LINK_TIMEOUT_MS 才不会误触发。
+ *     若你的上位机是事件驱动 (只在变化时发), 先把 RC_FAILSAFE_ENABLE 置 0,
+ *     否则车辆会一直停在急停态。
+ * ========================================================================= */
+#define RC_FAILSAFE_ENABLE       (1)          /* 0 = 关闭链路超时保护        */
+#define RC_LINK_TIMEOUT_MS       (500)        /* 无有效遥控帧超时 → 急停     */
+#define RC_THROTTLE_NEUTRAL      (3)          /* 油门回中阈值 (rc_throttle)  */
+
+/* control_isr_ctrl() 的实际频率 = CCU60_CH0 周期 4ms 的倒数。
+ * (上面第 9 节的 CONTROL_LOOP_RATE_HZ=200 是过时的历史值, 别用它算超时) */
+#define CONTROL_CTRL_RATE_HZ     (250)
+
+/* 超时换算成控制周期数。
+ * 刻意不用 system_getval_us(): 那个宏是 system_getval()/100, 而
+ * system_getval() 内部做了 *1e8/stm_clk 的缩放并截断成 uint32, 回绕点不在
+ * 2^32 上, 跨回绕做无符号相减会得到一个巨大的假差值 → 周期性误触发急停;
+ * 它还按 IfxCpu_getCoreId() 取不同的 STM 模块, 两核时基并不相同。
+ * 控制中断本身就是精确时基, 直接数中断次数最稳: uint32 @250Hz 可跑 198 天,
+ * 且无符号相减跨回绕结果正确。 */
+#define RC_LINK_TIMEOUT_TICKS    ((uint32_t)RC_LINK_TIMEOUT_MS * CONTROL_CTRL_RATE_HZ / 1000u)
+
+#endif /* CONTROL_KCONFIG_H_ */
