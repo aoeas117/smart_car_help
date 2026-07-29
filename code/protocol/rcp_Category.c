@@ -1,9 +1,9 @@
 #include <rcp_Category.h>
 
 /*
-@brief function:����һ��CategoryGroup
-@param ��
-@retval Category*:Category��ͷָ��
+@brief 创建一个CategoryGroup
+@param 无
+@retval Category*: Category头指针
 */
 Category* rcp_CategoryGroup_create(void)
 {
@@ -12,7 +12,7 @@ Category* rcp_CategoryGroup_create(void)
 	{
 		#if (RCP_UART_IMFORMATION_OUTPUT)
 				printf("error:%s----filename:%s----lineNum:%d", RCP_ERROR_NO_MEMORY, __FILE__, __LINE__);
-		#endif  
+		#endif
 
 		return NULL;
 	}
@@ -23,16 +23,16 @@ Category* rcp_CategoryGroup_create(void)
 	head->parse_handler = NULL;
 	head->unparse_handler = NULL;
 	head->reliance = NULL;
-	
+
 	return head;
 }
 /*
-@brief function:��CategoryGroup���һ��Category
-@param head:CategoryGroup��ͷָ��
-@param name:Category������
-@param parse_handler:Category�Ľ���������
-@param unparse_handler:Category�ķ�����������
-@retval ��
+@brief 向CategoryGroup中添加一个Category
+@param head: CategoryGroup头指针
+@param name: Category名称
+@param parse_handler: Category的解析处理函数
+@param unparse_handler: Category的反解析处理函数
+@retval 无
 */
 void rcp_add_CategoryToGroup(Category *head,const char *name, Category_handler parse_handler, Category_handler unparse_handler)
 {
@@ -40,23 +40,23 @@ void rcp_add_CategoryToGroup(Category *head,const char *name, Category_handler p
 	{
 		#if (RCP_UART_IMFORMATION_OUTPUT)
 			printf("error:%s----filename:%s----lineNum:%d", RCP_ERROR_INVALID_POINTER, __FILE__, __LINE__);
-		#endif  
+		#endif
 		return;
 	}
 
-	if (rcp_get_specificCategory(head, name) != NULL)//����Ƿ����ͬ��
+	if (rcp_get_specificCategory(head, name) != NULL) // 判断是否存在同名
 	{
 		#if (RCP_UART_IMFORMATION_OUTPUT)
 			printf("error:%s----filename:%s----lineNum:%d", RCP_ERROR_SAME_NAME_CATEGORY, __FILE__, __LINE__);
-		#endif  
-		return;//������ͬ��Category
+		#endif
+		return; // 不允许存在同名Category
 	}
 	Category* NextCategory= (Category*)rcp_malloc(sizeof(Category));
-	if (NextCategory == NULL)//����ڴ�
+	if (NextCategory == NULL) // 内存不足
 	{
 		#if (RCP_UART_IMFORMATION_OUTPUT)
 			printf("error:%s----filename:%s----lineNum:%d", RCP_ERROR_NO_MEMORY, __FILE__, __LINE__);
-		#endif  
+		#endif
 		return;
 
 	}
@@ -78,10 +78,10 @@ void rcp_add_CategoryToGroup(Category *head,const char *name, Category_handler p
 	{
 		#if (RCP_UART_IMFORMATION_OUTPUT)
 				printf("error:%s----filename:%s----lineNum:%d", RCP_ERROR_NO_MEMORY, __FILE__, __LINE__);
-		#endif  
+		#endif
 		return;
 	}
-	
+
 
 	memcpy(endCategory->name, name, sizeof(char) * strlen(name) + 1);
 
@@ -89,9 +89,9 @@ void rcp_add_CategoryToGroup(Category *head,const char *name, Category_handler p
 
 
 /**
-* @brief ��ȡCategoryGroup��β�ڵ�
-* @param head:CategoryGroup��ͷָ��
-* @retval Category*:CategoryGroup��β�ڵ�
+* @brief 获取CategoryGroup尾节点
+* @param head: CategoryGroup头指针
+* @retval Category*: CategoryGroup尾节点
 */
 Category* rcp_get_endCategory(Category* head)
 {
@@ -99,7 +99,7 @@ Category* rcp_get_endCategory(Category* head)
 	{
 		#if (RCP_UART_IMFORMATION_OUTPUT)
 			printf("error:%s----filename:%s----lineNum:%d", RCP_ERROR_INVALID_POINTER, __FILE__, __LINE__);
-		#endif  
+		#endif
 		return NULL;
 	}
 	Category* endCategory = head;
@@ -112,10 +112,10 @@ Category* rcp_get_endCategory(Category* head)
 }
 
 /*
-@brief function:��ȡ�ض���Category�ڵ�
-@param head:CategoryGroup��ͷָ��
-@param name:Category������
-@retval Category*:�ض��ڵ�ָ��
+@brief 获取指定Category节点
+@param head: CategoryGroup头指针
+@param name: Category名称
+@retval Category*: 指定节点指针
 */
 Category* rcp_get_specificCategory(Category* head, const char* name)
 {
@@ -123,7 +123,7 @@ Category* rcp_get_specificCategory(Category* head, const char* name)
 	{
 		#if (RCP_UART_IMFORMATION_OUTPUT)
 			printf("error:%s----filename:%s----lineNum:%d", RCP_ERROR_INVALID_POINTER, __FILE__, __LINE__);
-		#endif  
+		#endif
 		return NULL;
 	}
 	Category* specificCategory = head;
@@ -139,11 +139,11 @@ Category* rcp_get_specificCategory(Category* head, const char* name)
 
 
 /*
-@brief function:ΪCategory���reliance
-@param head:CategoryGroup��ͷָ��
-@param name:Category������
-@param reliance:�������ݵ�ָ��
-@retval ��
+@brief 为Category设置reliance
+@param head: CategoryGroup头指针
+@param name: Category名称
+@param reliance: 依赖数据结构指针
+@retval 无
 */
 void rcp_add_relianceToCategory(Category* head, const char* name, void* reliance)
 {
@@ -151,7 +151,7 @@ void rcp_add_relianceToCategory(Category* head, const char* name, void* reliance
 	{
 		#if (RCP_UART_IMFORMATION_OUTPUT)
 			printf("error:%s----filename:%s----lineNum:%d", RCP_ERROR_INVALID_POINTER, __FILE__, __LINE__);
-		#endif  
+		#endif
 		return;
 	}
 	Category* category = rcp_get_specificCategory(head, name);
@@ -159,7 +159,7 @@ void rcp_add_relianceToCategory(Category* head, const char* name, void* reliance
 	{
 		#if (RCP_UART_IMFORMATION_OUTPUT)
 				printf("error:%s----filename:%s----lineNum:%d", RCP_ERROR_NO_REGISTER_CATEGORY, __FILE__, __LINE__);
-		#endif  
+		#endif
 		return;
 	}
 	category->reliance = reliance;
@@ -168,37 +168,36 @@ void rcp_add_relianceToCategory(Category* head, const char* name, void* reliance
 
 
 
-
-/*********Category:data***************************/
+/*********Category: Data***************************/
 
 /*
-@brief function:��ʼ��Category_Data
-@param head:CategoryGroup��ͷָ��
-@retval ��
+@brief 初始化Category_Data
+@param head: CategoryGroup头指针
+@retval 无
 */
 void rcp_Category_Data_init(Category* head)
 {
 	rcp_add_CategoryToGroup(head, "data", rcp_Category_Data_ParseHandler, rcp_Category_Data_UnparseHandler);
 	Category* Category_Data = rcp_get_specificCategory(head, "data");
 
-	Category_Data->TagHead = rcp_TagGroup_create();//����TagGroup
-	//���Tag
+	Category_Data->TagHead = rcp_TagGroup_create(); // 创建TagGroup
+	// 注册Tag
 	rcp_add_TagToGroup(Category_Data->TagHead, "double", rcp_Category_Data_ParseTag_double, rcp_Category_Data_UnparseTag_double);
 	rcp_add_TagToGroup(Category_Data->TagHead, "float", rcp_Category_Data_ParseTag_float, rcp_Category_Data_UnparseTag_float);
 	rcp_add_TagToGroup(Category_Data->TagHead, "int", rcp_Category_Data_ParseTag_int, rcp_Category_Data_UnparseTag_int);
 
-	Category_Data->reliance = rcp_Category_Data_RelianceGroup_create();//����Data_Member
+	Category_Data->reliance = rcp_Category_Data_RelianceGroup_create(); // 创建Data_Member
 
 }
 
 
 /*
-@brief function:���һ�����ݳ�Ա
-@param name:������
-@param TagName:Tag��
-@param adress:���ݵ�ַ
-@param length:���ݳ���
-@retval ��
+@brief 注册一个数据成员
+@param name: 名称
+@param TagName: Tag名
+@param adress: 数据地址
+@param length: 数据长度
+@retval 无
 */
 void rcp_Category_Data_Register_Data(const char* name, const char* TagName, void* Data_adrss, unsigned short length)
 {
@@ -207,11 +206,11 @@ void rcp_Category_Data_Register_Data(const char* name, const char* TagName, void
 }
 
 /*
-@brief function����Category:Data TagGroup���һ��Tag
-@param name:Tag����
-@param ParseHandler��Tag���ݽ���������
-@param UnparseHandler��Tag���ݷ�����������
-@retval ��
+@brief 向Category:Data TagGroup添加一个Tag
+@param name: Tag名称
+@param ParseHandler: Tag的解析处理函数
+@param UnparseHandler: Tag的反解析处理函数
+@retval 无
 */
 void rcp_Category_Data_Register_Tag(const char* TagName, Tag_handler ParseHandler, Tag_handler UnparseHandler)
 {
@@ -222,21 +221,20 @@ void rcp_Category_Data_Register_Tag(const char* TagName, Tag_handler ParseHandle
 
 
 
-
-//Handler
+// Handler
 
 /*
-@brief function:Category:data�Ľ���������
-@param load:JSON load��������
-@param pram:Category����������
-@param name:��Ϣ��
-@retval ����״̬
+@brief Category:Data的解析处理函数
+@param load: JSON load对象
+@param pram: Category依赖数据
+@param name: 消息名
+@retval 处理状态
 */
 int rcp_Category_Data_ParseHandler(cJSON* load,void *pram,char* name)
 {
 	Data_Member* Data_head = (Data_Member*)pram;
 
-	cJSON* data_name_json = cJSON_GetObjectItem(load, "name");//����������
+	cJSON* data_name_json = cJSON_GetObjectItem(load, "name"); // 获取名称
 	char* data_name = cJSON_GetStringValue(data_name_json);
 	Data_Member* specific_Data = rcp_Category_Data_get_specificData(Data_head, data_name);
 	if (specific_Data == NULL) return 0;
@@ -264,11 +262,11 @@ int rcp_Category_Data_ParseHandler(cJSON* load,void *pram,char* name)
 
 }
 /*
-@brief function:Category:data�ķ�����������
-@param load:JSON load��������
-@param pram:Category����������
-@param name:��Ϣ��
-@retval ����״̬
+@brief Category:Data的反解析处理函数
+@param load: JSON load对象
+@param pram: Category依赖数据
+@param name: 消息名
+@retval 处理状态
 */
 int rcp_Category_Data_UnparseHandler(cJSON* load,void* pram,char* name)
 {
@@ -294,13 +292,13 @@ int rcp_Category_Data_UnparseHandler(cJSON* load,void* pram,char* name)
 
 }
 
-//reliance
+// Reliance
 
 
 /*
-@brief function:����Data_Member
-@param ��
-@retval Data_Member��ͷָ��
+@brief 创建Data_Member
+@param 无
+@retval Data_Member: 头指针
 */
 Data_Member* rcp_Category_Data_RelianceGroup_create(void)
 {
@@ -309,7 +307,7 @@ Data_Member* rcp_Category_Data_RelianceGroup_create(void)
 	{
 		#if (RCP_UART_IMFORMATION_OUTPUT)
 				printf("error:%s----filename:%s----lineNum:%d", RCP_ERROR_NO_MEMORY, __FILE__, __LINE__);
-		#endif  
+		#endif
 		return NULL;
 	}
 	Data_head->data = NULL;
@@ -322,14 +320,14 @@ Data_Member* rcp_Category_Data_RelianceGroup_create(void)
 }
 
 /*
-@brief function:���һ�����ݳ�Ա
-@param DataHead:���ݳ�Աͷָ��
-@param name:������
-@param TagName:Tag��
-@param TagHead:TagGroupͷָ��
-@param adress:���ݵ�ַ
-@param length:���ݳ���
-@retval ��
+@brief 添加一个数据成员
+@param DataHead: 数据成员头指针
+@param name: 名称
+@param TagName: Tag名
+@param TagHead: TagGroup头指针
+@param adress: 数据地址
+@param length: 数据长度
+@retval 无
 */
 void rcp_Category_Data_add_DataMember(Data_Member* DataHead, const char* name, const char* TagName,Tag* TagHead, void* adress, unsigned short length)
 {
@@ -354,9 +352,9 @@ void rcp_Category_Data_add_DataMember(Data_Member* DataHead, const char* name, c
 
 }
 /*
-@brief function:��ȡ���ݳ�Աβָ��
-@param head:���ݳ�Աͷָ��
-@retval Data_Member*:���ݳ�Աβָ��
+@brief 获取数据成员尾指针
+@param head: 数据成员头指针
+@retval Data_Member*: 数据成员尾指针
 */
 Data_Member* rcp_Category_Data_get_endData(Data_Member* head)
 {
@@ -370,10 +368,10 @@ Data_Member* rcp_Category_Data_get_endData(Data_Member* head)
 
 
 /*
-@brief function:��ȡָ�����ֵ����ݳ�Աָ��
-@param head:���ݳ�Աͷָ��
-@param name:���ݳ�Ա��
-@retval Data_Member*: ָ�����ֵ����ݳ�Աָ��
+@brief 获取指定名称的数据成员指针
+@param head: 数据成员头指针
+@param name: 数据成员名
+@retval Data_Member*: 指定名称的数据成员指针
 */
 Data_Member* rcp_Category_Data_get_specificData(Data_Member* head, const char* name)
 {
@@ -394,7 +392,7 @@ Data_Member* rcp_Category_Data_get_specificData(Data_Member* head, const char* n
 }
 
 
-/****************Category:singal*******************************/
+/****************Category: Signal*******************************/
 
 
 void rcp_Category_Signal_init(Category* head)
@@ -402,39 +400,39 @@ void rcp_Category_Signal_init(Category* head)
 	rcp_add_CategoryToGroup(head, "signal", rcp_Category_Signal_ParseHandler, rcp_Category_Signal_UnparseHandler);
 	Category* Category_Signal = rcp_get_specificCategory(head, "signal");
 
-	Category_Signal->TagHead = rcp_TagGroup_create();//����TagGroup
-	//���Tag
+	Category_Signal->TagHead = rcp_TagGroup_create(); // 创建TagGroup
+	// 注册Tag
 	rcp_add_TagToGroup(Category_Signal->TagHead, "void", NULL, NULL);
 	rcp_add_TagToGroup(Category_Signal->TagHead, "double", rcp_Category_Signal_ParseTag_double, rcp_Category_Signal_UnparseTag_double);
-	
 
-	Category_Signal->reliance = rcp_Category_Signal_RelianceGroup_create();//����Signal_Member
+
+	Category_Signal->reliance = rcp_Category_Signal_RelianceGroup_create(); // 创建Signal_Member
 
 }
 
 
 /*
-@brief function:���һ���źų�Ա
-@param name:������
-@param TagName:Tag��
-@param adress:���ݵ�ַ
-@param handler:�źŴ�����
-@retval ��
+@brief 注册一个信号成员
+@param name: 名称
+@param TagName: Tag名
+@param adress: 数据地址
+@param handler: 信号回调
+@retval 无
 */
 void rcp_Category_Signal_Register_Signal(const char* name, const char* TagName, void* Data_adrss,Signal_handler handler)
 {
 
-	Category* Category_Signal = rcp_get_specificCategory(rcp_administrator->CategoryGroup, "signal");//��ȡsignal_category������
+	Category* Category_Signal = rcp_get_specificCategory(rcp_administrator->CategoryGroup, "signal"); // 获取signal_category信息
 	rcp_Category_Signal_add_SignalMember((Signal_Member*)Category_Signal->reliance, name, TagName, Category_Signal->TagHead, handler,Data_adrss);
 
 }
 
 /*
-@brief function����Category:Signal TagGroup���һ��Tag
-@param name:Tag����
-@param ParseHandler��Tag���ݽ���������
-@param UnparseHandler��Tag���ݷ�����������
-@retval ��
+@brief 向Category:Signal TagGroup添加一个Tag
+@param name: Tag名称
+@param ParseHandler: Tag的解析处理函数
+@param UnparseHandler: Tag的反解析处理函数
+@retval 无
 */
 void rcp_Category_Signal_Register_Tag(const char* TagName, Tag_handler ParseHandler, Tag_handler UnparseHandler)
 {
@@ -443,31 +441,31 @@ void rcp_Category_Signal_Register_Tag(const char* TagName, Tag_handler ParseHand
 }
 
 
-//Handler
+// Handler
 
 /*
-@brief function:Category:Signal�Ľ���������
-@param load:JSON load��������
-@param pram:Category����������
-@param name:��Ϣ��
-@retval ����״̬
+@brief Category:Signal的解析处理函数
+@param load: JSON load对象
+@param pram: Category依赖数据
+@param name: 消息名
+@retval 处理状态
 */
 int rcp_Category_Signal_ParseHandler(cJSON* load, void* pram, char* name)
 {
 	Signal_Member* Signal_head = (Signal_Member*)pram;
 
-	cJSON* signal_name_json = cJSON_GetObjectItem(load, "name");//����������
+	cJSON* signal_name_json = cJSON_GetObjectItem(load, "name"); // 获取信号名称
 	char* signal_name = cJSON_GetStringValue(signal_name_json);
 	Signal_Member* specific_Signal = rcp_Category_Signal_get_specificSignal(Signal_head, signal_name);
-	if (specific_Signal == NULL) return 0;//δע���˳�
+	if (specific_Signal == NULL) return 0; // 未注册信号
 
 	cJSON* tag_name_json = cJSON_GetObjectItem(load, "tag");
 	char* tag_name = cJSON_GetStringValue(tag_name_json);
-	if (strcmp(tag_name, specific_Signal->Tag->name)) return 0;//tag������˳�
+	if (strcmp(tag_name, specific_Signal->Tag->name)) return 0; // tag名不匹配
 
-	cJSON* Data = cJSON_GetObjectItem(load, "stuff");//��ȡ����
+	cJSON* Data = cJSON_GetObjectItem(load, "stuff"); // 获取数据
 
-	if (!strcmp(tag_name, "void"))//������tag����ʾ��Я������
+	if (!strcmp(tag_name, "void")) // void tag表示不携带数据
 	{
 		if(specific_Signal->handler != NULL)
 			specific_Signal->handler(NULL);
@@ -475,25 +473,25 @@ int rcp_Category_Signal_ParseHandler(cJSON* load, void* pram, char* name)
 	}
 
 	Category_Signal_Tag Tag_Pram;
-	Tag_Pram.data_adress = specific_Signal->data;//����������ַ
-	Tag_Pram.stuff = Data;//������JSON��
+	Tag_Pram.data_adress = specific_Signal->data; // 数据地址
+	Tag_Pram.stuff = Data; // 数据JSON对象
 
 	if(specific_Signal->Tag->parseTag_handler!=NULL)
-		specific_Signal->Tag->parseTag_handler(&Tag_Pram);//��������
+		specific_Signal->Tag->parseTag_handler(&Tag_Pram); // 解析数据
 
 	if(specific_Signal->handler!=NULL)
-		specific_Signal->handler(specific_Signal->data);//�����ź�
+		specific_Signal->handler(specific_Signal->data); // 触发回调
 
 	return 1;
 
 
 }
 /**
- @brief function Category_Signal�ķ�����������
- @param load load��������
- @param pram Category����������
- @param name ��Ϣ��
- @retval ����״̬
+ @brief Category_Signal的反解析处理函数
+ @param load: load对象
+ @param pram: Category依赖数据
+ @param name: 消息名
+ @retval 处理状态
 */
 int rcp_Category_Signal_UnparseHandler(cJSON* load, void* pram, char* name)
 {
@@ -505,7 +503,7 @@ int rcp_Category_Signal_UnparseHandler(cJSON* load, void* pram, char* name)
 	cJSON_AddItemToObject(load, "name", signal_name_json);
 	cJSON_AddItemToObject(load, "tag", tag_name_json);
 
-	if (strcmp(specific_Signal->Tag->name, "void"))//���tagΪ��void������Ҫ�κ���������
+	if (strcmp(specific_Signal->Tag->name, "void")) // 如果tag为void则不需要序列化数据
 	{
 		cJSON* Data = cJSON_CreateObject();
 
@@ -518,16 +516,16 @@ int rcp_Category_Signal_UnparseHandler(cJSON* load, void* pram, char* name)
 		specific_Signal->Tag->unparseTag_handler(&Tag_Pram);
 
 	}
-	
+
 	return 1;
 }
 
 
 
 /**
- @brief function ����Signal_Member
+ @brief 创建Signal_Member
  @param NULL
- @retval Signal_Member Signal_Member��ͷָ��
+ @retval Signal_Member: Signal_Member头指针
 */
 Signal_Member* rcp_Category_Signal_RelianceGroup_create(void)
 {
@@ -544,14 +542,14 @@ Signal_Member* rcp_Category_Signal_RelianceGroup_create(void)
 
 
 /**
- @brief function ���һ���źų�Ա
- @param SignalHead �źų�Աͷָ��
- @param name �ź���
- @param TagName Tag��
- @param TagHead TagGroupͷָ��
- @param handler ���źź���
- @param data ������ַ
- @retval ��
+ @brief 添加一个信号成员
+ @param SignalHead: 信号成员头指针
+ @param name: 信号名
+ @param TagName: Tag名
+ @param TagHead: TagGroup头指针
+ @param handler: 信号回调
+ @param data: 数据地址
+ @retval 无
 */
 void rcp_Category_Signal_add_SignalMember(Signal_Member* SignalHead, const char* name, const char* TagName,Tag* TagHead ,Signal_handler handler,void* data)
 {
@@ -577,9 +575,9 @@ void rcp_Category_Signal_add_SignalMember(Signal_Member* SignalHead, const char*
 }
 
 /*
-@brief function:��ȡ�źų�Աβָ��
-@param head:�źų�Աͷָ��
-@retval Data_Member*:�źų�Աβָ��
+@brief 获取信号成员尾指针
+@param head: 信号成员头指针
+@retval Data_Member*: 信号成员尾指针
 */
 Signal_Member* rcp_Category_Signal_get_endSignal(Signal_Member* head)
 {
@@ -596,10 +594,10 @@ Signal_Member* rcp_Category_Signal_get_endSignal(Signal_Member* head)
 
 
 /*
-@brief function:��ȡָ�����ֵ��źų�Աָ��
-@param head:�źų�Աͷָ��
-@param name:�źų�Ա��
-@retval Data_Member*: ָ�����ֵ��źų�Աָ��
+@brief 获取指定名称的信号成员指针
+@param head: 信号成员头指针
+@param name: 信号成员名
+@retval Data_Member*: 指定名称的信号成员指针
 */
 Signal_Member* rcp_Category_Signal_get_specificSignal(Signal_Member* head, const char* name)
 {
@@ -621,42 +619,41 @@ Signal_Member* rcp_Category_Signal_get_specificSignal(Signal_Member* head, const
 
 
 
-
-/****************Category:request*******************************/
+/****************Category: Request*******************************/
 
 
 
 /**
- @brief function:Category:Request�Ľ���������
- @param load:JSON load��������
- @param pram:Category����������
- @param name:��Ϣ��
- @retval ����״̬
+ @brief Category:Request的解析处理函数
+ @param load: JSON load对象
+ @param pram: Category依赖数据
+ @param name: 消息名
+ @retval 处理状态
 */
 int rcp_Category_Request_ParseHandler(cJSON* load, void* pram, char* name)
 {
 
 	cJSON* Category_name_json = cJSON_GetObjectItem(load, "category");
-	char* Category_name = cJSON_GetStringValue(Category_name_json);//��ȡcategory��
+	char* Category_name = cJSON_GetStringValue(Category_name_json); // 获取category名
 
 	cJSON* object_name_json = cJSON_GetObjectItem(load, "name");
-	char* object_name = cJSON_GetStringValue(object_name_json);//��ȡobject��
-	
+	char* object_name = cJSON_GetStringValue(object_name_json); // 获取object名
+
 	rcp_unparse(Category_name,object_name);
 
 	return 1;
 
 }
 /**
- @brief function:Category:Request�ķ�����������
- @param load:JSON load��������
- @param pram:Category����������
- @param name:��Ϣ��
-@retval ����״̬
+ @brief Category:Request的反解析处理函数
+ @param load: JSON load对象
+ @param pram: Category依赖数据
+ @param name: 消息名
+ @retval 处理状态
 */
 int rcp_Category_Request_UnparseHandler(cJSON* load, void* pram, char* name)
 {
-	const char* Request_Category = (const char*)pram;//��Ҫ�����category��
+	const char* Request_Category = (const char*)pram; // 需要请求的category名
 
 	cJSON* Category_name_json = cJSON_CreateString(Request_Category);
 	cJSON* object_name_json = cJSON_CreateString(name);
@@ -669,9 +666,9 @@ int rcp_Category_Request_UnparseHandler(cJSON* load, void* pram, char* name)
 
 
 /**
- @brief function:��ʼ��Category_Request
- @param head:CategoryGroup��ͷָ��
- @retval ��
+ @brief 初始化Category_Request
+ @param head: CategoryGroup头指针
+ @retval 无
 */
 void rcp_Category_Request_init(Category* head)
 {
@@ -682,14 +679,13 @@ void rcp_Category_Request_init(Category* head)
 
 
 
-
 #if(RCP_UART_IMFORMATION_OUTPUT)
 
 
 /*
-@brief ͨ���������������ע��Category�������Ѿ��ض���printf��
-@param ��
-@retval ��
+@brief 通过串口打印所有注册Category名称，用于调试printf
+@param 无
+@retval 无
 */
 void rcp_Query_Category(void)
 {
@@ -702,9 +698,9 @@ void rcp_Query_Category(void)
 
 
 /*
-@brief ͨ���������Category:Data��������ע��Tag�������Ѿ��ض���printf��
-@param ��
-@retval ��
+@brief 通过串口Category:Data打印注册Tag名称，用于调试printf
+@param 无
+@retval 无
 */
 void rcp_Category_Data_Query_Tag(void)
 {
@@ -717,9 +713,9 @@ void rcp_Category_Data_Query_Tag(void)
 
 
 /*
-@brief ͨ���������Category:Data��������ע��DataMember�������Ѿ��ض���printf��
-@param ��
-@retval ��
+@brief 通过串口Category:Data打印注册DataMember，用于调试printf
+@param 无
+@retval 无
 */
 void rcp_Category_Data_Query_Data(void)
 {
@@ -734,6 +730,3 @@ void rcp_Category_Data_Query_Data(void)
 
 
 #endif
-
-
-

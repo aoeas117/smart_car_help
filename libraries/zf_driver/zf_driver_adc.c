@@ -1,153 +1,153 @@
-/*********************************************************************************************************************
-* TC264 Opensourec Library ¼´£¨TC264 ¿ªÔ´¿â£©ÊÇÒ»¸ö»ùÓÚ¹Ù·½ SDK ½Ó¿ÚµÄµÚÈı·½¿ªÔ´¿â
-* Copyright (c) 2022 SEEKFREE Öğ·É¿Æ¼¼
-*
-* ±¾ÎÄ¼şÊÇ TC264 ¿ªÔ´¿âµÄÒ»²¿·Ö
-*
-* TC264 ¿ªÔ´¿â ÊÇÃâ·ÑÈí¼ş
-* Äú¿ÉÒÔ¸ù¾İ×ÔÓÉÈí¼ş»ù½ğ»á·¢²¼µÄ GPL£¨GNU General Public License£¬¼´ GNUÍ¨ÓÃ¹«¹²Ğí¿ÉÖ¤£©µÄÌõ¿î
-* ¼´ GPL µÄµÚ3°æ£¨¼´ GPL3.0£©»ò£¨ÄúÑ¡ÔñµÄ£©ÈÎºÎºóÀ´µÄ°æ±¾£¬ÖØĞÂ·¢²¼ºÍ/»òĞŞ¸ÄËü
-*
-* ±¾¿ªÔ´¿âµÄ·¢²¼ÊÇÏ£ÍûËüÄÜ·¢»Ó×÷ÓÃ£¬µ«²¢Î´¶ÔÆä×÷ÈÎºÎµÄ±£Ö¤
-* ÉõÖÁÃ»ÓĞÒşº¬µÄÊÊÏúĞÔ»òÊÊºÏÌØ¶¨ÓÃÍ¾µÄ±£Ö¤
-* ¸ü¶àÏ¸½ÚÇë²Î¼û GPL
-*
-* ÄúÓ¦¸ÃÔÚÊÕµ½±¾¿ªÔ´¿âµÄÍ¬Ê±ÊÕµ½Ò»·İ GPL µÄ¸±±¾
-* Èç¹ûÃ»ÓĞ£¬Çë²ÎÔÄ<https://www.gnu.org/licenses/>
-*
-* ¶îÍâ×¢Ã÷£º
-* ±¾¿ªÔ´¿âÊ¹ÓÃ GPL3.0 ¿ªÔ´Ğí¿ÉÖ¤Ğ­Òé ÒÔÉÏĞí¿ÉÉêÃ÷ÎªÒëÎÄ°æ±¾
-* Ğí¿ÉÉêÃ÷Ó¢ÎÄ°æÔÚ libraries/doc ÎÄ¼ş¼ĞÏÂµÄ GPL3_permission_statement.txt ÎÄ¼şÖĞ
-* Ğí¿ÉÖ¤¸±±¾ÔÚ libraries ÎÄ¼ş¼ĞÏÂ ¼´¸ÃÎÄ¼ş¼ĞÏÂµÄ LICENSE ÎÄ¼ş
-* »¶Ó­¸÷Î»Ê¹ÓÃ²¢´«²¥±¾³ÌĞò µ«ĞŞ¸ÄÄÚÈİÊ±±ØĞë±£ÁôÖğ·É¿Æ¼¼µÄ°æÈ¨ÉùÃ÷£¨¼´±¾ÉùÃ÷£©
-*
-* ÎÄ¼şÃû³Æ          zf_driver_adc
-* ¹«Ë¾Ãû³Æ          ³É¶¼Öğ·É¿Æ¼¼ÓĞÏŞ¹«Ë¾
-* °æ±¾ĞÅÏ¢          ²é¿´ libraries/doc ÎÄ¼ş¼ĞÄÚ version ÎÄ¼ş °æ±¾ËµÃ÷
-* ¿ª·¢»·¾³          ADS v1.10.2
-* ÊÊÓÃÆ½Ì¨          TC264D
-* µêÆÌÁ´½Ó          https://seekfree.taobao.com/
-*
-* ĞŞ¸Ä¼ÇÂ¼
-* ÈÕÆÚ              ×÷Õß                ±¸×¢
-* 2022-09-15       pudding            first version
-********************************************************************************************************************/
-
-#include "Vadc/Adc/IfxVadc_Adc.h"
-#include "zf_common_debug.h"
-#include "zf_driver_adc.h"
-
-#define ADC_SAMPLE_FREQUENCY	10000000 // ×î´ó10Mhz
-
-uint8 adc_resolution[50];
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     ADC ×ª»»Ò»´Î
-// ²ÎÊıËµÃ÷     ch              Ñ¡Ôñ ADC Í¨µÀ (Ïê¼û zf_driver_adc.h ÖĞÃ¶¾Ù adc_channel_enum ¶¨Òå)
-// ·µ»Ø²ÎÊı     uint16          ×ª»»µÄ ADC Öµ
-// Ê¹ÓÃÊ¾Àı     adc_convert(ADC1_CH0_A0);
-// ±¸×¢ĞÅÏ¢
-//-------------------------------------------------------------------------------------------------------------------
-uint16 adc_convert (adc_channel_enum vadc_chn)
-{
-	Ifx_VADC_RES result;
-	uint8 temp;
-	do
-	{
-		result = IfxVadc_getResult(&MODULE_VADC.G[(vadc_chn / 16)], vadc_chn%16);
-	} while(!result.B.VF);
-
-	temp = 4 - (adc_resolution[vadc_chn] * 2);
-
-	return((result.U&0x0fff)>>temp);
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     ADC ¾ùÖµÂË²¨×ª»»
-// ²ÎÊıËµÃ÷     ch              Ñ¡Ôñ ADC Í¨µÀ (Ïê¼û zf_driver_adc.h ÖĞÃ¶¾Ù adc_channel_enum ¶¨Òå)
-// ²ÎÊıËµÃ÷     count           ¾ùÖµÂË²¨´ÎÊı
-// ·µ»Ø²ÎÊı     uint16          ×ª»»µÄ ADC Öµ
-// Ê¹ÓÃÊ¾Àı     adc_mean_filter_convert(ADC1_CH0_A0, 5);                        // ²É¼¯5´Î È»ºó·µ»ØÆ½¾ùÖµ
-// ±¸×¢ĞÅÏ¢
-//-------------------------------------------------------------------------------------------------------------------
-uint16 adc_mean_filter_convert (adc_channel_enum vadc_chn, uint8 count)
-{
-    uint8 i;
-    uint32 sum;
-
-    zf_assert(count);// ¶ÏÑÔ´ÎÊı²»ÄÜÎª0
-
-    sum = 0;
-    for(i=0; i<count; i++)
-    {
-        sum += adc_convert(vadc_chn);
-    }
-
-    sum = sum/count;
-
-    return (uint16)sum;
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     ADC ³õÊ¼»¯
-// ²ÎÊıËµÃ÷     ch              Ñ¡Ôñ ADC Í¨µÀ (Ïê¼û zf_driver_adc.h ÖĞÃ¶¾Ù adc_channel_enum ¶¨Òå)
-// ²ÎÊıËµÃ÷     resolution      Ñ¡ÔñÑ¡ÔñÍ¨µÀ·Ö±æÂÊ(Èç¹ûÍ¬Ò»¸ö ADC Ä£¿é³õÊ¼»¯Ê±ÉèÖÃÁË²»Í¬µÄ·Ö±æÂÊ Ôò×îºóÒ»¸ö³õÊ¼»¯µÄ·Ö±æÂÊÉúĞ§)
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     adc_init(ADC1_CH0_A0, ADC_8BIT);                                // ³õÊ¼»¯ A0 Îª ADC1 µÄ channel0 ÊäÈë¹¦ÄÜ ·Ö±æÂÊÎª8Î»
-// ±¸×¢ĞÅÏ¢
-//-------------------------------------------------------------------------------------------------------------------
-void adc_init (adc_channel_enum vadc_chn, adc_resolution_enum resolution)
-{
-    static uint8 mudule_init_flag = 0;
-    IfxVadc_Adc vadc;
-    IfxVadc_Adc_Group adcGroup;
-    IfxVadc_Adc_Config adcConfig;
-
-    IfxVadc_Adc_initModuleConfig(&adcConfig, &MODULE_VADC);
-
-    if(!mudule_init_flag)
-    {
-        mudule_init_flag = 1;
-        IfxVadc_Adc_initModule(&vadc, &adcConfig);
-
-    }
-    else
-    {
-        vadc.vadc = adcConfig.vadc;
-    }
-
-    IfxVadc_Adc_GroupConfig adcGroupConfig;
-    IfxVadc_Adc_initGroupConfig(&adcGroupConfig, &vadc);
-
-    adcGroupConfig.groupId = (IfxVadc_GroupId)(vadc_chn / 16);
-    adcGroupConfig.master  = adcGroupConfig.groupId;
-    adcGroupConfig.arbiter.requestSlotBackgroundScanEnabled = TRUE;
-    adcGroupConfig.backgroundScanRequest.autoBackgroundScanEnabled = TRUE;
-    adcGroupConfig.backgroundScanRequest.triggerConfig.gatingMode = IfxVadc_GatingMode_always;
-    adcGroupConfig.inputClass[0].resolution = IfxVadc_ChannelResolution_12bit;
-    adcGroupConfig.inputClass[0].sampleTime = 1.0f/ADC_SAMPLE_FREQUENCY;
-    adcGroupConfig.inputClass[1].resolution = IfxVadc_ChannelResolution_12bit;
-    adcGroupConfig.inputClass[1].sampleTime = 1.0f/ADC_SAMPLE_FREQUENCY;
-
-    IfxVadc_Adc_initGroup(&adcGroup, &adcGroupConfig);
-
-    IfxVadc_Adc_ChannelConfig adcChannelConfig;
-    IfxVadc_Adc_Channel       adcChannel;
-    IfxVadc_Adc_initChannelConfig(&adcChannelConfig, &adcGroup);
-
-    adcChannelConfig.channelId         = (IfxVadc_ChannelId)(vadc_chn%16);
-    adcChannelConfig.resultRegister    = (IfxVadc_ChannelResult)(vadc_chn%16);
-    adcChannelConfig.backgroundChannel = TRUE;
-
-    IfxVadc_Adc_initChannel(&adcChannel, &adcChannelConfig);
-
-    unsigned channels = (1 << adcChannelConfig.channelId);
-    unsigned mask     = channels;
-    IfxVadc_Adc_setBackgroundScan(&vadc, &adcGroup, channels, mask);
-
-    IfxVadc_Adc_startBackgroundScan(&vadc);
-
-    adc_resolution[vadc_chn] = resolution;
-}
-
+/*********************************************************************************************************************
+* TC264 Opensourec Library å³ï¼ˆTC264 å¼€æºåº“ï¼‰æ˜¯ä¸€ä¸ªåŸºäºå®˜æ–¹ SDK æ¥å£çš„ç¬¬ä¸‰æ–¹å¼€æºåº“
+* Copyright (c) 2022 SEEKFREE é€é£ç§‘æŠ€
+*
+* æœ¬æ–‡ä»¶æ˜¯ TC264 å¼€æºåº“çš„ä¸€éƒ¨åˆ†
+*
+* TC264 å¼€æºåº“ æ˜¯å…è´¹è½¯ä»¶
+* æ‚¨å¯ä»¥æ ¹æ®è‡ªç”±è½¯ä»¶åŸºé‡‘ä¼šå‘å¸ƒçš„ GPLï¼ˆGNU General Public Licenseï¼Œå³ GNUé€šç”¨å…¬å…±è®¸å¯è¯ï¼‰çš„æ¡æ¬¾
+* å³ GPL çš„ç¬¬3ç‰ˆï¼ˆå³ GPL3.0ï¼‰æˆ–ï¼ˆæ‚¨é€‰æ‹©çš„ï¼‰ä»»ä½•åæ¥çš„ç‰ˆæœ¬ï¼Œé‡æ–°å‘å¸ƒå’Œ/æˆ–ä¿®æ”¹å®ƒ
+*
+* æœ¬å¼€æºåº“çš„å‘å¸ƒæ˜¯å¸Œæœ›å®ƒèƒ½å‘æŒ¥ä½œç”¨ï¼Œä½†å¹¶æœªå¯¹å…¶ä½œä»»ä½•çš„ä¿è¯
+* ç”šè‡³æ²¡æœ‰éšå«çš„é€‚é”€æ€§æˆ–é€‚åˆç‰¹å®šç”¨é€”çš„ä¿è¯
+* æ›´å¤šç»†èŠ‚è¯·å‚è§ GPL
+*
+* æ‚¨åº”è¯¥åœ¨æ”¶åˆ°æœ¬å¼€æºåº“çš„åŒæ—¶æ”¶åˆ°ä¸€ä»½ GPL çš„å‰¯æœ¬
+* å¦‚æœæ²¡æœ‰ï¼Œè¯·å‚é˜…<https://www.gnu.org/licenses/>
+*
+* é¢å¤–æ³¨æ˜ï¼š
+* æœ¬å¼€æºåº“ä½¿ç”¨ GPL3.0 å¼€æºè®¸å¯è¯åè®® ä»¥ä¸Šè®¸å¯ç”³æ˜ä¸ºè¯‘æ–‡ç‰ˆæœ¬
+* è®¸å¯ç”³æ˜è‹±æ–‡ç‰ˆåœ¨ libraries/doc æ–‡ä»¶å¤¹ä¸‹çš„ GPL3_permission_statement.txt æ–‡ä»¶ä¸­
+* è®¸å¯è¯å‰¯æœ¬åœ¨ libraries æ–‡ä»¶å¤¹ä¸‹ å³è¯¥æ–‡ä»¶å¤¹ä¸‹çš„ LICENSE æ–‡ä»¶
+* æ¬¢è¿å„ä½ä½¿ç”¨å¹¶ä¼ æ’­æœ¬ç¨‹åº ä½†ä¿®æ”¹å†…å®¹æ—¶å¿…é¡»ä¿ç•™é€é£ç§‘æŠ€çš„ç‰ˆæƒå£°æ˜ï¼ˆå³æœ¬å£°æ˜ï¼‰
+*
+* æ–‡ä»¶åç§°          zf_driver_adc
+* å…¬å¸åç§°          æˆéƒ½é€é£ç§‘æŠ€æœ‰é™å…¬å¸
+* ç‰ˆæœ¬ä¿¡æ¯          æŸ¥çœ‹ libraries/doc æ–‡ä»¶å¤¹å†… version æ–‡ä»¶ ç‰ˆæœ¬è¯´æ˜
+* å¼€å‘ç¯å¢ƒ          ADS v1.10.2
+* é€‚ç”¨å¹³å°          TC264D
+* åº—é“ºé“¾æ¥          https://seekfree.taobao.com/
+*
+* ä¿®æ”¹è®°å½•
+* æ—¥æœŸ              ä½œè€…                å¤‡æ³¨
+* 2022-09-15       pudding            first version
+********************************************************************************************************************/
+
+#include "Vadc/Adc/IfxVadc_Adc.h"
+#include "zf_common_debug.h"
+#include "zf_driver_adc.h"
+
+#define ADC_SAMPLE_FREQUENCY	10000000 // æœ€å¤§10Mhz
+
+uint8 adc_resolution[50];
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     ADC è½¬æ¢ä¸€æ¬¡
+// å‚æ•°è¯´æ˜     ch              é€‰æ‹© ADC é€šé“ (è¯¦è§ zf_driver_adc.h ä¸­æšä¸¾ adc_channel_enum å®šä¹‰)
+// è¿”å›å‚æ•°     uint16          è½¬æ¢çš„ ADC å€¼
+// ä½¿ç”¨ç¤ºä¾‹     adc_convert(ADC1_CH0_A0);
+// å¤‡æ³¨ä¿¡æ¯
+//-------------------------------------------------------------------------------------------------------------------
+uint16 adc_convert (adc_channel_enum vadc_chn)
+{
+	Ifx_VADC_RES result;
+	uint8 temp;
+	do
+	{
+		result = IfxVadc_getResult(&MODULE_VADC.G[(vadc_chn / 16)], vadc_chn%16);
+	} while(!result.B.VF);
+
+	temp = 4 - (adc_resolution[vadc_chn] * 2);
+
+	return((result.U&0x0fff)>>temp);
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     ADC å‡å€¼æ»¤æ³¢è½¬æ¢
+// å‚æ•°è¯´æ˜     ch              é€‰æ‹© ADC é€šé“ (è¯¦è§ zf_driver_adc.h ä¸­æšä¸¾ adc_channel_enum å®šä¹‰)
+// å‚æ•°è¯´æ˜     count           å‡å€¼æ»¤æ³¢æ¬¡æ•°
+// è¿”å›å‚æ•°     uint16          è½¬æ¢çš„ ADC å€¼
+// ä½¿ç”¨ç¤ºä¾‹     adc_mean_filter_convert(ADC1_CH0_A0, 5);                        // é‡‡é›†5æ¬¡ ç„¶åè¿”å›å¹³å‡å€¼
+// å¤‡æ³¨ä¿¡æ¯
+//-------------------------------------------------------------------------------------------------------------------
+uint16 adc_mean_filter_convert (adc_channel_enum vadc_chn, uint8 count)
+{
+    uint8 i;
+    uint32 sum;
+
+    zf_assert(count);// æ–­è¨€æ¬¡æ•°ä¸èƒ½ä¸º0
+
+    sum = 0;
+    for(i=0; i<count; i++)
+    {
+        sum += adc_convert(vadc_chn);
+    }
+
+    sum = sum/count;
+
+    return (uint16)sum;
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     ADC åˆå§‹åŒ–
+// å‚æ•°è¯´æ˜     ch              é€‰æ‹© ADC é€šé“ (è¯¦è§ zf_driver_adc.h ä¸­æšä¸¾ adc_channel_enum å®šä¹‰)
+// å‚æ•°è¯´æ˜     resolution      é€‰æ‹©é€‰æ‹©é€šé“åˆ†è¾¨ç‡(å¦‚æœåŒä¸€ä¸ª ADC æ¨¡å—åˆå§‹åŒ–æ—¶è®¾ç½®äº†ä¸åŒçš„åˆ†è¾¨ç‡ åˆ™æœ€åä¸€ä¸ªåˆå§‹åŒ–çš„åˆ†è¾¨ç‡ç”Ÿæ•ˆ)
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     adc_init(ADC1_CH0_A0, ADC_8BIT);                                // åˆå§‹åŒ– A0 ä¸º ADC1 çš„ channel0 è¾“å…¥åŠŸèƒ½ åˆ†è¾¨ç‡ä¸º8ä½
+// å¤‡æ³¨ä¿¡æ¯
+//-------------------------------------------------------------------------------------------------------------------
+void adc_init (adc_channel_enum vadc_chn, adc_resolution_enum resolution)
+{
+    static uint8 mudule_init_flag = 0;
+    IfxVadc_Adc vadc;
+    IfxVadc_Adc_Group adcGroup;
+    IfxVadc_Adc_Config adcConfig;
+
+    IfxVadc_Adc_initModuleConfig(&adcConfig, &MODULE_VADC);
+
+    if(!mudule_init_flag)
+    {
+        mudule_init_flag = 1;
+        IfxVadc_Adc_initModule(&vadc, &adcConfig);
+
+    }
+    else
+    {
+        vadc.vadc = adcConfig.vadc;
+    }
+
+    IfxVadc_Adc_GroupConfig adcGroupConfig;
+    IfxVadc_Adc_initGroupConfig(&adcGroupConfig, &vadc);
+
+    adcGroupConfig.groupId = (IfxVadc_GroupId)(vadc_chn / 16);
+    adcGroupConfig.master  = adcGroupConfig.groupId;
+    adcGroupConfig.arbiter.requestSlotBackgroundScanEnabled = TRUE;
+    adcGroupConfig.backgroundScanRequest.autoBackgroundScanEnabled = TRUE;
+    adcGroupConfig.backgroundScanRequest.triggerConfig.gatingMode = IfxVadc_GatingMode_always;
+    adcGroupConfig.inputClass[0].resolution = IfxVadc_ChannelResolution_12bit;
+    adcGroupConfig.inputClass[0].sampleTime = 1.0f/ADC_SAMPLE_FREQUENCY;
+    adcGroupConfig.inputClass[1].resolution = IfxVadc_ChannelResolution_12bit;
+    adcGroupConfig.inputClass[1].sampleTime = 1.0f/ADC_SAMPLE_FREQUENCY;
+
+    IfxVadc_Adc_initGroup(&adcGroup, &adcGroupConfig);
+
+    IfxVadc_Adc_ChannelConfig adcChannelConfig;
+    IfxVadc_Adc_Channel       adcChannel;
+    IfxVadc_Adc_initChannelConfig(&adcChannelConfig, &adcGroup);
+
+    adcChannelConfig.channelId         = (IfxVadc_ChannelId)(vadc_chn%16);
+    adcChannelConfig.resultRegister    = (IfxVadc_ChannelResult)(vadc_chn%16);
+    adcChannelConfig.backgroundChannel = TRUE;
+
+    IfxVadc_Adc_initChannel(&adcChannel, &adcChannelConfig);
+
+    unsigned channels = (1 << adcChannelConfig.channelId);
+    unsigned mask     = channels;
+    IfxVadc_Adc_setBackgroundScan(&vadc, &adcGroup, channels, mask);
+
+    IfxVadc_Adc_startBackgroundScan(&vadc);
+
+    adc_resolution[vadc_chn] = resolution;
+}
+

@@ -1,185 +1,185 @@
-/*********************************************************************************************************************
-* TC264 Opensourec Library ¼´£¨TC264 ¿ªÔ´¿â£©ÊÇÒ»¸ö»ùÓÚ¹Ù·½ SDK ½Ó¿ÚµÄµÚÈı·½¿ªÔ´¿â
-* Copyright (c) 2022 SEEKFREE Öğ·É¿Æ¼¼
-*
-* ±¾ÎÄ¼şÊÇ TC264 ¿ªÔ´¿âµÄÒ»²¿·Ö
-*
-* TC264 ¿ªÔ´¿â ÊÇÃâ·ÑÈí¼ş
-* Äú¿ÉÒÔ¸ù¾İ×ÔÓÉÈí¼ş»ù½ğ»á·¢²¼µÄ GPL£¨GNU General Public License£¬¼´ GNUÍ¨ÓÃ¹«¹²Ğí¿ÉÖ¤£©µÄÌõ¿î
-* ¼´ GPL µÄµÚ3°æ£¨¼´ GPL3.0£©»ò£¨ÄúÑ¡ÔñµÄ£©ÈÎºÎºóÀ´µÄ°æ±¾£¬ÖØĞÂ·¢²¼ºÍ/»òĞŞ¸ÄËü
-*
-* ±¾¿ªÔ´¿âµÄ·¢²¼ÊÇÏ£ÍûËüÄÜ·¢»Ó×÷ÓÃ£¬µ«²¢Î´¶ÔÆä×÷ÈÎºÎµÄ±£Ö¤
-* ÉõÖÁÃ»ÓĞÒşº¬µÄÊÊÏúĞÔ»òÊÊºÏÌØ¶¨ÓÃÍ¾µÄ±£Ö¤
-* ¸ü¶àÏ¸½ÚÇë²Î¼û GPL
-*
-* ÄúÓ¦¸ÃÔÚÊÕµ½±¾¿ªÔ´¿âµÄÍ¬Ê±ÊÕµ½Ò»·İ GPL µÄ¸±±¾
-* Èç¹ûÃ»ÓĞ£¬Çë²ÎÔÄ<https://www.gnu.org/licenses/>
-*
-* ¶îÍâ×¢Ã÷£º
-* ±¾¿ªÔ´¿âÊ¹ÓÃ GPL3.0 ¿ªÔ´Ğí¿ÉÖ¤Ğ­Òé ÒÔÉÏĞí¿ÉÉêÃ÷ÎªÒëÎÄ°æ±¾
-* Ğí¿ÉÉêÃ÷Ó¢ÎÄ°æÔÚ libraries/doc ÎÄ¼ş¼ĞÏÂµÄ GPL3_permission_statement.txt ÎÄ¼şÖĞ
-* Ğí¿ÉÖ¤¸±±¾ÔÚ libraries ÎÄ¼ş¼ĞÏÂ ¼´¸ÃÎÄ¼ş¼ĞÏÂµÄ LICENSE ÎÄ¼ş
-* »¶Ó­¸÷Î»Ê¹ÓÃ²¢´«²¥±¾³ÌĞò µ«ĞŞ¸ÄÄÚÈİÊ±±ØĞë±£ÁôÖğ·É¿Æ¼¼µÄ°æÈ¨ÉùÃ÷£¨¼´±¾ÉùÃ÷£©
-*
-* ÎÄ¼şÃû³Æ          zf_device_menc15a
-* ¹«Ë¾Ãû³Æ          ³É¶¼Öğ·É¿Æ¼¼ÓĞÏŞ¹«Ë¾
-* °æ±¾ĞÅÏ¢          ²é¿´ libraries/doc ÎÄ¼ş¼ĞÄÚ version ÎÄ¼ş °æ±¾ËµÃ÷
-* ¿ª·¢»·¾³          ADS v1.10.2
-* ÊÊÓÃÆ½Ì¨          TC264D
-* µêÆÌÁ´½Ó          https://seekfree.taobao.com/
-*
-* ĞŞ¸Ä¼ÇÂ¼
-* ÈÕÆÚ              ×÷Õß                ±¸×¢
-* 2024-11-19       pudding            first version
-********************************************************************************************************************/
-/*********************************************************************************************************************
-* ½ÓÏß¶¨Òå£º
-*                   ------------------------------------
-*                   Ä£¿é¹Ü½Å            µ¥Æ¬»ú¹Ü½Å
-*                   // Ó²¼ş SPI Òı½Å
-*                   SCL/SPC           ²é¿´ zf_device_menc15a.h ÖĞ MENC15A_SPC_PIN ºê¶¨Òå
-*                   SDA/DSI           ²é¿´ zf_device_menc15a.h ÖĞ MENC15A_SDI_PIN ºê¶¨Òå
-*                   SA0/SDO           ²é¿´ zf_device_menc15a.h ÖĞ MENC15A_SDO_PIN ºê¶¨Òå
-*                   CS                ²é¿´ zf_device_menc15a.h ÖĞ MENC15A_CS_PIN ºê¶¨Òå
-*                   VCC               3.3VµçÔ´
-*                   GND               µçÔ´µØ
-*                   ÆäÓàÒı½ÅĞü¿Õ
-*                   ------------------------------------
-********************************************************************************************************************/
-
-#include "zf_common_debug.h"
-#include "zf_common_function.h"
-#include "zf_device_config.h"
-#include "zf_driver_delay.h"
-#include "zf_driver_gpio.h"
-#include "zf_driver_spi.h"
-
-#include "zf_device_menc15a.h"
-
-uint16 menc15a_absolute_data[2] = {0};
-
-int16 menc15a_absolute_offset_data[2] = {0};
-
-int16  menc15a_speed_data[2] = {0};
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     ¼ÆËã±àÂëÆ÷Ğı×ªÆ«²î
-// ²ÎÊıËµÃ÷     encoder_max     ±àÂëÆ÷¾«¶È  ÌîĞ´Ê®½øÖÆÊı¾İ
-// ²ÎÊıËµÃ÷     now_location    µ±Ç°Î»ÖÃĞÅÏ¢
-// ²ÎÊıËµÃ÷     last_location   ÉÏÒ»´ÎµÄÎ»ÖÃĞÅÏ¢
-// ·µ»Ø²ÎÊı     int32           ¼ÆËãµÄÆ«²îÖµ
-// Ê¹ÓÃÊ¾Àı     magnetic_encoder_get_offset();
-// ±¸×¢ĞÅÏ¢
-//-------------------------------------------------------------------------------------------------------------------
-static int32 magnetic_encoder_get_offset (int32 encoder_max, int32 now_location, int32 last_location)
-{
-    int32 result_data = 0;
-	
-    if((encoder_max / 2) < func_abs(now_location - last_location))
-    {
-        result_data = ((encoder_max / 2) < now_location ? (now_location - encoder_max - last_location) : (now_location + encoder_max - last_location));
-    }
-    else
-    {
-        result_data = (now_location - last_location);
-    }
-	
-    return result_data;
-}
-
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     »ñÈ¡ MENC15A ´Å±àÂëÆ÷ µÄ ¾ø¶ÔÖµ ½Ç¶ÈÊı¾İ
-// ²ÎÊıËµÃ÷     menc15a_module      ´Å±àÂëÆ÷ Ä£¿éºÅ
-// ·µ»Ø²ÎÊı     uint16              ¾ø¶ÔÖµ ½Ç¶ÈÊı¾İ
-// Ê¹ÓÃÊ¾Àı     menc15a_1_get_absolute_data();
-// ±¸×¢ĞÅÏ¢     Ö´ĞĞ¸Ãº¯Êıºó£¬¿ÉÖ±½ÓÊ¹ÓÃ·µ»ØÖµ Ò²¿ÉÒÔÍ¨¹ı²éÑ¯¶ÔÓ¦±äÁ¿»ñÈ¡½á¹û
-//-------------------------------------------------------------------------------------------------------------------
-uint16 menc15a_get_absolute_data(menc15a_module_enum menc15a_module)
-{
-    uint16 read_data = 0;
-  
-    uint16 data_last = menc15a_absolute_data[menc15a_module];
-    
-    if(menc15a_module == menc15a_1_module)
-    {
-        MENC15A_1_CS(0);
-
-        read_data = spi_read_16bit_register(MENC15A_1_SPI, 0x8021);
-
-        MENC15A_1_CS(1);
-    }
-    else
-    {
-        MENC15A_2_CS(0);
-      
-        read_data = spi_read_16bit_register(MENC15A_2_SPI, 0x8021);
-        
-        MENC15A_2_CS(1);
-    }
-  
-    menc15a_absolute_data[menc15a_module] = (read_data & 0x7fff);
-    
-    menc15a_absolute_offset_data[menc15a_module] = (int16)magnetic_encoder_get_offset(32768, menc15a_absolute_data[menc15a_module], data_last);
-    
-    return menc15a_absolute_data[menc15a_module];
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     »ñÈ¡ MENC15A ´Å±àÂëÆ÷ µÄ ×ªËÙÊı¾İ
-// ²ÎÊıËµÃ÷     menc15a_module      ´Å±àÂëÆ÷ Ä£¿éºÅ
-// ·µ»Ø²ÎÊı     int16               ×ªËÙÊı¾İ(Ã¿ÃëĞı×ª»¡¶È rad/s)
-// Ê¹ÓÃÊ¾Àı     menc15a_1_get_speed_data();
-// ±¸×¢ĞÅÏ¢     Ö´ĞĞ¸Ãº¯Êıºó£¬¿ÉÖ±½ÓÊ¹ÓÃ·µ»ØÖµ Ò²¿ÉÒÔÍ¨¹ı²éÑ¯¶ÔÓ¦±äÁ¿»ñÈ¡½á¹û
-//-------------------------------------------------------------------------------------------------------------------
-int16 menc15a_get_speed_data(menc15a_module_enum menc15a_module)
-{
-    int16 read_data = 0;
-    
-    if(menc15a_module == menc15a_1_module)
-    {
-        MENC15A_1_CS(0);
-        
-        read_data = spi_read_16bit_register(MENC15A_1_SPI, 0x8032);
-
-        MENC15A_1_CS(1);
-    }
-    else
-    {
-        MENC15A_2_CS(0);
-      
-        read_data = spi_read_16bit_register(MENC15A_2_SPI, 0x8032);
-
-        MENC15A_2_CS(1);
-    }
-  
-    read_data = (read_data & 0x7fff);
-    
-    if(read_data > 16384)
-    {
-        read_data = read_data - 32768;
-    }
-    
-    menc15a_speed_data[menc15a_module] = (int16)((float)read_data * 1.917476f);
-    
-    return menc15a_speed_data[menc15a_module];
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     ³õÊ¼»¯ MENC15A
-// ²ÎÊıËµÃ÷     void
-// ·µ»Ø²ÎÊı     uint8           1-³õÊ¼»¯Ê§°Ü 0-³õÊ¼»¯³É¹¦
-// Ê¹ÓÃÊ¾Àı     menc15a_init();
-// ±¸×¢ĞÅÏ¢
-//-------------------------------------------------------------------------------------------------------------------
-uint8 menc15a_init(void)
-{
-    spi_init(MENC15A_1_SPI, SPI_MODE1, MENC15A_1_SPI_SPEED, MENC15A_1_CLK_PIN, MENC15A_1_MOSI_PIN, MENC15A_1_MISO_PIN, SPI_CS_NULL);    // ÅäÖÃ MENC15A-1 µÄ SPI¶Ë¿Ú
-    gpio_init(MENC15A_1_CS_PIN, GPO, GPIO_HIGH, GPO_PUSH_PULL);                                                                         // ÅäÖÃ MENC15A-1 µÄ CS¶Ë¿Ú
-
-    spi_init(MENC15A_2_SPI, SPI_MODE1, MENC15A_2_SPI_SPEED, MENC15A_2_CLK_PIN, MENC15A_2_MOSI_PIN, MENC15A_2_MISO_PIN, SPI_CS_NULL);    // ÅäÖÃ MENC15A-2 µÄ SPI¶Ë¿Ú
-    gpio_init(MENC15A_2_CS_PIN, GPO, GPIO_HIGH, GPO_PUSH_PULL);                                                                         // ÅäÖÃ MENC15A-2 µÄ CS¶Ë¿Ú
-    
-    return 0;
-}
-
+/*********************************************************************************************************************
+* TC264 Opensourec Library å³ï¼ˆTC264 å¼€æºåº“ï¼‰æ˜¯ä¸€ä¸ªåŸºäºå®˜æ–¹ SDK æ¥å£çš„ç¬¬ä¸‰æ–¹å¼€æºåº“
+* Copyright (c) 2022 SEEKFREE é€é£ç§‘æŠ€
+*
+* æœ¬æ–‡ä»¶æ˜¯ TC264 å¼€æºåº“çš„ä¸€éƒ¨åˆ†
+*
+* TC264 å¼€æºåº“ æ˜¯å…è´¹è½¯ä»¶
+* æ‚¨å¯ä»¥æ ¹æ®è‡ªç”±è½¯ä»¶åŸºé‡‘ä¼šå‘å¸ƒçš„ GPLï¼ˆGNU General Public Licenseï¼Œå³ GNUé€šç”¨å…¬å…±è®¸å¯è¯ï¼‰çš„æ¡æ¬¾
+* å³ GPL çš„ç¬¬3ç‰ˆï¼ˆå³ GPL3.0ï¼‰æˆ–ï¼ˆæ‚¨é€‰æ‹©çš„ï¼‰ä»»ä½•åæ¥çš„ç‰ˆæœ¬ï¼Œé‡æ–°å‘å¸ƒå’Œ/æˆ–ä¿®æ”¹å®ƒ
+*
+* æœ¬å¼€æºåº“çš„å‘å¸ƒæ˜¯å¸Œæœ›å®ƒèƒ½å‘æŒ¥ä½œç”¨ï¼Œä½†å¹¶æœªå¯¹å…¶ä½œä»»ä½•çš„ä¿è¯
+* ç”šè‡³æ²¡æœ‰éšå«çš„é€‚é”€æ€§æˆ–é€‚åˆç‰¹å®šç”¨é€”çš„ä¿è¯
+* æ›´å¤šç»†èŠ‚è¯·å‚è§ GPL
+*
+* æ‚¨åº”è¯¥åœ¨æ”¶åˆ°æœ¬å¼€æºåº“çš„åŒæ—¶æ”¶åˆ°ä¸€ä»½ GPL çš„å‰¯æœ¬
+* å¦‚æœæ²¡æœ‰ï¼Œè¯·å‚é˜…<https://www.gnu.org/licenses/>
+*
+* é¢å¤–æ³¨æ˜ï¼š
+* æœ¬å¼€æºåº“ä½¿ç”¨ GPL3.0 å¼€æºè®¸å¯è¯åè®® ä»¥ä¸Šè®¸å¯ç”³æ˜ä¸ºè¯‘æ–‡ç‰ˆæœ¬
+* è®¸å¯ç”³æ˜è‹±æ–‡ç‰ˆåœ¨ libraries/doc æ–‡ä»¶å¤¹ä¸‹çš„ GPL3_permission_statement.txt æ–‡ä»¶ä¸­
+* è®¸å¯è¯å‰¯æœ¬åœ¨ libraries æ–‡ä»¶å¤¹ä¸‹ å³è¯¥æ–‡ä»¶å¤¹ä¸‹çš„ LICENSE æ–‡ä»¶
+* æ¬¢è¿å„ä½ä½¿ç”¨å¹¶ä¼ æ’­æœ¬ç¨‹åº ä½†ä¿®æ”¹å†…å®¹æ—¶å¿…é¡»ä¿ç•™é€é£ç§‘æŠ€çš„ç‰ˆæƒå£°æ˜ï¼ˆå³æœ¬å£°æ˜ï¼‰
+*
+* æ–‡ä»¶åç§°          zf_device_menc15a
+* å…¬å¸åç§°          æˆéƒ½é€é£ç§‘æŠ€æœ‰é™å…¬å¸
+* ç‰ˆæœ¬ä¿¡æ¯          æŸ¥çœ‹ libraries/doc æ–‡ä»¶å¤¹å†… version æ–‡ä»¶ ç‰ˆæœ¬è¯´æ˜
+* å¼€å‘ç¯å¢ƒ          ADS v1.10.2
+* é€‚ç”¨å¹³å°          TC264D
+* åº—é“ºé“¾æ¥          https://seekfree.taobao.com/
+*
+* ä¿®æ”¹è®°å½•
+* æ—¥æœŸ              ä½œè€…                å¤‡æ³¨
+* 2024-11-19       pudding            first version
+********************************************************************************************************************/
+/*********************************************************************************************************************
+* æ¥çº¿å®šä¹‰ï¼š
+*                   ------------------------------------
+*                   æ¨¡å—ç®¡è„š            å•ç‰‡æœºç®¡è„š
+*                   // ç¡¬ä»¶ SPI å¼•è„š
+*                   SCL/SPC           æŸ¥çœ‹ zf_device_menc15a.h ä¸­ MENC15A_SPC_PIN å®å®šä¹‰
+*                   SDA/DSI           æŸ¥çœ‹ zf_device_menc15a.h ä¸­ MENC15A_SDI_PIN å®å®šä¹‰
+*                   SA0/SDO           æŸ¥çœ‹ zf_device_menc15a.h ä¸­ MENC15A_SDO_PIN å®å®šä¹‰
+*                   CS                æŸ¥çœ‹ zf_device_menc15a.h ä¸­ MENC15A_CS_PIN å®å®šä¹‰
+*                   VCC               3.3Vç”µæº
+*                   GND               ç”µæºåœ°
+*                   å…¶ä½™å¼•è„šæ‚¬ç©º
+*                   ------------------------------------
+********************************************************************************************************************/
+
+#include "zf_common_debug.h"
+#include "zf_common_function.h"
+#include "zf_device_config.h"
+#include "zf_driver_delay.h"
+#include "zf_driver_gpio.h"
+#include "zf_driver_spi.h"
+
+#include "zf_device_menc15a.h"
+
+uint16 menc15a_absolute_data[2] = {0};
+
+int16 menc15a_absolute_offset_data[2] = {0};
+
+int16  menc15a_speed_data[2] = {0};
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     è®¡ç®—ç¼–ç å™¨æ—‹è½¬åå·®
+// å‚æ•°è¯´æ˜     encoder_max     ç¼–ç å™¨ç²¾åº¦  å¡«å†™åè¿›åˆ¶æ•°æ®
+// å‚æ•°è¯´æ˜     now_location    å½“å‰ä½ç½®ä¿¡æ¯
+// å‚æ•°è¯´æ˜     last_location   ä¸Šä¸€æ¬¡çš„ä½ç½®ä¿¡æ¯
+// è¿”å›å‚æ•°     int32           è®¡ç®—çš„åå·®å€¼
+// ä½¿ç”¨ç¤ºä¾‹     magnetic_encoder_get_offset();
+// å¤‡æ³¨ä¿¡æ¯
+//-------------------------------------------------------------------------------------------------------------------
+static int32 magnetic_encoder_get_offset (int32 encoder_max, int32 now_location, int32 last_location)
+{
+    int32 result_data = 0;
+	
+    if((encoder_max / 2) < func_abs(now_location - last_location))
+    {
+        result_data = ((encoder_max / 2) < now_location ? (now_location - encoder_max - last_location) : (now_location + encoder_max - last_location));
+    }
+    else
+    {
+        result_data = (now_location - last_location);
+    }
+	
+    return result_data;
+}
+
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     è·å– MENC15A ç£ç¼–ç å™¨ çš„ ç»å¯¹å€¼ è§’åº¦æ•°æ®
+// å‚æ•°è¯´æ˜     menc15a_module      ç£ç¼–ç å™¨ æ¨¡å—å·
+// è¿”å›å‚æ•°     uint16              ç»å¯¹å€¼ è§’åº¦æ•°æ®
+// ä½¿ç”¨ç¤ºä¾‹     menc15a_1_get_absolute_data();
+// å¤‡æ³¨ä¿¡æ¯     æ‰§è¡Œè¯¥å‡½æ•°åï¼Œå¯ç›´æ¥ä½¿ç”¨è¿”å›å€¼ ä¹Ÿå¯ä»¥é€šè¿‡æŸ¥è¯¢å¯¹åº”å˜é‡è·å–ç»“æœ
+//-------------------------------------------------------------------------------------------------------------------
+uint16 menc15a_get_absolute_data(menc15a_module_enum menc15a_module)
+{
+    uint16 read_data = 0;
+  
+    uint16 data_last = menc15a_absolute_data[menc15a_module];
+    
+    if(menc15a_module == menc15a_1_module)
+    {
+        MENC15A_1_CS(0);
+
+        read_data = spi_read_16bit_register(MENC15A_1_SPI, 0x8021);
+
+        MENC15A_1_CS(1);
+    }
+    else
+    {
+        MENC15A_2_CS(0);
+      
+        read_data = spi_read_16bit_register(MENC15A_2_SPI, 0x8021);
+        
+        MENC15A_2_CS(1);
+    }
+  
+    menc15a_absolute_data[menc15a_module] = (read_data & 0x7fff);
+    
+    menc15a_absolute_offset_data[menc15a_module] = (int16)magnetic_encoder_get_offset(32768, menc15a_absolute_data[menc15a_module], data_last);
+    
+    return menc15a_absolute_data[menc15a_module];
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     è·å– MENC15A ç£ç¼–ç å™¨ çš„ è½¬é€Ÿæ•°æ®
+// å‚æ•°è¯´æ˜     menc15a_module      ç£ç¼–ç å™¨ æ¨¡å—å·
+// è¿”å›å‚æ•°     int16               è½¬é€Ÿæ•°æ®(æ¯ç§’æ—‹è½¬å¼§åº¦ rad/s)
+// ä½¿ç”¨ç¤ºä¾‹     menc15a_1_get_speed_data();
+// å¤‡æ³¨ä¿¡æ¯     æ‰§è¡Œè¯¥å‡½æ•°åï¼Œå¯ç›´æ¥ä½¿ç”¨è¿”å›å€¼ ä¹Ÿå¯ä»¥é€šè¿‡æŸ¥è¯¢å¯¹åº”å˜é‡è·å–ç»“æœ
+//-------------------------------------------------------------------------------------------------------------------
+int16 menc15a_get_speed_data(menc15a_module_enum menc15a_module)
+{
+    int16 read_data = 0;
+    
+    if(menc15a_module == menc15a_1_module)
+    {
+        MENC15A_1_CS(0);
+        
+        read_data = spi_read_16bit_register(MENC15A_1_SPI, 0x8032);
+
+        MENC15A_1_CS(1);
+    }
+    else
+    {
+        MENC15A_2_CS(0);
+      
+        read_data = spi_read_16bit_register(MENC15A_2_SPI, 0x8032);
+
+        MENC15A_2_CS(1);
+    }
+  
+    read_data = (read_data & 0x7fff);
+    
+    if(read_data > 16384)
+    {
+        read_data = read_data - 32768;
+    }
+    
+    menc15a_speed_data[menc15a_module] = (int16)((float)read_data * 1.917476f);
+    
+    return menc15a_speed_data[menc15a_module];
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     åˆå§‹åŒ– MENC15A
+// å‚æ•°è¯´æ˜     void
+// è¿”å›å‚æ•°     uint8           1-åˆå§‹åŒ–å¤±è´¥ 0-åˆå§‹åŒ–æˆåŠŸ
+// ä½¿ç”¨ç¤ºä¾‹     menc15a_init();
+// å¤‡æ³¨ä¿¡æ¯
+//-------------------------------------------------------------------------------------------------------------------
+uint8 menc15a_init(void)
+{
+    spi_init(MENC15A_1_SPI, SPI_MODE1, MENC15A_1_SPI_SPEED, MENC15A_1_CLK_PIN, MENC15A_1_MOSI_PIN, MENC15A_1_MISO_PIN, SPI_CS_NULL);    // é…ç½® MENC15A-1 çš„ SPIç«¯å£
+    gpio_init(MENC15A_1_CS_PIN, GPO, GPIO_HIGH, GPO_PUSH_PULL);                                                                         // é…ç½® MENC15A-1 çš„ CSç«¯å£
+
+    spi_init(MENC15A_2_SPI, SPI_MODE1, MENC15A_2_SPI_SPEED, MENC15A_2_CLK_PIN, MENC15A_2_MOSI_PIN, MENC15A_2_MISO_PIN, SPI_CS_NULL);    // é…ç½® MENC15A-2 çš„ SPIç«¯å£
+    gpio_init(MENC15A_2_CS_PIN, GPO, GPIO_HIGH, GPO_PUSH_PULL);                                                                         // é…ç½® MENC15A-2 çš„ CSç«¯å£
+    
+    return 0;
+}
+

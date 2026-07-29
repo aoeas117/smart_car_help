@@ -1,267 +1,267 @@
-/**********************************************************************************************************************
- * \file t0009_gps.h
- * \brief Micoair T0009 (u-blox M9140) GPS Ä£×é ¡ª UBX Ğ­ÒéÇı¶¯
- *
- * Ó²¼ş½Ó¿Ú: UART_2, 115200 bps, ÖĞ¶Ï½ÓÊÕ
- * Êä³ö¸ñÊ½: UBX-NAV-PVT (Î»ÖÃ/ËÙ¶È/Ê±¼ä/¾«¶È)
- *
- * Éè¼Æ²Î¿¼:
- *   - icm42688.h Çı¶¯·ç¸ñ (Éè±¸¾ä±ú + ÅäÖÃ½á¹¹Ìå + Ô­Ê¼/ÎïÀíÊı¾İ·ÖÀë)
- *   - u-blox M9 Ğ­Òé¹æ·¶ (UBX-NAV-PVT 92 ×Ö½ÚÓĞĞ§ÔØºÉ)
- *
- * ×¢ÒâÊÂÏî (AURIX/TASKING Æ½Ì¨):
- *   - TriCore Æ½Ì¨²»Ö§³Ö #pragma pack(1) µ¥×Ö½Ú¶ÔÆë
- *   - ±¾Çı¶¯Ê¹ÓÃ uint8_t »º³åÇø + memcpy Æ«ÒÆÁ¿ÌáÈ¡×Ö¶Î, ÍêÈ«±ÜÃâ¶ÔÆëÎÊÌâ
- *   - ËùÓĞ¶à×Ö½Ú×Ö¶Î¾ùÎªĞ¡¶ËĞò (little-endian), Óë u-blox Ïß¸ñÊ½Ò»ÖÂ
- *
- * \copyright BSD 3-Clause
- *********************************************************************************************************************/
-
-#ifndef T0009_GPS_H_
-#define T0009_GPS_H_
-
-#include <stdint.h>
-#include <stdbool.h>
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-
-/* =========================================================================
- * 1. UBX Ğ­Òé³£Á¿
- * ========================================================================= */
-
-#define UBX_SYNC1              0xB5    /* Ö¡Í·Í¬²½×Ö½Ú 1 */
-#define UBX_SYNC2              0x62    /* Ö¡Í·Í¬²½×Ö½Ú 2 */
-
-/* ---- ÏûÏ¢Àà±ğ ---- */
-#define UBX_CLASS_NAV          0x01    /* µ¼º½ÏûÏ¢ */
-#define UBX_CLASS_RXM          0x02    /* ½ÓÊÕ»ú¹ÜÀí */
-#define UBX_CLASS_ACK          0x05    /* È·ÈÏ/·ñÈÏ */
-#define UBX_CLASS_CFG          0x06    /* ÅäÖÃÏûÏ¢ */
-#define UBX_CLASS_MON          0x0A    /* ¼à¿ØÏûÏ¢ */
-#define UBX_CLASS_TIM          0x0D    /* Ê±¼äÍ¬²½ */
-
-/* ---- NAV ÏûÏ¢ ID ---- */
-#define UBX_NAV_PVT            0x07    /* Î»ÖÃ/ËÙ¶È/Ê±¼ä½âËã */
-#define UBX_NAV_DOP            0x04    /* ¾«¶ÈÒò×Ó */
-#define UBX_NAV_SOL            0x06    /* µ¼º½½âËã (ÒÅÁô) */
-#define UBX_NAV_VELNED         0x12    /* NED ËÙ¶È */
-#define UBX_NAV_TIMEUTC        0x21    /* UTC Ê±¼ä */
-#define UBX_NAV_SVINFO         0x30    /* ÎÀĞÇĞÅÏ¢ */
-
-/* ---- ACK ÏûÏ¢ ID ---- */
-#define UBX_ACK_NAK            0x00    /* ·ñÈÏ */
-#define UBX_ACK_ACK            0x01    /* È·ÈÏ */
-
-/* ---- CFG ÏûÏ¢ ID ---- */
-#define UBX_CFG_PRT            0x00    /* ¶Ë¿ÚÅäÖÃ */
-#define UBX_CFG_MSG            0x01    /* ÏûÏ¢Ê¹ÄÜ */
-#define UBX_CFG_RATE           0x08    /* ²âÁ¿ËÙÂÊ */
-#define UBX_CFG_NAV5           0x24    /* µ¼º½ÒıÇæÅäÖÃ */
-
-#define UBX_MAX_PAYLOAD        256     /* ×î´óÓĞĞ§ÔØºÉ×Ö½ÚÊı */
-
-/* =========================================================================
- * 2. UBX-NAV-PVT ÓĞĞ§ÔØºÉ×Ö¶ÎÆ«ÒÆÁ¿ (Ïß¸ñÊ½, Ğ¡¶ËĞò)
- *
- * ×¢Òâ: ÕâĞ©ÊÇÏß¸ñÊ½µÄ×Ö½ÚÆ«ÒÆÁ¿, ²»ÊÇ C ½á¹¹Ìå³ÉÔ±Æ«ÒÆÁ¿!
- *       Ê¹ÓÃ memcpy ´Ó uint8_t »º³åÇø°´Æ«ÒÆÁ¿ÌáÈ¡, ÍêÈ«±ÜÃâ×Ö½Ú¶ÔÆëÎÊÌâ.
- *       u-blox M9 NAV-PVT ÓĞĞ§ÔØºÉ¹² 92 ×Ö½Ú (º¬ 8 ×Ö½Ú±£Áô×Ö¶Î).
- * ========================================================================= */
-
-#define UBX_PVT_OFF_ITOW       0   /* U4: GPS ÖÜÄÚÊ± [ms] */
-#define UBX_PVT_OFF_YEAR       4   /* U2: Äê·İ (UTC) */
-#define UBX_PVT_OFF_MONTH      6   /* U1: ÔÂ·İ 1..12 */
-#define UBX_PVT_OFF_DAY        7   /* U1: ÈÕÆÚ 1..31 */
-#define UBX_PVT_OFF_HOUR       8   /* U1: Ğ¡Ê± 0..23 */
-#define UBX_PVT_OFF_MIN        9   /* U1: ·ÖÖÓ 0..59 */
-#define UBX_PVT_OFF_SEC        10  /* U1: Ãë 0..60 */
-#define UBX_PVT_OFF_VALID      11  /* U1: ÓĞĞ§ĞÔ±êÖ¾ */
-#define UBX_PVT_OFF_TACC       12  /* U4: Ê±¼ä¾«¶È [ns] */
-#define UBX_PVT_OFF_NANO       16  /* I4: ÃëµÄĞ¡Êı²¿·Ö [ns] */
-#define UBX_PVT_OFF_FIX_TYPE   20  /* U1: GNSS ¶¨Î»ÀàĞÍ */
-#define UBX_PVT_OFF_FLAGS      21  /* U1: ¶¨Î»×´Ì¬±êÖ¾ */
-#define UBX_PVT_OFF_FLAGS2     22  /* U1: ¸½¼Ó±êÖ¾ */
-#define UBX_PVT_OFF_NUM_SV     23  /* U1: Ê¹ÓÃµÄÎÀĞÇÊıÁ¿ */
-#define UBX_PVT_OFF_LON        24  /* I4: ¾­¶È [1e-7 deg] */
-#define UBX_PVT_OFF_LAT        28  /* I4: Î³¶È [1e-7 deg] */
-#define UBX_PVT_OFF_HEIGHT     32  /* I4: ÍÖÇòÃæ¸ß¶È [mm] */
-#define UBX_PVT_OFF_HMSL       36  /* I4: Æ½¾ùº£Æ½Ãæ¸ß¶È [mm] */
-#define UBX_PVT_OFF_HACC       40  /* U4: Ë®Æ½¾«¶È [mm] */
-#define UBX_PVT_OFF_VACC       44  /* U4: ´¹Ö±¾«¶È [mm] */
-#define UBX_PVT_OFF_VELN       48  /* I4: NED ±±ÏòËÙ¶È [mm/s] */
-#define UBX_PVT_OFF_VELE       52  /* I4: NED ¶«ÏòËÙ¶È [mm/s] */
-#define UBX_PVT_OFF_VELD       56  /* I4: NED µØÏòËÙ¶È [mm/s] */
-#define UBX_PVT_OFF_GSPEED     60  /* I4: µØÃæËÙ¶È 2D [mm/s] */
-#define UBX_PVT_OFF_HEADING    64  /* I4: º½Ïò½Ç 2D [1e-5 deg] */
-#define UBX_PVT_OFF_SACC       68  /* U4: ËÙ¶È¾«¶È [mm/s] */
-#define UBX_PVT_OFF_CACC       72  /* U4: º½Ïò¾«¶È [1e-5 deg] */
-#define UBX_PVT_OFF_PDOP       76  /* U2: Î»ÖÃ DOP [0.01] */
-
-/* =========================================================================
- * 3. ÅäÖÃÃ¶¾ÙÀàĞÍ
- * ========================================================================= */
-
-/** @brief Æ½Ì¨¶¯Ì¬Ä£ĞÍ (UBX-CFG-NAV5 dynModel) */
-typedef enum {
-    T0009_DYN_PORTABLE    = 0,    /* ±ãĞ¯Ê½ (Ä¬ÈÏ) */
-    T0009_DYN_STATIONARY  = 2,    /* ¾²Ö¹ */
-    T0009_DYN_PEDESTRIAN  = 3,    /* ĞĞÈË */
-    T0009_DYN_AUTOMOTIVE  = 4,    /* ³µÔØ */
-    T0009_DYN_SEA         = 5,    /* º£ÉÏ */
-    T0009_DYN_AIRBORNE_1G = 6,    /* ¿ÕÖĞ <1g */
-    T0009_DYN_AIRBORNE_2G = 7,    /* ¿ÕÖĞ <2g (ÎŞÈË»úÍÆ¼ö) */
-    T0009_DYN_AIRBORNE_4G = 8,    /* ¿ÕÖĞ <4g */
-} t0009_dyn_model_t;
-
-/** @brief GNSS ¶¨Î»ÀàĞÍ (UBX-NAV-PVT fixType) */
-typedef enum {
-    T0009_FIX_NO_FIX    = 0,      /* ÎŞ¶¨Î» */
-    T0009_FIX_DEAD_RECK = 1,      /* ½öº½Î»ÍÆËã */
-    T0009_FIX_2D        = 2,      /* 2D ¶¨Î» */
-    T0009_FIX_3D        = 3,      /* 3D ¶¨Î» */
-    T0009_FIX_GNSS_DR   = 4,      /* GNSS + º½Î»ÍÆËã */
-    T0009_FIX_TIME_ONLY = 5,      /* ½öÊ±¼ä */
-} t0009_fix_type_t;
-
-/** @brief UBX Ö¡½âÎöÆ÷×´Ì¬»ú */
-typedef enum {
-    T0009_PARSE_SYNC1   = 0,      /* µÈ´ıÍ¬²½×Ö½Ú1 (0xB5) */
-    T0009_PARSE_SYNC2   = 1,      /* µÈ´ıÍ¬²½×Ö½Ú2 (0x62) */
-    T0009_PARSE_CLASS   = 2,      /* ½ÓÊÕÏûÏ¢Àà±ğ */
-    T0009_PARSE_ID      = 3,      /* ½ÓÊÕÏûÏ¢ ID */
-    T0009_PARSE_LEN1    = 4,      /* ½ÓÊÕ³¤¶ÈµÍ×Ö½Ú */
-    T0009_PARSE_LEN2    = 5,      /* ½ÓÊÕ³¤¶È¸ß×Ö½Ú */
-    T0009_PARSE_PAYLOAD = 6,      /* ½ÓÊÕÓĞĞ§ÔØºÉ */
-    T0009_PARSE_CKA     = 7,      /* Ğ£Ñé CK_A */
-    T0009_PARSE_CKB     = 8,      /* Ğ£Ñé CK_B */
-} t0009_parse_state_t;
-
-/* =========================================================================
- * 4. ÅäÖÃ½á¹¹Ìå (²Î¿¼ icm42688_config_t)
- * ========================================================================= */
-
-typedef struct {
-    uint32_t          baudrate;         /* UART ²¨ÌØÂÊ (Ä¬ÈÏ 115200) */
-    uint16_t          meas_rate_ms;     /* ²âÁ¿¼ä¸ô [ms] (Ä¬ÈÏ 125, ¼´ 8 Hz) */
-    t0009_dyn_model_t dyn_model;        /* ¶¯Ì¬Æ½Ì¨Ä£ĞÍ */
-    uint8_t           fix_mode;         /* ¶¨Î»Ä£Ê½: 1=½ö2D, 2=½ö3D, 3=×Ô¶¯2D/3D */
-    uint8_t           min_elev_deg;     /* ×îµÍÎÀĞÇÑö½Ç [deg] (Ä¬ÈÏ 10) */
-    uint8_t           cno_thresh_dbhz;  /* C/N0 ãĞÖµ [dBHz] (Ä¬ÈÏ 25) */
-} t0009_config_t;
-
-/* =========================================================================
- * 5. ÎïÀíÊı¾İ (ÒÑ×ª»»Îª SI µ¥Î», ²Î¿¼ icm42688_phy_data_t)
- * ========================================================================= */
-
-typedef struct {
-    float    time;               /* GPS ÖÜÄÚÊ± [s] */
-    double   latitude;           /* Î³¶È [deg] */
-    double   longitude;          /* ¾­¶È [deg] */
-    float    altitude;           /* Æ½¾ùº£Æ½Ãæ¸ß¶È [m] */
-    float    vel_n;              /* NED ±±ÏòËÙ¶È [m/s] */
-    float    vel_e;              /* NED ¶«ÏòËÙ¶È [m/s] */
-    float    vel_d;              /* NED µØÏòËÙ¶È [m/s] */
-    float    speed;              /* µØÃæËÙ¶È (2D) [m/s] */
-    float    heading;            /* º½Ïò½Ç (2D) [deg] */
-    float    h_acc;              /* Ë®Æ½¶¨Î»¾«¶È [m] */
-    float    v_acc;              /* ´¹Ö±¶¨Î»¾«¶È [m] */
-    float    s_acc;              /* ËÙ¶È¾«¶È [m/s] */
-    float    c_acc;              /* º½Ïò¾«¶È [deg] */
-    uint8_t  fix_type;           /* GNSS ¶¨Î»ÀàĞÍ (¼û t0009_fix_type_t) */
-    uint8_t  num_sv;             /* Ê¹ÓÃµÄÎÀĞÇÊıÁ¿ */
-} GPS_DATA_t;
-
-typedef struct {
-    uint16_t year;               /* Äê·İ (UTC) */
-    uint8_t  month;              /* ÔÂ·İ 1..12 */
-    uint8_t  day;                /* ÈÕÆÚ 1..31 */
-    uint8_t  hour;               /* Ğ¡Ê± 0..23 */
-    uint8_t  min;                /* ·ÖÖÓ 0..59 */
-    uint8_t  sec;                /* Ãë 0..60 */
-} UTC_TIME_t;
-
-/* =========================================================================
- * 6. Éè±¸¾ä±ú (²Î¿¼ icm42688_t)
- * ========================================================================= */
-
-typedef struct {
-    t0009_config_t config;               /* µ±Ç°ÅäÖÃ */
-
-    /* ---- Ö¡½âÎöÆ÷×´Ì¬»ú ---- */
-    t0009_parse_state_t parse_state;     /* µ±Ç°½âÎö×´Ì¬ */
-    uint16_t             parse_count;    /* ÓĞĞ§ÔØºÉÒÑ½ÓÊÕ×Ö½ÚÊı */
-    uint16_t             payload_len;    /* µ±Ç°Ö¡ÓĞĞ§ÔØºÉ³¤¶È */
-    uint8_t              msg_class;      /* µ±Ç°Ö¡ÏûÏ¢Àà±ğ */
-    uint8_t              msg_id;         /* µ±Ç°Ö¡ÏûÏ¢ ID */
-    uint8_t              rx_ck_a;        /* ½ÓÊÕĞ£ÑéºÍ CK_A (Fletcher) */
-    uint8_t              rx_ck_b;        /* ½ÓÊÕĞ£ÑéºÍ CK_B */
-    uint16_t             checksum_errors;/* Ğ£ÑéºÍ´íÎóÀÛ¼Æ */
-
-    /* ---- Ô­Ê¼ÓĞĞ§ÔØºÉ»º³åÇø (±ÜÃâ½á¹¹Ìå¶ÔÆëÎÊÌâ) ---- */
-    uint8_t              payload_buf[UBX_MAX_PAYLOAD];
-
-    /* ---- ×îĞÂ½âÂëÊı¾İ ---- */
-    GPS_DATA_t           data;           /* ×îĞÂ GPS ÎïÀíÊı¾İ */
-    UTC_TIME_t           utc_time;       /* ×îĞÂ UTC Ê±¼ä */
-    volatile bool        new_data;       /* ĞÂÊı¾İ¾ÍĞ÷±êÖ¾ (ISR ÖÃÎ», Ö÷Ñ­»·Çå³ı) */
-} t0009_t;
-
-/* =========================================================================
- * 7. ¹«¿ª API (²Î¿¼ icm42688 API ·ç¸ñ)
- * ========================================================================= */
-
-/**
- * @brief ³õÊ¼»¯ GPS Ä£×é (²¨ÌØÂÊÅäÖÃ + µ¼º½ÒıÇæÅäÖÃ + ÏûÏ¢Ê¹ÄÜ)
- * @param dev     Éè±¸¾ä±úÖ¸Õë (µ÷ÓÃÕß·ÖÅä)
- * @param config  ÅäÖÃ²ÎÊıÖ¸Õë (´« NULL Ê¹ÓÃÄ¬ÈÏÅäÖÃ)
- * @return true ³õÊ¼»¯³É¹¦, false ²ÎÊıÎŞĞ§
- */
-bool t0009_init(t0009_t* dev, const t0009_config_t* config);
-
-/**
- * @brief ¼ì²éÊÇ·ñÓĞĞÂµÄ PVT Êı¾İ¾ÍĞ÷ (¶ÁÈ¡ºó×Ô¶¯ÇåÁã)
- * @param dev  Éè±¸¾ä±úÖ¸Õë
- * @return true ÓĞĞÂÊı¾İ
- */
-bool t0009_data_ready(t0009_t* dev);
-
-/**
- * @brief »ñÈ¡×îĞÂµÄ PVT ÎïÀíÊı¾İ (Éî¿½±´)
- * @param dev  Éè±¸¾ä±úÖ¸Õë
- * @param pvt  Êä³öÊı¾İÖ¸Õë (µ÷ÓÃÕß·ÖÅä)
- * @return true ¿½±´³É¹¦, false ²ÎÊıÎŞĞ§
- */
-bool t0009_get_pvt(const t0009_t* dev, GPS_DATA_t* pvt);
-
-/**
- * @brief »ñÈ¡×îĞÂµÄ UTC Ê±¼ä (Éî¿½±´)
- * @param dev  Éè±¸¾ä±úÖ¸Õë
- * @param t    Êä³öÊ±¼äÖ¸Õë (µ÷ÓÃÕß·ÖÅä)
- */
-void t0009_get_utc_time(const t0009_t* dev, UTC_TIME_t* t);
-
-/**
- * @brief ²éÑ¯ÀÛ¼ÆµÄĞ£ÑéºÍ´íÎó´ÎÊı
- * @param dev  Éè±¸¾ä±úÖ¸Õë
- * @return Ğ£ÑéºÍ´íÎó´ÎÊı
- */
-uint16_t t0009_checksum_errors(const t0009_t* dev);
-
-/**
- * @brief UART ÖĞ¶Ï·şÎñÀı³Ì (·ÅÈëÓ²¼ş UART ISR ÖĞµ÷ÓÃ)
- * @param dev  Éè±¸¾ä±úÖ¸Õë
- *
- * Ê¹ÓÃ·½Ê½:
- *   void UART2_IRQHandler(void) {
- *       t0009_uart_isr(&g_gps);
- *   }
- */
-void t0009_uart_isr(t0009_t* dev);
-
-#ifdef __cplusplus
-}
-#endif
-
-#endif /* T0009_GPS_H_ */
+/**********************************************************************************************************************
+ * \file t0009_gps.h
+ * \brief Micoair T0009 (u-blox M9140) GPS æ¨¡ç»„ â€” UBX åè®®é©±åŠ¨
+ *
+ * ç¡¬ä»¶æ¥å£: UART_2, 115200 bps, ä¸­æ–­æ¥æ”¶
+ * è¾“å‡ºæ ¼å¼: UBX-NAV-PVT (ä½ç½®/é€Ÿåº¦/æ—¶é—´/ç²¾åº¦)
+ *
+ * è®¾è®¡å‚è€ƒ:
+ *   - icm42688.h é©±åŠ¨é£æ ¼ (è®¾å¤‡å¥æŸ„ + é…ç½®ç»“æ„ä½“ + åŸå§‹/ç‰©ç†æ•°æ®åˆ†ç¦»)
+ *   - u-blox M9 åè®®è§„èŒƒ (UBX-NAV-PVT 92 å­—èŠ‚æœ‰æ•ˆè½½è·)
+ *
+ * æ³¨æ„äº‹é¡¹ (AURIX/TASKING å¹³å°):
+ *   - TriCore å¹³å°ä¸æ”¯æŒ #pragma pack(1) å•å­—èŠ‚å¯¹é½
+ *   - æœ¬é©±åŠ¨ä½¿ç”¨ uint8_t ç¼“å†²åŒº + memcpy åç§»é‡æå–å­—æ®µ, å®Œå…¨é¿å…å¯¹é½é—®é¢˜
+ *   - æ‰€æœ‰å¤šå­—èŠ‚å­—æ®µå‡ä¸ºå°ç«¯åº (little-endian), ä¸ u-blox çº¿æ ¼å¼ä¸€è‡´
+ *
+ * \copyright BSD 3-Clause
+ *********************************************************************************************************************/
+
+#ifndef T0009_GPS_H_
+#define T0009_GPS_H_
+
+#include <stdint.h>
+#include <stdbool.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* =========================================================================
+ * 1. UBX åè®®å¸¸é‡
+ * ========================================================================= */
+
+#define UBX_SYNC1              0xB5    /* å¸§å¤´åŒæ­¥å­—èŠ‚ 1 */
+#define UBX_SYNC2              0x62    /* å¸§å¤´åŒæ­¥å­—èŠ‚ 2 */
+
+/* ---- æ¶ˆæ¯ç±»åˆ« ---- */
+#define UBX_CLASS_NAV          0x01    /* å¯¼èˆªæ¶ˆæ¯ */
+#define UBX_CLASS_RXM          0x02    /* æ¥æ”¶æœºç®¡ç† */
+#define UBX_CLASS_ACK          0x05    /* ç¡®è®¤/å¦è®¤ */
+#define UBX_CLASS_CFG          0x06    /* é…ç½®æ¶ˆæ¯ */
+#define UBX_CLASS_MON          0x0A    /* ç›‘æ§æ¶ˆæ¯ */
+#define UBX_CLASS_TIM          0x0D    /* æ—¶é—´åŒæ­¥ */
+
+/* ---- NAV æ¶ˆæ¯ ID ---- */
+#define UBX_NAV_PVT            0x07    /* ä½ç½®/é€Ÿåº¦/æ—¶é—´è§£ç®— */
+#define UBX_NAV_DOP            0x04    /* ç²¾åº¦å› å­ */
+#define UBX_NAV_SOL            0x06    /* å¯¼èˆªè§£ç®— (é—ç•™) */
+#define UBX_NAV_VELNED         0x12    /* NED é€Ÿåº¦ */
+#define UBX_NAV_TIMEUTC        0x21    /* UTC æ—¶é—´ */
+#define UBX_NAV_SVINFO         0x30    /* å«æ˜Ÿä¿¡æ¯ */
+
+/* ---- ACK æ¶ˆæ¯ ID ---- */
+#define UBX_ACK_NAK            0x00    /* å¦è®¤ */
+#define UBX_ACK_ACK            0x01    /* ç¡®è®¤ */
+
+/* ---- CFG æ¶ˆæ¯ ID ---- */
+#define UBX_CFG_PRT            0x00    /* ç«¯å£é…ç½® */
+#define UBX_CFG_MSG            0x01    /* æ¶ˆæ¯ä½¿èƒ½ */
+#define UBX_CFG_RATE           0x08    /* æµ‹é‡é€Ÿç‡ */
+#define UBX_CFG_NAV5           0x24    /* å¯¼èˆªå¼•æ“é…ç½® */
+
+#define UBX_MAX_PAYLOAD        256     /* æœ€å¤§æœ‰æ•ˆè½½è·å­—èŠ‚æ•° */
+
+/* =========================================================================
+ * 2. UBX-NAV-PVT æœ‰æ•ˆè½½è·å­—æ®µåç§»é‡ (çº¿æ ¼å¼, å°ç«¯åº)
+ *
+ * æ³¨æ„: è¿™äº›æ˜¯çº¿æ ¼å¼çš„å­—èŠ‚åç§»é‡, ä¸æ˜¯ C ç»“æ„ä½“æˆå‘˜åç§»é‡!
+ *       ä½¿ç”¨ memcpy ä» uint8_t ç¼“å†²åŒºæŒ‰åç§»é‡æå–, å®Œå…¨é¿å…å­—èŠ‚å¯¹é½é—®é¢˜.
+ *       u-blox M9 NAV-PVT æœ‰æ•ˆè½½è·å…± 92 å­—èŠ‚ (å« 8 å­—èŠ‚ä¿ç•™å­—æ®µ).
+ * ========================================================================= */
+
+#define UBX_PVT_OFF_ITOW       0   /* U4: GPS å‘¨å†…æ—¶ [ms] */
+#define UBX_PVT_OFF_YEAR       4   /* U2: å¹´ä»½ (UTC) */
+#define UBX_PVT_OFF_MONTH      6   /* U1: æœˆä»½ 1..12 */
+#define UBX_PVT_OFF_DAY        7   /* U1: æ—¥æœŸ 1..31 */
+#define UBX_PVT_OFF_HOUR       8   /* U1: å°æ—¶ 0..23 */
+#define UBX_PVT_OFF_MIN        9   /* U1: åˆ†é’Ÿ 0..59 */
+#define UBX_PVT_OFF_SEC        10  /* U1: ç§’ 0..60 */
+#define UBX_PVT_OFF_VALID      11  /* U1: æœ‰æ•ˆæ€§æ ‡å¿— */
+#define UBX_PVT_OFF_TACC       12  /* U4: æ—¶é—´ç²¾åº¦ [ns] */
+#define UBX_PVT_OFF_NANO       16  /* I4: ç§’çš„å°æ•°éƒ¨åˆ† [ns] */
+#define UBX_PVT_OFF_FIX_TYPE   20  /* U1: GNSS å®šä½ç±»å‹ */
+#define UBX_PVT_OFF_FLAGS      21  /* U1: å®šä½çŠ¶æ€æ ‡å¿— */
+#define UBX_PVT_OFF_FLAGS2     22  /* U1: é™„åŠ æ ‡å¿— */
+#define UBX_PVT_OFF_NUM_SV     23  /* U1: ä½¿ç”¨çš„å«æ˜Ÿæ•°é‡ */
+#define UBX_PVT_OFF_LON        24  /* I4: ç»åº¦ [1e-7 deg] */
+#define UBX_PVT_OFF_LAT        28  /* I4: çº¬åº¦ [1e-7 deg] */
+#define UBX_PVT_OFF_HEIGHT     32  /* I4: æ¤­çƒé¢é«˜åº¦ [mm] */
+#define UBX_PVT_OFF_HMSL       36  /* I4: å¹³å‡æµ·å¹³é¢é«˜åº¦ [mm] */
+#define UBX_PVT_OFF_HACC       40  /* U4: æ°´å¹³ç²¾åº¦ [mm] */
+#define UBX_PVT_OFF_VACC       44  /* U4: å‚ç›´ç²¾åº¦ [mm] */
+#define UBX_PVT_OFF_VELN       48  /* I4: NED åŒ—å‘é€Ÿåº¦ [mm/s] */
+#define UBX_PVT_OFF_VELE       52  /* I4: NED ä¸œå‘é€Ÿåº¦ [mm/s] */
+#define UBX_PVT_OFF_VELD       56  /* I4: NED åœ°å‘é€Ÿåº¦ [mm/s] */
+#define UBX_PVT_OFF_GSPEED     60  /* I4: åœ°é¢é€Ÿåº¦ 2D [mm/s] */
+#define UBX_PVT_OFF_HEADING    64  /* I4: èˆªå‘è§’ 2D [1e-5 deg] */
+#define UBX_PVT_OFF_SACC       68  /* U4: é€Ÿåº¦ç²¾åº¦ [mm/s] */
+#define UBX_PVT_OFF_CACC       72  /* U4: èˆªå‘ç²¾åº¦ [1e-5 deg] */
+#define UBX_PVT_OFF_PDOP       76  /* U2: ä½ç½® DOP [0.01] */
+
+/* =========================================================================
+ * 3. é…ç½®æšä¸¾ç±»å‹
+ * ========================================================================= */
+
+/** @brief å¹³å°åŠ¨æ€æ¨¡å‹ (UBX-CFG-NAV5 dynModel) */
+typedef enum {
+    T0009_DYN_PORTABLE    = 0,    /* ä¾¿æºå¼ (é»˜è®¤) */
+    T0009_DYN_STATIONARY  = 2,    /* é™æ­¢ */
+    T0009_DYN_PEDESTRIAN  = 3,    /* è¡Œäºº */
+    T0009_DYN_AUTOMOTIVE  = 4,    /* è½¦è½½ */
+    T0009_DYN_SEA         = 5,    /* æµ·ä¸Š */
+    T0009_DYN_AIRBORNE_1G = 6,    /* ç©ºä¸­ <1g */
+    T0009_DYN_AIRBORNE_2G = 7,    /* ç©ºä¸­ <2g (æ— äººæœºæ¨è) */
+    T0009_DYN_AIRBORNE_4G = 8,    /* ç©ºä¸­ <4g */
+} t0009_dyn_model_t;
+
+/** @brief GNSS å®šä½ç±»å‹ (UBX-NAV-PVT fixType) */
+typedef enum {
+    T0009_FIX_NO_FIX    = 0,      /* æ— å®šä½ */
+    T0009_FIX_DEAD_RECK = 1,      /* ä»…èˆªä½æ¨ç®— */
+    T0009_FIX_2D        = 2,      /* 2D å®šä½ */
+    T0009_FIX_3D        = 3,      /* 3D å®šä½ */
+    T0009_FIX_GNSS_DR   = 4,      /* GNSS + èˆªä½æ¨ç®— */
+    T0009_FIX_TIME_ONLY = 5,      /* ä»…æ—¶é—´ */
+} t0009_fix_type_t;
+
+/** @brief UBX å¸§è§£æå™¨çŠ¶æ€æœº */
+typedef enum {
+    T0009_PARSE_SYNC1   = 0,      /* ç­‰å¾…åŒæ­¥å­—èŠ‚1 (0xB5) */
+    T0009_PARSE_SYNC2   = 1,      /* ç­‰å¾…åŒæ­¥å­—èŠ‚2 (0x62) */
+    T0009_PARSE_CLASS   = 2,      /* æ¥æ”¶æ¶ˆæ¯ç±»åˆ« */
+    T0009_PARSE_ID      = 3,      /* æ¥æ”¶æ¶ˆæ¯ ID */
+    T0009_PARSE_LEN1    = 4,      /* æ¥æ”¶é•¿åº¦ä½å­—èŠ‚ */
+    T0009_PARSE_LEN2    = 5,      /* æ¥æ”¶é•¿åº¦é«˜å­—èŠ‚ */
+    T0009_PARSE_PAYLOAD = 6,      /* æ¥æ”¶æœ‰æ•ˆè½½è· */
+    T0009_PARSE_CKA     = 7,      /* æ ¡éªŒ CK_A */
+    T0009_PARSE_CKB     = 8,      /* æ ¡éªŒ CK_B */
+} t0009_parse_state_t;
+
+/* =========================================================================
+ * 4. é…ç½®ç»“æ„ä½“ (å‚è€ƒ icm42688_config_t)
+ * ========================================================================= */
+
+typedef struct {
+    uint32_t          baudrate;         /* UART æ³¢ç‰¹ç‡ (é»˜è®¤ 115200) */
+    uint16_t          meas_rate_ms;     /* æµ‹é‡é—´éš” [ms] (é»˜è®¤ 125, å³ 8 Hz) */
+    t0009_dyn_model_t dyn_model;        /* åŠ¨æ€å¹³å°æ¨¡å‹ */
+    uint8_t           fix_mode;         /* å®šä½æ¨¡å¼: 1=ä»…2D, 2=ä»…3D, 3=è‡ªåŠ¨2D/3D */
+    uint8_t           min_elev_deg;     /* æœ€ä½å«æ˜Ÿä»°è§’ [deg] (é»˜è®¤ 10) */
+    uint8_t           cno_thresh_dbhz;  /* C/N0 é˜ˆå€¼ [dBHz] (é»˜è®¤ 25) */
+} t0009_config_t;
+
+/* =========================================================================
+ * 5. ç‰©ç†æ•°æ® (å·²è½¬æ¢ä¸º SI å•ä½, å‚è€ƒ icm42688_phy_data_t)
+ * ========================================================================= */
+
+typedef struct {
+    float    time;               /* GPS å‘¨å†…æ—¶ [s] */
+    double   latitude;           /* çº¬åº¦ [deg] */
+    double   longitude;          /* ç»åº¦ [deg] */
+    float    altitude;           /* å¹³å‡æµ·å¹³é¢é«˜åº¦ [m] */
+    float    vel_n;              /* NED åŒ—å‘é€Ÿåº¦ [m/s] */
+    float    vel_e;              /* NED ä¸œå‘é€Ÿåº¦ [m/s] */
+    float    vel_d;              /* NED åœ°å‘é€Ÿåº¦ [m/s] */
+    float    speed;              /* åœ°é¢é€Ÿåº¦ (2D) [m/s] */
+    float    heading;            /* èˆªå‘è§’ (2D) [deg] */
+    float    h_acc;              /* æ°´å¹³å®šä½ç²¾åº¦ [m] */
+    float    v_acc;              /* å‚ç›´å®šä½ç²¾åº¦ [m] */
+    float    s_acc;              /* é€Ÿåº¦ç²¾åº¦ [m/s] */
+    float    c_acc;              /* èˆªå‘ç²¾åº¦ [deg] */
+    uint8_t  fix_type;           /* GNSS å®šä½ç±»å‹ (è§ t0009_fix_type_t) */
+    uint8_t  num_sv;             /* ä½¿ç”¨çš„å«æ˜Ÿæ•°é‡ */
+} GPS_DATA_t;
+
+typedef struct {
+    uint16_t year;               /* å¹´ä»½ (UTC) */
+    uint8_t  month;              /* æœˆä»½ 1..12 */
+    uint8_t  day;                /* æ—¥æœŸ 1..31 */
+    uint8_t  hour;               /* å°æ—¶ 0..23 */
+    uint8_t  min;                /* åˆ†é’Ÿ 0..59 */
+    uint8_t  sec;                /* ç§’ 0..60 */
+} UTC_TIME_t;
+
+/* =========================================================================
+ * 6. è®¾å¤‡å¥æŸ„ (å‚è€ƒ icm42688_t)
+ * ========================================================================= */
+
+typedef struct {
+    t0009_config_t config;               /* å½“å‰é…ç½® */
+
+    /* ---- å¸§è§£æå™¨çŠ¶æ€æœº ---- */
+    t0009_parse_state_t parse_state;     /* å½“å‰è§£æçŠ¶æ€ */
+    uint16_t             parse_count;    /* æœ‰æ•ˆè½½è·å·²æ¥æ”¶å­—èŠ‚æ•° */
+    uint16_t             payload_len;    /* å½“å‰å¸§æœ‰æ•ˆè½½è·é•¿åº¦ */
+    uint8_t              msg_class;      /* å½“å‰å¸§æ¶ˆæ¯ç±»åˆ« */
+    uint8_t              msg_id;         /* å½“å‰å¸§æ¶ˆæ¯ ID */
+    uint8_t              rx_ck_a;        /* æ¥æ”¶æ ¡éªŒå’Œ CK_A (Fletcher) */
+    uint8_t              rx_ck_b;        /* æ¥æ”¶æ ¡éªŒå’Œ CK_B */
+    uint16_t             checksum_errors;/* æ ¡éªŒå’Œé”™è¯¯ç´¯è®¡ */
+
+    /* ---- åŸå§‹æœ‰æ•ˆè½½è·ç¼“å†²åŒº (é¿å…ç»“æ„ä½“å¯¹é½é—®é¢˜) ---- */
+    uint8_t              payload_buf[UBX_MAX_PAYLOAD];
+
+    /* ---- æœ€æ–°è§£ç æ•°æ® ---- */
+    GPS_DATA_t           data;           /* æœ€æ–° GPS ç‰©ç†æ•°æ® */
+    UTC_TIME_t           utc_time;       /* æœ€æ–° UTC æ—¶é—´ */
+    volatile bool        new_data;       /* æ–°æ•°æ®å°±ç»ªæ ‡å¿— (ISR ç½®ä½, ä¸»å¾ªç¯æ¸…é™¤) */
+} t0009_t;
+
+/* =========================================================================
+ * 7. å…¬å¼€ API (å‚è€ƒ icm42688 API é£æ ¼)
+ * ========================================================================= */
+
+/**
+ * @brief åˆå§‹åŒ– GPS æ¨¡ç»„ (æ³¢ç‰¹ç‡é…ç½® + å¯¼èˆªå¼•æ“é…ç½® + æ¶ˆæ¯ä½¿èƒ½)
+ * @param dev     è®¾å¤‡å¥æŸ„æŒ‡é’ˆ (è°ƒç”¨è€…åˆ†é…)
+ * @param config  é…ç½®å‚æ•°æŒ‡é’ˆ (ä¼  NULL ä½¿ç”¨é»˜è®¤é…ç½®)
+ * @return true åˆå§‹åŒ–æˆåŠŸ, false å‚æ•°æ— æ•ˆ
+ */
+bool t0009_init(t0009_t* dev, const t0009_config_t* config);
+
+/**
+ * @brief æ£€æŸ¥æ˜¯å¦æœ‰æ–°çš„ PVT æ•°æ®å°±ç»ª (è¯»å–åè‡ªåŠ¨æ¸…é›¶)
+ * @param dev  è®¾å¤‡å¥æŸ„æŒ‡é’ˆ
+ * @return true æœ‰æ–°æ•°æ®
+ */
+bool t0009_data_ready(t0009_t* dev);
+
+/**
+ * @brief è·å–æœ€æ–°çš„ PVT ç‰©ç†æ•°æ® (æ·±æ‹·è´)
+ * @param dev  è®¾å¤‡å¥æŸ„æŒ‡é’ˆ
+ * @param pvt  è¾“å‡ºæ•°æ®æŒ‡é’ˆ (è°ƒç”¨è€…åˆ†é…)
+ * @return true æ‹·è´æˆåŠŸ, false å‚æ•°æ— æ•ˆ
+ */
+bool t0009_get_pvt(const t0009_t* dev, GPS_DATA_t* pvt);
+
+/**
+ * @brief è·å–æœ€æ–°çš„ UTC æ—¶é—´ (æ·±æ‹·è´)
+ * @param dev  è®¾å¤‡å¥æŸ„æŒ‡é’ˆ
+ * @param t    è¾“å‡ºæ—¶é—´æŒ‡é’ˆ (è°ƒç”¨è€…åˆ†é…)
+ */
+void t0009_get_utc_time(const t0009_t* dev, UTC_TIME_t* t);
+
+/**
+ * @brief æŸ¥è¯¢ç´¯è®¡çš„æ ¡éªŒå’Œé”™è¯¯æ¬¡æ•°
+ * @param dev  è®¾å¤‡å¥æŸ„æŒ‡é’ˆ
+ * @return æ ¡éªŒå’Œé”™è¯¯æ¬¡æ•°
+ */
+uint16_t t0009_checksum_errors(const t0009_t* dev);
+
+/**
+ * @brief UART ä¸­æ–­æœåŠ¡ä¾‹ç¨‹ (æ”¾å…¥ç¡¬ä»¶ UART ISR ä¸­è°ƒç”¨)
+ * @param dev  è®¾å¤‡å¥æŸ„æŒ‡é’ˆ
+ *
+ * ä½¿ç”¨æ–¹å¼:
+ *   void UART2_IRQHandler(void) {
+ *       t0009_uart_isr(&g_gps);
+ *   }
+ */
+void t0009_uart_isr(t0009_t* dev);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* T0009_GPS_H_ */

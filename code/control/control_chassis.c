@@ -4,10 +4,10 @@
  *
  * Internal control flow (chassis_control, called at 200-1000 Hz):
  *
- *   MODE_DISABLED 鈫� zero outputs, no PWM write
- *   MODE_DIRECT   鈫� pass-through duty 鈫� motor_output
- *   MODE_VELOCITY 鈫� bicycle_inverse(v,蠅) 鈫� speed PID 鈫� motor_set_all 鈫� motor_output
- *   MODE_AUTO     鈫� path_update 鈫� bicycle_inverse 鈫� speed PID 鈫� motor_set_all 鈫� motor_output
+ *   MODE_DISABLED → zero outputs, no PWM write
+ *   MODE_DIRECT   → pass-through duty → motor_output
+ *   MODE_VELOCITY → bicycle_inverse(v,ω) → speed PID → motor_set_all → motor_output
+ *   MODE_AUTO     → path_update → bicycle_inverse → speed PID → motor_set_all → motor_output
  *
  * All modes:  bicycle_forward (odometry always runs).
  *
@@ -230,11 +230,11 @@ void chassis_get_speed_target(const chassis_t* ch, float* l_ms, float* r_ms)
 }
 
 /* =========================================================================
- * 6. API 鈥� Periodic Tasks
+ * 6. API — Periodic Tasks
  * ========================================================================= */
 
 /**
- * chassis_measure 鈥� Read sensors, update odometry.
+ * chassis_measure — Read sensors, update odometry.
  *
  * Called at encoder read rate (e.g. 1 kHz).  Incremental encoders are
  * cleared each read, so raw values are deltas.  Forward kinematics
@@ -381,7 +381,7 @@ void chassis_control(chassis_t* ch)
 }
 
 /* =========================================================================
- * 7. API 鈥� Telemetry
+ * 7. API — Telemetry
  * ========================================================================= */
 
 void chassis_get_state(const chassis_t* ch, chassis_state_t* state)

@@ -1,102 +1,102 @@
-#include <control_filiter.h>
-
-// »¬¶¯ÂË²¨Æ÷Å¶
-float sliding_filter(float* buffer, uint8_t size, float new_value)
-{
-    float sum = 0;
-    for (uint8_t i = size - 1; i > 0; i--)
-    {
-        buffer[i] = buffer[i - 1];
-        sum += buffer[i];
-    }
-    buffer[0] = new_value;
-    sum += new_value;
-    return sum / size;
-}
-
-// ¾ùÖµÂË²¨
-float average_filter(float* buffer, uint8_t size)
-{
-    float sum = 0;
-    for (uint8_t i = 0; i < size; i++)
-    {
-        sum += buffer[i];
-    }
-    return sum / size;
-}
-
-// ¿¨¶ûÂüÂË²¨Æ÷
-void kalman_init(struct kalman_s* kalman,float QA,float QB,float R)
-{
-    // ³õÊ¼»¯ÔëÉùÒòÊı
-    kalman->QA = QA;
-    kalman->QB = QB;
-    kalman->R = R;
-
-    // ³õÊ¼»¯Ğ­·½²îÕó
-    kalman->P[0] = 1;
-    kalman->P[1] = 0;
-    kalman->P[2] = 0;
-    kalman->P[3] = 1;
-}
-
-float kalman_filter(struct kalman_s* kalman,float gyro,float acc_angle,float dt)
-{
-    float S,E;
-    // Ô¤²â×´Ì¬
-    kalman->gyro = gyro - kalman->bias;
-    kalman->angle += dt * kalman->gyro;
-
-    // Ô¤²âĞ­·½²îÕó
-    kalman->P[0] += dt * (dt * kalman->P[3] - kalman->P[1] - kalman->P[2] + kalman->QA);
-    kalman->P[1] -= dt * kalman->P[3];
-    kalman->P[2] -= dt * kalman->P[3];
-    kalman->P[3] += kalman->QB * dt;
-
-    // ¼ÆËã¿¨¶ûÂüÔöÒæ
-    S = kalman->P[0] + kalman->R;
-    kalman->K[0] = kalman->P[0] / S;
-    kalman->K[1] = kalman->P[2] / S;
-
-    // ¸üĞÂ×´Ì¬
-    E = acc_angle - kalman->angle;
-    kalman->angle += kalman->K[0] * E;
-    kalman->bias  += kalman->K[1] * E;
-
-    // ¸üĞÂĞ­·½²îÕó
-    kalman->P[0] -= kalman->K[0] * kalman->P[0];
-    kalman->P[1] -= kalman->K[0] * kalman->P[1];
-    kalman->P[2] -= kalman->K[1] * kalman->P[0];
-    kalman->P[3] -= kalman->K[1] * kalman->P[1];
-
-    return kalman->angle;
-}
-
-// Ò»Î¬¿¨¶ûÂüÂË²¨³õÊ¼»¯
-void kalman1_init(kalman1_state *state, float init_x, float init_p,float init_q,float init_r)
-{
-    state->x = init_x;
-    state->p = init_p;
-    state->A = 1;
-    state->H = 1;
-    state->q = init_q;//2e2;//10e-6;
-    state->r = init_r;//5e2;//10e-5;
-}
-
-// Ò»Î¬¿¨¶ûÂüÂË²¨
-float kalman1_filter(kalman1_state *state, float z_measure)
-{
-    //×´Ì¬ÍâÍÆ·½³Ì
-    state->x = state->A * state->x;
-    //Ğ­·½²îÍâÍÆ·½³Ì£º p(n|n-1)=A^2*p(n-1|n-1)+q
-    state->p = state->A * state->A * state->p + state->q;
-
-    //¿¨¶ûÂüÔöÒæ·½³Ì
-    state->gain = state->p * state->H / (state->p * state->H * state->H + state->r);
-    //×´Ì¬¸üĞÂ·½³Ì
-    state->x = state->x + state->gain * (z_measure - state->H * state->x);
-    //Ğ­·½²îÍâÍÆ·½³Ì
-    state->p = (1 - state->gain * state->H) * state->p;
-
-    return state->x;
-}
+#include <control_filiter.h>
+
+// æ»‘åŠ¨æ»¤æ³¢å™¨å“¦
+float sliding_filter(float* buffer, uint8_t size, float new_value)
+{
+    float sum = 0;
+    for (uint8_t i = size - 1; i > 0; i--)
+    {
+        buffer[i] = buffer[i - 1];
+        sum += buffer[i];
+    }
+    buffer[0] = new_value;
+    sum += new_value;
+    return sum / size;
+}
+
+// å‡å€¼æ»¤æ³¢
+float average_filter(float* buffer, uint8_t size)
+{
+    float sum = 0;
+    for (uint8_t i = 0; i < size; i++)
+    {
+        sum += buffer[i];
+    }
+    return sum / size;
+}
+
+// å¡å°”æ›¼æ»¤æ³¢å™¨
+void kalman_init(struct kalman_s* kalman,float QA,float QB,float R)
+{
+    // åˆå§‹åŒ–å™ªå£°å› æ•°
+    kalman->QA = QA;
+    kalman->QB = QB;
+    kalman->R = R;
+
+    // åˆå§‹åŒ–åæ–¹å·®é˜µ
+    kalman->P[0] = 1;
+    kalman->P[1] = 0;
+    kalman->P[2] = 0;
+    kalman->P[3] = 1;
+}
+
+float kalman_filter(struct kalman_s* kalman,float gyro,float acc_angle,float dt)
+{
+    float S,E;
+    // é¢„æµ‹çŠ¶æ€
+    kalman->gyro = gyro - kalman->bias;
+    kalman->angle += dt * kalman->gyro;
+
+    // é¢„æµ‹åæ–¹å·®é˜µ
+    kalman->P[0] += dt * (dt * kalman->P[3] - kalman->P[1] - kalman->P[2] + kalman->QA);
+    kalman->P[1] -= dt * kalman->P[3];
+    kalman->P[2] -= dt * kalman->P[3];
+    kalman->P[3] += kalman->QB * dt;
+
+    // è®¡ç®—å¡å°”æ›¼å¢ç›Š
+    S = kalman->P[0] + kalman->R;
+    kalman->K[0] = kalman->P[0] / S;
+    kalman->K[1] = kalman->P[2] / S;
+
+    // æ›´æ–°çŠ¶æ€
+    E = acc_angle - kalman->angle;
+    kalman->angle += kalman->K[0] * E;
+    kalman->bias  += kalman->K[1] * E;
+
+    // æ›´æ–°åæ–¹å·®é˜µ
+    kalman->P[0] -= kalman->K[0] * kalman->P[0];
+    kalman->P[1] -= kalman->K[0] * kalman->P[1];
+    kalman->P[2] -= kalman->K[1] * kalman->P[0];
+    kalman->P[3] -= kalman->K[1] * kalman->P[1];
+
+    return kalman->angle;
+}
+
+// ä¸€ç»´å¡å°”æ›¼æ»¤æ³¢åˆå§‹åŒ–
+void kalman1_init(kalman1_state *state, float init_x, float init_p,float init_q,float init_r)
+{
+    state->x = init_x;
+    state->p = init_p;
+    state->A = 1;
+    state->H = 1;
+    state->q = init_q;//2e2;//10e-6;
+    state->r = init_r;//5e2;//10e-5;
+}
+
+// ä¸€ç»´å¡å°”æ›¼æ»¤æ³¢
+float kalman1_filter(kalman1_state *state, float z_measure)
+{
+    //çŠ¶æ€å¤–æ¨æ–¹ç¨‹
+    state->x = state->A * state->x;
+    //åæ–¹å·®å¤–æ¨æ–¹ç¨‹ï¼š p(n|n-1)=A^2*p(n-1|n-1)+q
+    state->p = state->A * state->A * state->p + state->q;
+
+    //å¡å°”æ›¼å¢ç›Šæ–¹ç¨‹
+    state->gain = state->p * state->H / (state->p * state->H * state->H + state->r);
+    //çŠ¶æ€æ›´æ–°æ–¹ç¨‹
+    state->x = state->x + state->gain * (z_measure - state->H * state->x);
+    //åæ–¹å·®å¤–æ¨æ–¹ç¨‹
+    state->p = (1 - state->gain * state->H) * state->p;
+
+    return state->x;
+}

@@ -1,217 +1,217 @@
-/*********************************************************************************************************************
-* TC264 Opensourec Library ¼´£¨TC264 ¿ªÔ´¿â£©ÊÇÒ»¸ö»ùÓÚ¹Ù·½ SDK ½Ó¿ÚµÄµÚÈı·½¿ªÔ´¿â
-* Copyright (c) 2022 SEEKFREE Öğ·É¿Æ¼¼
-*
-* ±¾ÎÄ¼şÊÇ TC264 ¿ªÔ´¿âµÄÒ»²¿·Ö
-*
-* TC264 ¿ªÔ´¿â ÊÇÃâ·ÑÈí¼ş
-* Äú¿ÉÒÔ¸ù¾İ×ÔÓÉÈí¼ş»ù½ğ»á·¢²¼µÄ GPL£¨GNU General Public License£¬¼´ GNUÍ¨ÓÃ¹«¹²Ğí¿ÉÖ¤£©µÄÌõ¿î
-* ¼´ GPL µÄµÚ3°æ£¨¼´ GPL3.0£©»ò£¨ÄúÑ¡ÔñµÄ£©ÈÎºÎºóÀ´µÄ°æ±¾£¬ÖØĞÂ·¢²¼ºÍ/»òĞŞ¸ÄËü
-*
-* ±¾¿ªÔ´¿âµÄ·¢²¼ÊÇÏ£ÍûËüÄÜ·¢»Ó×÷ÓÃ£¬µ«²¢Î´¶ÔÆä×÷ÈÎºÎµÄ±£Ö¤
-* ÉõÖÁÃ»ÓĞÒşº¬µÄÊÊÏúĞÔ»òÊÊºÏÌØ¶¨ÓÃÍ¾µÄ±£Ö¤
-* ¸ü¶àÏ¸½ÚÇë²Î¼û GPL
-*
-* ÄúÓ¦¸ÃÔÚÊÕµ½±¾¿ªÔ´¿âµÄÍ¬Ê±ÊÕµ½Ò»·İ GPL µÄ¸±±¾
-* Èç¹ûÃ»ÓĞ£¬Çë²ÎÔÄ<https://www.gnu.org/licenses/>
-*
-* ¶îÍâ×¢Ã÷£º
-* ±¾¿ªÔ´¿âÊ¹ÓÃ GPL3.0 ¿ªÔ´Ğí¿ÉÖ¤Ğ­Òé ÒÔÉÏĞí¿ÉÉêÃ÷ÎªÒëÎÄ°æ±¾
-* Ğí¿ÉÉêÃ÷Ó¢ÎÄ°æÔÚ libraries/doc ÎÄ¼ş¼ĞÏÂµÄ GPL3_permission_statement.txt ÎÄ¼şÖĞ
-* Ğí¿ÉÖ¤¸±±¾ÔÚ libraries ÎÄ¼ş¼ĞÏÂ ¼´¸ÃÎÄ¼ş¼ĞÏÂµÄ LICENSE ÎÄ¼ş
-* »¶Ó­¸÷Î»Ê¹ÓÃ²¢´«²¥±¾³ÌĞò µ«ĞŞ¸ÄÄÚÈİÊ±±ØĞë±£ÁôÖğ·É¿Æ¼¼µÄ°æÈ¨ÉùÃ÷£¨¼´±¾ÉùÃ÷£©
-*
-* ÎÄ¼şÃû³Æ          zf_device_dl1b
-* ¹«Ë¾Ãû³Æ          ³É¶¼Öğ·É¿Æ¼¼ÓĞÏŞ¹«Ë¾
-* °æ±¾ĞÅÏ¢          ²é¿´ libraries/doc ÎÄ¼ş¼ĞÄÚ version ÎÄ¼ş °æ±¾ËµÃ÷
-* ¿ª·¢»·¾³          ADS v1.10.2
-* ÊÊÓÃÆ½Ì¨          TC264D
-* µêÆÌÁ´½Ó          https://seekfree.taobao.com/
-*
-* ĞŞ¸Ä¼ÇÂ¼
-* ÈÕÆÚ              ×÷Õß                ±¸×¢
-* 2022-09-15       pudding           first version
-********************************************************************************************************************/
-/*********************************************************************************************************************
-* ½ÓÏß¶¨Òå£º
-*                   ------------------------------------
-*                   Ä£¿é¹Ü½Å            µ¥Æ¬»ú¹Ü½Å
-*                   SCL                 ²é¿´ zf_device_dl1b.h ÖĞ DL1B_SCL_PIN  ºê¶¨Òå
-*                   SDA                 ²é¿´ zf_device_dl1b.h ÖĞ DL1B_SDA_PIN  ºê¶¨Òå
-*                   XS                  ²é¿´ zf_device_dl1b.h ÖĞ DL1B_XS_PIN  ºê¶¨Òå
-*                   VCC                 5V µçÔ´
-*                   GND                 µçÔ´µØ
-*                   ------------------------------------
-********************************************************************************************************************/
-
-#include "zf_common_debug.h"
-
-#include "zf_driver_delay.h"
-#include "zf_driver_exti.h"
-#include "zf_driver_soft_iic.h"
-
-#include "zf_device_dl1b.h"
-#include "zf_device_config.h"
-#include "zf_device_type.h"
-
-uint8 dl1b_init_flag = 0;
-uint8 dl1b_finsh_flag = 0;
-uint16 dl1b_distance_mm = 8192;
-
-#if DL1B_USE_SOFT_IIC
-static soft_iic_info_struct dl1b_iic_struct;
-
-#define dl1b_transfer_8bit_array(tdata, tlen, rdata, rlen)      (soft_iic_transfer_8bit_array(&dl1b_iic_struct, (tdata), (tlen), (rdata), (rlen)))
-#else
-#error "Ôİ²»Ö§³ÖÓ²¼şIICÍ¨Ñ¶"
-#endif
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     ·µ»ØÒÔºÁÃ×Îªµ¥Î»µÄ·¶Î§¶ÁÊı
-// ²ÎÊıËµÃ÷     void
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     dl1b_get_distance();
-// ±¸×¢ĞÅÏ¢     ÔÚ¿ªÊ¼µ¥´ÎÉä³Ì²âÁ¿ºóÒ²µ÷ÓÃ´Ëº¯Êı
-//-------------------------------------------------------------------------------------------------------------------
-void dl1b_get_distance (void)
-{
-    if(dl1b_init_flag)
-    {
-        uint8 data_buffer[3] = {0};
-        int16 dl1b_distance_temp = 0;
-
-        data_buffer[0] = DL1B_GPIO__TIO_HV_STATUS >> 8;
-        data_buffer[1] = DL1B_GPIO__TIO_HV_STATUS & 0xFF;
-        dl1b_transfer_8bit_array(data_buffer, 2, &data_buffer[2], 1);
-
-        if(data_buffer[2])
-        {
-
-            data_buffer[0] = DL1B_SYSTEM__INTERRUPT_CLEAR >> 8;
-            data_buffer[1] = DL1B_SYSTEM__INTERRUPT_CLEAR & 0xFF;
-            data_buffer[2] = 0x01;
-            dl1b_transfer_8bit_array(data_buffer, 3, data_buffer, 0);// clear Interrupt
-
-            data_buffer[0] = DL1B_RESULT__RANGE_STATUS >> 8;
-            data_buffer[1] = DL1B_RESULT__RANGE_STATUS & 0xFF;
-            dl1b_transfer_8bit_array(data_buffer, 2, &data_buffer[2], 1);
-
-            if(0x89 == data_buffer[2])
-            {
-                data_buffer[0] = DL1B_RESULT__FINAL_CROSSTALK_CORRECTED_RANGE_MM_SD0 >> 8;
-                data_buffer[1] = DL1B_RESULT__FINAL_CROSSTALK_CORRECTED_RANGE_MM_SD0 & 0xFF;
-                dl1b_transfer_8bit_array(data_buffer, 2, data_buffer, 2);
-                dl1b_distance_temp = data_buffer[0];
-                dl1b_distance_temp = (dl1b_distance_temp << 8) | data_buffer[1];
-
-                if(dl1b_distance_temp > 4000 || dl1b_distance_temp < 0)
-                {
-                    dl1b_distance_mm = 8192;
-                    dl1b_finsh_flag = 0;
-                }
-                else
-                {
-                    dl1b_distance_mm = dl1b_distance_temp;
-                    dl1b_finsh_flag = 1;
-                }
-            }
-            else
-            {
-                dl1b_distance_mm = 8192;
-                dl1b_finsh_flag = 0;
-            }
-        }
-        else
-        {
-            dl1b_distance_mm = 8192;
-            dl1b_finsh_flag = 0;
-        }
-    }
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     DL1B INT ÖĞ¶ÏÏìÓ¦´¦Àíº¯Êı
-// ²ÎÊıËµÃ÷     void
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     dl1b_int_handler();
-// ±¸×¢ĞÅÏ¢     ±¾º¯ÊıĞèÒªÔÚ DL1B_INT_PIN ¶ÔÓ¦µÄÍâ²¿ÖĞ¶Ï´¦Àíº¯ÊıÖĞµ÷ÓÃ
-//-------------------------------------------------------------------------------------------------------------------
-void dl1b_int_handler (void)
-{
-#if DL1B_INT_ENABLE
-    dl1b_get_distance();
-#endif
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     ³õÊ¼»¯ DL1B
-// ²ÎÊıËµÃ÷     void
-// ·µ»Ø²ÎÊı     uint8           1-³õÊ¼»¯Ê§°Ü 0-³õÊ¼»¯³É¹¦
-// Ê¹ÓÃÊ¾Àı     dl1b_init();
-// ±¸×¢ĞÅÏ¢
-//-------------------------------------------------------------------------------------------------------------------
-uint8 dl1b_init (void)
-{
-    uint8   return_state    = 0;
-    uint8   data_buffer[2 + sizeof(dl1b_config_file)];
-    uint16  time_out_count  = 0;
-
-#if DL1B_USE_SOFT_IIC
-    soft_iic_init(&dl1b_iic_struct, DL1B_DEV_ADDR, DL1B_SOFT_IIC_DELAY, DL1B_SCL_PIN, DL1B_SDA_PIN);
-#else
-    iic_init(DL1B_IIC, DL1B_DEV_ADDR, DL1B_IIC_SPEED, DL1B_SCL_PIN, DL1B_SDA_PIN);
-#endif
-    gpio_init(DL1B_XS_PIN, GPO, GPIO_HIGH, GPO_PUSH_PULL);
-
-    do
-    {
-        system_delay_ms(50);
-        gpio_low(DL1B_XS_PIN);
-        system_delay_ms(10);
-        gpio_high(DL1B_XS_PIN);
-        system_delay_ms(50);
-
-        data_buffer[0] = DL1B_FIRMWARE__SYSTEM_STATUS >> 8;
-        data_buffer[1] = DL1B_FIRMWARE__SYSTEM_STATUS & 0xFF;
-        dl1b_transfer_8bit_array(data_buffer, 2, &data_buffer[2], 1);
-        return_state = (0x01 == (data_buffer[2] & 0x01)) ? (0) : (1);
-        if(1 == return_state)
-        {
-            break;
-        }
-
-        data_buffer[0] = DL1B_I2C_SLAVE__DEVICE_ADDRESS >> 8;
-        data_buffer[1] = DL1B_I2C_SLAVE__DEVICE_ADDRESS & 0xFF;
-        memcpy(&data_buffer[2], (uint8 *)dl1b_config_file, sizeof(dl1b_config_file));
-        dl1b_transfer_8bit_array(data_buffer, 2 + sizeof(dl1b_config_file), data_buffer, 0);
-
-        while(1)
-        {
-            data_buffer[0] = DL1B_GPIO__TIO_HV_STATUS >> 8;
-            data_buffer[1] = DL1B_GPIO__TIO_HV_STATUS & 0xFF;
-            dl1b_transfer_8bit_array(data_buffer, 2, &data_buffer[2], 1);
-            if(0x00 == (data_buffer[2] & 0x01))
-            {
-                time_out_count = 0;
-                break;
-            }
-            if(DL1B_TIMEOUT_COUNT < time_out_count ++)
-            {
-                return_state = 1;
-                break;
-            }
-            system_delay_ms(1);
-        }
-
-        dl1b_init_flag = 1;
-    }while(0);
-
-#if DL1B_INT_ENABLE
-    exti_init(DL1B_INT_PIN, EXTI_TRIGGER_FALLING);
-    dl1b_int_handler();
-    dl1b_finsh_flag = 0;
-#endif
-    set_tof_type(TOF_DL1B, dl1b_int_handler);
-
-    return return_state;
-}
+/*********************************************************************************************************************
+* TC264 Opensourec Library å³ï¼ˆTC264 å¼€æºåº“ï¼‰æ˜¯ä¸€ä¸ªåŸºäºå®˜æ–¹ SDK æ¥å£çš„ç¬¬ä¸‰æ–¹å¼€æºåº“
+* Copyright (c) 2022 SEEKFREE é€é£ç§‘æŠ€
+*
+* æœ¬æ–‡ä»¶æ˜¯ TC264 å¼€æºåº“çš„ä¸€éƒ¨åˆ†
+*
+* TC264 å¼€æºåº“ æ˜¯å…è´¹è½¯ä»¶
+* æ‚¨å¯ä»¥æ ¹æ®è‡ªç”±è½¯ä»¶åŸºé‡‘ä¼šå‘å¸ƒçš„ GPLï¼ˆGNU General Public Licenseï¼Œå³ GNUé€šç”¨å…¬å…±è®¸å¯è¯ï¼‰çš„æ¡æ¬¾
+* å³ GPL çš„ç¬¬3ç‰ˆï¼ˆå³ GPL3.0ï¼‰æˆ–ï¼ˆæ‚¨é€‰æ‹©çš„ï¼‰ä»»ä½•åæ¥çš„ç‰ˆæœ¬ï¼Œé‡æ–°å‘å¸ƒå’Œ/æˆ–ä¿®æ”¹å®ƒ
+*
+* æœ¬å¼€æºåº“çš„å‘å¸ƒæ˜¯å¸Œæœ›å®ƒèƒ½å‘æŒ¥ä½œç”¨ï¼Œä½†å¹¶æœªå¯¹å…¶ä½œä»»ä½•çš„ä¿è¯
+* ç”šè‡³æ²¡æœ‰éšå«çš„é€‚é”€æ€§æˆ–é€‚åˆç‰¹å®šç”¨é€”çš„ä¿è¯
+* æ›´å¤šç»†èŠ‚è¯·å‚è§ GPL
+*
+* æ‚¨åº”è¯¥åœ¨æ”¶åˆ°æœ¬å¼€æºåº“çš„åŒæ—¶æ”¶åˆ°ä¸€ä»½ GPL çš„å‰¯æœ¬
+* å¦‚æœæ²¡æœ‰ï¼Œè¯·å‚é˜…<https://www.gnu.org/licenses/>
+*
+* é¢å¤–æ³¨æ˜ï¼š
+* æœ¬å¼€æºåº“ä½¿ç”¨ GPL3.0 å¼€æºè®¸å¯è¯åè®® ä»¥ä¸Šè®¸å¯ç”³æ˜ä¸ºè¯‘æ–‡ç‰ˆæœ¬
+* è®¸å¯ç”³æ˜è‹±æ–‡ç‰ˆåœ¨ libraries/doc æ–‡ä»¶å¤¹ä¸‹çš„ GPL3_permission_statement.txt æ–‡ä»¶ä¸­
+* è®¸å¯è¯å‰¯æœ¬åœ¨ libraries æ–‡ä»¶å¤¹ä¸‹ å³è¯¥æ–‡ä»¶å¤¹ä¸‹çš„ LICENSE æ–‡ä»¶
+* æ¬¢è¿å„ä½ä½¿ç”¨å¹¶ä¼ æ’­æœ¬ç¨‹åº ä½†ä¿®æ”¹å†…å®¹æ—¶å¿…é¡»ä¿ç•™é€é£ç§‘æŠ€çš„ç‰ˆæƒå£°æ˜ï¼ˆå³æœ¬å£°æ˜ï¼‰
+*
+* æ–‡ä»¶åç§°          zf_device_dl1b
+* å…¬å¸åç§°          æˆéƒ½é€é£ç§‘æŠ€æœ‰é™å…¬å¸
+* ç‰ˆæœ¬ä¿¡æ¯          æŸ¥çœ‹ libraries/doc æ–‡ä»¶å¤¹å†… version æ–‡ä»¶ ç‰ˆæœ¬è¯´æ˜
+* å¼€å‘ç¯å¢ƒ          ADS v1.10.2
+* é€‚ç”¨å¹³å°          TC264D
+* åº—é“ºé“¾æ¥          https://seekfree.taobao.com/
+*
+* ä¿®æ”¹è®°å½•
+* æ—¥æœŸ              ä½œè€…                å¤‡æ³¨
+* 2022-09-15       pudding           first version
+********************************************************************************************************************/
+/*********************************************************************************************************************
+* æ¥çº¿å®šä¹‰ï¼š
+*                   ------------------------------------
+*                   æ¨¡å—ç®¡è„š            å•ç‰‡æœºç®¡è„š
+*                   SCL                 æŸ¥çœ‹ zf_device_dl1b.h ä¸­ DL1B_SCL_PIN  å®å®šä¹‰
+*                   SDA                 æŸ¥çœ‹ zf_device_dl1b.h ä¸­ DL1B_SDA_PIN  å®å®šä¹‰
+*                   XS                  æŸ¥çœ‹ zf_device_dl1b.h ä¸­ DL1B_XS_PIN  å®å®šä¹‰
+*                   VCC                 5V ç”µæº
+*                   GND                 ç”µæºåœ°
+*                   ------------------------------------
+********************************************************************************************************************/
+
+#include "zf_common_debug.h"
+
+#include "zf_driver_delay.h"
+#include "zf_driver_exti.h"
+#include "zf_driver_soft_iic.h"
+
+#include "zf_device_dl1b.h"
+#include "zf_device_config.h"
+#include "zf_device_type.h"
+
+uint8 dl1b_init_flag = 0;
+uint8 dl1b_finsh_flag = 0;
+uint16 dl1b_distance_mm = 8192;
+
+#if DL1B_USE_SOFT_IIC
+static soft_iic_info_struct dl1b_iic_struct;
+
+#define dl1b_transfer_8bit_array(tdata, tlen, rdata, rlen)      (soft_iic_transfer_8bit_array(&dl1b_iic_struct, (tdata), (tlen), (rdata), (rlen)))
+#else
+#error "æš‚ä¸æ”¯æŒç¡¬ä»¶IICé€šè®¯"
+#endif
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     è¿”å›ä»¥æ¯«ç±³ä¸ºå•ä½çš„èŒƒå›´è¯»æ•°
+// å‚æ•°è¯´æ˜     void
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     dl1b_get_distance();
+// å¤‡æ³¨ä¿¡æ¯     åœ¨å¼€å§‹å•æ¬¡å°„ç¨‹æµ‹é‡åä¹Ÿè°ƒç”¨æ­¤å‡½æ•°
+//-------------------------------------------------------------------------------------------------------------------
+void dl1b_get_distance (void)
+{
+    if(dl1b_init_flag)
+    {
+        uint8 data_buffer[3] = {0};
+        int16 dl1b_distance_temp = 0;
+
+        data_buffer[0] = DL1B_GPIO__TIO_HV_STATUS >> 8;
+        data_buffer[1] = DL1B_GPIO__TIO_HV_STATUS & 0xFF;
+        dl1b_transfer_8bit_array(data_buffer, 2, &data_buffer[2], 1);
+
+        if(data_buffer[2])
+        {
+
+            data_buffer[0] = DL1B_SYSTEM__INTERRUPT_CLEAR >> 8;
+            data_buffer[1] = DL1B_SYSTEM__INTERRUPT_CLEAR & 0xFF;
+            data_buffer[2] = 0x01;
+            dl1b_transfer_8bit_array(data_buffer, 3, data_buffer, 0);// clear Interrupt
+
+            data_buffer[0] = DL1B_RESULT__RANGE_STATUS >> 8;
+            data_buffer[1] = DL1B_RESULT__RANGE_STATUS & 0xFF;
+            dl1b_transfer_8bit_array(data_buffer, 2, &data_buffer[2], 1);
+
+            if(0x89 == data_buffer[2])
+            {
+                data_buffer[0] = DL1B_RESULT__FINAL_CROSSTALK_CORRECTED_RANGE_MM_SD0 >> 8;
+                data_buffer[1] = DL1B_RESULT__FINAL_CROSSTALK_CORRECTED_RANGE_MM_SD0 & 0xFF;
+                dl1b_transfer_8bit_array(data_buffer, 2, data_buffer, 2);
+                dl1b_distance_temp = data_buffer[0];
+                dl1b_distance_temp = (dl1b_distance_temp << 8) | data_buffer[1];
+
+                if(dl1b_distance_temp > 4000 || dl1b_distance_temp < 0)
+                {
+                    dl1b_distance_mm = 8192;
+                    dl1b_finsh_flag = 0;
+                }
+                else
+                {
+                    dl1b_distance_mm = dl1b_distance_temp;
+                    dl1b_finsh_flag = 1;
+                }
+            }
+            else
+            {
+                dl1b_distance_mm = 8192;
+                dl1b_finsh_flag = 0;
+            }
+        }
+        else
+        {
+            dl1b_distance_mm = 8192;
+            dl1b_finsh_flag = 0;
+        }
+    }
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     DL1B INT ä¸­æ–­å“åº”å¤„ç†å‡½æ•°
+// å‚æ•°è¯´æ˜     void
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     dl1b_int_handler();
+// å¤‡æ³¨ä¿¡æ¯     æœ¬å‡½æ•°éœ€è¦åœ¨ DL1B_INT_PIN å¯¹åº”çš„å¤–éƒ¨ä¸­æ–­å¤„ç†å‡½æ•°ä¸­è°ƒç”¨
+//-------------------------------------------------------------------------------------------------------------------
+void dl1b_int_handler (void)
+{
+#if DL1B_INT_ENABLE
+    dl1b_get_distance();
+#endif
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     åˆå§‹åŒ– DL1B
+// å‚æ•°è¯´æ˜     void
+// è¿”å›å‚æ•°     uint8           1-åˆå§‹åŒ–å¤±è´¥ 0-åˆå§‹åŒ–æˆåŠŸ
+// ä½¿ç”¨ç¤ºä¾‹     dl1b_init();
+// å¤‡æ³¨ä¿¡æ¯
+//-------------------------------------------------------------------------------------------------------------------
+uint8 dl1b_init (void)
+{
+    uint8   return_state    = 0;
+    uint8   data_buffer[2 + sizeof(dl1b_config_file)];
+    uint16  time_out_count  = 0;
+
+#if DL1B_USE_SOFT_IIC
+    soft_iic_init(&dl1b_iic_struct, DL1B_DEV_ADDR, DL1B_SOFT_IIC_DELAY, DL1B_SCL_PIN, DL1B_SDA_PIN);
+#else
+    iic_init(DL1B_IIC, DL1B_DEV_ADDR, DL1B_IIC_SPEED, DL1B_SCL_PIN, DL1B_SDA_PIN);
+#endif
+    gpio_init(DL1B_XS_PIN, GPO, GPIO_HIGH, GPO_PUSH_PULL);
+
+    do
+    {
+        system_delay_ms(50);
+        gpio_low(DL1B_XS_PIN);
+        system_delay_ms(10);
+        gpio_high(DL1B_XS_PIN);
+        system_delay_ms(50);
+
+        data_buffer[0] = DL1B_FIRMWARE__SYSTEM_STATUS >> 8;
+        data_buffer[1] = DL1B_FIRMWARE__SYSTEM_STATUS & 0xFF;
+        dl1b_transfer_8bit_array(data_buffer, 2, &data_buffer[2], 1);
+        return_state = (0x01 == (data_buffer[2] & 0x01)) ? (0) : (1);
+        if(1 == return_state)
+        {
+            break;
+        }
+
+        data_buffer[0] = DL1B_I2C_SLAVE__DEVICE_ADDRESS >> 8;
+        data_buffer[1] = DL1B_I2C_SLAVE__DEVICE_ADDRESS & 0xFF;
+        memcpy(&data_buffer[2], (uint8 *)dl1b_config_file, sizeof(dl1b_config_file));
+        dl1b_transfer_8bit_array(data_buffer, 2 + sizeof(dl1b_config_file), data_buffer, 0);
+
+        while(1)
+        {
+            data_buffer[0] = DL1B_GPIO__TIO_HV_STATUS >> 8;
+            data_buffer[1] = DL1B_GPIO__TIO_HV_STATUS & 0xFF;
+            dl1b_transfer_8bit_array(data_buffer, 2, &data_buffer[2], 1);
+            if(0x00 == (data_buffer[2] & 0x01))
+            {
+                time_out_count = 0;
+                break;
+            }
+            if(DL1B_TIMEOUT_COUNT < time_out_count ++)
+            {
+                return_state = 1;
+                break;
+            }
+            system_delay_ms(1);
+        }
+
+        dl1b_init_flag = 1;
+    }while(0);
+
+#if DL1B_INT_ENABLE
+    exti_init(DL1B_INT_PIN, EXTI_TRIGGER_FALLING);
+    dl1b_int_handler();
+    dl1b_finsh_flag = 0;
+#endif
+    set_tof_type(TOF_DL1B, dl1b_int_handler);
+
+    return return_state;
+}

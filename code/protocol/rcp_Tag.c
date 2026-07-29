@@ -1,11 +1,11 @@
 #include <rcp_Tag.h>
 
-/***********Tag base***************/
+/***********Tag 基础操作***************/
 
 /*
-@brief function:����TagGroup
-@param ��
-@retval Tag*:TagGroupͷָ��
+@brief 创建TagGroup
+@param 无
+@retval Tag*: TagGroup头指针
 */
 Tag* rcp_TagGroup_create(void)
 {
@@ -19,15 +19,15 @@ Tag* rcp_TagGroup_create(void)
 }
 
 /*
-@brief function����TagGroup���һ��Tag
-@param head:Tagͷָ��
-@param name:Tag����
-@param handler:Tag������
-@retval ��
+@brief 向TagGroup中添加一个Tag
+@param head: Tag头指针
+@param name: Tag名称
+@param handler: Tag处理函数
+@retval 无
 */
 void rcp_add_TagToGroup(Tag* head, const char* name, Tag_handler parse_handler, Tag_handler unparse_handler)
 {
-	if (rcp_get_specificTag(head,name) != NULL) return;//�����ͬ��Tag
+	if (rcp_get_specificTag(head,name) != NULL) return; // 避免重复创建同名Tag
 	Tag* nextTag= (Tag*)rcp_malloc(sizeof(Tag));
 	nextTag->node = NULL;
 	nextTag->name = NULL;
@@ -46,9 +46,9 @@ void rcp_add_TagToGroup(Tag* head, const char* name, Tag_handler parse_handler, 
 
 
 /*
-@brief function:��ȡTagGroup��β�ڵ�ָ��
-@param head:Tag��ͷ�ڵ�
-@retval Tag*:Tag��β�ڵ�
+@brief 获取TagGroup尾节点指针
+@param head: Tag头节点
+@retval Tag*: Tag尾节点
 */
 Tag* rcp_get_endTag(Tag* head)
 {
@@ -63,11 +63,10 @@ Tag* rcp_get_endTag(Tag* head)
 
 
 /*
-@brief function:��ȡ�ض����Ƶ�Tag�ڵ�
-@param head:Tag��ͷ�ڵ�
-@param name:Tag������
-@retval Tag*:Tag���ض��ڵ�(��ƥ��ڵ�ʱ����NULL)
-
+@brief 获取指定名称的Tag节点
+@param head: Tag头节点
+@param name: Tag名称
+@retval Tag*: Tag指定节点 (无匹配节点时返回NULL)
 */
 Tag* rcp_get_specificTag(Tag* head,const char* name)
 {
@@ -83,10 +82,10 @@ Tag* rcp_get_specificTag(Tag* head,const char* name)
 }
 
 
-/*************Tag handler*******************/
-/*************Category:Data*********************/
+/*************Tag 处理函数*******************/
+/*************Category: Data*********************/
 
-//double����
+// double类型
 void rcp_Category_Data_ParseTag_double(void* pram)
 {
 	Category_Data_Tag* parameter = (Category_Data_Tag*)pram;
@@ -108,7 +107,7 @@ void rcp_Category_Data_UnparseTag_double(void* pram)
 	}
 }
 
-//float����
+// float类型
 void rcp_Category_Data_ParseTag_float(void* pram)
 {
 	Category_Data_Tag* parameter = (Category_Data_Tag*)pram;
@@ -130,7 +129,7 @@ void rcp_Category_Data_UnparseTag_float(void* pram)
 		cJSON_AddItemToArray(parameter->data_array, cJSON_CreateNumber(P_float[i]));
 	}
 }
-//int ����
+// int 类型
 void rcp_Category_Data_ParseTag_int(void* pram)
 {
 	Category_Data_Tag* parameter = (Category_Data_Tag*)pram;
@@ -156,12 +155,8 @@ void rcp_Category_Data_UnparseTag_int(void* pram)
 
 
 
-
-
-
-
-/*********Category:Signal******************/
-//double����
+/*********Category: Signal******************/
+// double类型
 void rcp_Category_Signal_ParseTag_double(void* pram)
 {
 	Category_Signal_Tag* parameter = (Category_Signal_Tag*)pram;
@@ -175,19 +170,3 @@ void rcp_Category_Signal_UnparseTag_double(void* pram)
 	double* P_double = parameter->data_adress;
 	cJSON_AddItemToObject(parameter->stuff, "double", cJSON_CreateNumber(*P_double));
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

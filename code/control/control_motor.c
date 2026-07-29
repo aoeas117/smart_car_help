@@ -18,7 +18,7 @@
 #include <string.h>
 
 /* =========================================================================
- * 2. Static Helper 鈥� Channel Metadata Lookup
+ * 2. Static Helper — Channel Metadata Lookup
  * ========================================================================= */
 
 typedef struct {
@@ -61,7 +61,7 @@ static const motor_ch_info_t* ch_info(motor_channel_t ch, const motor_t* dev)
 }
 
 /* =========================================================================
- * 3. Static Helper 鈥� Per-Channel Filtering
+ * 3. Static Helper — Per-Channel Filtering
  * ========================================================================= */
 
 /**
@@ -107,7 +107,7 @@ static int32_t apply_filter(motor_t* dev, motor_channel_t ch, int32_t raw)
 }
 
 /* =========================================================================
- * 4. Static Helper 鈥� Clamp
+ * 4. Static Helper — Clamp
  * ========================================================================= */
 
 static inline int32_t clamp_duty(int32_t val, int32_t limit)

@@ -1,989 +1,989 @@
-/*********************************************************************************************************************
-* TC264 Opensourec Library ¼´£¨TC264 ¿ªÔ´¿â£©ÊÇÒ»¸ö»ùÓÚ¹Ù·½ SDK ½Ó¿ÚµÄµÚÈı·½¿ªÔ´¿â
-* Copyright (c) 2022 SEEKFREE Öğ·É¿Æ¼¼
-*
-* ±¾ÎÄ¼şÊÇ TC264 ¿ªÔ´¿âµÄÒ»²¿·Ö
-*
-* TC264 ¿ªÔ´¿â ÊÇÃâ·ÑÈí¼ş
-* Äú¿ÉÒÔ¸ù¾İ×ÔÓÉÈí¼ş»ù½ğ»á·¢²¼µÄ GPL£¨GNU General Public License£¬¼´ GNUÍ¨ÓÃ¹«¹²Ğí¿ÉÖ¤£©µÄÌõ¿î
-* ¼´ GPL µÄµÚ3°æ£¨¼´ GPL3.0£©»ò£¨ÄúÑ¡ÔñµÄ£©ÈÎºÎºóÀ´µÄ°æ±¾£¬ÖØĞÂ·¢²¼ºÍ/»òĞŞ¸ÄËü
-*
-* ±¾¿ªÔ´¿âµÄ·¢²¼ÊÇÏ£ÍûËüÄÜ·¢»Ó×÷ÓÃ£¬µ«²¢Î´¶ÔÆä×÷ÈÎºÎµÄ±£Ö¤
-* ÉõÖÁÃ»ÓĞÒşº¬µÄÊÊÏúĞÔ»òÊÊºÏÌØ¶¨ÓÃÍ¾µÄ±£Ö¤
-* ¸ü¶àÏ¸½ÚÇë²Î¼û GPL
-*
-* ÄúÓ¦¸ÃÔÚÊÕµ½±¾¿ªÔ´¿âµÄÍ¬Ê±ÊÕµ½Ò»·İ GPL µÄ¸±±¾
-* Èç¹ûÃ»ÓĞ£¬Çë²ÎÔÄ<https://www.gnu.org/licenses/>
-*
-* ¶îÍâ×¢Ã÷£º
-* ±¾¿ªÔ´¿âÊ¹ÓÃ GPL3.0 ¿ªÔ´Ğí¿ÉÖ¤Ğ­Òé ÒÔÉÏĞí¿ÉÉêÃ÷ÎªÒëÎÄ°æ±¾
-* Ğí¿ÉÉêÃ÷Ó¢ÎÄ°æÔÚ libraries/doc ÎÄ¼ş¼ĞÏÂµÄ GPL3_permission_statement.txt ÎÄ¼şÖĞ
-* Ğí¿ÉÖ¤¸±±¾ÔÚ libraries ÎÄ¼ş¼ĞÏÂ ¼´¸ÃÎÄ¼ş¼ĞÏÂµÄ LICENSE ÎÄ¼ş
-* »¶Ó­¸÷Î»Ê¹ÓÃ²¢´«²¥±¾³ÌĞò µ«ĞŞ¸ÄÄÚÈİÊ±±ØĞë±£ÁôÖğ·É¿Æ¼¼µÄ°æÈ¨ÉùÃ÷£¨¼´±¾ÉùÃ÷£©
-*
-* ÎÄ¼şÃû³Æ          zf_device_ips200pro
-* ¹«Ë¾Ãû³Æ          ³É¶¼Öğ·É¿Æ¼¼ÓĞÏŞ¹«Ë¾
-* °æ±¾ĞÅÏ¢          ²é¿´ libraries/doc ÎÄ¼ş¼ĞÄÚ version ÎÄ¼ş °æ±¾ËµÃ÷
-* ¿ª·¢»·¾³          ADS v1.10.2
-* ÊÊÓÃÆ½Ì¨          TC264D
-* µêÆÌÁ´½Ó          https://seekfree.taobao.com/
-*
-* ĞŞ¸Ä¼ÇÂ¼
-* ÈÕÆÚ              ×÷Õß                ±¸×¢
-* 2025-05-15       seekfree          first version
-********************************************************************************************************************/
-/********************************************************************************************************************
-* ½ÓÏß¶¨Òå£º
-*                  ------------------------------------
-*                  Ä£¿é¹Ü½Å             µ¥Æ¬»ú¹Ü½Å
-*                  // SPI ´®¿Ú SPI Á½´çÆÁ Ó²¼şÒı½Å
-*                  SCL                ²é¿´ zf_device_ips200pro.h ÖĞ IPS200PRO_SCL_PIN_SPI  ºê¶¨Òå
-*                  SDA                ²é¿´ zf_device_ips200pro.h ÖĞ IPS200PRO_SDA_PIN_SPI  ºê¶¨Òå
-*                  RST                ²é¿´ zf_device_ips200pro.h ÖĞ IPS200PRO_RST_PIN_SPI  ºê¶¨Òå
-*                  DC                 ²é¿´ zf_device_ips200pro.h ÖĞ IPS200PRO_DC_PIN_SPI   ºê¶¨Òå
-*                  CS                 ²é¿´ zf_device_ips200pro.h ÖĞ IPS200PRO_CS_PIN_SPI   ºê¶¨Òå
-*                  BLk                ²é¿´ zf_device_ips200pro.h ÖĞ IPS200PRO_BLk_PIN_SPI  ºê¶¨Òå
-*                  VCC                3.3VµçÔ´
-*                  GND                µçÔ´µØ
-*                  ×î´ó·Ö±æÂÊ 320 * 240
-*                  ------------------------------------
-********************************************************************************************************************/
-
-#include "zf_common_debug.h"
-#include "zf_common_function.h"
-#include "zf_driver_delay.h"
-#include "zf_driver_soft_spi.h"
-#include "zf_driver_spi.h"
-#include "zf_device_type.h"
-#include "zf_device_ips200pro.h"
-
-#define IPS200PRO_SPI_LENGTH    ( 4096 )    // Ã¿´ÎSPIÍ¨Ñ¶×î´ó³¤¶È ²»¿ÉĞŞ¸Ä
-
-// ²»¿ÉĞŞ¸Ä
-#define MAX_ID_PAGE             ( 30 )
-#define MAX_ID_LABEL            ( 50 )
-#define MAX_ID_TABLE            ( 20 )
-#define MAX_ID_METER            ( 10 )
-#define MAX_ID_CLOCK            ( 1  )
-#define MAX_ID_PROGRESS_BAR     ( 20 )
-#define MAX_ID_CALENDAR         ( 1  )
-#define MAX_ID_WAVEFORM         ( 5  )
-#define MAX_ID_WAVEFORM_LINE    ( 5  )
-#define MAX_ID_IMAGE            ( 5  )
-#define MAX_ID_IMAGE_LINE       ( 10 )
-#define MAX_ID_IMAGE_RECTANGLE  ( 5  )
-#define MAX_ID_CONTAINER        ( 20 )
-
-ips200pro_information_struct    ips200pro_information;
-ips200pro_time_struct           ips200pro_time;
-
-static char ips200pro_printf_buffer[51];
-
-static uint8 ips200pro_lebel_num        = 0;
-static uint8 ips200pro_table_num        = 0;
-static uint8 ips200pro_meter_num        = 0;
-static uint8 ips200pro_clock_num        = 0;
-static uint8 ips200pro_progress_bar_num = 0;
-static uint8 ips200pro_waveform_num     = 0;
-static uint8 ips200pro_image_num        = 0;
-static uint8 ips200pro_container_num    = 0;
-static uint8 ips200pro_page_num         = 0;
-
-// ÏµÍ³²ÎÊıµÄ×ÓÃüÁîÓëÆÁÄ»×é¼şµÄ×ÓÃüÁî
-typedef enum
-{
-    // ¿É¶Á¿ÉĞ´µÄ²ÎÊı
-    IPS200PRO_SYSTEM_DATE            = 0x01,// ÏµÍ³ÈÕÆÚ
-    IPS200PRO_SYSTEM_TIME,                  // ÏµÍ³Ê±¼ä
-    IPS200PRO_SYSTEM_PARENT,                // ¸¸¶ÔÏó
-    IPS200PRO_SYSTEM_CODED_FORMAT,          // ±àÂë¸ñÊ½
-    IPS200PRO_SYSTEM_BACKLIGHT,             // ±³¹âÁÁ¶È
-    IPS200PRO_SYSTEM_DIRECTION,             // ÆÁÄ»ÏÔÊ¾·½Ïò
-    IPS200PRO_SYSTEM_CRC_STATE,             // CRCÊ¹ÄÜ×´Ì¬
-    IPS200PRO_SYSTEM_FONT_SIZE,             // È«¾Ö×ÖÌå
-    SCREEN_SYSTEM_OPTIMIZE,                 // ÓÅ»¯ Ä¿Ç°½öÕë¶ÔÍ¼Ïñ½øĞĞÓÅ»¯(Ä¬ÈÏÓÅ»¯¿ªÆô)
-    IPS200PRO_SYSTEM_THEME,                 // ÏµÍ³Ö÷Ìâ
-    IPS200PRO_SYSTEM_SET_MAX,               // Õ¼Î»Ê¹ÓÃ
-
-    // ½ö¿É¶ÁµÄ²ÎÊı
-    IPS200PRO_SYSTEM_INFORMATION    = 0x10, // ÆÁÄ»ID±àºÅ¡¢·Ö±æÂÊ¡¢¹Ì¼ş°æ±¾
-    IPS200PRO_SYSTEM_FREE_STACK,            // ÏµÍ³¿ÕÏĞÕ»´óĞ¡
-    IPS200PRO_SYSTEM_GET_MAX,               // Õ¼Î»Ê¹ÓÃ
-
-    // Í¨ÓÃ²Ù×÷ÃüÁî
-    IPS200PRO_COMMON_CREATE         = 0x01, // ×é¼ş´´½¨
-    IPS200PRO_COMMON_DELETE,                // ×é¼şÉ¾³ı
-    IPS200PRO_COMMON_FONT_SIZE,             // ×é¼ş×ÖÌå´óĞ¡
-    IPS200PRO_COMMON_COLOR,                 // ×é¼şÑÕÉ«
-    IPS200PRO_COMMON_VALUE,                 // ×é¼şÊıÖµ ²»Í¬×é¼şÊı¾İÀàĞÍ²»Í¬
-    IPS200PRO_COMMON_POSITION,              // ×é¼şÎ»ÖÃ
-    IPS200PRO_COMMON_HIDDEN,                // ×é¼şÒş²Ø
-    IPS200PRO_COMMON_MAX,                   // Õ¼Î»
-
-    // PAGE×é¼ş×¨ÓÃÃüÁî
-    IPS200PRO_PAGE_SWITCH           = 0x10, // ÇĞ»»Ò³Ãæ
-    IPS200PRO_PAGE_TITLE,                   // ÉèÖÃÒ³Ãæ±êÌâÏÔÊ¾Î»ÖÃÓë¿í¶È
-    IPS200PRO_PAGE_MAX,
-
-    // LABEL×é¼ş×¨ÓÃÃüÁî
-    IPS200PRO_LABEL_LONG_MODE       = 0x10, // ³¤ÎÄ±¾Ä£Ê½
-    IPS200PRO_LABEL_MAX,
-
-    // TABLE×é¼ş×¨ÓÃÃüÁî
-    IPS200PRO_TABLE_COL_WIDTH       = 0x10, // ±í¸ñÁĞ¿í¶ÈÉèÖÃ  ĞĞ¸ßÓÉÆÁÄ»×Ô¶¯µ÷Õû£¬ÎŞ·¨ÉèÖÃ
-    IPS200PRO_TABLE_SELECT,                 // ±í¸ñÖĞµ¥Ôª¸ñÑ¡ÖĞ
-    IPS200PRO_TABLE_MAX,
-
-    // WAVEFORM×é¼ş×¨ÓÃÃüÁî
-    IPS200PRO_WAVEFORM_LINE_STATE   = 0x10, // Òş²ØÖ¸¶¨ÏßÌõ
-    IPS200PRO_WAVEFORM_LINE_TYPE,           // ÉèÖÃ×é¼şÖĞÏßÌõµÄÀàĞÍ
-    IPS200PRO_WAVEFORM_CLEAR,               // ½«ËùÓĞÊı¾İÇå¿Õ
-    IPS200PRO_WAVEFORM_MAX,
-
-    // IMAGE×é¼ş×¨ÓÃÃüÁî
-    IPS200PRO_IMAGE_DRAW_LINE       = 0x10, // Í¼Ïñ»­Ïß
-    IPS200PRO_IMAGE_DRAW_RECTANGLE,         // Í¼Ïñ»­¿ò
-    IPS200PRO_IMAGE_MAX,
-}ips200pro_command2_enum;
-
-
-// ÕâÀïÊ¹ÓÃºê¶¨ÒåµÄ·½Ê½£¬Ä¿µÄÊÇÎªÁË±ÜÃâÊ¹ÓÃÄäÃû½á¹¹Ìå£¬µ¼ÖÂ²¿·ÖIDEÎŞ·¨ÔÚÏßµ÷ÊÔµÄÊ±ºò²é¿´ÄäÃû½á¹¹ÌåµÄÊı¾İ
-#define IPS200PRO_HEADER   \
-    uint8   command1;                       /* ÃüÁî1     */ \
-    uint8   command2;                       /* ÃüÁî2     */ \
-    uint8   check_crc8;                     /* CRCĞ£Ñé¡¢Ä¬ÈÏÎ´ÆôÓÃ   */ \
-    uint8   widgets_id;                     /* ID±àºÅ    */ \
-    uint32  length                          /* Êı¾İ°ü³¤¶È */ \
-
-typedef struct
-{
-    IPS200PRO_HEADER;
-}ips200pro_header_struct;
-
-// Êı¾İ²ğ·ÖÁªºÏÌå
-typedef union
-{
-    int8    int8_data[2];                   // ÓĞ·ûºÅ×Ö½ÚÊı¾İ
-    uint8   uint8_data[2];                  // ÎŞ·ûºÅ×Ö½ÚÊı¾İ
-    int16   int16_data;                     // ÓĞ·ûºÅ°ë×ÖÊı¾İ
-    uint16  uint16_data;                    // ÎŞ·ûºÅ°ë×ÖÊı¾İ
-}data_split_union;
-
-
-// Í¨ÓÃ½á¹¹Ìå
-#define IPS200PRO_COMMON_STRUCT(name, num) \
-    struct common_packet\
-    {\
-        IPS200PRO_HEADER;  \
-        data_split_union  data[num]; \
-    }name;
-
-#define ips200pro_write_8bit_data_spi_array(data, len)                 (spi_write_8bit_array(IPS200PRO_SPI_INDEX, (data), (len)))
-#define ips200pro_transfer_8bit_data_spi_array(tx_data, rx_data, len)  (spi_transfer_8bit(IPS200PRO_SPI_INDEX, (tx_data), (rx_data), (len)))
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     ÆÁÄ»µÈ´ıº¯Êı
-// ²ÎÊıËµÃ÷     wait_time       µÈ´ıÊ±¼ä
-// ·µ»Ø²ÎÊı     uint8           1£º³¬Ê±ÍË³ö 0£ºÎ´³¬Ê±
-// Ê¹ÓÃÊ¾Àı
-// ±¸×¢ĞÅÏ¢     ÄÚ²¿Ê¹ÓÃ£¬ÓÃ»§ÎŞĞè¹ØĞÄ
-//-------------------------------------------------------------------------------------------------------------------
-static uint8 ips200pro_wait_idle (uint32 wait_time)
-{
-    wait_time = wait_time * 100;
-
-    while(0 == gpio_get_level(IPS200PRO_INT_PIN) && (0 != wait_time))
-    {
-        func_soft_delay(1000);
-        wait_time--;
-    }
-    return (!wait_time);
-}
-
-#if(1 == IPS200PRO_CRC_ENABLE)
-static uint8 ips200pro_calculate_crc8(uint8 *data, uint32 length)
-{
-    uint8 i, crc = 0;
-    while(length--)
-    {
-        crc ^= *data++;
-        for (i = 0; i < 8; i++)
-        {
-            crc = (crc & 0x80) ? ((crc << 1) ^ 0x07) : (crc <<= 1);
-        }
-    }
-    return crc;
-}
-#endif
-
-uint8 ips200pro_send_buffer(const void *buffer, uint32 length, uint32 time_out, uint8 end_flag)
-{
-    uint8 return_state = 1;
-
-    if(     ((0 == time_out) || (0 == ips200pro_wait_idle(time_out)))   // µÈ´ıÎ´³¬Ê±
-        &&  (IPS200PRO_SPI_LENGTH >= length)                            // Êı¾İÁ¿Î´³¬¹ıÏŞÖÆ
-        &&  (NULL != buffer))                                           // Ö¸Õë²»Îª¿Õ
-    {
-        gpio_low(IPS200PRO_CS_PIN);
-        ips200pro_write_8bit_data_spi_array((const uint8 *)buffer, length);
-        if(1 == end_flag)
-        {
-            gpio_high(IPS200PRO_CS_PIN);
-        }
-        return_state = 0;
-    }
-    return return_state;
-}
-
-
-uint8 ips200pro_receive_buffer(void *buffer, uint32 length, uint32 time_out)
-{
-    uint8 return_state = 1;
-
-    if(     ((0 == time_out) || (0 == ips200pro_wait_idle(time_out)))   // µÈ´ıÎ´³¬Ê±
-        &&  (IPS200PRO_SPI_LENGTH >= length)                            // Êı¾İÁ¿Î´³¬¹ıÏŞÖÆ
-        &&  (NULL != buffer))                                           // Ö¸Õë²»Îª¿Õ
-    {
-        gpio_low(IPS200PRO_CS_PIN);
-        ips200pro_transfer_8bit_data_spi_array((const uint8 *)buffer, (uint8 *)buffer, length);
-        gpio_high(IPS200PRO_CS_PIN);
-        return_state = 0;
-    }
-
-    return return_state;
-}
-
-uint8 ips200pro_write_packet(ips200pro_command1_enum command1, ips200pro_command2_enum command2, uint8 widgets_id, ips200pro_header_struct *temp, uint32 length, const void *buffer, uint32 buffer_length)
-{
-    uint8 return_state  = 1;
-
-    temp->command1      = command1;
-    temp->command2      = command2;
-    temp->widgets_id    = widgets_id;
-    temp->length        = length + buffer_length;
-#if(1 == IPS200PRO_CRC_ENABLE)
-    temp->check_crc8    = 0;
-    temp->check_crc8    = ips200pro_calculate_crc8((uint8 *)temp, length);
-#endif
-
-    return_state = ips200pro_send_buffer(temp, length, IPS200PRO_WAIT_TIME, NULL == buffer);
-    if((0 == return_state) && (NULL != buffer) && (0 != buffer_length))
-    {
-        return_state = ips200pro_send_buffer(buffer, buffer_length, 0, 1);
-    }
-    else
-    {
-        gpio_high(IPS200PRO_CS_PIN);
-    }
-    return return_state;
-}
-
-uint8 ips200pro_read_parameter(ips200pro_command2_enum command2, ips200pro_header_struct *temp, uint8 length)
-{
-    uint8 return_state;
-
-    temp->command1   = IPS200PRO_PARAMETER_GET;
-    temp->command2   = command2;
-    temp->length     = length;
-    // ·¢ËÍÃüÁî
-    return_state    = ips200pro_send_buffer(temp, length, IPS200PRO_WAIT_TIME, 1);
-    // ¶ÁÈ¡Êı¾İ
-    temp->command1  = 0x00;
-    return_state    = ips200pro_receive_buffer(temp, length, IPS200PRO_WAIT_TIME);
-    //*parameter = temp.data[0].uint8_data[0];
-    return return_state;
-}
-
-uint8 ips200pro_set_date(uint16 year, uint8 month, uint8 day)
-{
-    uint8 return_state;
-    IPS200PRO_COMMON_STRUCT(temp, 2);
-
-    temp.data[0].uint16_data    = year;
-    temp.data[1].uint8_data[0]  = month;
-    temp.data[1].uint8_data[1]  = day;
-    return_state = ips200pro_write_packet(IPS200PRO_PARAMETER_SET, IPS200PRO_SYSTEM_DATE, 0, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
-    return return_state;
-}
-
-uint8 ips200pro_set_time(uint8 hour, uint8 minute, uint8 second)
-{
-    uint8 return_state;
-    IPS200PRO_COMMON_STRUCT(temp, 2);
-
-    temp.data[0].uint8_data[0]  = hour;
-    temp.data[0].uint8_data[1]  = minute;
-    temp.data[1].uint8_data[0]  = second;
-    temp.data[1].uint8_data[1]  = 0;
-
-    return_state = ips200pro_write_packet(IPS200PRO_PARAMETER_SET, IPS200PRO_SYSTEM_TIME, 0, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
-    return return_state;
-}
-
-uint8 ips200pro_set_parent(uint16 child_id, uint16 parent_id)
-{
-    uint8 return_state;
-    IPS200PRO_COMMON_STRUCT(temp, 2);
-
-    temp.data[0].uint8_data[0]  = (uint8)child_id;
-    temp.data[0].uint8_data[1]  = child_id >> 8;
-    temp.data[1].uint8_data[0]  = (uint8)parent_id;
-    temp.data[1].uint8_data[1]  = parent_id >> 8;
-    return_state = ips200pro_write_packet(IPS200PRO_PARAMETER_SET, IPS200PRO_SYSTEM_PARENT, 0, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
-    return return_state;
-}
-
-uint8 ips200pro_set_format(ips200pro_format_enum format)
-{
-    uint8 return_state;
-    IPS200PRO_COMMON_STRUCT(temp, 1);
-
-    temp.data[0].uint8_data[0]  = format;
-    return_state = ips200pro_write_packet(IPS200PRO_PARAMETER_SET, IPS200PRO_SYSTEM_CODED_FORMAT, 0, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
-    return return_state;
-}
-
-uint8 ips200pro_set_backlight(uint8 backlight)
-{
-    uint8 return_state;
-    IPS200PRO_COMMON_STRUCT(temp, 1);
-
-    temp.data[0].uint8_data[0]  = backlight;
-    return_state = ips200pro_write_packet(IPS200PRO_PARAMETER_SET, IPS200PRO_SYSTEM_BACKLIGHT, 0, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
-    return return_state;
-}
-
-uint8 ips200pro_set_direction(ips200pro_display_direction_enum dir)
-{
-    uint8 return_state;
-    IPS200PRO_COMMON_STRUCT(temp, 1);
-
-    temp.data[0].uint8_data[0]  = dir;
-    return_state = ips200pro_write_packet(IPS200PRO_PARAMETER_SET, IPS200PRO_SYSTEM_DIRECTION, 0, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
-    return return_state;
-}
-
-uint8 ips200pro_set_crc_state(uint8 crc_state)
-{
-    uint8 return_state;
-    IPS200PRO_COMMON_STRUCT(temp, 1);
-
-    temp.data[0].uint8_data[0]  = crc_state;
-    return_state = ips200pro_write_packet(IPS200PRO_PARAMETER_SET, IPS200PRO_SYSTEM_CRC_STATE, 0, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
-    return return_state;
-}
-
-uint8 ips200pro_set_default_font(ips200pro_font_size_enum font)
-{
-    uint8 return_state;
-    IPS200PRO_COMMON_STRUCT(temp, 1);
-
-    temp.data[0].uint8_data[0]  = font;
-    return_state = ips200pro_write_packet(IPS200PRO_PARAMETER_SET, IPS200PRO_SYSTEM_FONT_SIZE, 0, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
-    return return_state;
-}
-
-uint8 ips200pro_set_optimize(uint8 state)
-{
-    uint8 return_state;
-    IPS200PRO_COMMON_STRUCT(temp, 1);
-
-    temp.data[0].uint8_data[0]  = state;
-    return_state = ips200pro_write_packet(IPS200PRO_PARAMETER_SET, SCREEN_SYSTEM_OPTIMIZE, 0, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
-    return return_state;
-}
-
-uint8 ips200pro_get_date(ips200pro_time_struct *time)
-{
-    uint8 return_state;
-    IPS200PRO_COMMON_STRUCT(temp, 2);
-
-    return_state = ips200pro_read_parameter(IPS200PRO_SYSTEM_DATE, (ips200pro_header_struct *)&temp, sizeof(temp));
-    if(0 == return_state)
-    {
-        memcpy(&time->year, &(temp.data[0]), 4);
-    }
-    return return_state;
-}
-
-uint8 ips200pro_get_time(ips200pro_time_struct *time)
-{
-    uint8 return_state;
-    IPS200PRO_COMMON_STRUCT(temp, 2);
-
-    return_state = ips200pro_read_parameter(IPS200PRO_SYSTEM_TIME, (ips200pro_header_struct *)&temp, sizeof(temp));
-    if(0 == return_state)
-    {
-        memcpy(&time->hour, &(temp.data[0]), 4);
-    }
-    return return_state;
-}
-
-uint8 ips200pro_get_information(ips200pro_information_struct *information)
-{
-    uint8 return_state;
-    IPS200PRO_COMMON_STRUCT(temp, 4);
-
-    return_state = ips200pro_read_parameter(IPS200PRO_SYSTEM_INFORMATION, (ips200pro_header_struct *)&temp, sizeof(temp));
-    if(0 == return_state)
-    {
-        information->version_major  = temp.widgets_id;              // Ö÷°æ±¾
-        memcpy(&information->id, &(temp.data[0]), 8);
-    }
-    return return_state;
-}
-
-uint8 ips200pro_get_free_stack_size(uint32 *stack_size)
-{
-    uint8 return_state;
-    IPS200PRO_COMMON_STRUCT(temp, 2);
-
-    return_state = ips200pro_read_parameter(IPS200PRO_SYSTEM_FREE_STACK, (ips200pro_header_struct *)&temp, sizeof(temp));
-    if(0 == return_state)
-    {
-        *stack_size = *((uint32 *)&temp.data[0]);
-    }
-    return return_state;
-}
-
-uint8 ips200pro_create_widgets(uint16 widgets_id, int16 x, int16 y, uint16 width, uint16 height)
-{
-    uint8 return_state = 1;
-    IPS200PRO_COMMON_STRUCT(temp, 4);
-
-    temp.data[0].int16_data     = x;
-    temp.data[1].int16_data     = y;
-    temp.data[2].uint16_data    = width;
-    temp.data[3].uint16_data    = height;
-
-    if(ips200pro_page_num || (IPS200PRO_WIDGETS_PAGE == (widgets_id >> 8)))
-    {
-        // Ö»ÓĞÔÚÒ³ÃæÒÑ¾­´´½¨ºó£¬²ÅÔÊĞí´´½¨ÆäËû×é¼ş
-        return_state = ips200pro_write_packet(widgets_id >> 8, IPS200PRO_COMMON_CREATE, (uint8)widgets_id, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
-    }
-
-    return return_state;
-}
-
-uint8 ips200pro_set_font(uint16 widgets_id, ips200pro_font_size_enum font_size)
-{
-    uint8 return_state;
-    IPS200PRO_COMMON_STRUCT(temp, 1);
-
-    temp.data[0].uint16_data    = font_size;
-    return_state = ips200pro_write_packet(widgets_id >> 8, IPS200PRO_COMMON_FONT_SIZE, (uint8)widgets_id, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
-    return return_state;
-}
-
-uint8 ips200pro_set_color(uint16 widgets_id, ips200pro_widgets_color_type_enum color_type, uint16 color)
-{
-    uint8 return_state;
-    IPS200PRO_COMMON_STRUCT(temp, 2);
-
-    temp.data[0].uint16_data    = color_type;
-    temp.data[1].uint16_data    = color;
-    return_state = ips200pro_write_packet(widgets_id >> 8, IPS200PRO_COMMON_COLOR, (uint8)widgets_id, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
-    return return_state;
-}
-
-uint8 ips200pro_set_position(uint16 widgets_id, int16 x, int16 y)
-{
-    uint8 return_state;
-    IPS200PRO_COMMON_STRUCT(temp, 2);
-
-    temp.data[0].int16_data     = x;
-    temp.data[1].int16_data     = y;
-    return_state = ips200pro_write_packet(widgets_id >> 8, IPS200PRO_COMMON_POSITION, (uint8)widgets_id, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
-    return return_state;
-}
-
-uint8 ips200pro_set_hidden(uint16 widgets_id, uint8 state)
-{
-    uint8 return_state;
-    IPS200PRO_COMMON_STRUCT(temp, 1);
-
-    temp.data[0].uint16_data    = state;
-    return_state = ips200pro_write_packet(widgets_id >> 8, IPS200PRO_COMMON_HIDDEN, (uint8)widgets_id, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
-    return return_state;
-}
-
-
-uint16 ips200pro_page_create(char *str)
-{
-    uint8 return_state = 1;
-
-    if(MAX_ID_PAGE > ips200pro_page_num)
-    {
-        return_state = ips200pro_create_widgets(++ips200pro_page_num | (IPS200PRO_WIDGETS_PAGE << 8), 0, 0, 0, 0);
-        if(1 == return_state)
-        {
-            ips200pro_page_num--;
-        }
-        else if(NULL != str)
-        {
-           return_state = ips200pro_page_set_title_name(ips200pro_page_num, str);
-        }
-    }
-    return return_state == 1 ? 0 : (ips200pro_page_num | (IPS200PRO_WIDGETS_PAGE << 8));
-}
-
-uint8 ips200pro_page_switch(uint16 page_id, ips200pro_page_animations_enum anim_en)
-{
-    uint8 return_state;
-    IPS200PRO_COMMON_STRUCT(temp, 1);
-
-    temp.data[0].uint16_data = anim_en;
-    return_state = ips200pro_write_packet(IPS200PRO_WIDGETS_PAGE, IPS200PRO_PAGE_SWITCH, (uint8)page_id, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
-    return return_state;
-}
-
-uint8 ips200pro_page_hidden(uint16 page_id, uint8 state)
-{
-    uint8 return_state;
-    if(0 == page_id)
-    {
-        page_id = 0 | (IPS200PRO_WIDGETS_PAGE << 8);
-    }
-    return_state = ips200pro_set_hidden(page_id, state);
-    return return_state;
-}
-
-uint8 ips200pro_page_set_title_name(uint16 page_id, char *str)
-{
-    uint8 return_state;
-    ips200pro_header_struct temp;
-
-    return_state = ips200pro_write_packet(IPS200PRO_WIDGETS_PAGE, IPS200PRO_COMMON_VALUE, (uint8)page_id, (ips200pro_header_struct *)&temp, sizeof(temp), str, strlen(str));
-    return return_state;
-}
-
-uint8 ips200pro_page_set_title_position_width(ips200pro_title_position_enum title_position, uint8 title_width)
-{
-    uint8 return_state;
-    IPS200PRO_COMMON_STRUCT(temp, 2);
-
-    temp.data[0].uint16_data    = title_position;
-    temp.data[1].uint16_data    = title_width;
-    return_state = ips200pro_write_packet(IPS200PRO_WIDGETS_PAGE, IPS200PRO_PAGE_TITLE, 1, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
-    return return_state;
-}
-
-uint16 ips200pro_label_create(int16 x, int16 y, uint16 width, uint16 height)
-{
-    uint8 return_state = 1;
-
-    if(MAX_ID_LABEL > ips200pro_lebel_num)
-    {
-        return_state = ips200pro_create_widgets(++ips200pro_lebel_num | (IPS200PRO_WIDGETS_LABEL << 8), x, y, width, height);
-        if(1 == return_state)
-        {
-            ips200pro_lebel_num--;
-        }
-    }
-    return return_state == 1 ? 0 : (ips200pro_lebel_num | (IPS200PRO_WIDGETS_LABEL << 8));
-}
-
-uint8 ips200pro_label_printf(uint16 label_id, const char *format, ...)
-{
-    int32 str_length;
-    va_list arg;
-    va_start(arg, format);
-    uint8 return_state = 1;
-    ips200pro_header_struct temp;
-
-    str_length = vsnprintf(ips200pro_printf_buffer, sizeof(ips200pro_printf_buffer) - 1, format, arg);
-    if(0 <= str_length)
-    {
-        temp.length = (uint32)str_length;
-        return_state = ips200pro_write_packet(IPS200PRO_WIDGETS_LABEL, IPS200PRO_COMMON_VALUE, (uint8)label_id, (ips200pro_header_struct *)&temp, sizeof(temp), ips200pro_printf_buffer, temp.length);
-    }
-    va_end(arg);
-
-    return return_state;
-}
-
-uint8 ips200pro_label_show_string(uint16 label_id, const char *str)
-{
-    uint8 return_state;
-    ips200pro_header_struct temp;
-
-    temp.length  = strlen(str);
-    return_state = ips200pro_write_packet(IPS200PRO_WIDGETS_LABEL, IPS200PRO_COMMON_VALUE, (uint8)label_id, (ips200pro_header_struct *)&temp, sizeof(temp), str, temp.length);
-
-    return return_state;
-}
-
-uint8 ips200pro_label_mode(uint16 label_id, ips200pro_label_mode_enum mode)
-{
-    uint8 return_state;
-    IPS200PRO_COMMON_STRUCT(temp, 1);
-
-    temp.data[0].uint16_data    = mode;
-    return_state = ips200pro_write_packet(IPS200PRO_WIDGETS_LABEL, IPS200PRO_LABEL_LONG_MODE, (uint8)label_id, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
-    return return_state;
-}
-
-
-uint16 ips200pro_table_create(int16 x, int16 y, uint16 row_num, uint16 col_num)
-{
-    uint8 return_state = 1;
-    if(MAX_ID_TABLE > ips200pro_table_num)
-    {
-        return_state = ips200pro_create_widgets(++ips200pro_table_num | (IPS200PRO_WIDGETS_TABLE << 8), x, y, row_num, col_num);
-        if(1 == return_state)
-        {
-            ips200pro_table_num--;
-        }
-    }
-    return return_state == 1 ? 0 : (ips200pro_table_num | (IPS200PRO_WIDGETS_TABLE << 8));
-}
-
-uint8 ips200pro_table_cell_printf(uint16 table_id, uint8 row, uint8 col, char *format, ...)
-{
-    int32 str_length;
-    va_list arg;
-    va_start(arg, format);
-    uint8 return_state = 1;
-    IPS200PRO_COMMON_STRUCT(temp, 2);
-
-    str_length = vsnprintf(ips200pro_printf_buffer, sizeof(ips200pro_printf_buffer) - 1, format, arg);
-    if(0 <= str_length)
-    {
-        temp.length = (uint32)str_length;
-        temp.data[0].uint16_data    = row;
-        temp.data[1].uint16_data    = col;
-        return_state = ips200pro_write_packet(IPS200PRO_WIDGETS_TABLE, IPS200PRO_COMMON_VALUE, (uint8)table_id, (ips200pro_header_struct *)&temp, sizeof(temp), ips200pro_printf_buffer, temp.length);
-    }
-    va_end(arg);
-
-    return return_state;
-}
-
-
-uint8 ips200pro_table_set_col_width(uint16 table_id, uint8 col, uint16 width)
-{
-    uint8 return_state;
-    IPS200PRO_COMMON_STRUCT(temp, 2);
-
-    temp.data[0].uint16_data    = width;
-    temp.data[1].uint16_data    = col;
-    return_state = ips200pro_write_packet(IPS200PRO_WIDGETS_TABLE, IPS200PRO_TABLE_COL_WIDTH, (uint8)table_id, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
-    return return_state;
-}
-
-uint8 ips200pro_table_select(uint16 table_id, uint8 row, uint8 col)
-{
-    uint8 return_state;
-    IPS200PRO_COMMON_STRUCT(temp, 2);
-
-    temp.data[0].uint16_data    = row;
-    temp.data[1].uint16_data    = col;
-    return_state = ips200pro_write_packet(IPS200PRO_WIDGETS_TABLE, IPS200PRO_TABLE_SELECT, (uint8)table_id, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
-    return return_state;
-}
-
-uint16 ips200pro_meter_create(int16 x, int16 y, uint16 size, ips200pro_meter_style_enum style)
-{
-    uint8 return_state = 1;
-    if(MAX_ID_METER > ips200pro_meter_num)
-    {
-        return_state = ips200pro_create_widgets(++ips200pro_meter_num | (IPS200PRO_WIDGETS_METER << 8), x, y, size, style);
-        if(1 == return_state)
-        {
-            ips200pro_meter_num--;
-        }
-    }
-    return return_state == 1 ? 0 : (ips200pro_meter_num | (IPS200PRO_WIDGETS_METER << 8));
-}
-
-uint8 ips200pro_meter_set_value(uint16 meter_id, int16 value)
-{
-    uint8 return_state;
-    IPS200PRO_COMMON_STRUCT(temp, 1);
-
-    temp.data[0].int16_data     = value;
-    return_state = ips200pro_write_packet(IPS200PRO_WIDGETS_METER, IPS200PRO_COMMON_VALUE, (uint8)meter_id, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
-    return return_state;
-}
-
-uint16 ips200pro_clock_create(int16 x, int16 y, uint16 clock_size, ips200pro_clock_style_enum clock_type)
-{
-    uint8 return_state = 1;
-    if(MAX_ID_CLOCK > ips200pro_clock_num)
-    {
-        return_state = ips200pro_create_widgets(++ips200pro_clock_num | (IPS200PRO_WIDGETS_CLOCK << 8), x, y, clock_size, clock_type);
-        if(1 == return_state)
-        {
-            ips200pro_clock_num--;
-        }
-    }
-    return return_state == 1 ? 0 : (ips200pro_clock_num | (IPS200PRO_WIDGETS_CLOCK << 8));
-}
-
-
-uint16 ips200pro_progress_bar_create(int16 x, int16 y, uint16 width, uint16 height)
-{
-    uint8 return_state = 1;
-    if(MAX_ID_PROGRESS_BAR > ips200pro_progress_bar_num)
-    {
-        return_state = ips200pro_create_widgets(++ips200pro_progress_bar_num | (IPS200PRO_WIDGETS_BAR << 8), x, y, width, height);
-        if(1 == return_state)
-        {
-            ips200pro_progress_bar_num--;
-        }
-    }
-    return return_state == 1 ? 0 : (ips200pro_progress_bar_num | (IPS200PRO_WIDGETS_BAR << 8));
-}
-
-uint8 ips200pro_progress_bar_set_value(uint16 progress_bar_id, uint8 start_value, uint8 end_value)
-{
-    uint8 return_state;
-    IPS200PRO_COMMON_STRUCT(temp, 2);
-
-    temp.data[0].uint16_data    = start_value;
-    temp.data[1].uint16_data    = end_value;
-    return_state = ips200pro_write_packet(IPS200PRO_WIDGETS_BAR, IPS200PRO_COMMON_VALUE, (uint8)progress_bar_id, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
-    return return_state;
-}
-
-uint16 ips200pro_calendar_create(int16 x, int16 y, uint16 width, uint16 height)
-{
-    uint8 return_state;
-    // Ö»ÄÜ´´½¨Ò»¸öÈÕÀú¿Ø¼ş
-    return_state = ips200pro_create_widgets(1 | (IPS200PRO_WIDGETS_CALENDAR << 8), x, y, width, height);
-    return return_state == 1 ? 0 : (1 | (IPS200PRO_WIDGETS_CALENDAR << 8));
-}
-
-uint8 ips200pro_calendar_display(uint16 year, uint8 month, ips200pro_calendar_mode_enum mode)
-{
-    uint8 return_state;
-    IPS200PRO_COMMON_STRUCT(temp, 2);
-
-    temp.data[0].uint16_data    = year;
-    temp.data[1].uint8_data[0]  = month;
-    temp.data[1].uint8_data[1]  = mode;
-    return_state = ips200pro_write_packet(IPS200PRO_WIDGETS_CALENDAR, IPS200PRO_COMMON_VALUE, 1, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
-    return return_state;
-}
-
-uint16 ips200pro_waveform_create(int16 x, int16 y, uint16 width, uint16 height)
-{
-    uint8 return_state = 1;
-    if(MAX_ID_WAVEFORM > ips200pro_waveform_num)
-    {
-        return_state = ips200pro_create_widgets(++ips200pro_waveform_num | (IPS200PRO_WIDGETS_WAVEFORM << 8), x, y, width, height);
-        if(1 == return_state)
-        {
-            ips200pro_waveform_num--;
-        }
-    }
-    return return_state == 1 ? 0 : (ips200pro_waveform_num | (IPS200PRO_WIDGETS_WAVEFORM << 8));
-}
-
-uint8 ips200pro_waveform_add_value(uint16 waveform_id, uint8 line_id, const uint16 *data, uint16 length, uint16 color)
-{
-    uint8 return_state = 1;
-    if(MAX_ID_WAVEFORM_LINE > line_id - 1)
-    {
-        IPS200PRO_COMMON_STRUCT(temp, 2);
-
-        temp.data[0].uint16_data    = line_id;
-        temp.data[1].uint16_data    = color;
-        return_state = ips200pro_write_packet(IPS200PRO_WIDGETS_WAVEFORM, IPS200PRO_COMMON_VALUE, (uint8)waveform_id, (ips200pro_header_struct *)&temp, sizeof(temp), data, length * 2);
-    }
-    return return_state;
-}
-
-uint8 ips200pro_waveform_line_state(uint16 waveform_id, uint16 line_id, uint16 line_state)
-{
-    uint8 return_state = 1;
-    if(MAX_ID_WAVEFORM_LINE > line_id - 1)
-    {
-        IPS200PRO_COMMON_STRUCT(temp, 2);
-
-        temp.data[0].uint16_data    = line_id;
-        temp.data[1].uint16_data    = line_state;
-        return_state = ips200pro_write_packet(IPS200PRO_WIDGETS_WAVEFORM, IPS200PRO_WAVEFORM_LINE_STATE, (uint8)waveform_id, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
-    }
-    return return_state;
-}
-
-uint8 ips200pro_waveform_line_type(uint16 waveform_id, uint8 line_type)
-{
-    uint8 return_state;
-    IPS200PRO_COMMON_STRUCT(temp, 1);
-
-    temp.data[0].uint16_data    = line_type;
-    return_state = ips200pro_write_packet(IPS200PRO_WIDGETS_WAVEFORM, IPS200PRO_WAVEFORM_LINE_TYPE, (uint8)waveform_id, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
-    return return_state;
-}
-
-uint8 ips200pro_waveform_clear(uint16 waveform_id)
-{
-    uint8 return_state;
-    ips200pro_header_struct temp;
-
-    return_state = ips200pro_write_packet(IPS200PRO_WIDGETS_WAVEFORM, IPS200PRO_WAVEFORM_CLEAR, (uint8)waveform_id, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
-    return return_state;
-}
-
-uint16 ips200pro_image_create(int16 x, int16 y, uint16 width, uint16 height)
-{
-    uint8 return_state = 1;
-    if(MAX_ID_IMAGE > ips200pro_image_num)
-    {
-        return_state = ips200pro_create_widgets(++ips200pro_image_num | (IPS200PRO_WIDGETS_IMAGE << 8), x, y, width, height);
-        if(1 == return_state)
-        {
-            ips200pro_image_num--;
-        }
-    }
-    return return_state == 1 ? 0 : (ips200pro_image_num | (IPS200PRO_WIDGETS_IMAGE << 8));
-}
-
-uint8 ips200pro_image_display(uint16 image_id, const void *image, uint16 width, uint16 height, ips200pro_image_type_enum image_type, uint8 threshold)
-{
-    uint8 return_state = 0;
-    uint16 send_length;
-    uint32 image_size;
-    uint8 const *image_data;
-    IPS200PRO_COMMON_STRUCT(temp, 4);
-
-    image_data = (uint8 *)image;
-    image_size = width * height * (IMAGE_RGB565 == image_type ? 2 : 1);
-    // ÈÎÒâÌõ¼şÂú×ã£¬Ôò±íÊ¾²»ĞèÒª·¢ËÍÍ¼ÏñÊı¾İ£¬½öÍ¨ÖªÆÁÄ»¸üĞÂ±ßÏß»ò¾ØĞÎ
-    if((NULL == image) || (!width) || (!height) || (IMAGE_NULL == image_type))
-    {
-        temp.data[0].uint16_data    = 0;
-        temp.data[1].uint16_data    = 0;
-        temp.data[2].uint8_data[1]  = IMAGE_NULL;
-    }
-    else
-    {
-        temp.data[0].uint16_data    = width;
-        temp.data[1].uint16_data    = height;
-        temp.data[2].uint8_data[1]  = image_type;
-    }
-    temp.data[2].uint8_data[0]  = 1;            // Í¼Ïñ¿ªÊ¼´«Êä±êÖ¾Î»
-    temp.data[3].uint16_data    = threshold;
-
-    do
-    {
-        // ¼ÆËã±¾´Î´«Êä×Ö½ÚÊı
-        send_length = image_size > (IPS200PRO_SPI_LENGTH - sizeof(temp)) ? (IPS200PRO_SPI_LENGTH - sizeof(temp)) : (uint16)image_size;
-        return_state += ips200pro_write_packet(IPS200PRO_WIDGETS_IMAGE, IPS200PRO_COMMON_VALUE, (uint8)image_id, (ips200pro_header_struct *)&temp, sizeof(temp), image_data, send_length);
-        image_data += send_length;
-        image_size -= send_length;
-        temp.data[2].uint8_data[0] = 0;
-    }while(image_size);
-
-    return return_state;
-}
-
-uint8 ips200pro_image_draw_line(uint16 image_id, uint8 line_id, void *line_data, uint16 line_length, ips200pro_image_line_type_enum data_type, uint16 color)
-{
-    uint8 return_state = 1;
-    IPS200PRO_COMMON_STRUCT(temp, 2);
-
-    if(MAX_ID_IMAGE_LINE >= line_id)
-    {
-        temp.length                 = data_type * line_length * 2 + sizeof(temp);
-        temp.data[0].uint8_data[0]  = line_id;
-        temp.data[0].uint8_data[1]  = data_type;
-        temp.data[1].uint16_data    = color;
-        return_state = ips200pro_write_packet(IPS200PRO_WIDGETS_IMAGE, IPS200PRO_IMAGE_DRAW_LINE, (uint8)image_id, (ips200pro_header_struct *)&temp, sizeof(temp), line_data, data_type * line_length * 2);
-    }
-    return return_state;
-}
-
-uint8 ips200pro_image_draw_rectangle(uint16 image_id, uint8 rectangle_id, int16 x, int16 y, uint16 rectangle_width, uint16 rectangle_height, uint16 color)
-{
-    uint8 return_state = 1;
-    IPS200PRO_COMMON_STRUCT(temp, 6);
-    if(MAX_ID_IMAGE_RECTANGLE >= rectangle_id)
-    {
-        temp.data[0].uint16_data    = rectangle_id;
-        temp.data[1].int16_data     = x;
-        temp.data[2].int16_data     = y;
-        temp.data[3].uint16_data    = rectangle_width;
-        temp.data[4].uint16_data    = rectangle_height;
-        temp.data[5].uint16_data    = color;
-        return_state = ips200pro_write_packet(IPS200PRO_WIDGETS_IMAGE, IPS200PRO_IMAGE_DRAW_RECTANGLE, (uint8)image_id, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
-    }
-    return return_state;
-}
-
-uint16 ips200pro_container_create(int16 x, int16 y, uint16 width, uint16 height)
-{
-    uint8 return_state = 1;
-    if(MAX_ID_CONTAINER > ips200pro_container_num)
-    {
-        return_state = ips200pro_create_widgets(++ips200pro_container_num | (IPS200PRO_WIDGETS_CONTAINER << 8), x, y, width, height);
-        if(1 == return_state)
-        {
-            ips200pro_container_num--;
-        }
-    }
-    return return_state == 1 ? 0 : (ips200pro_container_num | (IPS200PRO_WIDGETS_CONTAINER << 8));
-}
-
-uint8 ips200pro_container_radius(uint16 container_id, uint16 border_width, uint16 radius)
-{
-    uint8 return_state;
-    IPS200PRO_COMMON_STRUCT(temp, 2);
-
-    temp.data[0].uint16_data    = border_width;
-    temp.data[1].uint16_data    = radius;
-    return_state = ips200pro_write_packet(IPS200PRO_WIDGETS_CONTAINER, IPS200PRO_COMMON_VALUE, (uint8)container_id, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
-    return return_state;
-}
-
-uint16 ips200pro_init(char *str, ips200pro_title_position_enum title_position, uint8 title_size)
-{
-    uint16 page_id = 0;
-    spi_init(IPS200PRO_SPI_INDEX, SPI_MODE0, IPS200PRO_SPI_SPEED, IPS200PRO_CLK_PIN, IPS200PRO_MOSI_PIN, IPS200PRO_MISO_PIN, SPI_CS_NULL);
-    gpio_init(IPS200PRO_RST_PIN, GPO, GPIO_HIGH, GPO_PUSH_PULL);
-    gpio_init(IPS200PRO_CS_PIN, GPO, GPIO_HIGH, GPO_PUSH_PULL);
-    // ½«ÆÁÄ»Ó¦´ğÒı½ÅĞŞ¸ÄÎªÉÏÀ­£¬ÕâÑù¼´Ê¹ÆÁÄ»ÔÚÊ¹ÓÃ¹ı³ÌÖĞ±»°ÎµôÒ²²»»áµ¼ÖÂ³ÌĞò¿¨Ö÷
-    gpio_init(IPS200PRO_INT_PIN, GPI, GPIO_HIGH, GPI_PULL_UP);
-
-    gpio_set_level(IPS200PRO_RST_PIN, 0);
-    system_delay_ms(5);
-    gpio_set_level(IPS200PRO_RST_PIN, 1);
-    system_delay_ms(20);
-
-    ips200pro_lebel_num        = 0;
-    ips200pro_table_num        = 0;
-    ips200pro_meter_num        = 0;
-    ips200pro_clock_num        = 0;
-    ips200pro_progress_bar_num = 0;
-    ips200pro_waveform_num     = 0;
-    ips200pro_image_num        = 0;
-    ips200pro_container_num    = 0;
-    ips200pro_page_num         = 0;
-
-    // Ä³Ò»Ğ©Ö÷°åÆÁÄ»½Ó¿ÚÓÉÓÚÃ»ÓĞMISOÒı½Å£¬ËùÒÔÎŞ·¨¶ÁÈ¡ÆÁÄ»ĞÅÏ¢
-    // ips200pro_get_information(&ips200pro_information);
-    // ips200pro_get_time(&ips200pro_time);
-
-    // ÉèÖÃÊ±¼ä»áÁ¢¼´ÉúĞ§£¬Òò´Ë²¢²»½¨ÒéÔÚ³õÊ¼»¯ÖĞµ÷ÓÃÊ±¼äÉèÖÃº¯Êı£¬Èç¹ûÔÚ³õÊ¼»¯ÖĞµ÷ÓÃ¾Í»áµ¼ÖÂÃ¿´ÎÉÏµçÖ®ºóÊ±¼ä¶¼»á»¹Ô­
-    // ips200pro_set_time(15, 54, 30);
-
-    // ÌØ±ğ×¢Òâ¡¢ÌØ±ğ×¢Òâ¡¢ÌØ±ğ×¢Òâ
-    // ÉèÖÃÒ³Ãæ±êÌâÏÔÊ¾Î»ÖÃÒÔ¼°±êÌâ¿í¶È£¬ĞèÒª×¢Òâ½öÔÚ´´½¨Ò³ÃæÖ®Ç°µ÷ÓÃ²ÅÄÜÉúĞ§
-    // ÌØ±ğ×¢Òâ¡¢ÌØ±ğ×¢Òâ¡¢ÌØ±ğ×¢Òâ
-    ips200pro_page_set_title_position_width(title_position, title_size);
-    ips200pro_set_format(IPS200PRO_DEFAULT_FORMAT);
-    ips200pro_set_default_font(IPS200PRO_DEFAULT_FONT_SIZE);
-    ips200pro_set_optimize(IPS200PRO_DEFAULT_OPTIMIZE);
-    // ÉèÖÃÄ¬ÈÏ²ÎÊı²¢´´½¨Ò»¸öÒ³Ãæ
-    if(NULL != str)
-    {
-        page_id = ips200pro_page_create(str); // ´´½¨Ò»¸öÒ³Ãæ
-    }
-
-#if(1 == IPS200PRO_CRC_ENABLE)
-    ips200pro_set_crc_state(1);  // Ê¹ÄÜCRCÄ£Ê½ÔöÇ¿¿¹¸ÉÈÅÄÜÁ¦£¬µ«ÊÇĞèÒªÏûºÄÖ÷¿ØÒ»²¿·ÖËãÁ¦×öCRC¼ÆËã
-#endif
-
-    return page_id;
-}
+/*********************************************************************************************************************
+* TC264 Opensourec Library å³ï¼ˆTC264 å¼€æºåº“ï¼‰æ˜¯ä¸€ä¸ªåŸºäºå®˜æ–¹ SDK æ¥å£çš„ç¬¬ä¸‰æ–¹å¼€æºåº“
+* Copyright (c) 2022 SEEKFREE é€é£ç§‘æŠ€
+*
+* æœ¬æ–‡ä»¶æ˜¯ TC264 å¼€æºåº“çš„ä¸€éƒ¨åˆ†
+*
+* TC264 å¼€æºåº“ æ˜¯å…è´¹è½¯ä»¶
+* æ‚¨å¯ä»¥æ ¹æ®è‡ªç”±è½¯ä»¶åŸºé‡‘ä¼šå‘å¸ƒçš„ GPLï¼ˆGNU General Public Licenseï¼Œå³ GNUé€šç”¨å…¬å…±è®¸å¯è¯ï¼‰çš„æ¡æ¬¾
+* å³ GPL çš„ç¬¬3ç‰ˆï¼ˆå³ GPL3.0ï¼‰æˆ–ï¼ˆæ‚¨é€‰æ‹©çš„ï¼‰ä»»ä½•åæ¥çš„ç‰ˆæœ¬ï¼Œé‡æ–°å‘å¸ƒå’Œ/æˆ–ä¿®æ”¹å®ƒ
+*
+* æœ¬å¼€æºåº“çš„å‘å¸ƒæ˜¯å¸Œæœ›å®ƒèƒ½å‘æŒ¥ä½œç”¨ï¼Œä½†å¹¶æœªå¯¹å…¶ä½œä»»ä½•çš„ä¿è¯
+* ç”šè‡³æ²¡æœ‰éšå«çš„é€‚é”€æ€§æˆ–é€‚åˆç‰¹å®šç”¨é€”çš„ä¿è¯
+* æ›´å¤šç»†èŠ‚è¯·å‚è§ GPL
+*
+* æ‚¨åº”è¯¥åœ¨æ”¶åˆ°æœ¬å¼€æºåº“çš„åŒæ—¶æ”¶åˆ°ä¸€ä»½ GPL çš„å‰¯æœ¬
+* å¦‚æœæ²¡æœ‰ï¼Œè¯·å‚é˜…<https://www.gnu.org/licenses/>
+*
+* é¢å¤–æ³¨æ˜ï¼š
+* æœ¬å¼€æºåº“ä½¿ç”¨ GPL3.0 å¼€æºè®¸å¯è¯åè®® ä»¥ä¸Šè®¸å¯ç”³æ˜ä¸ºè¯‘æ–‡ç‰ˆæœ¬
+* è®¸å¯ç”³æ˜è‹±æ–‡ç‰ˆåœ¨ libraries/doc æ–‡ä»¶å¤¹ä¸‹çš„ GPL3_permission_statement.txt æ–‡ä»¶ä¸­
+* è®¸å¯è¯å‰¯æœ¬åœ¨ libraries æ–‡ä»¶å¤¹ä¸‹ å³è¯¥æ–‡ä»¶å¤¹ä¸‹çš„ LICENSE æ–‡ä»¶
+* æ¬¢è¿å„ä½ä½¿ç”¨å¹¶ä¼ æ’­æœ¬ç¨‹åº ä½†ä¿®æ”¹å†…å®¹æ—¶å¿…é¡»ä¿ç•™é€é£ç§‘æŠ€çš„ç‰ˆæƒå£°æ˜ï¼ˆå³æœ¬å£°æ˜ï¼‰
+*
+* æ–‡ä»¶åç§°          zf_device_ips200pro
+* å…¬å¸åç§°          æˆéƒ½é€é£ç§‘æŠ€æœ‰é™å…¬å¸
+* ç‰ˆæœ¬ä¿¡æ¯          æŸ¥çœ‹ libraries/doc æ–‡ä»¶å¤¹å†… version æ–‡ä»¶ ç‰ˆæœ¬è¯´æ˜
+* å¼€å‘ç¯å¢ƒ          ADS v1.10.2
+* é€‚ç”¨å¹³å°          TC264D
+* åº—é“ºé“¾æ¥          https://seekfree.taobao.com/
+*
+* ä¿®æ”¹è®°å½•
+* æ—¥æœŸ              ä½œè€…                å¤‡æ³¨
+* 2025-05-15       seekfree          first version
+********************************************************************************************************************/
+/********************************************************************************************************************
+* æ¥çº¿å®šä¹‰ï¼š
+*                  ------------------------------------
+*                  æ¨¡å—ç®¡è„š             å•ç‰‡æœºç®¡è„š
+*                  // SPI ä¸²å£ SPI ä¸¤å¯¸å± ç¡¬ä»¶å¼•è„š
+*                  SCL                æŸ¥çœ‹ zf_device_ips200pro.h ä¸­ IPS200PRO_SCL_PIN_SPI  å®å®šä¹‰
+*                  SDA                æŸ¥çœ‹ zf_device_ips200pro.h ä¸­ IPS200PRO_SDA_PIN_SPI  å®å®šä¹‰
+*                  RST                æŸ¥çœ‹ zf_device_ips200pro.h ä¸­ IPS200PRO_RST_PIN_SPI  å®å®šä¹‰
+*                  DC                 æŸ¥çœ‹ zf_device_ips200pro.h ä¸­ IPS200PRO_DC_PIN_SPI   å®å®šä¹‰
+*                  CS                 æŸ¥çœ‹ zf_device_ips200pro.h ä¸­ IPS200PRO_CS_PIN_SPI   å®å®šä¹‰
+*                  BLk                æŸ¥çœ‹ zf_device_ips200pro.h ä¸­ IPS200PRO_BLk_PIN_SPI  å®å®šä¹‰
+*                  VCC                3.3Vç”µæº
+*                  GND                ç”µæºåœ°
+*                  æœ€å¤§åˆ†è¾¨ç‡ 320 * 240
+*                  ------------------------------------
+********************************************************************************************************************/
+
+#include "zf_common_debug.h"
+#include "zf_common_function.h"
+#include "zf_driver_delay.h"
+#include "zf_driver_soft_spi.h"
+#include "zf_driver_spi.h"
+#include "zf_device_type.h"
+#include "zf_device_ips200pro.h"
+
+#define IPS200PRO_SPI_LENGTH    ( 4096 )    // æ¯æ¬¡SPIé€šè®¯æœ€å¤§é•¿åº¦ ä¸å¯ä¿®æ”¹
+
+// ä¸å¯ä¿®æ”¹
+#define MAX_ID_PAGE             ( 30 )
+#define MAX_ID_LABEL            ( 50 )
+#define MAX_ID_TABLE            ( 20 )
+#define MAX_ID_METER            ( 10 )
+#define MAX_ID_CLOCK            ( 1  )
+#define MAX_ID_PROGRESS_BAR     ( 20 )
+#define MAX_ID_CALENDAR         ( 1  )
+#define MAX_ID_WAVEFORM         ( 5  )
+#define MAX_ID_WAVEFORM_LINE    ( 5  )
+#define MAX_ID_IMAGE            ( 5  )
+#define MAX_ID_IMAGE_LINE       ( 10 )
+#define MAX_ID_IMAGE_RECTANGLE  ( 5  )
+#define MAX_ID_CONTAINER        ( 20 )
+
+ips200pro_information_struct    ips200pro_information;
+ips200pro_time_struct           ips200pro_time;
+
+static char ips200pro_printf_buffer[51];
+
+static uint8 ips200pro_lebel_num        = 0;
+static uint8 ips200pro_table_num        = 0;
+static uint8 ips200pro_meter_num        = 0;
+static uint8 ips200pro_clock_num        = 0;
+static uint8 ips200pro_progress_bar_num = 0;
+static uint8 ips200pro_waveform_num     = 0;
+static uint8 ips200pro_image_num        = 0;
+static uint8 ips200pro_container_num    = 0;
+static uint8 ips200pro_page_num         = 0;
+
+// ç³»ç»Ÿå‚æ•°çš„å­å‘½ä»¤ä¸å±å¹•ç»„ä»¶çš„å­å‘½ä»¤
+typedef enum
+{
+    // å¯è¯»å¯å†™çš„å‚æ•°
+    IPS200PRO_SYSTEM_DATE            = 0x01,// ç³»ç»Ÿæ—¥æœŸ
+    IPS200PRO_SYSTEM_TIME,                  // ç³»ç»Ÿæ—¶é—´
+    IPS200PRO_SYSTEM_PARENT,                // çˆ¶å¯¹è±¡
+    IPS200PRO_SYSTEM_CODED_FORMAT,          // ç¼–ç æ ¼å¼
+    IPS200PRO_SYSTEM_BACKLIGHT,             // èƒŒå…‰äº®åº¦
+    IPS200PRO_SYSTEM_DIRECTION,             // å±å¹•æ˜¾ç¤ºæ–¹å‘
+    IPS200PRO_SYSTEM_CRC_STATE,             // CRCä½¿èƒ½çŠ¶æ€
+    IPS200PRO_SYSTEM_FONT_SIZE,             // å…¨å±€å­—ä½“
+    SCREEN_SYSTEM_OPTIMIZE,                 // ä¼˜åŒ– ç›®å‰ä»…é’ˆå¯¹å›¾åƒè¿›è¡Œä¼˜åŒ–(é»˜è®¤ä¼˜åŒ–å¼€å¯)
+    IPS200PRO_SYSTEM_THEME,                 // ç³»ç»Ÿä¸»é¢˜
+    IPS200PRO_SYSTEM_SET_MAX,               // å ä½ä½¿ç”¨
+
+    // ä»…å¯è¯»çš„å‚æ•°
+    IPS200PRO_SYSTEM_INFORMATION    = 0x10, // å±å¹•IDç¼–å·ã€åˆ†è¾¨ç‡ã€å›ºä»¶ç‰ˆæœ¬
+    IPS200PRO_SYSTEM_FREE_STACK,            // ç³»ç»Ÿç©ºé—²æ ˆå¤§å°
+    IPS200PRO_SYSTEM_GET_MAX,               // å ä½ä½¿ç”¨
+
+    // é€šç”¨æ“ä½œå‘½ä»¤
+    IPS200PRO_COMMON_CREATE         = 0x01, // ç»„ä»¶åˆ›å»º
+    IPS200PRO_COMMON_DELETE,                // ç»„ä»¶åˆ é™¤
+    IPS200PRO_COMMON_FONT_SIZE,             // ç»„ä»¶å­—ä½“å¤§å°
+    IPS200PRO_COMMON_COLOR,                 // ç»„ä»¶é¢œè‰²
+    IPS200PRO_COMMON_VALUE,                 // ç»„ä»¶æ•°å€¼ ä¸åŒç»„ä»¶æ•°æ®ç±»å‹ä¸åŒ
+    IPS200PRO_COMMON_POSITION,              // ç»„ä»¶ä½ç½®
+    IPS200PRO_COMMON_HIDDEN,                // ç»„ä»¶éšè—
+    IPS200PRO_COMMON_MAX,                   // å ä½
+
+    // PAGEç»„ä»¶ä¸“ç”¨å‘½ä»¤
+    IPS200PRO_PAGE_SWITCH           = 0x10, // åˆ‡æ¢é¡µé¢
+    IPS200PRO_PAGE_TITLE,                   // è®¾ç½®é¡µé¢æ ‡é¢˜æ˜¾ç¤ºä½ç½®ä¸å®½åº¦
+    IPS200PRO_PAGE_MAX,
+
+    // LABELç»„ä»¶ä¸“ç”¨å‘½ä»¤
+    IPS200PRO_LABEL_LONG_MODE       = 0x10, // é•¿æ–‡æœ¬æ¨¡å¼
+    IPS200PRO_LABEL_MAX,
+
+    // TABLEç»„ä»¶ä¸“ç”¨å‘½ä»¤
+    IPS200PRO_TABLE_COL_WIDTH       = 0x10, // è¡¨æ ¼åˆ—å®½åº¦è®¾ç½®  è¡Œé«˜ç”±å±å¹•è‡ªåŠ¨è°ƒæ•´ï¼Œæ— æ³•è®¾ç½®
+    IPS200PRO_TABLE_SELECT,                 // è¡¨æ ¼ä¸­å•å…ƒæ ¼é€‰ä¸­
+    IPS200PRO_TABLE_MAX,
+
+    // WAVEFORMç»„ä»¶ä¸“ç”¨å‘½ä»¤
+    IPS200PRO_WAVEFORM_LINE_STATE   = 0x10, // éšè—æŒ‡å®šçº¿æ¡
+    IPS200PRO_WAVEFORM_LINE_TYPE,           // è®¾ç½®ç»„ä»¶ä¸­çº¿æ¡çš„ç±»å‹
+    IPS200PRO_WAVEFORM_CLEAR,               // å°†æ‰€æœ‰æ•°æ®æ¸…ç©º
+    IPS200PRO_WAVEFORM_MAX,
+
+    // IMAGEç»„ä»¶ä¸“ç”¨å‘½ä»¤
+    IPS200PRO_IMAGE_DRAW_LINE       = 0x10, // å›¾åƒç”»çº¿
+    IPS200PRO_IMAGE_DRAW_RECTANGLE,         // å›¾åƒç”»æ¡†
+    IPS200PRO_IMAGE_MAX,
+}ips200pro_command2_enum;
+
+
+// è¿™é‡Œä½¿ç”¨å®å®šä¹‰çš„æ–¹å¼ï¼Œç›®çš„æ˜¯ä¸ºäº†é¿å…ä½¿ç”¨åŒ¿åç»“æ„ä½“ï¼Œå¯¼è‡´éƒ¨åˆ†IDEæ— æ³•åœ¨çº¿è°ƒè¯•çš„æ—¶å€™æŸ¥çœ‹åŒ¿åç»“æ„ä½“çš„æ•°æ®
+#define IPS200PRO_HEADER   \
+    uint8   command1;                       /* å‘½ä»¤1     */ \
+    uint8   command2;                       /* å‘½ä»¤2     */ \
+    uint8   check_crc8;                     /* CRCæ ¡éªŒã€é»˜è®¤æœªå¯ç”¨   */ \
+    uint8   widgets_id;                     /* IDç¼–å·    */ \
+    uint32  length                          /* æ•°æ®åŒ…é•¿åº¦ */ \
+
+typedef struct
+{
+    IPS200PRO_HEADER;
+}ips200pro_header_struct;
+
+// æ•°æ®æ‹†åˆ†è”åˆä½“
+typedef union
+{
+    int8    int8_data[2];                   // æœ‰ç¬¦å·å­—èŠ‚æ•°æ®
+    uint8   uint8_data[2];                  // æ— ç¬¦å·å­—èŠ‚æ•°æ®
+    int16   int16_data;                     // æœ‰ç¬¦å·åŠå­—æ•°æ®
+    uint16  uint16_data;                    // æ— ç¬¦å·åŠå­—æ•°æ®
+}data_split_union;
+
+
+// é€šç”¨ç»“æ„ä½“
+#define IPS200PRO_COMMON_STRUCT(name, num) \
+    struct common_packet\
+    {\
+        IPS200PRO_HEADER;  \
+        data_split_union  data[num]; \
+    }name;
+
+#define ips200pro_write_8bit_data_spi_array(data, len)                 (spi_write_8bit_array(IPS200PRO_SPI_INDEX, (data), (len)))
+#define ips200pro_transfer_8bit_data_spi_array(tx_data, rx_data, len)  (spi_transfer_8bit(IPS200PRO_SPI_INDEX, (tx_data), (rx_data), (len)))
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     å±å¹•ç­‰å¾…å‡½æ•°
+// å‚æ•°è¯´æ˜     wait_time       ç­‰å¾…æ—¶é—´
+// è¿”å›å‚æ•°     uint8           1ï¼šè¶…æ—¶é€€å‡º 0ï¼šæœªè¶…æ—¶
+// ä½¿ç”¨ç¤ºä¾‹
+// å¤‡æ³¨ä¿¡æ¯     å†…éƒ¨ä½¿ç”¨ï¼Œç”¨æˆ·æ— éœ€å…³å¿ƒ
+//-------------------------------------------------------------------------------------------------------------------
+static uint8 ips200pro_wait_idle (uint32 wait_time)
+{
+    wait_time = wait_time * 100;
+
+    while(0 == gpio_get_level(IPS200PRO_INT_PIN) && (0 != wait_time))
+    {
+        func_soft_delay(1000);
+        wait_time--;
+    }
+    return (!wait_time);
+}
+
+#if(1 == IPS200PRO_CRC_ENABLE)
+static uint8 ips200pro_calculate_crc8(uint8 *data, uint32 length)
+{
+    uint8 i, crc = 0;
+    while(length--)
+    {
+        crc ^= *data++;
+        for (i = 0; i < 8; i++)
+        {
+            crc = (crc & 0x80) ? ((crc << 1) ^ 0x07) : (crc <<= 1);
+        }
+    }
+    return crc;
+}
+#endif
+
+uint8 ips200pro_send_buffer(const void *buffer, uint32 length, uint32 time_out, uint8 end_flag)
+{
+    uint8 return_state = 1;
+
+    if(     ((0 == time_out) || (0 == ips200pro_wait_idle(time_out)))   // ç­‰å¾…æœªè¶…æ—¶
+        &&  (IPS200PRO_SPI_LENGTH >= length)                            // æ•°æ®é‡æœªè¶…è¿‡é™åˆ¶
+        &&  (NULL != buffer))                                           // æŒ‡é’ˆä¸ä¸ºç©º
+    {
+        gpio_low(IPS200PRO_CS_PIN);
+        ips200pro_write_8bit_data_spi_array((const uint8 *)buffer, length);
+        if(1 == end_flag)
+        {
+            gpio_high(IPS200PRO_CS_PIN);
+        }
+        return_state = 0;
+    }
+    return return_state;
+}
+
+
+uint8 ips200pro_receive_buffer(void *buffer, uint32 length, uint32 time_out)
+{
+    uint8 return_state = 1;
+
+    if(     ((0 == time_out) || (0 == ips200pro_wait_idle(time_out)))   // ç­‰å¾…æœªè¶…æ—¶
+        &&  (IPS200PRO_SPI_LENGTH >= length)                            // æ•°æ®é‡æœªè¶…è¿‡é™åˆ¶
+        &&  (NULL != buffer))                                           // æŒ‡é’ˆä¸ä¸ºç©º
+    {
+        gpio_low(IPS200PRO_CS_PIN);
+        ips200pro_transfer_8bit_data_spi_array((const uint8 *)buffer, (uint8 *)buffer, length);
+        gpio_high(IPS200PRO_CS_PIN);
+        return_state = 0;
+    }
+
+    return return_state;
+}
+
+uint8 ips200pro_write_packet(ips200pro_command1_enum command1, ips200pro_command2_enum command2, uint8 widgets_id, ips200pro_header_struct *temp, uint32 length, const void *buffer, uint32 buffer_length)
+{
+    uint8 return_state  = 1;
+
+    temp->command1      = command1;
+    temp->command2      = command2;
+    temp->widgets_id    = widgets_id;
+    temp->length        = length + buffer_length;
+#if(1 == IPS200PRO_CRC_ENABLE)
+    temp->check_crc8    = 0;
+    temp->check_crc8    = ips200pro_calculate_crc8((uint8 *)temp, length);
+#endif
+
+    return_state = ips200pro_send_buffer(temp, length, IPS200PRO_WAIT_TIME, NULL == buffer);
+    if((0 == return_state) && (NULL != buffer) && (0 != buffer_length))
+    {
+        return_state = ips200pro_send_buffer(buffer, buffer_length, 0, 1);
+    }
+    else
+    {
+        gpio_high(IPS200PRO_CS_PIN);
+    }
+    return return_state;
+}
+
+uint8 ips200pro_read_parameter(ips200pro_command2_enum command2, ips200pro_header_struct *temp, uint8 length)
+{
+    uint8 return_state;
+
+    temp->command1   = IPS200PRO_PARAMETER_GET;
+    temp->command2   = command2;
+    temp->length     = length;
+    // å‘é€å‘½ä»¤
+    return_state    = ips200pro_send_buffer(temp, length, IPS200PRO_WAIT_TIME, 1);
+    // è¯»å–æ•°æ®
+    temp->command1  = 0x00;
+    return_state    = ips200pro_receive_buffer(temp, length, IPS200PRO_WAIT_TIME);
+    //*parameter = temp.data[0].uint8_data[0];
+    return return_state;
+}
+
+uint8 ips200pro_set_date(uint16 year, uint8 month, uint8 day)
+{
+    uint8 return_state;
+    IPS200PRO_COMMON_STRUCT(temp, 2);
+
+    temp.data[0].uint16_data    = year;
+    temp.data[1].uint8_data[0]  = month;
+    temp.data[1].uint8_data[1]  = day;
+    return_state = ips200pro_write_packet(IPS200PRO_PARAMETER_SET, IPS200PRO_SYSTEM_DATE, 0, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
+    return return_state;
+}
+
+uint8 ips200pro_set_time(uint8 hour, uint8 minute, uint8 second)
+{
+    uint8 return_state;
+    IPS200PRO_COMMON_STRUCT(temp, 2);
+
+    temp.data[0].uint8_data[0]  = hour;
+    temp.data[0].uint8_data[1]  = minute;
+    temp.data[1].uint8_data[0]  = second;
+    temp.data[1].uint8_data[1]  = 0;
+
+    return_state = ips200pro_write_packet(IPS200PRO_PARAMETER_SET, IPS200PRO_SYSTEM_TIME, 0, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
+    return return_state;
+}
+
+uint8 ips200pro_set_parent(uint16 child_id, uint16 parent_id)
+{
+    uint8 return_state;
+    IPS200PRO_COMMON_STRUCT(temp, 2);
+
+    temp.data[0].uint8_data[0]  = (uint8)child_id;
+    temp.data[0].uint8_data[1]  = child_id >> 8;
+    temp.data[1].uint8_data[0]  = (uint8)parent_id;
+    temp.data[1].uint8_data[1]  = parent_id >> 8;
+    return_state = ips200pro_write_packet(IPS200PRO_PARAMETER_SET, IPS200PRO_SYSTEM_PARENT, 0, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
+    return return_state;
+}
+
+uint8 ips200pro_set_format(ips200pro_format_enum format)
+{
+    uint8 return_state;
+    IPS200PRO_COMMON_STRUCT(temp, 1);
+
+    temp.data[0].uint8_data[0]  = format;
+    return_state = ips200pro_write_packet(IPS200PRO_PARAMETER_SET, IPS200PRO_SYSTEM_CODED_FORMAT, 0, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
+    return return_state;
+}
+
+uint8 ips200pro_set_backlight(uint8 backlight)
+{
+    uint8 return_state;
+    IPS200PRO_COMMON_STRUCT(temp, 1);
+
+    temp.data[0].uint8_data[0]  = backlight;
+    return_state = ips200pro_write_packet(IPS200PRO_PARAMETER_SET, IPS200PRO_SYSTEM_BACKLIGHT, 0, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
+    return return_state;
+}
+
+uint8 ips200pro_set_direction(ips200pro_display_direction_enum dir)
+{
+    uint8 return_state;
+    IPS200PRO_COMMON_STRUCT(temp, 1);
+
+    temp.data[0].uint8_data[0]  = dir;
+    return_state = ips200pro_write_packet(IPS200PRO_PARAMETER_SET, IPS200PRO_SYSTEM_DIRECTION, 0, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
+    return return_state;
+}
+
+uint8 ips200pro_set_crc_state(uint8 crc_state)
+{
+    uint8 return_state;
+    IPS200PRO_COMMON_STRUCT(temp, 1);
+
+    temp.data[0].uint8_data[0]  = crc_state;
+    return_state = ips200pro_write_packet(IPS200PRO_PARAMETER_SET, IPS200PRO_SYSTEM_CRC_STATE, 0, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
+    return return_state;
+}
+
+uint8 ips200pro_set_default_font(ips200pro_font_size_enum font)
+{
+    uint8 return_state;
+    IPS200PRO_COMMON_STRUCT(temp, 1);
+
+    temp.data[0].uint8_data[0]  = font;
+    return_state = ips200pro_write_packet(IPS200PRO_PARAMETER_SET, IPS200PRO_SYSTEM_FONT_SIZE, 0, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
+    return return_state;
+}
+
+uint8 ips200pro_set_optimize(uint8 state)
+{
+    uint8 return_state;
+    IPS200PRO_COMMON_STRUCT(temp, 1);
+
+    temp.data[0].uint8_data[0]  = state;
+    return_state = ips200pro_write_packet(IPS200PRO_PARAMETER_SET, SCREEN_SYSTEM_OPTIMIZE, 0, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
+    return return_state;
+}
+
+uint8 ips200pro_get_date(ips200pro_time_struct *time)
+{
+    uint8 return_state;
+    IPS200PRO_COMMON_STRUCT(temp, 2);
+
+    return_state = ips200pro_read_parameter(IPS200PRO_SYSTEM_DATE, (ips200pro_header_struct *)&temp, sizeof(temp));
+    if(0 == return_state)
+    {
+        memcpy(&time->year, &(temp.data[0]), 4);
+    }
+    return return_state;
+}
+
+uint8 ips200pro_get_time(ips200pro_time_struct *time)
+{
+    uint8 return_state;
+    IPS200PRO_COMMON_STRUCT(temp, 2);
+
+    return_state = ips200pro_read_parameter(IPS200PRO_SYSTEM_TIME, (ips200pro_header_struct *)&temp, sizeof(temp));
+    if(0 == return_state)
+    {
+        memcpy(&time->hour, &(temp.data[0]), 4);
+    }
+    return return_state;
+}
+
+uint8 ips200pro_get_information(ips200pro_information_struct *information)
+{
+    uint8 return_state;
+    IPS200PRO_COMMON_STRUCT(temp, 4);
+
+    return_state = ips200pro_read_parameter(IPS200PRO_SYSTEM_INFORMATION, (ips200pro_header_struct *)&temp, sizeof(temp));
+    if(0 == return_state)
+    {
+        information->version_major  = temp.widgets_id;              // ä¸»ç‰ˆæœ¬
+        memcpy(&information->id, &(temp.data[0]), 8);
+    }
+    return return_state;
+}
+
+uint8 ips200pro_get_free_stack_size(uint32 *stack_size)
+{
+    uint8 return_state;
+    IPS200PRO_COMMON_STRUCT(temp, 2);
+
+    return_state = ips200pro_read_parameter(IPS200PRO_SYSTEM_FREE_STACK, (ips200pro_header_struct *)&temp, sizeof(temp));
+    if(0 == return_state)
+    {
+        *stack_size = *((uint32 *)&temp.data[0]);
+    }
+    return return_state;
+}
+
+uint8 ips200pro_create_widgets(uint16 widgets_id, int16 x, int16 y, uint16 width, uint16 height)
+{
+    uint8 return_state = 1;
+    IPS200PRO_COMMON_STRUCT(temp, 4);
+
+    temp.data[0].int16_data     = x;
+    temp.data[1].int16_data     = y;
+    temp.data[2].uint16_data    = width;
+    temp.data[3].uint16_data    = height;
+
+    if(ips200pro_page_num || (IPS200PRO_WIDGETS_PAGE == (widgets_id >> 8)))
+    {
+        // åªæœ‰åœ¨é¡µé¢å·²ç»åˆ›å»ºåï¼Œæ‰å…è®¸åˆ›å»ºå…¶ä»–ç»„ä»¶
+        return_state = ips200pro_write_packet(widgets_id >> 8, IPS200PRO_COMMON_CREATE, (uint8)widgets_id, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
+    }
+
+    return return_state;
+}
+
+uint8 ips200pro_set_font(uint16 widgets_id, ips200pro_font_size_enum font_size)
+{
+    uint8 return_state;
+    IPS200PRO_COMMON_STRUCT(temp, 1);
+
+    temp.data[0].uint16_data    = font_size;
+    return_state = ips200pro_write_packet(widgets_id >> 8, IPS200PRO_COMMON_FONT_SIZE, (uint8)widgets_id, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
+    return return_state;
+}
+
+uint8 ips200pro_set_color(uint16 widgets_id, ips200pro_widgets_color_type_enum color_type, uint16 color)
+{
+    uint8 return_state;
+    IPS200PRO_COMMON_STRUCT(temp, 2);
+
+    temp.data[0].uint16_data    = color_type;
+    temp.data[1].uint16_data    = color;
+    return_state = ips200pro_write_packet(widgets_id >> 8, IPS200PRO_COMMON_COLOR, (uint8)widgets_id, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
+    return return_state;
+}
+
+uint8 ips200pro_set_position(uint16 widgets_id, int16 x, int16 y)
+{
+    uint8 return_state;
+    IPS200PRO_COMMON_STRUCT(temp, 2);
+
+    temp.data[0].int16_data     = x;
+    temp.data[1].int16_data     = y;
+    return_state = ips200pro_write_packet(widgets_id >> 8, IPS200PRO_COMMON_POSITION, (uint8)widgets_id, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
+    return return_state;
+}
+
+uint8 ips200pro_set_hidden(uint16 widgets_id, uint8 state)
+{
+    uint8 return_state;
+    IPS200PRO_COMMON_STRUCT(temp, 1);
+
+    temp.data[0].uint16_data    = state;
+    return_state = ips200pro_write_packet(widgets_id >> 8, IPS200PRO_COMMON_HIDDEN, (uint8)widgets_id, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
+    return return_state;
+}
+
+
+uint16 ips200pro_page_create(char *str)
+{
+    uint8 return_state = 1;
+
+    if(MAX_ID_PAGE > ips200pro_page_num)
+    {
+        return_state = ips200pro_create_widgets(++ips200pro_page_num | (IPS200PRO_WIDGETS_PAGE << 8), 0, 0, 0, 0);
+        if(1 == return_state)
+        {
+            ips200pro_page_num--;
+        }
+        else if(NULL != str)
+        {
+           return_state = ips200pro_page_set_title_name(ips200pro_page_num, str);
+        }
+    }
+    return return_state == 1 ? 0 : (ips200pro_page_num | (IPS200PRO_WIDGETS_PAGE << 8));
+}
+
+uint8 ips200pro_page_switch(uint16 page_id, ips200pro_page_animations_enum anim_en)
+{
+    uint8 return_state;
+    IPS200PRO_COMMON_STRUCT(temp, 1);
+
+    temp.data[0].uint16_data = anim_en;
+    return_state = ips200pro_write_packet(IPS200PRO_WIDGETS_PAGE, IPS200PRO_PAGE_SWITCH, (uint8)page_id, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
+    return return_state;
+}
+
+uint8 ips200pro_page_hidden(uint16 page_id, uint8 state)
+{
+    uint8 return_state;
+    if(0 == page_id)
+    {
+        page_id = 0 | (IPS200PRO_WIDGETS_PAGE << 8);
+    }
+    return_state = ips200pro_set_hidden(page_id, state);
+    return return_state;
+}
+
+uint8 ips200pro_page_set_title_name(uint16 page_id, char *str)
+{
+    uint8 return_state;
+    ips200pro_header_struct temp;
+
+    return_state = ips200pro_write_packet(IPS200PRO_WIDGETS_PAGE, IPS200PRO_COMMON_VALUE, (uint8)page_id, (ips200pro_header_struct *)&temp, sizeof(temp), str, strlen(str));
+    return return_state;
+}
+
+uint8 ips200pro_page_set_title_position_width(ips200pro_title_position_enum title_position, uint8 title_width)
+{
+    uint8 return_state;
+    IPS200PRO_COMMON_STRUCT(temp, 2);
+
+    temp.data[0].uint16_data    = title_position;
+    temp.data[1].uint16_data    = title_width;
+    return_state = ips200pro_write_packet(IPS200PRO_WIDGETS_PAGE, IPS200PRO_PAGE_TITLE, 1, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
+    return return_state;
+}
+
+uint16 ips200pro_label_create(int16 x, int16 y, uint16 width, uint16 height)
+{
+    uint8 return_state = 1;
+
+    if(MAX_ID_LABEL > ips200pro_lebel_num)
+    {
+        return_state = ips200pro_create_widgets(++ips200pro_lebel_num | (IPS200PRO_WIDGETS_LABEL << 8), x, y, width, height);
+        if(1 == return_state)
+        {
+            ips200pro_lebel_num--;
+        }
+    }
+    return return_state == 1 ? 0 : (ips200pro_lebel_num | (IPS200PRO_WIDGETS_LABEL << 8));
+}
+
+uint8 ips200pro_label_printf(uint16 label_id, const char *format, ...)
+{
+    int32 str_length;
+    va_list arg;
+    va_start(arg, format);
+    uint8 return_state = 1;
+    ips200pro_header_struct temp;
+
+    str_length = vsnprintf(ips200pro_printf_buffer, sizeof(ips200pro_printf_buffer) - 1, format, arg);
+    if(0 <= str_length)
+    {
+        temp.length = (uint32)str_length;
+        return_state = ips200pro_write_packet(IPS200PRO_WIDGETS_LABEL, IPS200PRO_COMMON_VALUE, (uint8)label_id, (ips200pro_header_struct *)&temp, sizeof(temp), ips200pro_printf_buffer, temp.length);
+    }
+    va_end(arg);
+
+    return return_state;
+}
+
+uint8 ips200pro_label_show_string(uint16 label_id, const char *str)
+{
+    uint8 return_state;
+    ips200pro_header_struct temp;
+
+    temp.length  = strlen(str);
+    return_state = ips200pro_write_packet(IPS200PRO_WIDGETS_LABEL, IPS200PRO_COMMON_VALUE, (uint8)label_id, (ips200pro_header_struct *)&temp, sizeof(temp), str, temp.length);
+
+    return return_state;
+}
+
+uint8 ips200pro_label_mode(uint16 label_id, ips200pro_label_mode_enum mode)
+{
+    uint8 return_state;
+    IPS200PRO_COMMON_STRUCT(temp, 1);
+
+    temp.data[0].uint16_data    = mode;
+    return_state = ips200pro_write_packet(IPS200PRO_WIDGETS_LABEL, IPS200PRO_LABEL_LONG_MODE, (uint8)label_id, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
+    return return_state;
+}
+
+
+uint16 ips200pro_table_create(int16 x, int16 y, uint16 row_num, uint16 col_num)
+{
+    uint8 return_state = 1;
+    if(MAX_ID_TABLE > ips200pro_table_num)
+    {
+        return_state = ips200pro_create_widgets(++ips200pro_table_num | (IPS200PRO_WIDGETS_TABLE << 8), x, y, row_num, col_num);
+        if(1 == return_state)
+        {
+            ips200pro_table_num--;
+        }
+    }
+    return return_state == 1 ? 0 : (ips200pro_table_num | (IPS200PRO_WIDGETS_TABLE << 8));
+}
+
+uint8 ips200pro_table_cell_printf(uint16 table_id, uint8 row, uint8 col, char *format, ...)
+{
+    int32 str_length;
+    va_list arg;
+    va_start(arg, format);
+    uint8 return_state = 1;
+    IPS200PRO_COMMON_STRUCT(temp, 2);
+
+    str_length = vsnprintf(ips200pro_printf_buffer, sizeof(ips200pro_printf_buffer) - 1, format, arg);
+    if(0 <= str_length)
+    {
+        temp.length = (uint32)str_length;
+        temp.data[0].uint16_data    = row;
+        temp.data[1].uint16_data    = col;
+        return_state = ips200pro_write_packet(IPS200PRO_WIDGETS_TABLE, IPS200PRO_COMMON_VALUE, (uint8)table_id, (ips200pro_header_struct *)&temp, sizeof(temp), ips200pro_printf_buffer, temp.length);
+    }
+    va_end(arg);
+
+    return return_state;
+}
+
+
+uint8 ips200pro_table_set_col_width(uint16 table_id, uint8 col, uint16 width)
+{
+    uint8 return_state;
+    IPS200PRO_COMMON_STRUCT(temp, 2);
+
+    temp.data[0].uint16_data    = width;
+    temp.data[1].uint16_data    = col;
+    return_state = ips200pro_write_packet(IPS200PRO_WIDGETS_TABLE, IPS200PRO_TABLE_COL_WIDTH, (uint8)table_id, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
+    return return_state;
+}
+
+uint8 ips200pro_table_select(uint16 table_id, uint8 row, uint8 col)
+{
+    uint8 return_state;
+    IPS200PRO_COMMON_STRUCT(temp, 2);
+
+    temp.data[0].uint16_data    = row;
+    temp.data[1].uint16_data    = col;
+    return_state = ips200pro_write_packet(IPS200PRO_WIDGETS_TABLE, IPS200PRO_TABLE_SELECT, (uint8)table_id, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
+    return return_state;
+}
+
+uint16 ips200pro_meter_create(int16 x, int16 y, uint16 size, ips200pro_meter_style_enum style)
+{
+    uint8 return_state = 1;
+    if(MAX_ID_METER > ips200pro_meter_num)
+    {
+        return_state = ips200pro_create_widgets(++ips200pro_meter_num | (IPS200PRO_WIDGETS_METER << 8), x, y, size, style);
+        if(1 == return_state)
+        {
+            ips200pro_meter_num--;
+        }
+    }
+    return return_state == 1 ? 0 : (ips200pro_meter_num | (IPS200PRO_WIDGETS_METER << 8));
+}
+
+uint8 ips200pro_meter_set_value(uint16 meter_id, int16 value)
+{
+    uint8 return_state;
+    IPS200PRO_COMMON_STRUCT(temp, 1);
+
+    temp.data[0].int16_data     = value;
+    return_state = ips200pro_write_packet(IPS200PRO_WIDGETS_METER, IPS200PRO_COMMON_VALUE, (uint8)meter_id, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
+    return return_state;
+}
+
+uint16 ips200pro_clock_create(int16 x, int16 y, uint16 clock_size, ips200pro_clock_style_enum clock_type)
+{
+    uint8 return_state = 1;
+    if(MAX_ID_CLOCK > ips200pro_clock_num)
+    {
+        return_state = ips200pro_create_widgets(++ips200pro_clock_num | (IPS200PRO_WIDGETS_CLOCK << 8), x, y, clock_size, clock_type);
+        if(1 == return_state)
+        {
+            ips200pro_clock_num--;
+        }
+    }
+    return return_state == 1 ? 0 : (ips200pro_clock_num | (IPS200PRO_WIDGETS_CLOCK << 8));
+}
+
+
+uint16 ips200pro_progress_bar_create(int16 x, int16 y, uint16 width, uint16 height)
+{
+    uint8 return_state = 1;
+    if(MAX_ID_PROGRESS_BAR > ips200pro_progress_bar_num)
+    {
+        return_state = ips200pro_create_widgets(++ips200pro_progress_bar_num | (IPS200PRO_WIDGETS_BAR << 8), x, y, width, height);
+        if(1 == return_state)
+        {
+            ips200pro_progress_bar_num--;
+        }
+    }
+    return return_state == 1 ? 0 : (ips200pro_progress_bar_num | (IPS200PRO_WIDGETS_BAR << 8));
+}
+
+uint8 ips200pro_progress_bar_set_value(uint16 progress_bar_id, uint8 start_value, uint8 end_value)
+{
+    uint8 return_state;
+    IPS200PRO_COMMON_STRUCT(temp, 2);
+
+    temp.data[0].uint16_data    = start_value;
+    temp.data[1].uint16_data    = end_value;
+    return_state = ips200pro_write_packet(IPS200PRO_WIDGETS_BAR, IPS200PRO_COMMON_VALUE, (uint8)progress_bar_id, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
+    return return_state;
+}
+
+uint16 ips200pro_calendar_create(int16 x, int16 y, uint16 width, uint16 height)
+{
+    uint8 return_state;
+    // åªèƒ½åˆ›å»ºä¸€ä¸ªæ—¥å†æ§ä»¶
+    return_state = ips200pro_create_widgets(1 | (IPS200PRO_WIDGETS_CALENDAR << 8), x, y, width, height);
+    return return_state == 1 ? 0 : (1 | (IPS200PRO_WIDGETS_CALENDAR << 8));
+}
+
+uint8 ips200pro_calendar_display(uint16 year, uint8 month, ips200pro_calendar_mode_enum mode)
+{
+    uint8 return_state;
+    IPS200PRO_COMMON_STRUCT(temp, 2);
+
+    temp.data[0].uint16_data    = year;
+    temp.data[1].uint8_data[0]  = month;
+    temp.data[1].uint8_data[1]  = mode;
+    return_state = ips200pro_write_packet(IPS200PRO_WIDGETS_CALENDAR, IPS200PRO_COMMON_VALUE, 1, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
+    return return_state;
+}
+
+uint16 ips200pro_waveform_create(int16 x, int16 y, uint16 width, uint16 height)
+{
+    uint8 return_state = 1;
+    if(MAX_ID_WAVEFORM > ips200pro_waveform_num)
+    {
+        return_state = ips200pro_create_widgets(++ips200pro_waveform_num | (IPS200PRO_WIDGETS_WAVEFORM << 8), x, y, width, height);
+        if(1 == return_state)
+        {
+            ips200pro_waveform_num--;
+        }
+    }
+    return return_state == 1 ? 0 : (ips200pro_waveform_num | (IPS200PRO_WIDGETS_WAVEFORM << 8));
+}
+
+uint8 ips200pro_waveform_add_value(uint16 waveform_id, uint8 line_id, const uint16 *data, uint16 length, uint16 color)
+{
+    uint8 return_state = 1;
+    if(MAX_ID_WAVEFORM_LINE > line_id - 1)
+    {
+        IPS200PRO_COMMON_STRUCT(temp, 2);
+
+        temp.data[0].uint16_data    = line_id;
+        temp.data[1].uint16_data    = color;
+        return_state = ips200pro_write_packet(IPS200PRO_WIDGETS_WAVEFORM, IPS200PRO_COMMON_VALUE, (uint8)waveform_id, (ips200pro_header_struct *)&temp, sizeof(temp), data, length * 2);
+    }
+    return return_state;
+}
+
+uint8 ips200pro_waveform_line_state(uint16 waveform_id, uint16 line_id, uint16 line_state)
+{
+    uint8 return_state = 1;
+    if(MAX_ID_WAVEFORM_LINE > line_id - 1)
+    {
+        IPS200PRO_COMMON_STRUCT(temp, 2);
+
+        temp.data[0].uint16_data    = line_id;
+        temp.data[1].uint16_data    = line_state;
+        return_state = ips200pro_write_packet(IPS200PRO_WIDGETS_WAVEFORM, IPS200PRO_WAVEFORM_LINE_STATE, (uint8)waveform_id, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
+    }
+    return return_state;
+}
+
+uint8 ips200pro_waveform_line_type(uint16 waveform_id, uint8 line_type)
+{
+    uint8 return_state;
+    IPS200PRO_COMMON_STRUCT(temp, 1);
+
+    temp.data[0].uint16_data    = line_type;
+    return_state = ips200pro_write_packet(IPS200PRO_WIDGETS_WAVEFORM, IPS200PRO_WAVEFORM_LINE_TYPE, (uint8)waveform_id, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
+    return return_state;
+}
+
+uint8 ips200pro_waveform_clear(uint16 waveform_id)
+{
+    uint8 return_state;
+    ips200pro_header_struct temp;
+
+    return_state = ips200pro_write_packet(IPS200PRO_WIDGETS_WAVEFORM, IPS200PRO_WAVEFORM_CLEAR, (uint8)waveform_id, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
+    return return_state;
+}
+
+uint16 ips200pro_image_create(int16 x, int16 y, uint16 width, uint16 height)
+{
+    uint8 return_state = 1;
+    if(MAX_ID_IMAGE > ips200pro_image_num)
+    {
+        return_state = ips200pro_create_widgets(++ips200pro_image_num | (IPS200PRO_WIDGETS_IMAGE << 8), x, y, width, height);
+        if(1 == return_state)
+        {
+            ips200pro_image_num--;
+        }
+    }
+    return return_state == 1 ? 0 : (ips200pro_image_num | (IPS200PRO_WIDGETS_IMAGE << 8));
+}
+
+uint8 ips200pro_image_display(uint16 image_id, const void *image, uint16 width, uint16 height, ips200pro_image_type_enum image_type, uint8 threshold)
+{
+    uint8 return_state = 0;
+    uint16 send_length;
+    uint32 image_size;
+    uint8 const *image_data;
+    IPS200PRO_COMMON_STRUCT(temp, 4);
+
+    image_data = (uint8 *)image;
+    image_size = width * height * (IMAGE_RGB565 == image_type ? 2 : 1);
+    // ä»»æ„æ¡ä»¶æ»¡è¶³ï¼Œåˆ™è¡¨ç¤ºä¸éœ€è¦å‘é€å›¾åƒæ•°æ®ï¼Œä»…é€šçŸ¥å±å¹•æ›´æ–°è¾¹çº¿æˆ–çŸ©å½¢
+    if((NULL == image) || (!width) || (!height) || (IMAGE_NULL == image_type))
+    {
+        temp.data[0].uint16_data    = 0;
+        temp.data[1].uint16_data    = 0;
+        temp.data[2].uint8_data[1]  = IMAGE_NULL;
+    }
+    else
+    {
+        temp.data[0].uint16_data    = width;
+        temp.data[1].uint16_data    = height;
+        temp.data[2].uint8_data[1]  = image_type;
+    }
+    temp.data[2].uint8_data[0]  = 1;            // å›¾åƒå¼€å§‹ä¼ è¾“æ ‡å¿—ä½
+    temp.data[3].uint16_data    = threshold;
+
+    do
+    {
+        // è®¡ç®—æœ¬æ¬¡ä¼ è¾“å­—èŠ‚æ•°
+        send_length = image_size > (IPS200PRO_SPI_LENGTH - sizeof(temp)) ? (IPS200PRO_SPI_LENGTH - sizeof(temp)) : (uint16)image_size;
+        return_state += ips200pro_write_packet(IPS200PRO_WIDGETS_IMAGE, IPS200PRO_COMMON_VALUE, (uint8)image_id, (ips200pro_header_struct *)&temp, sizeof(temp), image_data, send_length);
+        image_data += send_length;
+        image_size -= send_length;
+        temp.data[2].uint8_data[0] = 0;
+    }while(image_size);
+
+    return return_state;
+}
+
+uint8 ips200pro_image_draw_line(uint16 image_id, uint8 line_id, void *line_data, uint16 line_length, ips200pro_image_line_type_enum data_type, uint16 color)
+{
+    uint8 return_state = 1;
+    IPS200PRO_COMMON_STRUCT(temp, 2);
+
+    if(MAX_ID_IMAGE_LINE >= line_id)
+    {
+        temp.length                 = data_type * line_length * 2 + sizeof(temp);
+        temp.data[0].uint8_data[0]  = line_id;
+        temp.data[0].uint8_data[1]  = data_type;
+        temp.data[1].uint16_data    = color;
+        return_state = ips200pro_write_packet(IPS200PRO_WIDGETS_IMAGE, IPS200PRO_IMAGE_DRAW_LINE, (uint8)image_id, (ips200pro_header_struct *)&temp, sizeof(temp), line_data, data_type * line_length * 2);
+    }
+    return return_state;
+}
+
+uint8 ips200pro_image_draw_rectangle(uint16 image_id, uint8 rectangle_id, int16 x, int16 y, uint16 rectangle_width, uint16 rectangle_height, uint16 color)
+{
+    uint8 return_state = 1;
+    IPS200PRO_COMMON_STRUCT(temp, 6);
+    if(MAX_ID_IMAGE_RECTANGLE >= rectangle_id)
+    {
+        temp.data[0].uint16_data    = rectangle_id;
+        temp.data[1].int16_data     = x;
+        temp.data[2].int16_data     = y;
+        temp.data[3].uint16_data    = rectangle_width;
+        temp.data[4].uint16_data    = rectangle_height;
+        temp.data[5].uint16_data    = color;
+        return_state = ips200pro_write_packet(IPS200PRO_WIDGETS_IMAGE, IPS200PRO_IMAGE_DRAW_RECTANGLE, (uint8)image_id, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
+    }
+    return return_state;
+}
+
+uint16 ips200pro_container_create(int16 x, int16 y, uint16 width, uint16 height)
+{
+    uint8 return_state = 1;
+    if(MAX_ID_CONTAINER > ips200pro_container_num)
+    {
+        return_state = ips200pro_create_widgets(++ips200pro_container_num | (IPS200PRO_WIDGETS_CONTAINER << 8), x, y, width, height);
+        if(1 == return_state)
+        {
+            ips200pro_container_num--;
+        }
+    }
+    return return_state == 1 ? 0 : (ips200pro_container_num | (IPS200PRO_WIDGETS_CONTAINER << 8));
+}
+
+uint8 ips200pro_container_radius(uint16 container_id, uint16 border_width, uint16 radius)
+{
+    uint8 return_state;
+    IPS200PRO_COMMON_STRUCT(temp, 2);
+
+    temp.data[0].uint16_data    = border_width;
+    temp.data[1].uint16_data    = radius;
+    return_state = ips200pro_write_packet(IPS200PRO_WIDGETS_CONTAINER, IPS200PRO_COMMON_VALUE, (uint8)container_id, (ips200pro_header_struct *)&temp, sizeof(temp), NULL, 0);
+    return return_state;
+}
+
+uint16 ips200pro_init(char *str, ips200pro_title_position_enum title_position, uint8 title_size)
+{
+    uint16 page_id = 0;
+    spi_init(IPS200PRO_SPI_INDEX, SPI_MODE0, IPS200PRO_SPI_SPEED, IPS200PRO_CLK_PIN, IPS200PRO_MOSI_PIN, IPS200PRO_MISO_PIN, SPI_CS_NULL);
+    gpio_init(IPS200PRO_RST_PIN, GPO, GPIO_HIGH, GPO_PUSH_PULL);
+    gpio_init(IPS200PRO_CS_PIN, GPO, GPIO_HIGH, GPO_PUSH_PULL);
+    // å°†å±å¹•åº”ç­”å¼•è„šä¿®æ”¹ä¸ºä¸Šæ‹‰ï¼Œè¿™æ ·å³ä½¿å±å¹•åœ¨ä½¿ç”¨è¿‡ç¨‹ä¸­è¢«æ‹”æ‰ä¹Ÿä¸ä¼šå¯¼è‡´ç¨‹åºå¡ä¸»
+    gpio_init(IPS200PRO_INT_PIN, GPI, GPIO_HIGH, GPI_PULL_UP);
+
+    gpio_set_level(IPS200PRO_RST_PIN, 0);
+    system_delay_ms(5);
+    gpio_set_level(IPS200PRO_RST_PIN, 1);
+    system_delay_ms(20);
+
+    ips200pro_lebel_num        = 0;
+    ips200pro_table_num        = 0;
+    ips200pro_meter_num        = 0;
+    ips200pro_clock_num        = 0;
+    ips200pro_progress_bar_num = 0;
+    ips200pro_waveform_num     = 0;
+    ips200pro_image_num        = 0;
+    ips200pro_container_num    = 0;
+    ips200pro_page_num         = 0;
+
+    // æŸä¸€äº›ä¸»æ¿å±å¹•æ¥å£ç”±äºæ²¡æœ‰MISOå¼•è„šï¼Œæ‰€ä»¥æ— æ³•è¯»å–å±å¹•ä¿¡æ¯
+    // ips200pro_get_information(&ips200pro_information);
+    // ips200pro_get_time(&ips200pro_time);
+
+    // è®¾ç½®æ—¶é—´ä¼šç«‹å³ç”Ÿæ•ˆï¼Œå› æ­¤å¹¶ä¸å»ºè®®åœ¨åˆå§‹åŒ–ä¸­è°ƒç”¨æ—¶é—´è®¾ç½®å‡½æ•°ï¼Œå¦‚æœåœ¨åˆå§‹åŒ–ä¸­è°ƒç”¨å°±ä¼šå¯¼è‡´æ¯æ¬¡ä¸Šç”µä¹‹åæ—¶é—´éƒ½ä¼šè¿˜åŸ
+    // ips200pro_set_time(15, 54, 30);
+
+    // ç‰¹åˆ«æ³¨æ„ã€ç‰¹åˆ«æ³¨æ„ã€ç‰¹åˆ«æ³¨æ„
+    // è®¾ç½®é¡µé¢æ ‡é¢˜æ˜¾ç¤ºä½ç½®ä»¥åŠæ ‡é¢˜å®½åº¦ï¼Œéœ€è¦æ³¨æ„ä»…åœ¨åˆ›å»ºé¡µé¢ä¹‹å‰è°ƒç”¨æ‰èƒ½ç”Ÿæ•ˆ
+    // ç‰¹åˆ«æ³¨æ„ã€ç‰¹åˆ«æ³¨æ„ã€ç‰¹åˆ«æ³¨æ„
+    ips200pro_page_set_title_position_width(title_position, title_size);
+    ips200pro_set_format(IPS200PRO_DEFAULT_FORMAT);
+    ips200pro_set_default_font(IPS200PRO_DEFAULT_FONT_SIZE);
+    ips200pro_set_optimize(IPS200PRO_DEFAULT_OPTIMIZE);
+    // è®¾ç½®é»˜è®¤å‚æ•°å¹¶åˆ›å»ºä¸€ä¸ªé¡µé¢
+    if(NULL != str)
+    {
+        page_id = ips200pro_page_create(str); // åˆ›å»ºä¸€ä¸ªé¡µé¢
+    }
+
+#if(1 == IPS200PRO_CRC_ENABLE)
+    ips200pro_set_crc_state(1);  // ä½¿èƒ½CRCæ¨¡å¼å¢å¼ºæŠ—å¹²æ‰°èƒ½åŠ›ï¼Œä½†æ˜¯éœ€è¦æ¶ˆè€—ä¸»æ§ä¸€éƒ¨åˆ†ç®—åŠ›åšCRCè®¡ç®—
+#endif
+
+    return page_id;
+}

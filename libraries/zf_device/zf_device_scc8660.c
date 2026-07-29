@@ -1,609 +1,609 @@
-/*********************************************************************************************************************
-* TC264 Opensourec Library ¼´£¨TC264 ¿ªÔ´¿â£©ÊÇÒ»¸ö»ùÓÚ¹Ù·½ SDK ½Ó¿ÚµÄµÚÈı·½¿ªÔ´¿â
-* Copyright (c) 2022 SEEKFREE Öğ·É¿Æ¼¼
-*
-* ±¾ÎÄ¼şÊÇ TC264 ¿ªÔ´¿âµÄÒ»²¿·Ö
-*
-* TC264 ¿ªÔ´¿â ÊÇÃâ·ÑÈí¼ş
-* Äú¿ÉÒÔ¸ù¾İ×ÔÓÉÈí¼ş»ù½ğ»á·¢²¼µÄ GPL£¨GNU General Public License£¬¼´ GNUÍ¨ÓÃ¹«¹²Ğí¿ÉÖ¤£©µÄÌõ¿î
-* ¼´ GPL µÄµÚ3°æ£¨¼´ GPL3.0£©»ò£¨ÄúÑ¡ÔñµÄ£©ÈÎºÎºóÀ´µÄ°æ±¾£¬ÖØĞÂ·¢²¼ºÍ/»òĞŞ¸ÄËü
-*
-* ±¾¿ªÔ´¿âµÄ·¢²¼ÊÇÏ£ÍûËüÄÜ·¢»Ó×÷ÓÃ£¬µ«²¢Î´¶ÔÆä×÷ÈÎºÎµÄ±£Ö¤
-* ÉõÖÁÃ»ÓĞÒşº¬µÄÊÊÏúĞÔ»òÊÊºÏÌØ¶¨ÓÃÍ¾µÄ±£Ö¤
-* ¸ü¶àÏ¸½ÚÇë²Î¼û GPL
-*
-* ÄúÓ¦¸ÃÔÚÊÕµ½±¾¿ªÔ´¿âµÄÍ¬Ê±ÊÕµ½Ò»·İ GPL µÄ¸±±¾
-* Èç¹ûÃ»ÓĞ£¬Çë²ÎÔÄ<https://www.gnu.org/licenses/>
-*
-* ¶îÍâ×¢Ã÷£º
-* ±¾¿ªÔ´¿âÊ¹ÓÃ GPL3.0 ¿ªÔ´Ğí¿ÉÖ¤Ğ­Òé ÒÔÉÏĞí¿ÉÉêÃ÷ÎªÒëÎÄ°æ±¾
-* Ğí¿ÉÉêÃ÷Ó¢ÎÄ°æÔÚ libraries/doc ÎÄ¼ş¼ĞÏÂµÄ GPL3_permission_statement.txt ÎÄ¼şÖĞ
-* Ğí¿ÉÖ¤¸±±¾ÔÚ libraries ÎÄ¼ş¼ĞÏÂ ¼´¸ÃÎÄ¼ş¼ĞÏÂµÄ LICENSE ÎÄ¼ş
-* »¶Ó­¸÷Î»Ê¹ÓÃ²¢´«²¥±¾³ÌĞò µ«ĞŞ¸ÄÄÚÈİÊ±±ØĞë±£ÁôÖğ·É¿Æ¼¼µÄ°æÈ¨ÉùÃ÷£¨¼´±¾ÉùÃ÷£©
-*
-* ÎÄ¼şÃû³Æ          zf_device_scc8660
-* ¹«Ë¾Ãû³Æ          ³É¶¼Öğ·É¿Æ¼¼ÓĞÏŞ¹«Ë¾
-* °æ±¾ĞÅÏ¢          ²é¿´ libraries/doc ÎÄ¼ş¼ĞÄÚ version ÎÄ¼ş °æ±¾ËµÃ÷
-* ¿ª·¢»·¾³          ADS v1.10.2
-* ÊÊÓÃÆ½Ì¨          TC264D
-* µêÆÌÁ´½Ó          https://seekfree.taobao.com/
-*
-* ĞŞ¸Ä¼ÇÂ¼
-* ÈÕÆÚ              ×÷Õß                ±¸×¢
-* 2022-09-15       pudding            first version
-* 2024-02-02       pudding            ĞÂÔöÎŞMCUÁèÍ«Çı¶¯
-********************************************************************************************************************/
-/*********************************************************************************************************************
-* ½ÓÏß¶¨Òå£º
-*                  ------------------------------------
-*                  Ä£¿é¹Ü½Å             µ¥Æ¬»ú¹Ü½Å
-*                  TXD                ²é¿´ zf_device_scc8660.h ÖĞ SCC8660_COF_UART_TX ºê¶¨Òå
-*                  RXD                ²é¿´ zf_device_scc8660.h ÖĞ SCC8660_COF_UART_RX ºê¶¨Òå
-*                  PCLK               ²é¿´ zf_device_scc8660.h ÖĞ SCC8660_PCLK_PIN ºê¶¨Òå
-*                  VSY                ²é¿´ zf_device_scc8660.h ÖĞ SCC8660_VSYNC_PIN ºê¶¨Òå
-*                  D0-D7              ²é¿´ zf_device_scc8660.h ÖĞ SCC8660_DATA_PIN ºê¶¨Òå ´Ó¸Ã¶¨Òå¿ªÊ¼µÄÁ¬Ğø°Ë¸öÒı½Å
-*                  VCC                3.3VµçÔ´
-*                  GND                µçÔ´µØ
-*                  ÆäÓàÒı½ÅĞü¿Õ
-*                  ------------------------------------
-********************************************************************************************************************/
-
-#include "zf_common_interrupt.h"
-#include "zf_common_debug.h"
-#include "zf_common_fifo.h"
-#include "zf_driver_delay.h"
-#include "zf_driver_dma.h"
-#include "zf_driver_exti.h"
-#include "zf_driver_gpio.h"
-#include "zf_driver_uart.h"
-#include "zf_driver_soft_iic.h"
-#include "zf_device_camera.h"
-#include "zf_device_type.h"
-#include "zf_device_config.h"
-
-#include "zf_device_scc8660.h"
-
-vuint8 scc8660_finish_flag = 0;                                                 // Ò»³¡Í¼Ïñ²É¼¯Íê³É±êÖ¾Î»
-IFX_ALIGN(4) uint16 scc8660_image[SCC8660_H][SCC8660_W];
-
-uint8   scc8660_link_list_num;
-
-uint8   scc8660_lost_flag = 1;                                                  // Í¼Ïñ¶ªÊ§±êÖ¾Î»
-uint8   scc8660_dma_int_num;                                                    // µ±Ç°DMAÖĞ¶Ï´ÎÊı
-uint8   scc8660_dma_init_flag;                                                  // ÊÇ·ñĞèÒªÖØĞÂ³õÊ¼»¯
-
-static scc8660_type_enum scc8660_type;
-
-// ĞèÒªÅäÖÃµ½ÉãÏñÍ·µÄÊı¾İ ²»ÔÊĞíÔÚÕâĞŞ¸Ä²ÎÊı
-static int16 scc8660_set_confing_buffer[SCC8660_CONFIG_FINISH][2]=
-{
-    {SCC8660_INIT,              0},                                             // ÉãÏñÍ·¿ªÊ¼³õÊ¼»¯
-
-    {SCC8660_AUTO_EXP,          SCC8660_AUTO_EXP_DEF},                          // ×Ô¶¯ÆØ¹â
-    {SCC8660_BRIGHT,            SCC8660_BRIGHT_DEF},                            // ÁÁ¶ÈÉèÖÃ
-    {SCC8660_FPS,               SCC8660_FPS_DEF},                               // Í¼ÏñÖ¡ÂÊ
-    {SCC8660_SET_COL,           SCC8660_W * 4},                                 // Í¼ÏñÁĞÊı
-    {SCC8660_SET_ROW,           SCC8660_H},                                     // Í¼ÏñĞĞÊı
-    {SCC8660_PCLK_DIV,          SCC8660_PCLK_DIV_DEF},                          // PCLK·ÖÆµÏµÊı
-    {SCC8660_PCLK_MODE,         SCC8660_PCLK_MODE_DEF},                         // PCLKÄ£Ê½
-    {SCC8660_COLOR_MODE,        SCC8660_COLOR_MODE_DEF},                        // Í¼ÏñÉ«²ÊÄ£Ê½
-    {SCC8660_DATA_FORMAT,       SCC8660_DATA_FORMAT_DEF},                       // Êä³öÊı¾İ¸ñÊ½
-    {SCC8660_MANUAL_WB,         SCC8660_MANUAL_WB_DEF}                          // ÊÖ¶¯°×Æ½ºâ
-};
-
-// ´ÓÉãÏñÍ·ÄÚ²¿»ñÈ¡µ½µÄÅäÖÃÊı¾İ ²»ÔÊĞíÔÚÕâĞŞ¸Ä²ÎÊı
-static int16 scc8660_get_confing_buffer[SCC8660_CONFIG_FINISH - 1][2]=
-{
-    {SCC8660_AUTO_EXP,          0},
-    {SCC8660_BRIGHT,            0},                                             // ÁÁ¶ÈÉèÖÃ
-    {SCC8660_FPS,               0},                                             // Í¼ÏñÖ¡ÂÊ
-    {SCC8660_SET_COL,           0},                                             // Í¼ÏñÁĞÊı
-    {SCC8660_SET_ROW,           0},                                             // Í¼ÏñĞĞÊı
-    {SCC8660_PCLK_DIV,          0},                                             // PCLK·ÖÆµÏµÊı
-    {SCC8660_PCLK_MODE,         0},                                             // PCLKÄ£Ê½
-    {SCC8660_COLOR_MODE,        0},                                             // Í¼ÏñÉ«²ÊÄ£Ê½
-    {SCC8660_DATA_FORMAT,       0},                                             // Êä³öÊı¾İ¸ñÊ½
-    {SCC8660_MANUAL_WB,         0},                                             // °×Æ½ºâÉèÖÃ
-};
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     ÅäÖÃÉãÏñÍ·ÄÚ²¿ÅäÖÃĞÅÏ¢ ÄÚ²¿µ÷ÓÃ
-// ²ÎÊıËµÃ÷     buff            ·¢ËÍÅäÖÃĞÅÏ¢µÄµØÖ·
-// ·µ»Ø²ÎÊı     uint8           1-Ê§°Ü 0-³É¹¦
-// Ê¹ÓÃÊ¾Àı     if(scc8660_set_config(scc8660_set_confing_buffer)){}
-// ±¸×¢ĞÅÏ¢     µ÷ÓÃ¸Ãº¯ÊıÇ°ÇëÏÈ³õÊ¼»¯´®¿Ú
-//-------------------------------------------------------------------------------------------------------------------
-static uint8 scc8660_set_config (int16 buff[SCC8660_CONFIG_FINISH][2])
-{
-    uint8 return_state = 1;
-    uint8  uart_buffer[4];
-    uint16 temp;
-    uint16 timeout_count = 0;
-    uint32 loop_count = 0;
-    uint32 uart_buffer_index = 0;
-
-    // ÉèÖÃ²ÎÊı  ¾ßÌåÇë²Î¿´ÎÊÌâ½õ¼¯ÊÖ²á
-    // ¿ªÊ¼ÅäÖÃÉãÏñÍ·²¢ÖØĞÂ³õÊ¼»¯
-    for(loop_count = SCC8660_MANUAL_WB; loop_count < SCC8660_SET_REG_DATA; loop_count --)
-    {
-        uart_buffer[0] = 0xA5;
-        uart_buffer[1] = (uint8)buff[loop_count][0];
-        temp = buff[loop_count][1];
-        uart_buffer[2] = temp >> 8;
-        uart_buffer[3] = (uint8)temp;
-        uart_write_buffer(SCC8660_COF_UART, uart_buffer, 4);
-
-        system_delay_ms(2);
-    }
-
-    do
-    {
-        if(3 <= fifo_used(&camera_receiver_fifo))
-        {
-            uart_buffer_index = 3;
-            fifo_read_buffer(&camera_receiver_fifo, uart_buffer, &uart_buffer_index, FIFO_READ_AND_CLEAN);
-            if((0xff == uart_buffer[1]) || (0xff == uart_buffer[2]))
-            {
-                return_state = 0;
-                break;
-            }
-        }
-        system_delay_ms(1);
-    }while(SCC8660_INIT_TIMEOUT > timeout_count ++);
-
-    // ÒÔÉÏ²¿·Ö¶ÔÉãÏñÍ·ÅäÖÃµÄÊı¾İÈ«²¿¶¼»á±£´æÔÚÉãÏñÍ·ÉÏ51µ¥Æ¬»úµÄeepromÖĞ
-    // ÀûÓÃset_exposure_timeº¯Êıµ¥¶ÀÅäÖÃµÄÆØ¹âÊı¾İ²»´æ´¢ÔÚeepromÖĞ
-    return return_state;
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     »ñÈ¡ÉãÏñÍ·ÄÚ²¿ÅäÖÃĞÅÏ¢ ÄÚ²¿µ÷ÓÃ
-// ²ÎÊıËµÃ÷     buff            ½ÓÊÕÅäÖÃĞÅÏ¢µÄµØÖ·
-// ·µ»Ø²ÎÊı     uint8           1-Ê§°Ü 0-³É¹¦
-// Ê¹ÓÃÊ¾Àı     if(scc8660_get_config(scc8660_get_confing_buffer)){}
-// ±¸×¢ĞÅÏ¢     µ÷ÓÃ¸Ãº¯ÊıÇ°ÇëÏÈ³õÊ¼»¯´®¿Ú
-//-------------------------------------------------------------------------------------------------------------------
-static uint8 scc8660_get_config (int16 buff[SCC8660_CONFIG_FINISH-1][2])
-{
-    uint8 return_state = 0;
-    uint8  uart_buffer[4];
-    uint16 temp;
-    uint16 timeout_count = 0;
-    uint32 loop_count = 0;
-    uint32 uart_buffer_index = 0;
-
-    for(loop_count = SCC8660_MANUAL_WB - 1; loop_count >= 1; loop_count --)
-    {
-        uart_buffer[0] = 0xA5;
-        uart_buffer[1] = SCC8660_GET_STATUS;
-        temp = buff[loop_count][0];
-        uart_buffer[2] = temp >> 8;
-        uart_buffer[3] = (uint8)temp;
-        uart_write_buffer(SCC8660_COF_UART, uart_buffer, 4);
-
-        timeout_count = 0;
-        do
-        {
-            if(3 <= fifo_used(&camera_receiver_fifo))
-            {
-                uart_buffer_index = 3;
-                fifo_read_buffer(&camera_receiver_fifo, uart_buffer, &uart_buffer_index, FIFO_READ_AND_CLEAN);
-                buff[loop_count][1] = uart_buffer[1] << 8 | uart_buffer[2];
-                break;
-            }
-            system_delay_ms(1);
-        }while(SCC8660_INIT_TIMEOUT > timeout_count ++);
-        if(timeout_count > SCC8660_INIT_TIMEOUT)                                // ³¬Ê±
-        {
-            return_state = 1;
-            break;
-        }
-    }
-    return return_state;
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-//  º¯Êı¼ò½é      SCC8660ÉãÏñÍ·´®¿ÚÍ¨ĞÅ»Øµ÷
-//  ²ÎÊıËµÃ÷      void
-//  ·µ»Ø²ÎÊı      void
-//  Ê¹ÓÃÊ¾Àı      scc8660_uart_callback();
-//-------------------------------------------------------------------------------------------------------------------
-static void scc8660_uart_callback (void)
-{
-    uint8 data = 0;
-    uart_query_byte(SCC8660_COF_UART, &data);
-    if(0xA5 == data)
-    {
-        fifo_clear(&camera_receiver_fifo);
-    }
-    fifo_write_element(&camera_receiver_fifo, data);
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     »ñÈ¡ÉãÏñÍ· ID
-// ²ÎÊıËµÃ÷     void
-// ·µ»Ø²ÎÊı     uint16          0-»ñÈ¡´íÎó N-°æ±¾ºÅ
-// Ê¹ÓÃÊ¾Àı     scc8660_get_id();
-// ±¸×¢ĞÅÏ¢     µ÷ÓÃ¸Ãº¯ÊıÇ°ÇëÏÈ³õÊ¼»¯´®¿Ú
-//-------------------------------------------------------------------------------------------------------------------
-uint16 scc8660_get_id (void)
-{
-    uint16 temp;
-    uint8  uart_buffer[4];
-    uint16 timeout_count = 0;
-    uint16 return_value = 0;
-    uint32 uart_buffer_index = 0;
-
-    uart_buffer[0] = 0xA5;
-    uart_buffer[1] = SCC8660_GET_WHO_AM_I;
-    temp = 0;
-    uart_buffer[2] = temp >> 8;
-    uart_buffer[3] = (uint8)temp;
-    uart_write_buffer(SCC8660_COF_UART, uart_buffer, 4);
-
-    do
-    {
-        if(3 <= fifo_used(&camera_receiver_fifo))
-        {
-            uart_buffer_index = 3;
-            fifo_read_buffer(&camera_receiver_fifo, uart_buffer, &uart_buffer_index, FIFO_READ_AND_CLEAN);
-            return_value = uart_buffer[1] << 8 | uart_buffer[2];
-            break;
-        }
-        system_delay_ms(1);
-    }while(SCC8660_INIT_TIMEOUT > timeout_count ++);
-    return return_value;
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     µ¥¶ÀÉèÖÃÉãÏñÍ·ÆØ¹âÊ±¼ä
-// ²ÎÊıËµÃ÷     light           ÉèÖÃÆØ¹âÊ±¼äÔ½´óÍ¼ÏñÔ½ÁÁ£¬ÉãÏñÍ·ÊÕµ½ºó»á¸ù¾İ·Ö±æÂÊ¼°FPS¼ÆËã×î´óÆØ¹âÊ±¼äÈç¹ûÉèÖÃµÄÊı¾İ¹ı´ó£¬ÄÇÃ´ÉãÏñÍ·½«»áÉèÖÃÕâ¸ö×î´óÖµ
-// ·µ»Ø²ÎÊı     uint16          Êı¾İ
-// Ê¹ÓÃÊ¾Àı     scc8660_get_parameter();
-// ±¸×¢ĞÅÏ¢     µ÷ÓÃ¸Ãº¯ÊıÇ°ÇëÏÈ³õÊ¼»¯´®¿Ú
-//-------------------------------------------------------------------------------------------------------------------
-uint16 scc8660_get_parameter (uint16 config)
-{
-    uint8  uart_buffer[4];
-    uint16 timeout_count = 0;
-    uint16 return_value = 0;
-    uint32 uart_buffer_index = 0;
-
-    uart_buffer[0] = 0xA5;
-    uart_buffer[1] = SCC8660_GET_WHO_AM_I;
-    uart_buffer[2] = 0x00;
-    uart_buffer[3] = (uint8)config;
-    uart_write_buffer(SCC8660_COF_UART, uart_buffer, 4);
-
-    do
-    {
-        if(3 <= fifo_used(&camera_receiver_fifo))
-        {
-            uart_buffer_index = 3;
-            fifo_read_buffer(&camera_receiver_fifo, uart_buffer, &uart_buffer_index, FIFO_READ_AND_CLEAN);
-            return_value = uart_buffer[1] << 8 | uart_buffer[2];
-            break;
-        }
-        system_delay_ms(1);
-    }while(SCC8660_INIT_TIMEOUT > timeout_count ++);
-    return return_value;
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     »ñÈ¡²ÊÉ«ÉãÏñÍ·¹Ì¼ş°æ±¾
-// ²ÎÊıËµÃ÷     void
-// ·µ»Ø²ÎÊı     uint16          °æ±¾ºÅ
-// Ê¹ÓÃÊ¾Àı     scc8660_get_version();
-// ±¸×¢ĞÅÏ¢     µ÷ÓÃ¸Ãº¯ÊıÇ°ÇëÏÈ³õÊ¼»¯ÉãÏñÍ·ÅäÖÃ´®¿Ú
-//-------------------------------------------------------------------------------------------------------------------
-uint16 scc8660_get_version (void)
-{
-    uint16 temp;
-    uint8  uart_buffer[4];
-    uint16 timeout_count = 0;
-    uint16 return_value = 0;
-    uint32 uart_buffer_index = 0;
-
-    uart_buffer[0] = 0xA5;
-    uart_buffer[1] = SCC8660_GET_STATUS;
-    temp           = SCC8660_GET_VERSION;
-    uart_buffer[2] = temp >> 8;
-    uart_buffer[3] = (uint8)temp;
-
-    uart_write_buffer(SCC8660_COF_UART, uart_buffer, 4);
-
-    do
-    {
-        if(3 <= fifo_used(&camera_receiver_fifo))
-        {
-            uart_buffer_index = 3;
-            fifo_read_buffer(&camera_receiver_fifo, uart_buffer, &uart_buffer_index, FIFO_READ_AND_CLEAN);
-            return_value = uart_buffer[1] << 8 | uart_buffer[2];
-            break;
-        }
-        system_delay_ms(1);
-    }while(SCC8660_INIT_TIMEOUT > timeout_count ++);
-    return return_value;
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     µ¥¶ÀÉèÖÃÍ¼ÏñÁÁ¶È
-// ²ÎÊıËµÃ÷     data            ĞèÒªÉèÖÃµÄÁÁ¶ÈÖµ
-// ·µ»Ø²ÎÊı     uint8           1-Ê§°Ü 0-³É¹¦
-// Ê¹ÓÃÊ¾Àı     scc8660_set_brightness(data);
-// ±¸×¢ĞÅÏ¢     µ÷ÓÃ¸Ãº¯ÊıÇ°ÇëÏÈ³õÊ¼»¯ÉãÏñÍ·ÅäÖÃ´®¿Ú   Í¨¹ı¸Ãº¯ÊıÉèÖÃµÄ²ÎÊı£¬²»»á±»51µ¥Æ¬»ú±£´æ
-//-------------------------------------------------------------------------------------------------------------------
-uint8 scc8660_set_brightness (uint16 data)
-{
-    uint8 return_state = 0;
-
-    if(SCC8660_UART == scc8660_type)
-    {
-        uint8  uart_buffer[4];
-        uint16 temp;
-        uint16 timeout_count = 0;
-        uint32 uart_buffer_index = 0;
-
-        uart_buffer[0] = 0xA5;
-        uart_buffer[1] = SCC8660_SET_BRIGHT;
-        uart_buffer[2] = data >> 8;
-        uart_buffer[3] = (uint8)data;
-
-        uart_write_buffer(SCC8660_COF_UART, uart_buffer, 4);
-
-        do
-        {
-            if(3 <= fifo_used(&camera_receiver_fifo))
-            {
-                uart_buffer_index = 3;
-                fifo_read_buffer(&camera_receiver_fifo, uart_buffer, &uart_buffer_index, FIFO_READ_AND_CLEAN);
-                temp = uart_buffer[1] << 8 | uart_buffer[2];
-                break;
-            }
-            system_delay_ms(1);
-        }while(SCC8660_INIT_TIMEOUT > timeout_count ++);
-        if((temp != data) || (SCC8660_INIT_TIMEOUT <= timeout_count))
-        {
-            return_state = 1;
-        }
-    }
-    else
-    {
-        return_state = scc8660_set_brightness_sccb(data);
-    }
-    return return_state;
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     µ¥¶ÀÉèÖÃ°×Æ½ºâ
-// ²ÎÊıËµÃ÷     data            ĞèÒªÉèÖÃµÄÁÁ¶ÈÖµ
-// ·µ»Ø²ÎÊı     uint8           1-Ê§°Ü 0-³É¹¦
-// Ê¹ÓÃÊ¾Àı     scc8660_set_white_balance(data);
-// ±¸×¢ĞÅÏ¢     Í¨¹ı¸Ãº¯ÊıÉèÖÃµÄ²ÎÊı£¬²»»á±»51µ¥Æ¬»ú±£´æ µ÷ÓÃ¸Ãº¯ÊıÇ°ÇëÏÈ³õÊ¼»¯ÉãÏñÍ·ÅäÖÃ´®¿Ú
-//-------------------------------------------------------------------------------------------------------------------
-uint8 scc8660_set_white_balance (uint16 data)
-{
-    uint8 return_state = 0;
-
-    if(SCC8660_UART == scc8660_type)
-    {
-        uint8  uart_buffer[4];
-        uint16 temp;
-        uint16 timeout_count = 0;
-        uint32 uart_buffer_index = 0;
-
-        uart_buffer[0] = 0xA5;
-        uart_buffer[1] = SCC8660_SET_MANUAL_WB;
-        uart_buffer[2] = data >> 8;
-        uart_buffer[3] = (uint8)data;
-
-        uart_write_buffer(SCC8660_COF_UART, uart_buffer, 4);
-
-        do
-        {
-            if(3 <= fifo_used(&camera_receiver_fifo))
-            {
-                uart_buffer_index = 3;
-                fifo_read_buffer(&camera_receiver_fifo, uart_buffer, &uart_buffer_index, FIFO_READ_AND_CLEAN);
-                temp = uart_buffer[1] << 8 | uart_buffer[2];
-                break;
-            }
-            system_delay_ms(1);
-        }while(SCC8660_INIT_TIMEOUT > timeout_count ++);
-        if((temp != data) || (SCC8660_INIT_TIMEOUT <= timeout_count))
-        {
-            return_state = 1;
-        }
-    }
-    else
-    {
-        return_state = scc8660_set_manual_wb_sccb(data);
-    }
-    return return_state;
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     ¶ÔÉãÏñÍ·ÄÚ²¿¼Ä´æÆ÷½øĞĞĞ´²Ù×÷
-// ²ÎÊıËµÃ÷     addr            ÉãÏñÍ·ÄÚ²¿¼Ä´æÆ÷µØÖ·
-// ²ÎÊıËµÃ÷     data            ĞèÒªĞ´ÈëµÄÊı¾İ
-// ·µ»Ø²ÎÊı     uint8           1-Ê§°Ü 0-³É¹¦
-// Ê¹ÓÃÊ¾Àı     scc8660_set_reg(addr, data);
-// ±¸×¢ĞÅÏ¢     µ÷ÓÃ¸Ãº¯ÊıÇ°ÇëÏÈ³õÊ¼»¯´®¿Ú
-//-------------------------------------------------------------------------------------------------------------------
-uint8 scc8660_set_reg (uint8 addr, uint16 data)
-{
-    uint8 return_state = 0;
-
-    if(SCC8660_UART == scc8660_type)
-    {
-        uint8  uart_buffer[4];
-        uint16 temp;
-        uint16 timeout_count = 0;
-        uint32 uart_buffer_index = 0;
-
-        uart_buffer[0] = 0xA5;
-        uart_buffer[1] = SCC8660_SET_REG_ADDR;
-        uart_buffer[2] = 0x00;
-        uart_buffer[3] = (uint8)addr;
-        uart_write_buffer(SCC8660_COF_UART, uart_buffer, 4);
-
-        system_delay_ms(10);
-        uart_buffer[0] = 0xA5;
-        uart_buffer[1] = SCC8660_SET_REG_DATA;
-        temp           = data;
-        uart_buffer[2] = temp >> 8;
-        uart_buffer[3] = (uint8)temp;
-        uart_write_buffer(SCC8660_COF_UART, uart_buffer, 4);
-
-        do
-        {
-            if(3 <= fifo_used(&camera_receiver_fifo))
-            {
-                uart_buffer_index = 3;
-                fifo_read_buffer(&camera_receiver_fifo, uart_buffer, &uart_buffer_index, FIFO_READ_AND_CLEAN);
-                temp = uart_buffer[1] << 8 | uart_buffer[2];
-                break;
-            }
-            system_delay_ms(1);
-        }while(SCC8660_INIT_TIMEOUT > timeout_count ++);
-        if((temp != data) || (SCC8660_INIT_TIMEOUT <= timeout_count))
-        {
-            return_state = 1;
-        }
-
-    }
-    else
-    {
-        return_state = scc8660_set_reg_sccb(addr, data);
-    }
-    return return_state;
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-//  º¯Êı¼ò½é      SCC8660ÉãÏñÍ·³¡ÖĞ¶Ï
-//  ²ÎÊıËµÃ÷      void
-//  ·µ»Ø²ÎÊı      void
-//  Ê¹ÓÃÊ¾Àı      scc8660_vsync_handler();
-//-------------------------------------------------------------------------------------------------------------------
-static void scc8660_vsync_handler(void)
-{
-    exti_flag_clear(SCC8660_VSYNC_PIN);
-    scc8660_dma_int_num = 0;
-    if(scc8660_dma_init_flag || scc8660_lost_flag)
-    {
-        scc8660_dma_init_flag = 0;
-        IfxDma_resetChannel(&MODULE_DMA, SCC8660_DMA_CH);
-        scc8660_link_list_num = dma_init(SCC8660_DMA_CH,
-                                         SCC8660_DATA_ADD,
-                                         (uint8 *)scc8660_image[0],
-                                         SCC8660_PCLK_PIN,
-                                         EXTI_TRIGGER_RISING,
-                                         SCC8660_IMAGE_SIZE);
-        dma_enable(SCC8660_DMA_CH);
-    }
-    else
-    {
-        if(1 == scc8660_link_list_num)
-        {
-            dma_set_destination(SCC8660_DMA_CH, (uint8 *)scc8660_image[0]); // Ã»ÓĞ²ÉÓÃÁ´½Ó´«ÊäÄ£Ê½ ÖØĞÂÉèÖÃÄ¿µÄµØÖ·
-        }
-        dma_enable(SCC8660_DMA_CH);
-    }
-    scc8660_lost_flag = 1;
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-//  º¯Êı¼ò½é      SCC8660ÉãÏñÍ·DMAÍê³ÉÖĞ¶Ï
-//  ²ÎÊıËµÃ÷      void
-//  ·µ»Ø²ÎÊı      void
-//  Ê¹ÓÃÊ¾Àı      scc8660_dma_handler();
-//-------------------------------------------------------------------------------------------------------------------
-static void scc8660_dma_handler(void)
-{
-    clear_dma_flag(SCC8660_DMA_CH);
-
-    if(IfxDma_getChannelTransactionRequestLost(&MODULE_DMA, SCC8660_DMA_CH)) // Í¼Ïñ´íÎ»ÅĞ¶Ï
-    {
-        scc8660_finish_flag = 0;
-        dma_disable(SCC8660_DMA_CH);
-        IfxDma_clearChannelTransactionRequestLost(&MODULE_DMA, SCC8660_DMA_CH);
-        scc8660_dma_init_flag = 1;
-    }
-    else
-    {
-        scc8660_dma_int_num++;
-        if(scc8660_dma_int_num >= scc8660_link_list_num)
-        {
-            // ²É¼¯Íê³É
-            // Ò»¸±Í¼Ïñ´Ó²É¼¯¿ªÊ¼µ½²É¼¯½áÊøºÄÊ±3.8MS×óÓÒ(50FPS¡¢188*120·Ö±æÂÊ)
-            scc8660_dma_int_num = 0;
-            scc8660_lost_flag   = 0;
-            scc8660_finish_flag = 1;
-            dma_disable(SCC8660_DMA_CH);
-        }
-    }
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     SCC8660 ÉãÏñÍ·³õÊ¼»¯
-// ²ÎÊıËµÃ÷     void
-// ·µ»Ø²ÎÊı     uint8           1-Ê§°Ü 0-³É¹¦
-// Ê¹ÓÃÊ¾Àı     scc8660_init();
-// ±¸×¢ĞÅÏ¢
-//-------------------------------------------------------------------------------------------------------------------
-uint8 scc8660_init (void)
-{
-    uint8 return_state = 0;
-    soft_iic_info_struct scc8660_iic_struct;
-
-    // ³õÊ¼»¯Ö®Ç°À­¸ß³¡ÓëÏñËØÒı½Å
-    gpio_init(P02_0, GPO, GPIO_HIGH, GPO_PUSH_PULL);
-    gpio_init(P02_1, GPO, GPIO_HIGH, GPO_PUSH_PULL);
-
-    do
-    {
-        system_delay_ms(200);
-        set_camera_type(CAMERA_COLOR, scc8660_vsync_handler, scc8660_dma_handler, NULL);                                              // ÉèÖÃÁ¬½ÓÉãÏñÍ·ÀàĞÍ
-        // Ê×ÏÈ³¢ÊÔSCCBÍ¨Ñ¶
-        scc8660_type = SCC8660_SCCB;
-        soft_iic_init(&scc8660_iic_struct, 0, SCC8660_COF_IIC_DELAY, SCC8660_COF_IIC_SCL, SCC8660_COF_IIC_SDA);
-        if(scc8660_set_config_sccb(&scc8660_iic_struct, scc8660_set_confing_buffer))
-        {
-            // SCCBÍ¨Ñ¶Ê§°Ü£¬³¢ÊÔ´®¿ÚÍ¨Ñ¶
-            scc8660_type = SCC8660_UART;
-            camera_fifo_init();
-            set_camera_type(CAMERA_COLOR, scc8660_vsync_handler, scc8660_dma_handler, &scc8660_uart_callback);  // ÉèÖÃÁ¬½ÓÉãÏñÍ·ÀàĞÍ
-            uart_init (SCC8660_COF_UART, SCC8660_COF_BAUR, SCC8660_COF_UART_RX, SCC8660_COF_UART_TX);   //³õÊ¼»»´®¿Ú ÅäÖÃÉãÏñÍ·
-            uart_rx_interrupt(SCC8660_COF_UART, 1);
-            fifo_clear(&camera_receiver_fifo);
-
-            if(scc8660_set_config(scc8660_set_confing_buffer))
-            {
-                // Èç¹û³ÌĞòÔÚÊä³öÁË¶ÏÑÔĞÅÏ¢ ²¢ÇÒÌáÊ¾³ö´íÎ»ÖÃÔÚÕâÀï
-                // ÄÇÃ´¾ÍÊÇÍ¨ĞÅ³ö´í²¢³¬Ê±ÍË³öÁË
-                // ¼ì²éÒ»ÏÂ½ÓÏßÓĞÃ»ÓĞÎÊÌâ Èç¹ûÃ»ÎÊÌâ¿ÉÄÜ¾ÍÊÇ»µÁË
-                zf_log(0, "SCC8660 set config error.");
-                set_camera_type(NO_CAMERE, NULL, NULL, NULL);
-                return_state = 1;
-                break;
-            }
-
-            // »ñÈ¡ÅäÖÃ±ãÓÚ²é¿´ÅäÖÃÊÇ·ñÕıÈ·
-            if(scc8660_get_config(scc8660_get_confing_buffer))
-            {
-                // Èç¹û³ÌĞòÔÚÊä³öÁË¶ÏÑÔĞÅÏ¢ ²¢ÇÒÌáÊ¾³ö´íÎ»ÖÃÔÚÕâÀï
-                // ÄÇÃ´¾ÍÊÇ´®¿ÚÍ¨ĞÅ³ö´í²¢³¬Ê±ÍË³öÁË
-                // ¼ì²éÒ»ÏÂ½ÓÏßÓĞÃ»ÓĞÎÊÌâ Èç¹ûÃ»ÎÊÌâ¿ÉÄÜ¾ÍÊÇ»µÁË
-                zf_log(0, "SCC8660 get config error.");
-                set_camera_type(NO_CAMERE, NULL, NULL, NULL);
-                return_state = 1;
-                break;
-            }
-        }
-
-        scc8660_link_list_num = camera_init(SCC8660_DATA_ADD, (uint8 *)scc8660_image[0], SCC8660_IMAGE_SIZE);
-    }while(0);
-
-    return return_state;
-}
-
+/*********************************************************************************************************************
+* TC264 Opensourec Library å³ï¼ˆTC264 å¼€æºåº“ï¼‰æ˜¯ä¸€ä¸ªåŸºäºå®˜æ–¹ SDK æ¥å£çš„ç¬¬ä¸‰æ–¹å¼€æºåº“
+* Copyright (c) 2022 SEEKFREE é€é£ç§‘æŠ€
+*
+* æœ¬æ–‡ä»¶æ˜¯ TC264 å¼€æºåº“çš„ä¸€éƒ¨åˆ†
+*
+* TC264 å¼€æºåº“ æ˜¯å…è´¹è½¯ä»¶
+* æ‚¨å¯ä»¥æ ¹æ®è‡ªç”±è½¯ä»¶åŸºé‡‘ä¼šå‘å¸ƒçš„ GPLï¼ˆGNU General Public Licenseï¼Œå³ GNUé€šç”¨å…¬å…±è®¸å¯è¯ï¼‰çš„æ¡æ¬¾
+* å³ GPL çš„ç¬¬3ç‰ˆï¼ˆå³ GPL3.0ï¼‰æˆ–ï¼ˆæ‚¨é€‰æ‹©çš„ï¼‰ä»»ä½•åæ¥çš„ç‰ˆæœ¬ï¼Œé‡æ–°å‘å¸ƒå’Œ/æˆ–ä¿®æ”¹å®ƒ
+*
+* æœ¬å¼€æºåº“çš„å‘å¸ƒæ˜¯å¸Œæœ›å®ƒèƒ½å‘æŒ¥ä½œç”¨ï¼Œä½†å¹¶æœªå¯¹å…¶ä½œä»»ä½•çš„ä¿è¯
+* ç”šè‡³æ²¡æœ‰éšå«çš„é€‚é”€æ€§æˆ–é€‚åˆç‰¹å®šç”¨é€”çš„ä¿è¯
+* æ›´å¤šç»†èŠ‚è¯·å‚è§ GPL
+*
+* æ‚¨åº”è¯¥åœ¨æ”¶åˆ°æœ¬å¼€æºåº“çš„åŒæ—¶æ”¶åˆ°ä¸€ä»½ GPL çš„å‰¯æœ¬
+* å¦‚æœæ²¡æœ‰ï¼Œè¯·å‚é˜…<https://www.gnu.org/licenses/>
+*
+* é¢å¤–æ³¨æ˜ï¼š
+* æœ¬å¼€æºåº“ä½¿ç”¨ GPL3.0 å¼€æºè®¸å¯è¯åè®® ä»¥ä¸Šè®¸å¯ç”³æ˜ä¸ºè¯‘æ–‡ç‰ˆæœ¬
+* è®¸å¯ç”³æ˜è‹±æ–‡ç‰ˆåœ¨ libraries/doc æ–‡ä»¶å¤¹ä¸‹çš„ GPL3_permission_statement.txt æ–‡ä»¶ä¸­
+* è®¸å¯è¯å‰¯æœ¬åœ¨ libraries æ–‡ä»¶å¤¹ä¸‹ å³è¯¥æ–‡ä»¶å¤¹ä¸‹çš„ LICENSE æ–‡ä»¶
+* æ¬¢è¿å„ä½ä½¿ç”¨å¹¶ä¼ æ’­æœ¬ç¨‹åº ä½†ä¿®æ”¹å†…å®¹æ—¶å¿…é¡»ä¿ç•™é€é£ç§‘æŠ€çš„ç‰ˆæƒå£°æ˜ï¼ˆå³æœ¬å£°æ˜ï¼‰
+*
+* æ–‡ä»¶åç§°          zf_device_scc8660
+* å…¬å¸åç§°          æˆéƒ½é€é£ç§‘æŠ€æœ‰é™å…¬å¸
+* ç‰ˆæœ¬ä¿¡æ¯          æŸ¥çœ‹ libraries/doc æ–‡ä»¶å¤¹å†… version æ–‡ä»¶ ç‰ˆæœ¬è¯´æ˜
+* å¼€å‘ç¯å¢ƒ          ADS v1.10.2
+* é€‚ç”¨å¹³å°          TC264D
+* åº—é“ºé“¾æ¥          https://seekfree.taobao.com/
+*
+* ä¿®æ”¹è®°å½•
+* æ—¥æœŸ              ä½œè€…                å¤‡æ³¨
+* 2022-09-15       pudding            first version
+* 2024-02-02       pudding            æ–°å¢æ— MCUå‡Œç³é©±åŠ¨
+********************************************************************************************************************/
+/*********************************************************************************************************************
+* æ¥çº¿å®šä¹‰ï¼š
+*                  ------------------------------------
+*                  æ¨¡å—ç®¡è„š             å•ç‰‡æœºç®¡è„š
+*                  TXD                æŸ¥çœ‹ zf_device_scc8660.h ä¸­ SCC8660_COF_UART_TX å®å®šä¹‰
+*                  RXD                æŸ¥çœ‹ zf_device_scc8660.h ä¸­ SCC8660_COF_UART_RX å®å®šä¹‰
+*                  PCLK               æŸ¥çœ‹ zf_device_scc8660.h ä¸­ SCC8660_PCLK_PIN å®å®šä¹‰
+*                  VSY                æŸ¥çœ‹ zf_device_scc8660.h ä¸­ SCC8660_VSYNC_PIN å®å®šä¹‰
+*                  D0-D7              æŸ¥çœ‹ zf_device_scc8660.h ä¸­ SCC8660_DATA_PIN å®å®šä¹‰ ä»è¯¥å®šä¹‰å¼€å§‹çš„è¿ç»­å…«ä¸ªå¼•è„š
+*                  VCC                3.3Vç”µæº
+*                  GND                ç”µæºåœ°
+*                  å…¶ä½™å¼•è„šæ‚¬ç©º
+*                  ------------------------------------
+********************************************************************************************************************/
+
+#include "zf_common_interrupt.h"
+#include "zf_common_debug.h"
+#include "zf_common_fifo.h"
+#include "zf_driver_delay.h"
+#include "zf_driver_dma.h"
+#include "zf_driver_exti.h"
+#include "zf_driver_gpio.h"
+#include "zf_driver_uart.h"
+#include "zf_driver_soft_iic.h"
+#include "zf_device_camera.h"
+#include "zf_device_type.h"
+#include "zf_device_config.h"
+
+#include "zf_device_scc8660.h"
+
+vuint8 scc8660_finish_flag = 0;                                                 // ä¸€åœºå›¾åƒé‡‡é›†å®Œæˆæ ‡å¿—ä½
+IFX_ALIGN(4) uint16 scc8660_image[SCC8660_H][SCC8660_W];
+
+uint8   scc8660_link_list_num;
+
+uint8   scc8660_lost_flag = 1;                                                  // å›¾åƒä¸¢å¤±æ ‡å¿—ä½
+uint8   scc8660_dma_int_num;                                                    // å½“å‰DMAä¸­æ–­æ¬¡æ•°
+uint8   scc8660_dma_init_flag;                                                  // æ˜¯å¦éœ€è¦é‡æ–°åˆå§‹åŒ–
+
+static scc8660_type_enum scc8660_type;
+
+// éœ€è¦é…ç½®åˆ°æ‘„åƒå¤´çš„æ•°æ® ä¸å…è®¸åœ¨è¿™ä¿®æ”¹å‚æ•°
+static int16 scc8660_set_confing_buffer[SCC8660_CONFIG_FINISH][2]=
+{
+    {SCC8660_INIT,              0},                                             // æ‘„åƒå¤´å¼€å§‹åˆå§‹åŒ–
+
+    {SCC8660_AUTO_EXP,          SCC8660_AUTO_EXP_DEF},                          // è‡ªåŠ¨æ›å…‰
+    {SCC8660_BRIGHT,            SCC8660_BRIGHT_DEF},                            // äº®åº¦è®¾ç½®
+    {SCC8660_FPS,               SCC8660_FPS_DEF},                               // å›¾åƒå¸§ç‡
+    {SCC8660_SET_COL,           SCC8660_W * 4},                                 // å›¾åƒåˆ—æ•°
+    {SCC8660_SET_ROW,           SCC8660_H},                                     // å›¾åƒè¡Œæ•°
+    {SCC8660_PCLK_DIV,          SCC8660_PCLK_DIV_DEF},                          // PCLKåˆ†é¢‘ç³»æ•°
+    {SCC8660_PCLK_MODE,         SCC8660_PCLK_MODE_DEF},                         // PCLKæ¨¡å¼
+    {SCC8660_COLOR_MODE,        SCC8660_COLOR_MODE_DEF},                        // å›¾åƒè‰²å½©æ¨¡å¼
+    {SCC8660_DATA_FORMAT,       SCC8660_DATA_FORMAT_DEF},                       // è¾“å‡ºæ•°æ®æ ¼å¼
+    {SCC8660_MANUAL_WB,         SCC8660_MANUAL_WB_DEF}                          // æ‰‹åŠ¨ç™½å¹³è¡¡
+};
+
+// ä»æ‘„åƒå¤´å†…éƒ¨è·å–åˆ°çš„é…ç½®æ•°æ® ä¸å…è®¸åœ¨è¿™ä¿®æ”¹å‚æ•°
+static int16 scc8660_get_confing_buffer[SCC8660_CONFIG_FINISH - 1][2]=
+{
+    {SCC8660_AUTO_EXP,          0},
+    {SCC8660_BRIGHT,            0},                                             // äº®åº¦è®¾ç½®
+    {SCC8660_FPS,               0},                                             // å›¾åƒå¸§ç‡
+    {SCC8660_SET_COL,           0},                                             // å›¾åƒåˆ—æ•°
+    {SCC8660_SET_ROW,           0},                                             // å›¾åƒè¡Œæ•°
+    {SCC8660_PCLK_DIV,          0},                                             // PCLKåˆ†é¢‘ç³»æ•°
+    {SCC8660_PCLK_MODE,         0},                                             // PCLKæ¨¡å¼
+    {SCC8660_COLOR_MODE,        0},                                             // å›¾åƒè‰²å½©æ¨¡å¼
+    {SCC8660_DATA_FORMAT,       0},                                             // è¾“å‡ºæ•°æ®æ ¼å¼
+    {SCC8660_MANUAL_WB,         0},                                             // ç™½å¹³è¡¡è®¾ç½®
+};
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     é…ç½®æ‘„åƒå¤´å†…éƒ¨é…ç½®ä¿¡æ¯ å†…éƒ¨è°ƒç”¨
+// å‚æ•°è¯´æ˜     buff            å‘é€é…ç½®ä¿¡æ¯çš„åœ°å€
+// è¿”å›å‚æ•°     uint8           1-å¤±è´¥ 0-æˆåŠŸ
+// ä½¿ç”¨ç¤ºä¾‹     if(scc8660_set_config(scc8660_set_confing_buffer)){}
+// å¤‡æ³¨ä¿¡æ¯     è°ƒç”¨è¯¥å‡½æ•°å‰è¯·å…ˆåˆå§‹åŒ–ä¸²å£
+//-------------------------------------------------------------------------------------------------------------------
+static uint8 scc8660_set_config (int16 buff[SCC8660_CONFIG_FINISH][2])
+{
+    uint8 return_state = 1;
+    uint8  uart_buffer[4];
+    uint16 temp;
+    uint16 timeout_count = 0;
+    uint32 loop_count = 0;
+    uint32 uart_buffer_index = 0;
+
+    // è®¾ç½®å‚æ•°  å…·ä½“è¯·å‚çœ‹é—®é¢˜é”¦é›†æ‰‹å†Œ
+    // å¼€å§‹é…ç½®æ‘„åƒå¤´å¹¶é‡æ–°åˆå§‹åŒ–
+    for(loop_count = SCC8660_MANUAL_WB; loop_count < SCC8660_SET_REG_DATA; loop_count --)
+    {
+        uart_buffer[0] = 0xA5;
+        uart_buffer[1] = (uint8)buff[loop_count][0];
+        temp = buff[loop_count][1];
+        uart_buffer[2] = temp >> 8;
+        uart_buffer[3] = (uint8)temp;
+        uart_write_buffer(SCC8660_COF_UART, uart_buffer, 4);
+
+        system_delay_ms(2);
+    }
+
+    do
+    {
+        if(3 <= fifo_used(&camera_receiver_fifo))
+        {
+            uart_buffer_index = 3;
+            fifo_read_buffer(&camera_receiver_fifo, uart_buffer, &uart_buffer_index, FIFO_READ_AND_CLEAN);
+            if((0xff == uart_buffer[1]) || (0xff == uart_buffer[2]))
+            {
+                return_state = 0;
+                break;
+            }
+        }
+        system_delay_ms(1);
+    }while(SCC8660_INIT_TIMEOUT > timeout_count ++);
+
+    // ä»¥ä¸Šéƒ¨åˆ†å¯¹æ‘„åƒå¤´é…ç½®çš„æ•°æ®å…¨éƒ¨éƒ½ä¼šä¿å­˜åœ¨æ‘„åƒå¤´ä¸Š51å•ç‰‡æœºçš„eepromä¸­
+    // åˆ©ç”¨set_exposure_timeå‡½æ•°å•ç‹¬é…ç½®çš„æ›å…‰æ•°æ®ä¸å­˜å‚¨åœ¨eepromä¸­
+    return return_state;
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     è·å–æ‘„åƒå¤´å†…éƒ¨é…ç½®ä¿¡æ¯ å†…éƒ¨è°ƒç”¨
+// å‚æ•°è¯´æ˜     buff            æ¥æ”¶é…ç½®ä¿¡æ¯çš„åœ°å€
+// è¿”å›å‚æ•°     uint8           1-å¤±è´¥ 0-æˆåŠŸ
+// ä½¿ç”¨ç¤ºä¾‹     if(scc8660_get_config(scc8660_get_confing_buffer)){}
+// å¤‡æ³¨ä¿¡æ¯     è°ƒç”¨è¯¥å‡½æ•°å‰è¯·å…ˆåˆå§‹åŒ–ä¸²å£
+//-------------------------------------------------------------------------------------------------------------------
+static uint8 scc8660_get_config (int16 buff[SCC8660_CONFIG_FINISH-1][2])
+{
+    uint8 return_state = 0;
+    uint8  uart_buffer[4];
+    uint16 temp;
+    uint16 timeout_count = 0;
+    uint32 loop_count = 0;
+    uint32 uart_buffer_index = 0;
+
+    for(loop_count = SCC8660_MANUAL_WB - 1; loop_count >= 1; loop_count --)
+    {
+        uart_buffer[0] = 0xA5;
+        uart_buffer[1] = SCC8660_GET_STATUS;
+        temp = buff[loop_count][0];
+        uart_buffer[2] = temp >> 8;
+        uart_buffer[3] = (uint8)temp;
+        uart_write_buffer(SCC8660_COF_UART, uart_buffer, 4);
+
+        timeout_count = 0;
+        do
+        {
+            if(3 <= fifo_used(&camera_receiver_fifo))
+            {
+                uart_buffer_index = 3;
+                fifo_read_buffer(&camera_receiver_fifo, uart_buffer, &uart_buffer_index, FIFO_READ_AND_CLEAN);
+                buff[loop_count][1] = uart_buffer[1] << 8 | uart_buffer[2];
+                break;
+            }
+            system_delay_ms(1);
+        }while(SCC8660_INIT_TIMEOUT > timeout_count ++);
+        if(timeout_count > SCC8660_INIT_TIMEOUT)                                // è¶…æ—¶
+        {
+            return_state = 1;
+            break;
+        }
+    }
+    return return_state;
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+//  å‡½æ•°ç®€ä»‹      SCC8660æ‘„åƒå¤´ä¸²å£é€šä¿¡å›è°ƒ
+//  å‚æ•°è¯´æ˜      void
+//  è¿”å›å‚æ•°      void
+//  ä½¿ç”¨ç¤ºä¾‹      scc8660_uart_callback();
+//-------------------------------------------------------------------------------------------------------------------
+static void scc8660_uart_callback (void)
+{
+    uint8 data = 0;
+    uart_query_byte(SCC8660_COF_UART, &data);
+    if(0xA5 == data)
+    {
+        fifo_clear(&camera_receiver_fifo);
+    }
+    fifo_write_element(&camera_receiver_fifo, data);
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     è·å–æ‘„åƒå¤´ ID
+// å‚æ•°è¯´æ˜     void
+// è¿”å›å‚æ•°     uint16          0-è·å–é”™è¯¯ N-ç‰ˆæœ¬å·
+// ä½¿ç”¨ç¤ºä¾‹     scc8660_get_id();
+// å¤‡æ³¨ä¿¡æ¯     è°ƒç”¨è¯¥å‡½æ•°å‰è¯·å…ˆåˆå§‹åŒ–ä¸²å£
+//-------------------------------------------------------------------------------------------------------------------
+uint16 scc8660_get_id (void)
+{
+    uint16 temp;
+    uint8  uart_buffer[4];
+    uint16 timeout_count = 0;
+    uint16 return_value = 0;
+    uint32 uart_buffer_index = 0;
+
+    uart_buffer[0] = 0xA5;
+    uart_buffer[1] = SCC8660_GET_WHO_AM_I;
+    temp = 0;
+    uart_buffer[2] = temp >> 8;
+    uart_buffer[3] = (uint8)temp;
+    uart_write_buffer(SCC8660_COF_UART, uart_buffer, 4);
+
+    do
+    {
+        if(3 <= fifo_used(&camera_receiver_fifo))
+        {
+            uart_buffer_index = 3;
+            fifo_read_buffer(&camera_receiver_fifo, uart_buffer, &uart_buffer_index, FIFO_READ_AND_CLEAN);
+            return_value = uart_buffer[1] << 8 | uart_buffer[2];
+            break;
+        }
+        system_delay_ms(1);
+    }while(SCC8660_INIT_TIMEOUT > timeout_count ++);
+    return return_value;
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     å•ç‹¬è®¾ç½®æ‘„åƒå¤´æ›å…‰æ—¶é—´
+// å‚æ•°è¯´æ˜     light           è®¾ç½®æ›å…‰æ—¶é—´è¶Šå¤§å›¾åƒè¶Šäº®ï¼Œæ‘„åƒå¤´æ”¶åˆ°åä¼šæ ¹æ®åˆ†è¾¨ç‡åŠFPSè®¡ç®—æœ€å¤§æ›å…‰æ—¶é—´å¦‚æœè®¾ç½®çš„æ•°æ®è¿‡å¤§ï¼Œé‚£ä¹ˆæ‘„åƒå¤´å°†ä¼šè®¾ç½®è¿™ä¸ªæœ€å¤§å€¼
+// è¿”å›å‚æ•°     uint16          æ•°æ®
+// ä½¿ç”¨ç¤ºä¾‹     scc8660_get_parameter();
+// å¤‡æ³¨ä¿¡æ¯     è°ƒç”¨è¯¥å‡½æ•°å‰è¯·å…ˆåˆå§‹åŒ–ä¸²å£
+//-------------------------------------------------------------------------------------------------------------------
+uint16 scc8660_get_parameter (uint16 config)
+{
+    uint8  uart_buffer[4];
+    uint16 timeout_count = 0;
+    uint16 return_value = 0;
+    uint32 uart_buffer_index = 0;
+
+    uart_buffer[0] = 0xA5;
+    uart_buffer[1] = SCC8660_GET_WHO_AM_I;
+    uart_buffer[2] = 0x00;
+    uart_buffer[3] = (uint8)config;
+    uart_write_buffer(SCC8660_COF_UART, uart_buffer, 4);
+
+    do
+    {
+        if(3 <= fifo_used(&camera_receiver_fifo))
+        {
+            uart_buffer_index = 3;
+            fifo_read_buffer(&camera_receiver_fifo, uart_buffer, &uart_buffer_index, FIFO_READ_AND_CLEAN);
+            return_value = uart_buffer[1] << 8 | uart_buffer[2];
+            break;
+        }
+        system_delay_ms(1);
+    }while(SCC8660_INIT_TIMEOUT > timeout_count ++);
+    return return_value;
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     è·å–å½©è‰²æ‘„åƒå¤´å›ºä»¶ç‰ˆæœ¬
+// å‚æ•°è¯´æ˜     void
+// è¿”å›å‚æ•°     uint16          ç‰ˆæœ¬å·
+// ä½¿ç”¨ç¤ºä¾‹     scc8660_get_version();
+// å¤‡æ³¨ä¿¡æ¯     è°ƒç”¨è¯¥å‡½æ•°å‰è¯·å…ˆåˆå§‹åŒ–æ‘„åƒå¤´é…ç½®ä¸²å£
+//-------------------------------------------------------------------------------------------------------------------
+uint16 scc8660_get_version (void)
+{
+    uint16 temp;
+    uint8  uart_buffer[4];
+    uint16 timeout_count = 0;
+    uint16 return_value = 0;
+    uint32 uart_buffer_index = 0;
+
+    uart_buffer[0] = 0xA5;
+    uart_buffer[1] = SCC8660_GET_STATUS;
+    temp           = SCC8660_GET_VERSION;
+    uart_buffer[2] = temp >> 8;
+    uart_buffer[3] = (uint8)temp;
+
+    uart_write_buffer(SCC8660_COF_UART, uart_buffer, 4);
+
+    do
+    {
+        if(3 <= fifo_used(&camera_receiver_fifo))
+        {
+            uart_buffer_index = 3;
+            fifo_read_buffer(&camera_receiver_fifo, uart_buffer, &uart_buffer_index, FIFO_READ_AND_CLEAN);
+            return_value = uart_buffer[1] << 8 | uart_buffer[2];
+            break;
+        }
+        system_delay_ms(1);
+    }while(SCC8660_INIT_TIMEOUT > timeout_count ++);
+    return return_value;
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     å•ç‹¬è®¾ç½®å›¾åƒäº®åº¦
+// å‚æ•°è¯´æ˜     data            éœ€è¦è®¾ç½®çš„äº®åº¦å€¼
+// è¿”å›å‚æ•°     uint8           1-å¤±è´¥ 0-æˆåŠŸ
+// ä½¿ç”¨ç¤ºä¾‹     scc8660_set_brightness(data);
+// å¤‡æ³¨ä¿¡æ¯     è°ƒç”¨è¯¥å‡½æ•°å‰è¯·å…ˆåˆå§‹åŒ–æ‘„åƒå¤´é…ç½®ä¸²å£   é€šè¿‡è¯¥å‡½æ•°è®¾ç½®çš„å‚æ•°ï¼Œä¸ä¼šè¢«51å•ç‰‡æœºä¿å­˜
+//-------------------------------------------------------------------------------------------------------------------
+uint8 scc8660_set_brightness (uint16 data)
+{
+    uint8 return_state = 0;
+
+    if(SCC8660_UART == scc8660_type)
+    {
+        uint8  uart_buffer[4];
+        uint16 temp;
+        uint16 timeout_count = 0;
+        uint32 uart_buffer_index = 0;
+
+        uart_buffer[0] = 0xA5;
+        uart_buffer[1] = SCC8660_SET_BRIGHT;
+        uart_buffer[2] = data >> 8;
+        uart_buffer[3] = (uint8)data;
+
+        uart_write_buffer(SCC8660_COF_UART, uart_buffer, 4);
+
+        do
+        {
+            if(3 <= fifo_used(&camera_receiver_fifo))
+            {
+                uart_buffer_index = 3;
+                fifo_read_buffer(&camera_receiver_fifo, uart_buffer, &uart_buffer_index, FIFO_READ_AND_CLEAN);
+                temp = uart_buffer[1] << 8 | uart_buffer[2];
+                break;
+            }
+            system_delay_ms(1);
+        }while(SCC8660_INIT_TIMEOUT > timeout_count ++);
+        if((temp != data) || (SCC8660_INIT_TIMEOUT <= timeout_count))
+        {
+            return_state = 1;
+        }
+    }
+    else
+    {
+        return_state = scc8660_set_brightness_sccb(data);
+    }
+    return return_state;
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     å•ç‹¬è®¾ç½®ç™½å¹³è¡¡
+// å‚æ•°è¯´æ˜     data            éœ€è¦è®¾ç½®çš„äº®åº¦å€¼
+// è¿”å›å‚æ•°     uint8           1-å¤±è´¥ 0-æˆåŠŸ
+// ä½¿ç”¨ç¤ºä¾‹     scc8660_set_white_balance(data);
+// å¤‡æ³¨ä¿¡æ¯     é€šè¿‡è¯¥å‡½æ•°è®¾ç½®çš„å‚æ•°ï¼Œä¸ä¼šè¢«51å•ç‰‡æœºä¿å­˜ è°ƒç”¨è¯¥å‡½æ•°å‰è¯·å…ˆåˆå§‹åŒ–æ‘„åƒå¤´é…ç½®ä¸²å£
+//-------------------------------------------------------------------------------------------------------------------
+uint8 scc8660_set_white_balance (uint16 data)
+{
+    uint8 return_state = 0;
+
+    if(SCC8660_UART == scc8660_type)
+    {
+        uint8  uart_buffer[4];
+        uint16 temp;
+        uint16 timeout_count = 0;
+        uint32 uart_buffer_index = 0;
+
+        uart_buffer[0] = 0xA5;
+        uart_buffer[1] = SCC8660_SET_MANUAL_WB;
+        uart_buffer[2] = data >> 8;
+        uart_buffer[3] = (uint8)data;
+
+        uart_write_buffer(SCC8660_COF_UART, uart_buffer, 4);
+
+        do
+        {
+            if(3 <= fifo_used(&camera_receiver_fifo))
+            {
+                uart_buffer_index = 3;
+                fifo_read_buffer(&camera_receiver_fifo, uart_buffer, &uart_buffer_index, FIFO_READ_AND_CLEAN);
+                temp = uart_buffer[1] << 8 | uart_buffer[2];
+                break;
+            }
+            system_delay_ms(1);
+        }while(SCC8660_INIT_TIMEOUT > timeout_count ++);
+        if((temp != data) || (SCC8660_INIT_TIMEOUT <= timeout_count))
+        {
+            return_state = 1;
+        }
+    }
+    else
+    {
+        return_state = scc8660_set_manual_wb_sccb(data);
+    }
+    return return_state;
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     å¯¹æ‘„åƒå¤´å†…éƒ¨å¯„å­˜å™¨è¿›è¡Œå†™æ“ä½œ
+// å‚æ•°è¯´æ˜     addr            æ‘„åƒå¤´å†…éƒ¨å¯„å­˜å™¨åœ°å€
+// å‚æ•°è¯´æ˜     data            éœ€è¦å†™å…¥çš„æ•°æ®
+// è¿”å›å‚æ•°     uint8           1-å¤±è´¥ 0-æˆåŠŸ
+// ä½¿ç”¨ç¤ºä¾‹     scc8660_set_reg(addr, data);
+// å¤‡æ³¨ä¿¡æ¯     è°ƒç”¨è¯¥å‡½æ•°å‰è¯·å…ˆåˆå§‹åŒ–ä¸²å£
+//-------------------------------------------------------------------------------------------------------------------
+uint8 scc8660_set_reg (uint8 addr, uint16 data)
+{
+    uint8 return_state = 0;
+
+    if(SCC8660_UART == scc8660_type)
+    {
+        uint8  uart_buffer[4];
+        uint16 temp;
+        uint16 timeout_count = 0;
+        uint32 uart_buffer_index = 0;
+
+        uart_buffer[0] = 0xA5;
+        uart_buffer[1] = SCC8660_SET_REG_ADDR;
+        uart_buffer[2] = 0x00;
+        uart_buffer[3] = (uint8)addr;
+        uart_write_buffer(SCC8660_COF_UART, uart_buffer, 4);
+
+        system_delay_ms(10);
+        uart_buffer[0] = 0xA5;
+        uart_buffer[1] = SCC8660_SET_REG_DATA;
+        temp           = data;
+        uart_buffer[2] = temp >> 8;
+        uart_buffer[3] = (uint8)temp;
+        uart_write_buffer(SCC8660_COF_UART, uart_buffer, 4);
+
+        do
+        {
+            if(3 <= fifo_used(&camera_receiver_fifo))
+            {
+                uart_buffer_index = 3;
+                fifo_read_buffer(&camera_receiver_fifo, uart_buffer, &uart_buffer_index, FIFO_READ_AND_CLEAN);
+                temp = uart_buffer[1] << 8 | uart_buffer[2];
+                break;
+            }
+            system_delay_ms(1);
+        }while(SCC8660_INIT_TIMEOUT > timeout_count ++);
+        if((temp != data) || (SCC8660_INIT_TIMEOUT <= timeout_count))
+        {
+            return_state = 1;
+        }
+
+    }
+    else
+    {
+        return_state = scc8660_set_reg_sccb(addr, data);
+    }
+    return return_state;
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+//  å‡½æ•°ç®€ä»‹      SCC8660æ‘„åƒå¤´åœºä¸­æ–­
+//  å‚æ•°è¯´æ˜      void
+//  è¿”å›å‚æ•°      void
+//  ä½¿ç”¨ç¤ºä¾‹      scc8660_vsync_handler();
+//-------------------------------------------------------------------------------------------------------------------
+static void scc8660_vsync_handler(void)
+{
+    exti_flag_clear(SCC8660_VSYNC_PIN);
+    scc8660_dma_int_num = 0;
+    if(scc8660_dma_init_flag || scc8660_lost_flag)
+    {
+        scc8660_dma_init_flag = 0;
+        IfxDma_resetChannel(&MODULE_DMA, SCC8660_DMA_CH);
+        scc8660_link_list_num = dma_init(SCC8660_DMA_CH,
+                                         SCC8660_DATA_ADD,
+                                         (uint8 *)scc8660_image[0],
+                                         SCC8660_PCLK_PIN,
+                                         EXTI_TRIGGER_RISING,
+                                         SCC8660_IMAGE_SIZE);
+        dma_enable(SCC8660_DMA_CH);
+    }
+    else
+    {
+        if(1 == scc8660_link_list_num)
+        {
+            dma_set_destination(SCC8660_DMA_CH, (uint8 *)scc8660_image[0]); // æ²¡æœ‰é‡‡ç”¨é“¾æ¥ä¼ è¾“æ¨¡å¼ é‡æ–°è®¾ç½®ç›®çš„åœ°å€
+        }
+        dma_enable(SCC8660_DMA_CH);
+    }
+    scc8660_lost_flag = 1;
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+//  å‡½æ•°ç®€ä»‹      SCC8660æ‘„åƒå¤´DMAå®Œæˆä¸­æ–­
+//  å‚æ•°è¯´æ˜      void
+//  è¿”å›å‚æ•°      void
+//  ä½¿ç”¨ç¤ºä¾‹      scc8660_dma_handler();
+//-------------------------------------------------------------------------------------------------------------------
+static void scc8660_dma_handler(void)
+{
+    clear_dma_flag(SCC8660_DMA_CH);
+
+    if(IfxDma_getChannelTransactionRequestLost(&MODULE_DMA, SCC8660_DMA_CH)) // å›¾åƒé”™ä½åˆ¤æ–­
+    {
+        scc8660_finish_flag = 0;
+        dma_disable(SCC8660_DMA_CH);
+        IfxDma_clearChannelTransactionRequestLost(&MODULE_DMA, SCC8660_DMA_CH);
+        scc8660_dma_init_flag = 1;
+    }
+    else
+    {
+        scc8660_dma_int_num++;
+        if(scc8660_dma_int_num >= scc8660_link_list_num)
+        {
+            // é‡‡é›†å®Œæˆ
+            // ä¸€å‰¯å›¾åƒä»é‡‡é›†å¼€å§‹åˆ°é‡‡é›†ç»“æŸè€—æ—¶3.8MSå·¦å³(50FPSã€188*120åˆ†è¾¨ç‡)
+            scc8660_dma_int_num = 0;
+            scc8660_lost_flag   = 0;
+            scc8660_finish_flag = 1;
+            dma_disable(SCC8660_DMA_CH);
+        }
+    }
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     SCC8660 æ‘„åƒå¤´åˆå§‹åŒ–
+// å‚æ•°è¯´æ˜     void
+// è¿”å›å‚æ•°     uint8           1-å¤±è´¥ 0-æˆåŠŸ
+// ä½¿ç”¨ç¤ºä¾‹     scc8660_init();
+// å¤‡æ³¨ä¿¡æ¯
+//-------------------------------------------------------------------------------------------------------------------
+uint8 scc8660_init (void)
+{
+    uint8 return_state = 0;
+    soft_iic_info_struct scc8660_iic_struct;
+
+    // åˆå§‹åŒ–ä¹‹å‰æ‹‰é«˜åœºä¸åƒç´ å¼•è„š
+    gpio_init(P02_0, GPO, GPIO_HIGH, GPO_PUSH_PULL);
+    gpio_init(P02_1, GPO, GPIO_HIGH, GPO_PUSH_PULL);
+
+    do
+    {
+        system_delay_ms(200);
+        set_camera_type(CAMERA_COLOR, scc8660_vsync_handler, scc8660_dma_handler, NULL);                                              // è®¾ç½®è¿æ¥æ‘„åƒå¤´ç±»å‹
+        // é¦–å…ˆå°è¯•SCCBé€šè®¯
+        scc8660_type = SCC8660_SCCB;
+        soft_iic_init(&scc8660_iic_struct, 0, SCC8660_COF_IIC_DELAY, SCC8660_COF_IIC_SCL, SCC8660_COF_IIC_SDA);
+        if(scc8660_set_config_sccb(&scc8660_iic_struct, scc8660_set_confing_buffer))
+        {
+            // SCCBé€šè®¯å¤±è´¥ï¼Œå°è¯•ä¸²å£é€šè®¯
+            scc8660_type = SCC8660_UART;
+            camera_fifo_init();
+            set_camera_type(CAMERA_COLOR, scc8660_vsync_handler, scc8660_dma_handler, &scc8660_uart_callback);  // è®¾ç½®è¿æ¥æ‘„åƒå¤´ç±»å‹
+            uart_init (SCC8660_COF_UART, SCC8660_COF_BAUR, SCC8660_COF_UART_RX, SCC8660_COF_UART_TX);   //åˆå§‹æ¢ä¸²å£ é…ç½®æ‘„åƒå¤´
+            uart_rx_interrupt(SCC8660_COF_UART, 1);
+            fifo_clear(&camera_receiver_fifo);
+
+            if(scc8660_set_config(scc8660_set_confing_buffer))
+            {
+                // å¦‚æœç¨‹åºåœ¨è¾“å‡ºäº†æ–­è¨€ä¿¡æ¯ å¹¶ä¸”æç¤ºå‡ºé”™ä½ç½®åœ¨è¿™é‡Œ
+                // é‚£ä¹ˆå°±æ˜¯é€šä¿¡å‡ºé”™å¹¶è¶…æ—¶é€€å‡ºäº†
+                // æ£€æŸ¥ä¸€ä¸‹æ¥çº¿æœ‰æ²¡æœ‰é—®é¢˜ å¦‚æœæ²¡é—®é¢˜å¯èƒ½å°±æ˜¯åäº†
+                zf_log(0, "SCC8660 set config error.");
+                set_camera_type(NO_CAMERE, NULL, NULL, NULL);
+                return_state = 1;
+                break;
+            }
+
+            // è·å–é…ç½®ä¾¿äºæŸ¥çœ‹é…ç½®æ˜¯å¦æ­£ç¡®
+            if(scc8660_get_config(scc8660_get_confing_buffer))
+            {
+                // å¦‚æœç¨‹åºåœ¨è¾“å‡ºäº†æ–­è¨€ä¿¡æ¯ å¹¶ä¸”æç¤ºå‡ºé”™ä½ç½®åœ¨è¿™é‡Œ
+                // é‚£ä¹ˆå°±æ˜¯ä¸²å£é€šä¿¡å‡ºé”™å¹¶è¶…æ—¶é€€å‡ºäº†
+                // æ£€æŸ¥ä¸€ä¸‹æ¥çº¿æœ‰æ²¡æœ‰é—®é¢˜ å¦‚æœæ²¡é—®é¢˜å¯èƒ½å°±æ˜¯åäº†
+                zf_log(0, "SCC8660 get config error.");
+                set_camera_type(NO_CAMERE, NULL, NULL, NULL);
+                return_state = 1;
+                break;
+            }
+        }
+
+        scc8660_link_list_num = camera_init(SCC8660_DATA_ADD, (uint8 *)scc8660_image[0], SCC8660_IMAGE_SIZE);
+    }while(0);
+
+    return return_state;
+}
+

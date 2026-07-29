@@ -1,168 +1,168 @@
-/*********************************************************************************************************************
-* TC264 Opensourec Library ¼´£¨TC264 ¿ªÔ´¿â£©ÊÇÒ»¸ö»ùÓÚ¹Ù·½ SDK ½Ó¿ÚµÄµÚÈı·½¿ªÔ´¿â
-* Copyright (c) 2022 SEEKFREE Öğ·É¿Æ¼¼
-*
-* ±¾ÎÄ¼şÊÇ TC264 ¿ªÔ´¿âµÄÒ»²¿·Ö
-*
-* TC264 ¿ªÔ´¿â ÊÇÃâ·ÑÈí¼ş
-* Äú¿ÉÒÔ¸ù¾İ×ÔÓÉÈí¼ş»ù½ğ»á·¢²¼µÄ GPL£¨GNU General Public License£¬¼´ GNUÍ¨ÓÃ¹«¹²Ğí¿ÉÖ¤£©µÄÌõ¿î
-* ¼´ GPL µÄµÚ3°æ£¨¼´ GPL3.0£©»ò£¨ÄúÑ¡ÔñµÄ£©ÈÎºÎºóÀ´µÄ°æ±¾£¬ÖØĞÂ·¢²¼ºÍ/»òĞŞ¸ÄËü
-*
-* ±¾¿ªÔ´¿âµÄ·¢²¼ÊÇÏ£ÍûËüÄÜ·¢»Ó×÷ÓÃ£¬µ«²¢Î´¶ÔÆä×÷ÈÎºÎµÄ±£Ö¤
-* ÉõÖÁÃ»ÓĞÒşº¬µÄÊÊÏúĞÔ»òÊÊºÏÌØ¶¨ÓÃÍ¾µÄ±£Ö¤
-* ¸ü¶àÏ¸½ÚÇë²Î¼û GPL
-*
-* ÄúÓ¦¸ÃÔÚÊÕµ½±¾¿ªÔ´¿âµÄÍ¬Ê±ÊÕµ½Ò»·İ GPL µÄ¸±±¾
-* Èç¹ûÃ»ÓĞ£¬Çë²ÎÔÄ<https://www.gnu.org/licenses/>
-*
-* ¶îÍâ×¢Ã÷£º
-* ±¾¿ªÔ´¿âÊ¹ÓÃ GPL3.0 ¿ªÔ´Ğí¿ÉÖ¤Ğ­Òé ÒÔÉÏĞí¿ÉÉêÃ÷ÎªÒëÎÄ°æ±¾
-* Ğí¿ÉÉêÃ÷Ó¢ÎÄ°æÔÚ libraries/doc ÎÄ¼ş¼ĞÏÂµÄ GPL3_permission_statement.txt ÎÄ¼şÖĞ
-* Ğí¿ÉÖ¤¸±±¾ÔÚ libraries ÎÄ¼ş¼ĞÏÂ ¼´¸ÃÎÄ¼ş¼ĞÏÂµÄ LICENSE ÎÄ¼ş
-* »¶Ó­¸÷Î»Ê¹ÓÃ²¢´«²¥±¾³ÌĞò µ«ĞŞ¸ÄÄÚÈİÊ±±ØĞë±£ÁôÖğ·É¿Æ¼¼µÄ°æÈ¨ÉùÃ÷£¨¼´±¾ÉùÃ÷£©
-*
-* ÎÄ¼şÃû³Æ          zf_device_wifi_spi
-* ¹«Ë¾Ãû³Æ          ³É¶¼Öğ·É¿Æ¼¼ÓĞÏŞ¹«Ë¾
-* °æ±¾ĞÅÏ¢          ²é¿´ libraries/doc ÎÄ¼ş¼ĞÄÚ version ÎÄ¼ş °æ±¾ËµÃ÷
-* ¿ª·¢»·¾³          ADS v1.10.2
-* ÊÊÓÃÆ½Ì¨          TC264D
-* µêÆÌÁ´½Ó          https://seekfree.taobao.com/
-* 
-* ĞŞ¸Ä¼ÇÂ¼
-* ÈÕÆÚ              ×÷Õß                ±¸×¢
-* 2024-01-18        SeekFree            first version
-********************************************************************************************************************/
-/*********************************************************************************************************************
-* ½ÓÏß¶¨Òå£º
-*                   ------------------------------------
-*                   Ä£¿é¹Ü½Å            µ¥Æ¬»ú¹Ü½Å
-*                   RST                 ²é¿´ zf_device_wifi_spi.h ÖĞ WIFI_SPI_RST_PIN ºê¶¨Òå
-*                   INT                 ²é¿´ zf_device_wifi_spi.h ÖĞ WIFI_SPI_INT_PIN ºê¶¨Òå
-*                   CS                  ²é¿´ zf_device_wifi_spi.h ÖĞ WIFI_SPI_CS_PIN ºê¶¨Òå
-*                   MISO                ²é¿´ zf_device_wifi_spi.h ÖĞ WIFI_SPI_MISO_PIN ºê¶¨Òå
-*                   SCK                 ²é¿´ zf_device_wifi_spi.h ÖĞ WIFI_SPI_SCK_PIN ºê¶¨Òå
-*                   MOSI                ²é¿´ zf_device_wifi_spi.h ÖĞ WIFI_SPI_MOSI_PIN ºê¶¨Òå
-*                   5V                  5V µçÔ´
-*                   GND                 µçÔ´µØ
-*                   ÆäÓàÒı½ÅĞü¿Õ
-*                   ------------------------------------
-*********************************************************************************************************************/
-
-#ifndef _zf_device_wifi_spi_h
-#define _zf_device_wifi_spi_h
-
-#include "zf_common_typedef.h"
-
-          
-#define WIFI_SPI_INDEX              (SPI_3             )        // ¶¨ÒåÊ¹ÓÃµÄSPIºÅ
-#define WIFI_SPI_SPEED              (30 * 1000 * 1000  )        // Ó²¼ş SPI ËÙÂÊ
-#define WIFI_SPI_SCK_PIN            (SPI3_SCLK_P22_3   )        // ¶¨ÒåSPI_SCKÒı½Å
-#define WIFI_SPI_MOSI_PIN           (SPI3_MOSI_P22_0   )        // ¶¨ÒåSPI_MOSIÒı½Å
-#define WIFI_SPI_MISO_PIN           (SPI3_MISO_P22_1   )        // ¶¨ÒåSPI_MISOÒı½Å  IPSÃ»ÓĞMISOÒı½Å£¬µ«ÊÇÕâÀïÈÎÈ»ĞèÒª¶¨Òå£¬ÔÚspiµÄ³õÊ¼»¯Ê±ĞèÒªÊ¹ÓÃ
-#define WIFI_SPI_CS_PIN             (P22_2             )        // ¶¨ÒåSPI_CSÒı½Å ²ÉÓÃÈí¼şCSÒı½Å
-#define WIFI_SPI_INT_PIN            (P15_8             )        // ¶¨ÒåÎÕÊÖÒı½Å
-#define WIFI_SPI_RST_PIN            (P23_1             )        // ¶¨Òå¸´Î»Òı½Å
-
-
-#define WIFI_SPI_RECVIVE_FIFO_SIZE  (1024)                      // ½ÓÊÕFIFO´óĞ¡
-#define WIFI_SPI_READ_TRANSFER      (1)                         // ÔÚµ÷ÓÃwifi_spi_read_buffer ÊÇ·ñ³¢ÊÔ·¢ÆğSPIÍ¨Ñ¶À´¼ì²âÄ£¿éÄÚÊÇ·ñÓĞÊı¾İĞèÒª¶ÁÈ¡ 1£º·¢ÆğSPIÍ¨Ñ¶ 0£º²»·¢ÆğSPIÍ¨Ñ¶£¬½ö¶ÁÈ¡FIFO
-                                                                // Èç¹ûÓ¦ÓÃ³ÌĞòÖĞÃ»ÓĞÈÎºÎµÄµØ·½µ÷ÓÃ·¢ËÍº¯Êı£¬ÔòWIFI_SPI_READ_TRANSFER±ØĞëÉèÖÃÎª1
-                                                                
-#define WIFI_SPI_AUTO_CONNECT       (0)                         // ¶¨ÒåÊÇ·ñ³õÊ¼»¯Ê±½¨Á¢TCP»òÕßUDPÁ¬½Ó    0-²»×Ô¶¯Á¬½Ó  1-×Ô¶¯Á¬½ÓTCP·şÎñÆ÷  2-×Ô¶¯Á¬½ÓUDP
-
-#if     (WIFI_SPI_AUTO_CONNECT > 2)    
-#error "WIFI_SPI_AUTO_CONNECT µÄÖµÖ»ÄÜÎª [0,1,2]"
-#else   
-#define WIFI_SPI_TARGET_IP          "192.168.2.37"              // Á¬½ÓÄ¿±êµÄ IP
-#define WIFI_SPI_TARGET_PORT        "8080"                      // Á¬½ÓÄ¿±êµÄ¶Ë¿Ú
-#define WIFI_SPI_LOCAL_PORT         "6666"                      // ±¾»úµÄ¶Ë¿Ú 0£ºËæ»ú  ¿ÉÉèÖÃ·¶Î§2048-65535  Ä¬ÈÏ 6666
-#endif
-
-
-#define WIFI_SPI_RECVIVE_SIZE       (32)                        // Ã¿´ÎSPI´«Êä½ÓÊÕµÄ×Ö½ÚÊı ²»ÔÊĞíĞŞ¸Ä
-#define WIFI_SPI_TRANSFER_SIZE      (4088)                      // ×î´óSPI´«Êä½ÓÊÕµÄ×Ö½ÚÊı ²»ÔÊĞíĞŞ¸Ä
-
-
-
-typedef enum
-{
-    // Ö÷»ú·¢ËÍµÄÃüÁî
-    WIFI_SPI_INVALID1               = 0x00,                     // ÎŞĞ§Êı¾İ°ü
-    WIFI_SPI_RESET                  = 0x01,                     // ¸´Î»ÃüÁî
-    WIFI_SPI_DATA                   = 0x02,                     // Í¸´«Êı¾İ°ü
-    WIFI_SPI_UDP_SEND               = 0x03,                     // UDPÏÂÁ¢¼´·¢ËÍÃüÁî,Ä¬ÈÏSPI½ÓÊÕÊı¾İºó2MSÎ´ÊÕµ½Êı¾İ×Ô¶¯·¢ËÍÊı¾İ
-    WIFI_SPI_CLOSE_SOCKET           = 0x04,                     // ¶Ï¿ªÁ¬½Ó
-                
-    WIFI_SPI_SET_WIFI_INFORMATION   = 0x10,                     // ÉèÖÃWIFIĞÅÏ¢ÃüÁî
-    WIFI_SPI_SET_SOCKET_INFORMATION = 0x11,                     // ÉèÖÃSOCKETĞÅÏ¢ÃüÁî
-    WIFI_SPI_SET_WIFI_SCAN          = 0x12,                     // ¿ªÊ¼É¨ÃèWIFI
-    WIFI_SPI_SET_READ_LENGTH        = 0x13,                     // ÉèÖÃ×î´ó¶ÁÈ¡³¤¶È
-                    
-    WIFI_SPI_GET_VERSION            = 0x20,                     // »ñÈ¡Ä£¿é°æ±¾
-    WIFI_SPI_GET_MAC_ADDR           = 0x21,                     // »ñÈ¡Ä£¿éMACµØÖ·
-    WIFI_SPI_GET_IP_ADDR            = 0x22,                     // »ñÈ¡Ä£¿éIPµØÖ·
-    WIFI_SPI_GET_TIME1              = 0x23,                     // »ñÈ¡Ê±¼ä ¸ñÊ½1
-    WIFI_SPI_GET_TIME2              = 0x24,                     // »ñÈ¡Ê±¼ä ¸ñÊ½2
-    WIFI_SPI_GET_TIME3              = 0x25,                     // »ñÈ¡Ê±¼ä ¸ñÊ½3
-                    
-    // ´Ó»ú»Ø´«µÄÃüÁî
-    WIFI_SPI_REPLY_OK               = 0x80,                     // ´Ó»úÓ¦´ğµÄÕıÈ·ÃüÁî
-    WIFI_SPI_REPLY_ERROR            = 0x81,                     // ´Ó»úÓ¦´ğµÄ´íÎóÃüÁî
-                    
-    WIFI_SPI_REPLY_DATA_START       = 0x90,                     // ´Ó»ú»Ø´«µÄÊı¾İ°ü£¬²¢ÇÒ»¹ÓĞÊı¾İĞèÒªÖ÷»ú¶ÁÈ¡
-    WIFI_SPI_REPLY_DATA_END         = 0x91,                     // ´Ó»ú»Ø´«µÄÊı¾İ°ü£¬Êı¾İÒÑ¶ÁÈ¡Íê±Ï
-                    
-    WIFI_SPI_REPLY_VERSION          = 0xA0,                     // ´Ó»ú»Ø¸´¹Ì¼ş°æ±¾
-    WIFI_SPI_REPLY_MAC_ADDR         = 0xA1,                     // ´Ó»ú»Ø¸´±¾»úMACµØÖ·µÈĞÅÏ¢
-    WIFI_SPI_REPLY_IP_ADDR          = 0xA2,                     // ´Ó»ú»Ø¸´±¾»úIPµØÖ·¡¢¶Ë¿ÚºÅ
-    WIFI_SPI_REPLY_TIME1            = 0xA3,                     // ´Ó»ú»Ø¸´Ê±¼ä
-    WIFI_SPI_REPLY_TIME2            = 0xA4,                     // ´Ó»ú»Ø¸´Ê±¼ä
-    WIFI_SPI_REPLY_TIME3            = 0xA5,                     // ´Ó»ú»Ø¸´Ê±¼ä
-    WIFI_SPI_INVALID2               = 0xFF                      // ÎŞĞ§Êı¾İ°ü
-}wifi_spi_packets_command_enum;             
-                
-typedef enum                
-{               
-    WIFI_SPI_IDLE,                                              // Ä£¿é¿ÕÏĞ£¬¿ÉÒÔ½øĞĞSPIÍ¨Ñ¶
-    WIFI_SPI_BUSY,                                              // Ä£¿éÕıÃ¦£¬²»¿É½øĞĞSPIÍ¨Ñ¶
-}wifi_spi_state_enum;               
-                
-                
-typedef struct              
-{               
-    uint8   command;                                            // ÃüÁî×Ö
-    uint8   reserve;                                            // ±£Áô
-    uint16  length;                                             // °üÓĞĞ§³¤¶È
-}wifi_spi_head_struct;              
-                
-                
-typedef struct              
-{               
-    wifi_spi_head_struct  head;                                 // Ö¡Í·
-    uint8 buffer[WIFI_SPI_RECVIVE_SIZE];                        // »º³åÇø
-}wifi_spi_packets_struct;               
-                
-typedef enum
-{
-    WIFI_SPI_UTC_0 = 1,                                         // ÊÀ½çÊ±¼ä
-    WIFI_SPI_GMT,                                               // ÊÀ½çÊ±¼ä ×ª»»ÎªGMT¸ñÊ½£¬ºó×ºÔö¼ÓGMT Ò»°ãÓÃÓÚ¶Ô½ÓÔÆ¶Ë´óÄ£ĞÍÊ¹ÓÃ
-    WIFI_SPI_UTC_8,                                             // ±±¾©Ê±¼ä
-}wifi_spi_time_enum;
-
-extern char wifi_spi_version[12];                               // ¹Ì¼ş°æ±¾         ×Ö·û´®
-extern char wifi_spi_mac_addr[20];                              // Ä£¿éMACµØÖ·      ×Ö·û´®
-extern char wifi_spi_ip_addr_port[25];                          // IPµØÖ·Óë¶Ë¿ÚºÅ   ×Ö·û´®
-
-uint8   wifi_spi_get_time           (wifi_spi_time_enum time_format, char *buffer, uint8 buffer_size);
-uint8   wifi_spi_wifi_scan          (char *buffer, uint16 buffer_size);
-uint8   wifi_spi_wifi_connect       (char *wifi_ssid, char *pass_word);
-uint8   wifi_spi_socket_connect     (char *transport_type, char *ip_addr, char *port, char *local_port);
-uint8   wifi_spi_socket_disconnect  (void);
-uint8   wifi_spi_udp_send_now       (void);
-uint32  wifi_spi_send_buffer        (const uint8 *buff, uint32 length);
-void    wifi_spi_send_string        (const char *string);
-uint32  wifi_spi_read_buffer        (uint8 *buffer, uint32 length);
-
-uint8   wifi_spi_init               (char *wifi_ssid, char *pass_word);
-
-#endif
+/*********************************************************************************************************************
+* TC264 Opensourec Library å³ï¼ˆTC264 å¼€æºåº“ï¼‰æ˜¯ä¸€ä¸ªåŸºäºå®˜æ–¹ SDK æ¥å£çš„ç¬¬ä¸‰æ–¹å¼€æºåº“
+* Copyright (c) 2022 SEEKFREE é€é£ç§‘æŠ€
+*
+* æœ¬æ–‡ä»¶æ˜¯ TC264 å¼€æºåº“çš„ä¸€éƒ¨åˆ†
+*
+* TC264 å¼€æºåº“ æ˜¯å…è´¹è½¯ä»¶
+* æ‚¨å¯ä»¥æ ¹æ®è‡ªç”±è½¯ä»¶åŸºé‡‘ä¼šå‘å¸ƒçš„ GPLï¼ˆGNU General Public Licenseï¼Œå³ GNUé€šç”¨å…¬å…±è®¸å¯è¯ï¼‰çš„æ¡æ¬¾
+* å³ GPL çš„ç¬¬3ç‰ˆï¼ˆå³ GPL3.0ï¼‰æˆ–ï¼ˆæ‚¨é€‰æ‹©çš„ï¼‰ä»»ä½•åæ¥çš„ç‰ˆæœ¬ï¼Œé‡æ–°å‘å¸ƒå’Œ/æˆ–ä¿®æ”¹å®ƒ
+*
+* æœ¬å¼€æºåº“çš„å‘å¸ƒæ˜¯å¸Œæœ›å®ƒèƒ½å‘æŒ¥ä½œç”¨ï¼Œä½†å¹¶æœªå¯¹å…¶ä½œä»»ä½•çš„ä¿è¯
+* ç”šè‡³æ²¡æœ‰éšå«çš„é€‚é”€æ€§æˆ–é€‚åˆç‰¹å®šç”¨é€”çš„ä¿è¯
+* æ›´å¤šç»†èŠ‚è¯·å‚è§ GPL
+*
+* æ‚¨åº”è¯¥åœ¨æ”¶åˆ°æœ¬å¼€æºåº“çš„åŒæ—¶æ”¶åˆ°ä¸€ä»½ GPL çš„å‰¯æœ¬
+* å¦‚æœæ²¡æœ‰ï¼Œè¯·å‚é˜…<https://www.gnu.org/licenses/>
+*
+* é¢å¤–æ³¨æ˜ï¼š
+* æœ¬å¼€æºåº“ä½¿ç”¨ GPL3.0 å¼€æºè®¸å¯è¯åè®® ä»¥ä¸Šè®¸å¯ç”³æ˜ä¸ºè¯‘æ–‡ç‰ˆæœ¬
+* è®¸å¯ç”³æ˜è‹±æ–‡ç‰ˆåœ¨ libraries/doc æ–‡ä»¶å¤¹ä¸‹çš„ GPL3_permission_statement.txt æ–‡ä»¶ä¸­
+* è®¸å¯è¯å‰¯æœ¬åœ¨ libraries æ–‡ä»¶å¤¹ä¸‹ å³è¯¥æ–‡ä»¶å¤¹ä¸‹çš„ LICENSE æ–‡ä»¶
+* æ¬¢è¿å„ä½ä½¿ç”¨å¹¶ä¼ æ’­æœ¬ç¨‹åº ä½†ä¿®æ”¹å†…å®¹æ—¶å¿…é¡»ä¿ç•™é€é£ç§‘æŠ€çš„ç‰ˆæƒå£°æ˜ï¼ˆå³æœ¬å£°æ˜ï¼‰
+*
+* æ–‡ä»¶åç§°          zf_device_wifi_spi
+* å…¬å¸åç§°          æˆéƒ½é€é£ç§‘æŠ€æœ‰é™å…¬å¸
+* ç‰ˆæœ¬ä¿¡æ¯          æŸ¥çœ‹ libraries/doc æ–‡ä»¶å¤¹å†… version æ–‡ä»¶ ç‰ˆæœ¬è¯´æ˜
+* å¼€å‘ç¯å¢ƒ          ADS v1.10.2
+* é€‚ç”¨å¹³å°          TC264D
+* åº—é“ºé“¾æ¥          https://seekfree.taobao.com/
+* 
+* ä¿®æ”¹è®°å½•
+* æ—¥æœŸ              ä½œè€…                å¤‡æ³¨
+* 2024-01-18        SeekFree            first version
+********************************************************************************************************************/
+/*********************************************************************************************************************
+* æ¥çº¿å®šä¹‰ï¼š
+*                   ------------------------------------
+*                   æ¨¡å—ç®¡è„š            å•ç‰‡æœºç®¡è„š
+*                   RST                 æŸ¥çœ‹ zf_device_wifi_spi.h ä¸­ WIFI_SPI_RST_PIN å®å®šä¹‰
+*                   INT                 æŸ¥çœ‹ zf_device_wifi_spi.h ä¸­ WIFI_SPI_INT_PIN å®å®šä¹‰
+*                   CS                  æŸ¥çœ‹ zf_device_wifi_spi.h ä¸­ WIFI_SPI_CS_PIN å®å®šä¹‰
+*                   MISO                æŸ¥çœ‹ zf_device_wifi_spi.h ä¸­ WIFI_SPI_MISO_PIN å®å®šä¹‰
+*                   SCK                 æŸ¥çœ‹ zf_device_wifi_spi.h ä¸­ WIFI_SPI_SCK_PIN å®å®šä¹‰
+*                   MOSI                æŸ¥çœ‹ zf_device_wifi_spi.h ä¸­ WIFI_SPI_MOSI_PIN å®å®šä¹‰
+*                   5V                  5V ç”µæº
+*                   GND                 ç”µæºåœ°
+*                   å…¶ä½™å¼•è„šæ‚¬ç©º
+*                   ------------------------------------
+*********************************************************************************************************************/
+
+#ifndef _zf_device_wifi_spi_h
+#define _zf_device_wifi_spi_h
+
+#include "zf_common_typedef.h"
+
+          
+#define WIFI_SPI_INDEX              (SPI_3             )        // å®šä¹‰ä½¿ç”¨çš„SPIå·
+#define WIFI_SPI_SPEED              (30 * 1000 * 1000  )        // ç¡¬ä»¶ SPI é€Ÿç‡
+#define WIFI_SPI_SCK_PIN            (SPI3_SCLK_P22_3   )        // å®šä¹‰SPI_SCKå¼•è„š
+#define WIFI_SPI_MOSI_PIN           (SPI3_MOSI_P22_0   )        // å®šä¹‰SPI_MOSIå¼•è„š
+#define WIFI_SPI_MISO_PIN           (SPI3_MISO_P22_1   )        // å®šä¹‰SPI_MISOå¼•è„š  IPSæ²¡æœ‰MISOå¼•è„šï¼Œä½†æ˜¯è¿™é‡Œä»»ç„¶éœ€è¦å®šä¹‰ï¼Œåœ¨spiçš„åˆå§‹åŒ–æ—¶éœ€è¦ä½¿ç”¨
+#define WIFI_SPI_CS_PIN             (P22_2             )        // å®šä¹‰SPI_CSå¼•è„š é‡‡ç”¨è½¯ä»¶CSå¼•è„š
+#define WIFI_SPI_INT_PIN            (P15_8             )        // å®šä¹‰æ¡æ‰‹å¼•è„š
+#define WIFI_SPI_RST_PIN            (P23_1             )        // å®šä¹‰å¤ä½å¼•è„š
+
+
+#define WIFI_SPI_RECVIVE_FIFO_SIZE  (1024)                      // æ¥æ”¶FIFOå¤§å°
+#define WIFI_SPI_READ_TRANSFER      (1)                         // åœ¨è°ƒç”¨wifi_spi_read_buffer æ˜¯å¦å°è¯•å‘èµ·SPIé€šè®¯æ¥æ£€æµ‹æ¨¡å—å†…æ˜¯å¦æœ‰æ•°æ®éœ€è¦è¯»å– 1ï¼šå‘èµ·SPIé€šè®¯ 0ï¼šä¸å‘èµ·SPIé€šè®¯ï¼Œä»…è¯»å–FIFO
+                                                                // å¦‚æœåº”ç”¨ç¨‹åºä¸­æ²¡æœ‰ä»»ä½•çš„åœ°æ–¹è°ƒç”¨å‘é€å‡½æ•°ï¼Œåˆ™WIFI_SPI_READ_TRANSFERå¿…é¡»è®¾ç½®ä¸º1
+                                                                
+#define WIFI_SPI_AUTO_CONNECT       (0)                         // å®šä¹‰æ˜¯å¦åˆå§‹åŒ–æ—¶å»ºç«‹TCPæˆ–è€…UDPè¿æ¥    0-ä¸è‡ªåŠ¨è¿æ¥  1-è‡ªåŠ¨è¿æ¥TCPæœåŠ¡å™¨  2-è‡ªåŠ¨è¿æ¥UDP
+
+#if     (WIFI_SPI_AUTO_CONNECT > 2)    
+#error "WIFI_SPI_AUTO_CONNECT çš„å€¼åªèƒ½ä¸º [0,1,2]"
+#else   
+#define WIFI_SPI_TARGET_IP          "192.168.2.37"              // è¿æ¥ç›®æ ‡çš„ IP
+#define WIFI_SPI_TARGET_PORT        "8080"                      // è¿æ¥ç›®æ ‡çš„ç«¯å£
+#define WIFI_SPI_LOCAL_PORT         "6666"                      // æœ¬æœºçš„ç«¯å£ 0ï¼šéšæœº  å¯è®¾ç½®èŒƒå›´2048-65535  é»˜è®¤ 6666
+#endif
+
+
+#define WIFI_SPI_RECVIVE_SIZE       (32)                        // æ¯æ¬¡SPIä¼ è¾“æ¥æ”¶çš„å­—èŠ‚æ•° ä¸å…è®¸ä¿®æ”¹
+#define WIFI_SPI_TRANSFER_SIZE      (4088)                      // æœ€å¤§SPIä¼ è¾“æ¥æ”¶çš„å­—èŠ‚æ•° ä¸å…è®¸ä¿®æ”¹
+
+
+
+typedef enum
+{
+    // ä¸»æœºå‘é€çš„å‘½ä»¤
+    WIFI_SPI_INVALID1               = 0x00,                     // æ— æ•ˆæ•°æ®åŒ…
+    WIFI_SPI_RESET                  = 0x01,                     // å¤ä½å‘½ä»¤
+    WIFI_SPI_DATA                   = 0x02,                     // é€ä¼ æ•°æ®åŒ…
+    WIFI_SPI_UDP_SEND               = 0x03,                     // UDPä¸‹ç«‹å³å‘é€å‘½ä»¤,é»˜è®¤SPIæ¥æ”¶æ•°æ®å2MSæœªæ”¶åˆ°æ•°æ®è‡ªåŠ¨å‘é€æ•°æ®
+    WIFI_SPI_CLOSE_SOCKET           = 0x04,                     // æ–­å¼€è¿æ¥
+                
+    WIFI_SPI_SET_WIFI_INFORMATION   = 0x10,                     // è®¾ç½®WIFIä¿¡æ¯å‘½ä»¤
+    WIFI_SPI_SET_SOCKET_INFORMATION = 0x11,                     // è®¾ç½®SOCKETä¿¡æ¯å‘½ä»¤
+    WIFI_SPI_SET_WIFI_SCAN          = 0x12,                     // å¼€å§‹æ‰«æWIFI
+    WIFI_SPI_SET_READ_LENGTH        = 0x13,                     // è®¾ç½®æœ€å¤§è¯»å–é•¿åº¦
+                    
+    WIFI_SPI_GET_VERSION            = 0x20,                     // è·å–æ¨¡å—ç‰ˆæœ¬
+    WIFI_SPI_GET_MAC_ADDR           = 0x21,                     // è·å–æ¨¡å—MACåœ°å€
+    WIFI_SPI_GET_IP_ADDR            = 0x22,                     // è·å–æ¨¡å—IPåœ°å€
+    WIFI_SPI_GET_TIME1              = 0x23,                     // è·å–æ—¶é—´ æ ¼å¼1
+    WIFI_SPI_GET_TIME2              = 0x24,                     // è·å–æ—¶é—´ æ ¼å¼2
+    WIFI_SPI_GET_TIME3              = 0x25,                     // è·å–æ—¶é—´ æ ¼å¼3
+                    
+    // ä»æœºå›ä¼ çš„å‘½ä»¤
+    WIFI_SPI_REPLY_OK               = 0x80,                     // ä»æœºåº”ç­”çš„æ­£ç¡®å‘½ä»¤
+    WIFI_SPI_REPLY_ERROR            = 0x81,                     // ä»æœºåº”ç­”çš„é”™è¯¯å‘½ä»¤
+                    
+    WIFI_SPI_REPLY_DATA_START       = 0x90,                     // ä»æœºå›ä¼ çš„æ•°æ®åŒ…ï¼Œå¹¶ä¸”è¿˜æœ‰æ•°æ®éœ€è¦ä¸»æœºè¯»å–
+    WIFI_SPI_REPLY_DATA_END         = 0x91,                     // ä»æœºå›ä¼ çš„æ•°æ®åŒ…ï¼Œæ•°æ®å·²è¯»å–å®Œæ¯•
+                    
+    WIFI_SPI_REPLY_VERSION          = 0xA0,                     // ä»æœºå›å¤å›ºä»¶ç‰ˆæœ¬
+    WIFI_SPI_REPLY_MAC_ADDR         = 0xA1,                     // ä»æœºå›å¤æœ¬æœºMACåœ°å€ç­‰ä¿¡æ¯
+    WIFI_SPI_REPLY_IP_ADDR          = 0xA2,                     // ä»æœºå›å¤æœ¬æœºIPåœ°å€ã€ç«¯å£å·
+    WIFI_SPI_REPLY_TIME1            = 0xA3,                     // ä»æœºå›å¤æ—¶é—´
+    WIFI_SPI_REPLY_TIME2            = 0xA4,                     // ä»æœºå›å¤æ—¶é—´
+    WIFI_SPI_REPLY_TIME3            = 0xA5,                     // ä»æœºå›å¤æ—¶é—´
+    WIFI_SPI_INVALID2               = 0xFF                      // æ— æ•ˆæ•°æ®åŒ…
+}wifi_spi_packets_command_enum;             
+                
+typedef enum                
+{               
+    WIFI_SPI_IDLE,                                              // æ¨¡å—ç©ºé—²ï¼Œå¯ä»¥è¿›è¡ŒSPIé€šè®¯
+    WIFI_SPI_BUSY,                                              // æ¨¡å—æ­£å¿™ï¼Œä¸å¯è¿›è¡ŒSPIé€šè®¯
+}wifi_spi_state_enum;               
+                
+                
+typedef struct              
+{               
+    uint8   command;                                            // å‘½ä»¤å­—
+    uint8   reserve;                                            // ä¿ç•™
+    uint16  length;                                             // åŒ…æœ‰æ•ˆé•¿åº¦
+}wifi_spi_head_struct;              
+                
+                
+typedef struct              
+{               
+    wifi_spi_head_struct  head;                                 // å¸§å¤´
+    uint8 buffer[WIFI_SPI_RECVIVE_SIZE];                        // ç¼“å†²åŒº
+}wifi_spi_packets_struct;               
+                
+typedef enum
+{
+    WIFI_SPI_UTC_0 = 1,                                         // ä¸–ç•Œæ—¶é—´
+    WIFI_SPI_GMT,                                               // ä¸–ç•Œæ—¶é—´ è½¬æ¢ä¸ºGMTæ ¼å¼ï¼Œåç¼€å¢åŠ GMT ä¸€èˆ¬ç”¨äºå¯¹æ¥äº‘ç«¯å¤§æ¨¡å‹ä½¿ç”¨
+    WIFI_SPI_UTC_8,                                             // åŒ—äº¬æ—¶é—´
+}wifi_spi_time_enum;
+
+extern char wifi_spi_version[12];                               // å›ºä»¶ç‰ˆæœ¬         å­—ç¬¦ä¸²
+extern char wifi_spi_mac_addr[20];                              // æ¨¡å—MACåœ°å€      å­—ç¬¦ä¸²
+extern char wifi_spi_ip_addr_port[25];                          // IPåœ°å€ä¸ç«¯å£å·   å­—ç¬¦ä¸²
+
+uint8   wifi_spi_get_time           (wifi_spi_time_enum time_format, char *buffer, uint8 buffer_size);
+uint8   wifi_spi_wifi_scan          (char *buffer, uint16 buffer_size);
+uint8   wifi_spi_wifi_connect       (char *wifi_ssid, char *pass_word);
+uint8   wifi_spi_socket_connect     (char *transport_type, char *ip_addr, char *port, char *local_port);
+uint8   wifi_spi_socket_disconnect  (void);
+uint8   wifi_spi_udp_send_now       (void);
+uint32  wifi_spi_send_buffer        (const uint8 *buff, uint32 length);
+void    wifi_spi_send_string        (const char *string);
+uint32  wifi_spi_read_buffer        (uint8 *buffer, uint32 length);
+
+uint8   wifi_spi_init               (char *wifi_ssid, char *pass_word);
+
+#endif

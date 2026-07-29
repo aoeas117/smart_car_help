@@ -1,107 +1,107 @@
-/*********************************************************************************************************************
-* TC264 Opensourec Library ¼´£¨TC264 ¿ªÔ´¿â£©ÊÇÒ»¸ö»ùÓÚ¹Ù·½ SDK ½Ó¿ÚµÄµÚÈı·½¿ªÔ´¿â
-* Copyright (c) 2022 SEEKFREE Öğ·É¿Æ¼¼
-*
-* ±¾ÎÄ¼şÊÇ TC264 ¿ªÔ´¿âµÄÒ»²¿·Ö
-*
-* TC264 ¿ªÔ´¿â ÊÇÃâ·ÑÈí¼ş
-* Äú¿ÉÒÔ¸ù¾İ×ÔÓÉÈí¼ş»ù½ğ»á·¢²¼µÄ GPL£¨GNU General Public License£¬¼´ GNUÍ¨ÓÃ¹«¹²Ğí¿ÉÖ¤£©µÄÌõ¿î
-* ¼´ GPL µÄµÚ3°æ£¨¼´ GPL3.0£©»ò£¨ÄúÑ¡ÔñµÄ£©ÈÎºÎºóÀ´µÄ°æ±¾£¬ÖØĞÂ·¢²¼ºÍ/»òĞŞ¸ÄËü
-*
-* ±¾¿ªÔ´¿âµÄ·¢²¼ÊÇÏ£ÍûËüÄÜ·¢»Ó×÷ÓÃ£¬µ«²¢Î´¶ÔÆä×÷ÈÎºÎµÄ±£Ö¤
-* ÉõÖÁÃ»ÓĞÒşº¬µÄÊÊÏúĞÔ»òÊÊºÏÌØ¶¨ÓÃÍ¾µÄ±£Ö¤
-* ¸ü¶àÏ¸½ÚÇë²Î¼û GPL
-*
-* ÄúÓ¦¸ÃÔÚÊÕµ½±¾¿ªÔ´¿âµÄÍ¬Ê±ÊÕµ½Ò»·İ GPL µÄ¸±±¾
-* Èç¹ûÃ»ÓĞ£¬Çë²ÎÔÄ<https://www.gnu.org/licenses/>
-*
-* ¶îÍâ×¢Ã÷£º
-* ±¾¿ªÔ´¿âÊ¹ÓÃ GPL3.0 ¿ªÔ´Ğí¿ÉÖ¤Ğ­Òé ÒÔÉÏĞí¿ÉÉêÃ÷ÎªÒëÎÄ°æ±¾
-* Ğí¿ÉÉêÃ÷Ó¢ÎÄ°æÔÚ libraries/doc ÎÄ¼ş¼ĞÏÂµÄ GPL3_permission_statement.txt ÎÄ¼şÖĞ
-* Ğí¿ÉÖ¤¸±±¾ÔÚ libraries ÎÄ¼ş¼ĞÏÂ ¼´¸ÃÎÄ¼ş¼ĞÏÂµÄ LICENSE ÎÄ¼ş
-* »¶Ó­¸÷Î»Ê¹ÓÃ²¢´«²¥±¾³ÌĞò µ«ĞŞ¸ÄÄÚÈİÊ±±ØĞë±£ÁôÖğ·É¿Æ¼¼µÄ°æÈ¨ÉùÃ÷£¨¼´±¾ÉùÃ÷£©
-*
-* ÎÄ¼şÃû³Æ          zf_common_fifo
-* ¹«Ë¾Ãû³Æ          ³É¶¼Öğ·É¿Æ¼¼ÓĞÏŞ¹«Ë¾
-* °æ±¾ĞÅÏ¢          ²é¿´ libraries/doc ÎÄ¼ş¼ĞÄÚ version ÎÄ¼ş °æ±¾ËµÃ÷
-* ¿ª·¢»·¾³          ADS v1.10.2
-* ÊÊÓÃÆ½Ì¨          TC264D
-* µêÆÌÁ´½Ó          https://seekfree.taobao.com/
-*
-* ĞŞ¸Ä¼ÇÂ¼
-* ÈÕÆÚ              ×÷Õß                ±¸×¢
-* 2022-08-10        Teternal            first version
-* 2023-12-06        Teternal            ¸üĞÂ²Ù×÷Âß¼­ ĞŞ¸´ÎŞÊı¾İ¶ÁÈ¡Ê±Òì³£µÄ²Ù×÷
-********************************************************************************************************************/
-
-#ifndef _zf_common_fifo_h_
-#define _zf_common_fifo_h_
-
-#include "zf_common_typedef.h"
-
-typedef enum
-{
-    FIFO_SUCCESS,                                                               // FIFO ²Ù×÷³É¹¦
-
-    FIFO_RESET_UNDO,                                                            // FIFO ÖØÖÃ²Ù×÷Î´Ö´ĞĞ
-    FIFO_CLEAR_UNDO,                                                            // FIFO Çå¿Õ²Ù×÷Î´Ö´ĞĞ
-    FIFO_BUFFER_NULL,                                                           // FIFO ÓÃ»§»º³åÇøÒì³£
-    FIFO_WRITE_UNDO,                                                            // FIFO Ğ´Èë²Ù×÷Î´Ö´ĞĞ
-    FIFO_SPACE_NO_ENOUGH,                                                       // FIFO Ğ´Èë²Ù×÷ »º³åÇø¿Õ¼ä²»×ã
-    FIFO_READ_UNDO,                                                             // FIFO ¶ÁÈ¡²Ù×÷Î´Ö´ĞĞ
-    FIFO_DATA_NO_ENOUGH,                                                        // FIFO ¶ÁÈ¡²Ù×÷ Êı¾İ³¤¶È²»×ã
-}fifo_state_enum;                                                               // FIFO ²Ù×÷½á¹û
-
-// ²Ù×÷Âß¼­
-// ÕûÌåÖØÖÃ²Ù×÷   ½«»áÇ¿ÖÆÇå¿Õ FIFO ½÷É÷Ê¹ÓÃ
-// Êı¾İĞ´Èë²Ù×÷   ²»ÄÜÔÚÖØÖÃÒÔ¼°Ğ´Èë²Ù×÷Ê±½øĞĞ
-// Ë³Ğò¶ÁÈ¡²Ù×÷   ²»ÄÜÔÚÇå¿ÕºÍÖØÖÃ²Ù×÷Ê±½øĞĞ
-// Î²²¿¶ÁÈ¡²Ù×÷   ²»ÄÜÔÚÇå¿ÕºÍÖØÖÃÒÔ¼°Ğ´Èë²Ù×÷Ê±½øĞĞ
-// ¶ÁÈ¡Çå¿Õ²Ù×÷   ²»ÄÜÔÚÇå¿ÕºÍÖØÖÃÒÔ¼°¶ÁÈ¡²Ù×÷Ê±½øĞĞ
-// ÕâÊÇÎªÁË·ÀÖ¹ÖĞ¶ÏÇ¶Ì×µ¼ÖÂÊı¾İ»ìÂÒ
-typedef enum
-{
-    FIFO_IDLE       = 0x00,                                                     // ¿ÕÏĞ×´Ì¬
-
-    FIFO_RESET      = 0x01,                                                     // ÕıÔÚÖ´ĞĞÖØÖÃ»º³åÇø
-    FIFO_CLEAR      = 0x02,                                                     // ÕıÔÚÖ´ĞĞÇå¿Õ»º³åÇø
-    FIFO_WRITE      = 0x04,                                                     // ÕıÔÚÖ´ĞĞĞ´Èë»º³åÇø
-    FIFO_READ       = 0x08,                                                     // ÕıÔÚÖ´ĞĞ¶ÁÈ¡»º³åÇø
-}fifo_execution_enum;                                                           // FIFO ²Ù×÷×´Ì¬ ÎªÇ¶Ì×Ê¹ÓÃÔ¤Áô ÎŞ·¨ÍêÈ«±ÜÃâÎó²Ù×÷
-
-typedef enum
-{
-    FIFO_READ_AND_CLEAN,                                                        // FIFO ¶Á²Ù×÷Ä£Ê½ ¶ÁÈ¡ºóÇå¿ÕÊÍ·Å¶ÔÓ¦»º³åÇø
-    FIFO_READ_ONLY,                                                             // FIFO ¶Á²Ù×÷Ä£Ê½ ½ö¶ÁÈ¡
-}fifo_operation_enum;
-
-typedef enum
-{
-    FIFO_DATA_8BIT,                                                             // FIFO Êı¾İÎ»¿í 8bit
-    FIFO_DATA_16BIT,                                                            // FIFO Êı¾İÎ»¿í 16bit
-    FIFO_DATA_32BIT,                                                            // FIFO Êı¾İÎ»¿í 32bit
-}fifo_data_type_enum;
-
-typedef struct
-{
-    uint8               execution;                                              // Ö´ĞĞ²½Öè
-    fifo_data_type_enum type;                                                   // Êı¾İÀàĞÍ
-    void                *buffer;                                                // »º´æÖ¸Õë
-    uint32              head;                                                   // »º´æÍ·Ö¸Õë ×ÜÊÇÖ¸Ïò¿ÕµÄ»º´æ
-    uint32              end;                                                    // »º´æÎ²Ö¸Õë ×ÜÊÇÖ¸Ïò·Ç¿Õ»º´æ£¨»º´æÈ«¿Õ³ıÍâ£©
-    uint32              size;                                                   // »º´æÊ£Óà´óĞ¡
-    uint32              max;                                                    // »º´æ×Ü´óĞ¡
-}fifo_struct;
-
-fifo_state_enum fifo_clear              (fifo_struct *fifo);
-uint32          fifo_used               (fifo_struct *fifo);
-
-fifo_state_enum fifo_write_element      (fifo_struct *fifo, uint32 dat);
-fifo_state_enum fifo_write_buffer       (fifo_struct *fifo, void *dat, uint32 length);
-fifo_state_enum fifo_read_element       (fifo_struct *fifo, void *dat, fifo_operation_enum flag);
-fifo_state_enum fifo_read_buffer        (fifo_struct *fifo, void *dat, uint32 *length, fifo_operation_enum flag);
-fifo_state_enum fifo_read_tail_buffer   (fifo_struct *fifo, void *dat, uint32 *length, fifo_operation_enum flag);
-
-fifo_state_enum fifo_init               (fifo_struct *fifo, fifo_data_type_enum type, void *buffer_addr, uint32 size);
-
-#endif
+/*********************************************************************************************************************
+* TC264 Opensourec Library å³ï¼ˆTC264 å¼€æºåº“ï¼‰æ˜¯ä¸€ä¸ªåŸºäºå®˜æ–¹ SDK æ¥å£çš„ç¬¬ä¸‰æ–¹å¼€æºåº“
+* Copyright (c) 2022 SEEKFREE é€é£ç§‘æŠ€
+*
+* æœ¬æ–‡ä»¶æ˜¯ TC264 å¼€æºåº“çš„ä¸€éƒ¨åˆ†
+*
+* TC264 å¼€æºåº“ æ˜¯å…è´¹è½¯ä»¶
+* æ‚¨å¯ä»¥æ ¹æ®è‡ªç”±è½¯ä»¶åŸºé‡‘ä¼šå‘å¸ƒçš„ GPLï¼ˆGNU General Public Licenseï¼Œå³ GNUé€šç”¨å…¬å…±è®¸å¯è¯ï¼‰çš„æ¡æ¬¾
+* å³ GPL çš„ç¬¬3ç‰ˆï¼ˆå³ GPL3.0ï¼‰æˆ–ï¼ˆæ‚¨é€‰æ‹©çš„ï¼‰ä»»ä½•åæ¥çš„ç‰ˆæœ¬ï¼Œé‡æ–°å‘å¸ƒå’Œ/æˆ–ä¿®æ”¹å®ƒ
+*
+* æœ¬å¼€æºåº“çš„å‘å¸ƒæ˜¯å¸Œæœ›å®ƒèƒ½å‘æŒ¥ä½œç”¨ï¼Œä½†å¹¶æœªå¯¹å…¶ä½œä»»ä½•çš„ä¿è¯
+* ç”šè‡³æ²¡æœ‰éšå«çš„é€‚é”€æ€§æˆ–é€‚åˆç‰¹å®šç”¨é€”çš„ä¿è¯
+* æ›´å¤šç»†èŠ‚è¯·å‚è§ GPL
+*
+* æ‚¨åº”è¯¥åœ¨æ”¶åˆ°æœ¬å¼€æºåº“çš„åŒæ—¶æ”¶åˆ°ä¸€ä»½ GPL çš„å‰¯æœ¬
+* å¦‚æœæ²¡æœ‰ï¼Œè¯·å‚é˜…<https://www.gnu.org/licenses/>
+*
+* é¢å¤–æ³¨æ˜ï¼š
+* æœ¬å¼€æºåº“ä½¿ç”¨ GPL3.0 å¼€æºè®¸å¯è¯åè®® ä»¥ä¸Šè®¸å¯ç”³æ˜ä¸ºè¯‘æ–‡ç‰ˆæœ¬
+* è®¸å¯ç”³æ˜è‹±æ–‡ç‰ˆåœ¨ libraries/doc æ–‡ä»¶å¤¹ä¸‹çš„ GPL3_permission_statement.txt æ–‡ä»¶ä¸­
+* è®¸å¯è¯å‰¯æœ¬åœ¨ libraries æ–‡ä»¶å¤¹ä¸‹ å³è¯¥æ–‡ä»¶å¤¹ä¸‹çš„ LICENSE æ–‡ä»¶
+* æ¬¢è¿å„ä½ä½¿ç”¨å¹¶ä¼ æ’­æœ¬ç¨‹åº ä½†ä¿®æ”¹å†…å®¹æ—¶å¿…é¡»ä¿ç•™é€é£ç§‘æŠ€çš„ç‰ˆæƒå£°æ˜ï¼ˆå³æœ¬å£°æ˜ï¼‰
+*
+* æ–‡ä»¶åç§°          zf_common_fifo
+* å…¬å¸åç§°          æˆéƒ½é€é£ç§‘æŠ€æœ‰é™å…¬å¸
+* ç‰ˆæœ¬ä¿¡æ¯          æŸ¥çœ‹ libraries/doc æ–‡ä»¶å¤¹å†… version æ–‡ä»¶ ç‰ˆæœ¬è¯´æ˜
+* å¼€å‘ç¯å¢ƒ          ADS v1.10.2
+* é€‚ç”¨å¹³å°          TC264D
+* åº—é“ºé“¾æ¥          https://seekfree.taobao.com/
+*
+* ä¿®æ”¹è®°å½•
+* æ—¥æœŸ              ä½œè€…                å¤‡æ³¨
+* 2022-08-10        Teternal            first version
+* 2023-12-06        Teternal            æ›´æ–°æ“ä½œé€»è¾‘ ä¿®å¤æ— æ•°æ®è¯»å–æ—¶å¼‚å¸¸çš„æ“ä½œ
+********************************************************************************************************************/
+
+#ifndef _zf_common_fifo_h_
+#define _zf_common_fifo_h_
+
+#include "zf_common_typedef.h"
+
+typedef enum
+{
+    FIFO_SUCCESS,                                                               // FIFO æ“ä½œæˆåŠŸ
+
+    FIFO_RESET_UNDO,                                                            // FIFO é‡ç½®æ“ä½œæœªæ‰§è¡Œ
+    FIFO_CLEAR_UNDO,                                                            // FIFO æ¸…ç©ºæ“ä½œæœªæ‰§è¡Œ
+    FIFO_BUFFER_NULL,                                                           // FIFO ç”¨æˆ·ç¼“å†²åŒºå¼‚å¸¸
+    FIFO_WRITE_UNDO,                                                            // FIFO å†™å…¥æ“ä½œæœªæ‰§è¡Œ
+    FIFO_SPACE_NO_ENOUGH,                                                       // FIFO å†™å…¥æ“ä½œ ç¼“å†²åŒºç©ºé—´ä¸è¶³
+    FIFO_READ_UNDO,                                                             // FIFO è¯»å–æ“ä½œæœªæ‰§è¡Œ
+    FIFO_DATA_NO_ENOUGH,                                                        // FIFO è¯»å–æ“ä½œ æ•°æ®é•¿åº¦ä¸è¶³
+}fifo_state_enum;                                                               // FIFO æ“ä½œç»“æœ
+
+// æ“ä½œé€»è¾‘
+// æ•´ä½“é‡ç½®æ“ä½œ   å°†ä¼šå¼ºåˆ¶æ¸…ç©º FIFO è°¨æ…ä½¿ç”¨
+// æ•°æ®å†™å…¥æ“ä½œ   ä¸èƒ½åœ¨é‡ç½®ä»¥åŠå†™å…¥æ“ä½œæ—¶è¿›è¡Œ
+// é¡ºåºè¯»å–æ“ä½œ   ä¸èƒ½åœ¨æ¸…ç©ºå’Œé‡ç½®æ“ä½œæ—¶è¿›è¡Œ
+// å°¾éƒ¨è¯»å–æ“ä½œ   ä¸èƒ½åœ¨æ¸…ç©ºå’Œé‡ç½®ä»¥åŠå†™å…¥æ“ä½œæ—¶è¿›è¡Œ
+// è¯»å–æ¸…ç©ºæ“ä½œ   ä¸èƒ½åœ¨æ¸…ç©ºå’Œé‡ç½®ä»¥åŠè¯»å–æ“ä½œæ—¶è¿›è¡Œ
+// è¿™æ˜¯ä¸ºäº†é˜²æ­¢ä¸­æ–­åµŒå¥—å¯¼è‡´æ•°æ®æ··ä¹±
+typedef enum
+{
+    FIFO_IDLE       = 0x00,                                                     // ç©ºé—²çŠ¶æ€
+
+    FIFO_RESET      = 0x01,                                                     // æ­£åœ¨æ‰§è¡Œé‡ç½®ç¼“å†²åŒº
+    FIFO_CLEAR      = 0x02,                                                     // æ­£åœ¨æ‰§è¡Œæ¸…ç©ºç¼“å†²åŒº
+    FIFO_WRITE      = 0x04,                                                     // æ­£åœ¨æ‰§è¡Œå†™å…¥ç¼“å†²åŒº
+    FIFO_READ       = 0x08,                                                     // æ­£åœ¨æ‰§è¡Œè¯»å–ç¼“å†²åŒº
+}fifo_execution_enum;                                                           // FIFO æ“ä½œçŠ¶æ€ ä¸ºåµŒå¥—ä½¿ç”¨é¢„ç•™ æ— æ³•å®Œå…¨é¿å…è¯¯æ“ä½œ
+
+typedef enum
+{
+    FIFO_READ_AND_CLEAN,                                                        // FIFO è¯»æ“ä½œæ¨¡å¼ è¯»å–åæ¸…ç©ºé‡Šæ”¾å¯¹åº”ç¼“å†²åŒº
+    FIFO_READ_ONLY,                                                             // FIFO è¯»æ“ä½œæ¨¡å¼ ä»…è¯»å–
+}fifo_operation_enum;
+
+typedef enum
+{
+    FIFO_DATA_8BIT,                                                             // FIFO æ•°æ®ä½å®½ 8bit
+    FIFO_DATA_16BIT,                                                            // FIFO æ•°æ®ä½å®½ 16bit
+    FIFO_DATA_32BIT,                                                            // FIFO æ•°æ®ä½å®½ 32bit
+}fifo_data_type_enum;
+
+typedef struct
+{
+    uint8               execution;                                              // æ‰§è¡Œæ­¥éª¤
+    fifo_data_type_enum type;                                                   // æ•°æ®ç±»å‹
+    void                *buffer;                                                // ç¼“å­˜æŒ‡é’ˆ
+    uint32              head;                                                   // ç¼“å­˜å¤´æŒ‡é’ˆ æ€»æ˜¯æŒ‡å‘ç©ºçš„ç¼“å­˜
+    uint32              end;                                                    // ç¼“å­˜å°¾æŒ‡é’ˆ æ€»æ˜¯æŒ‡å‘éç©ºç¼“å­˜ï¼ˆç¼“å­˜å…¨ç©ºé™¤å¤–ï¼‰
+    uint32              size;                                                   // ç¼“å­˜å‰©ä½™å¤§å°
+    uint32              max;                                                    // ç¼“å­˜æ€»å¤§å°
+}fifo_struct;
+
+fifo_state_enum fifo_clear              (fifo_struct *fifo);
+uint32          fifo_used               (fifo_struct *fifo);
+
+fifo_state_enum fifo_write_element      (fifo_struct *fifo, uint32 dat);
+fifo_state_enum fifo_write_buffer       (fifo_struct *fifo, void *dat, uint32 length);
+fifo_state_enum fifo_read_element       (fifo_struct *fifo, void *dat, fifo_operation_enum flag);
+fifo_state_enum fifo_read_buffer        (fifo_struct *fifo, void *dat, uint32 *length, fifo_operation_enum flag);
+fifo_state_enum fifo_read_tail_buffer   (fifo_struct *fifo, void *dat, uint32 *length, fifo_operation_enum flag);
+
+fifo_state_enum fifo_init               (fifo_struct *fifo, fifo_data_type_enum type, void *buffer_addr, uint32 size);
+
+#endif

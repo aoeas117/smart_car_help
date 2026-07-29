@@ -1,62 +1,62 @@
-/**********************************************************************************************************************
- * \file ekf_for_mcu.h
- * \brief PX4 ·ç¸ñ EKF2 INS Ä£¿é -- ×ÜÍ·ÎÄ¼ş
- *
- * °üº¬´Ëµ¥ÎÄ¼ş¼´¿É»ñµÃÍêÕû EKF2 ¹ÜÏß:
- *   #include "ekf_for_mcu.h"
- *
- * ÎÄ¼ş×éÖ¯¶Ô±ê PX4 EKF2:
- *   estimator_interface   -- ×´Ì¬Ë÷Òı¡¢´«¸ĞÆ÷ÀàĞÍ¡¢ÂË²¨Æ÷²ÎÊı
- *   covariance            -- ±ê³Æ´«²¥ propagateNominal¡¢Phi ¾ØÕó¡¢Q ¾ØÕó
- *   coning_sculling       -- Èı×ÓÑùÔ²×¶/»®½°²¹³¥
- *   control               -- ¿¨·½ÃÅ¿Ø¡¢Ğ­·½²î¼à¿Ø¡¢Ä£Ê½×´Ì¬»ú
- *   calib                 -- ÍÓÂİ/¼Ó¼Æ/´ÅÁ¦¼ÆÔÚÏß±ê¶¨
- *   ekf                   -- EKF2 Ö÷Àà (Ô¤²â + ĞŞÕı + ¶Ô×¼)
- *   gps_control           -- GPS Êı¾İÖÊÁ¿¼ì²é
- *   mag_control           -- ´ÅÁ¦¼ÆÇã½Ç±£»¤
- *   gps_fusion            -- GPS Î»ÖÃ + ËÙ¶ÈÈÚºÏ
- *   mag_fusion            -- ´ÅÁ¦¼Æ 3D Ê¸Á¿ÈÚºÏ
- *   gravity_fusion        -- ÖØÁ¦Ê¸Á¿ÈÚºÏ (¾²Ö¹ÃÅ¿Ø, yaw ½âñî)
- *   vehicle_constraints   -- ZUPT + ZARU + ¾²Ö¹¼ì²â + Ó²¶Ô×¼ (ÎŞÈË³µ)
- *   wheel_odom_fusion     -- ÂÖËÙ¼Æ 1D Ç°ÏòËÙ¶ÈÈÚºÏ
- *
- * \copyright BSD 3-Clause
- *********************************************************************************************************************/
-
-#ifndef EKF_FOR_MCU_H_
-#define EKF_FOR_MCU_H_
-
-/* -------------------------------------------------------------------------
- *  °üº¬Ë³ĞòÓĞÒÀÀµ¹ØÏµ -- Ã¿¸öÎÄ¼şÒÀÀµÆäÉÏ·½µÄÎÄ¼ş
- * ------------------------------------------------------------------------- */
-
-/* Level 0: ×´Ì¬Ë÷Òı¡¢ÀàĞÍ¡¢²ÎÊı (²»ÒÀÀµ matrix_for_mcu) */
-#include "estimator_interface.h"
-
-/* Level 1: Ô¤²âÁ¦Ñ§ (ÒÀÀµ estimator_interface + matrix_for_mcu) */
-#include "covariance.h"
-
-/* Level 1: Ô²×¶/»®½°»ı·ÖÆ÷ (ÒÀÀµ matrix_for_mcu) */
-#include "coning_sculling.h"
-
-/* Level 2: ¿ØÖÆ½á¹¹ (ÒÀÀµ estimator_interface + matrix) */
-#include "control.h"
-
-/* Level 2: ÔÚÏß±ê¶¨ (ÒÀÀµ estimator_interface + matrix) */
-#include "calib.h"
-
-/* Level 3: EKF Ö÷Àà (ÒÀÀµÒÔÉÏÈ«²¿) */
-#include "ekf.h"
-
-/* Level 4: ´«¸ĞÆ÷ÖÊÁ¿¿ØÖÆÆ÷ (ÒÀÀµ ekf.h) */
-#include "gps_control.h"
-#include "mag_control.h"
-
-/* Level 5: ÈÚºÏº¯Êı (ÒÀÀµ ekf.h + ¿ØÖÆÍ·ÎÄ¼ş) */
-#include "gps_fusion.h"
-#include "mag_fusion.h"
-#include "gravity_fusion.h"
-#include "vehicle_constraints.h"
-#include "wheel_odom_fusion.h"
-
-#endif /* EKF_FOR_MCU_H_ */
+/**********************************************************************************************************************
+ * \file ekf_for_mcu.h
+ * \brief PX4 é£æ ¼ EKF2 INS æ¨¡å— -- æ€»å¤´æ–‡ä»¶
+ *
+ * åŒ…å«æ­¤å•æ–‡ä»¶å³å¯è·å¾—å®Œæ•´ EKF2 ç®¡çº¿:
+ *   #include "ekf_for_mcu.h"
+ *
+ * æ–‡ä»¶ç»„ç»‡å¯¹æ ‡ PX4 EKF2:
+ *   estimator_interface   -- çŠ¶æ€ç´¢å¼•ã€ä¼ æ„Ÿå™¨ç±»å‹ã€æ»¤æ³¢å™¨å‚æ•°
+ *   covariance            -- æ ‡ç§°ä¼ æ’­ propagateNominalã€Phi çŸ©é˜µã€Q çŸ©é˜µ
+ *   coning_sculling       -- ä¸‰å­æ ·åœ†é”¥/åˆ’æ¡¨è¡¥å¿
+ *   control               -- å¡æ–¹é—¨æ§ã€åæ–¹å·®ç›‘æ§ã€æ¨¡å¼çŠ¶æ€æœº
+ *   calib                 -- é™€èº/åŠ è®¡/ç£åŠ›è®¡åœ¨çº¿æ ‡å®š
+ *   ekf                   -- EKF2 ä¸»ç±» (é¢„æµ‹ + ä¿®æ­£ + å¯¹å‡†)
+ *   gps_control           -- GPS æ•°æ®è´¨é‡æ£€æŸ¥
+ *   mag_control           -- ç£åŠ›è®¡å€¾è§’ä¿æŠ¤
+ *   gps_fusion            -- GPS ä½ç½® + é€Ÿåº¦èåˆ
+ *   mag_fusion            -- ç£åŠ›è®¡ 3D çŸ¢é‡èåˆ
+ *   gravity_fusion        -- é‡åŠ›çŸ¢é‡èåˆ (é™æ­¢é—¨æ§, yaw è§£è€¦)
+ *   vehicle_constraints   -- ZUPT + ZARU + é™æ­¢æ£€æµ‹ + ç¡¬å¯¹å‡† (æ— äººè½¦)
+ *   wheel_odom_fusion     -- è½®é€Ÿè®¡ 1D å‰å‘é€Ÿåº¦èåˆ
+ *
+ * \copyright BSD 3-Clause
+ *********************************************************************************************************************/
+
+#ifndef EKF_FOR_MCU_H_
+#define EKF_FOR_MCU_H_
+
+/* -------------------------------------------------------------------------
+ *  åŒ…å«é¡ºåºæœ‰ä¾èµ–å…³ç³» -- æ¯ä¸ªæ–‡ä»¶ä¾èµ–å…¶ä¸Šæ–¹çš„æ–‡ä»¶
+ * ------------------------------------------------------------------------- */
+
+/* Level 0: çŠ¶æ€ç´¢å¼•ã€ç±»å‹ã€å‚æ•° (ä¸ä¾èµ– matrix_for_mcu) */
+#include "estimator_interface.h"
+
+/* Level 1: é¢„æµ‹åŠ›å­¦ (ä¾èµ– estimator_interface + matrix_for_mcu) */
+#include "covariance.h"
+
+/* Level 1: åœ†é”¥/åˆ’æ¡¨ç§¯åˆ†å™¨ (ä¾èµ– matrix_for_mcu) */
+#include "coning_sculling.h"
+
+/* Level 2: æ§åˆ¶ç»“æ„ (ä¾èµ– estimator_interface + matrix) */
+#include "control.h"
+
+/* Level 2: åœ¨çº¿æ ‡å®š (ä¾èµ– estimator_interface + matrix) */
+#include "calib.h"
+
+/* Level 3: EKF ä¸»ç±» (ä¾èµ–ä»¥ä¸Šå…¨éƒ¨) */
+#include "ekf.h"
+
+/* Level 4: ä¼ æ„Ÿå™¨è´¨é‡æ§åˆ¶å™¨ (ä¾èµ– ekf.h) */
+#include "gps_control.h"
+#include "mag_control.h"
+
+/* Level 5: èåˆå‡½æ•° (ä¾èµ– ekf.h + æ§åˆ¶å¤´æ–‡ä»¶) */
+#include "gps_fusion.h"
+#include "mag_fusion.h"
+#include "gravity_fusion.h"
+#include "vehicle_constraints.h"
+#include "wheel_odom_fusion.h"
+
+#endif /* EKF_FOR_MCU_H_ */

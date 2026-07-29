@@ -1,747 +1,747 @@
-# matrix_for_mcu -- AURIX Ç¶ÈëÊ½¾ØÕóÔËËã¿â
-
-»ùÓÚ [PX4 Autopilot Matrix Library](https://github.com/PX4/PX4-Matrix) (BSD 3-Clause) ÒÆÖ²µÄ **´¿Í·ÎÄ¼ş C++14 Ä£°å¾ØÕó¿â**£¬×¨Îª Infineon AURIX TriCore Ç¶ÈëÊ½Æ½Ì¨ÓÅ»¯¡£
-
-```
-Author : matrix_for_mcu
-License: BSD 3-Clause
-Std    : C++14 (header-only)
-Target : Infineon AURIX TC26x / TC27x / TC3xx (TASKING cctc)
-```
-
----
-
-## Ä¿Â¼
-
-1. [¿ìËÙ¿ªÊ¼](#¿ìËÙ¿ªÊ¼)
-2. [ºËĞÄÀàĞÍ](#ºËĞÄÀàĞÍ)
-3. [Matrix\<T,M,N\> -- Í¨ÓÃ¾ØÕó](#matrixtmn--Í¨ÓÃ¾ØÕó)
-4. [Vector\<T,M\> -- ÁĞÏòÁ¿](#vectortm--ÁĞÏòÁ¿)
-5. [Vector3\<T\> -- ÈıÎ¬ÏòÁ¿](#vector3t--ÈıÎ¬ÏòÁ¿)
-6. [SquareMatrix\<T,M\> -- ·½Õó](#squarematrixtm--·½Õó)
-7. [Scalar\<T\> -- ±êÁ¿·â×°](#scalart--±êÁ¿·â×°)
-8. [Slice\<T,P,Q,M,N\> -- Áã¿½±´×Ó¾ØÕó](#slicetpqmn--Áã¿½±´×Ó¾ØÕó)
-9. [Euler\<T\> -- Å·À­½Ç](#eulert--Å·À­½Ç)
-10. [Dcm\<T\> -- ·½ÏòÓàÏÒ¾ØÕó](#dcmt--·½ÏòÓàÏÒ¾ØÕó)
-11. [Quaternion\<T\> -- ËÄÔªÊı](#quaterniont--ËÄÔªÊı)
-12. [ÊıÑ§¹¤¾ßº¯Êı](#ÊıÑ§¹¤¾ßº¯Êı)
-13. [C API ÇÅ½Ó](#c-api-ÇÅ½Ó)
-14. [Æ½Ì¨ÊÊÅäËµÃ÷](#Æ½Ì¨ÊÊÅäËµÃ÷)
-
----
-
-## ¿ìËÙ¿ªÊ¼
-
-```cpp
-#include "matrix_for_mcu.hpp"
-
-void example()
-{
-    using namespace matrix;
-
-    // --- ¾ØÕóÔËËã ---
-    float arrA[6] = {1,2,3, 4,5,6};          // 2x3 ¾ØÕó
-    float arrB[3] = {7,8,9};                  // 3x1 ÏòÁ¿
-    Matrix<float, 2, 3> A(arrA);
-    Matrix<float, 3, 1> B(arrB);
-    Matrix<float, 2, 1> C = A * B;            // C[0]=50, C[1]=122
-
-    // --- ×ËÌ¬ÊıÑ§ ---
-    Eulerf e(0.1f, -0.2f, 1.5f);             // roll=0.1, pitch=-0.2, yaw=1.5
-    Quatf q(e);                               // Å·À­½Ç -> ËÄÔªÊı
-    Dcmf R = q.to_dcm();                      // ËÄÔªÊı -> Ğı×ª¾ØÕó
-    Vector3f v(1,0,0);
-    Vector3f v_rot = q.rotate_vector(v);      // Ğı×ªÈıÎ¬ÏòÁ¿
-}
-```
-
-### ±àÒëÒªÇó
-
-| ±àÒëÆ÷ | ×îµÍ±ê×¼ | ±êÖ¾ |
-|--------|---------|------|
-| TASKING cctc | C++14 | `--c++14` |
-| HighTec GCC | C++14 | `-std=c++14` |
-| PC g++/clang++ | C++14 | `-std=c++14` |
-
----
-
-## ºËĞÄÀàĞÍ
-
-```
-Matrix<Type, M, N>                        Í¨ÓÃ MxN ¾ØÕó£¨»ù´¡Àà£©
-  ©À©¤©¤ SquareMatrix<Type, M>                MxM ·½Õó£¨Äæ¾ØÕó¡¢¼£¡¢¶Ô½ÇÏß£©
-  ©À©¤©¤ Vector<Type, M>                     Mx1 ÁĞÏòÁ¿£¨µã»ı¡¢¹éÒ»»¯£©
-  ©¦     ©À©¤©¤ Vector3<Type>                 3D ÏòÁ¿£¨²æ»ı¡¢hat/skew£©
-  ©¦     ©À©¤©¤ Euler<Type>                   Å·À­½Ç Body 3-2-1 (roll/pitch/yaw)
-  ©¦     ©¸©¤©¤ Quaternion<Type>             ËÄÔªÊı×ËÌ¬ (w,x,y,z)
-  ©À©¤©¤ Dcm<Type>                           3x3 Ğı×ª¾ØÕó
-  ©¸©¤©¤ Scalar<Type>                        1x1 ±êÁ¿·â×°
-
-Slice<Type, P, Q, M, N>                   Áã¿½±´×Ó¾ØÕóÊÓÍ¼£¨PxQ ´°¿Ú -> MxN ¾ØÕó£©
-```
-
-### ¿ì½İÀàĞÍ±ğÃû
-
-| float | double | º¬Òå |
-|-------|--------|------|
-| `Matrix<float,3,3>` | -- | 3x3 float ¾ØÕó |
-| `Vector3f` | `Vector3d` | ÈıÎ¬ÏòÁ¿ |
-| `SquareMatrix3f` | `SquareMatrix3d` | 3x3 ·½Õó |
-| `SquareMatrix4f` | `SquareMatrix4d` | 4x4 ·½Õó |
-| `SquareMatrix6f` | `SquareMatrix6d` | 6x6 ·½Õó (EKF Ğ­·½²î) |
-| `Eulerf` | `Eulerd` | Å·À­½Ç |
-| `Dcmf` | `Dcmd` | Ğı×ª¾ØÕó |
-| `Quatf` | `Quatd` | ËÄÔªÊı |
-
----
-
-## Matrix\<T,M,N\> -- Í¨ÓÃ¾ØÕó
-
-### ¹¹Ôì
-
-```cpp
-Matrix<float, 2, 3> a;                       // Ä¬ÈÏ£ºÁã¾ØÕó
-Matrix<float, 2, 3> b(flat_array);           // ´Ó 1D Êı×é (ĞĞÓÅÏÈ)
-Matrix<float, 2, 3> c(two_dim_array);        // ´Ó 2D Êı×é
-Matrix<float, 2, 3> d(other_matrix);         // ¿½±´¹¹Ôì
-auto e = Matrix<float, 2, 3>::identity();    // µ¥Î»¾ØÕó
-auto f = Matrix<float, 2, 3>::zeros();       // Áã¾ØÕó
-```
-
-### ÔªËØ·ÃÎÊ
-
-| ·½·¨ | Ç©Ãû | ËµÃ÷ |
-|------|------|------|
-| `operator()` | `Type& (i, j)` | ÔªËØ·ÃÎÊ (0-based, ĞĞÓÅÏÈ) |
-| `data()` | `Type*` / `const Type*` | Ô­Ê¼Êı¾İÖ¸Õë (Á¬ĞøÄÚ´æ) |
-| `row(i)` | `Type*` | µÚ i ĞĞÊ×µØÖ· |
-| `rows()` | `constexpr size_t` | ĞĞÊı M |
-| `cols()` | `constexpr size_t` | ÁĞÊı N |
-
-### ³õÊ¼»¯
-
-| ·½·¨ | ËµÃ÷ |
-|------|------|
-| `setZero()` | È«²¿ÇåÁã (memset) |
-| `setAll(val)` | È«²¿Ìî³äÎª val |
-| `setIdentity()` | ¶Ô½ÇÏßÖÃ 1£¬ÆäÓàÖÃ 0 |
-| `identity()` | ¾²Ì¬¹¤³§£º·µ»Øµ¥Î»¾ØÕó |
-| `zeros()` | ¾²Ì¬¹¤³§£º·µ»ØÁã¾ØÕó |
-
-### ËãÊõÔËËã
-
-```cpp
-// ¾ØÕó ¡À ¾ØÕó (Í¬³ß´ç)
-C = A + B;    C = A - B;    C = -A;
-
-// ¾ØÕó³Ë·¨ (MxN * NxP -> MxP)
-C = A * B;
-
-// ÖğÔªËØ³Ë³ı (Hadamard)
-C = A.emult(B);    C = A.edivide(B);
-
-// ±êÁ¿ÔËËã
-C = A + s;    C = A - s;    C = A * s;    C = s * A;    C = A / s;
-
-// ¸´ºÏ¸³Öµ
-A += B;   A -= B;   A *= B;   A += s;   A -= s;   A *= s;   A /= s;
-```
-
-### ¾ØÕóÊôĞÔ
-
-| ·½·¨ | ·µ»ØÖµ | ËµÃ÷ |
-|------|--------|------|
-| `norm()` | `Type` | Frobenius ·¶Êı |
-| `norm_squared()` | `Type` | ·¶ÊıÆ½·½ (±ÜÃâ sqrt) |
-| `transpose()` / `T()` | `Matrix<T,N,M>` | ×ªÖÃ |
-| `isEqual(a, b, eps)` | `bool` (¾²Ì¬) | ÖğÔªËØ´øÈİ²î±È½Ï |
-| `operator==` / `!=` | `bool` | Ê¹ÓÃÄ¬ÈÏÈİ²î 1e-5 |
-
-### ĞĞÁĞ²Ù×÷
-
-| ·½·¨ | ËµÃ÷ |
-|------|------|
-| `swapRows(r1, r2)` | ½»»»µÚ r1 ºÍµÚ r2 ĞĞ |
-| `swapCols(c1, c2)` | ½»»»µÚ c1 ºÍµÚ c2 ÁĞ |
-| `slice<P,Q>(row, col)` | ÌáÈ¡ PxQ ×Ó¾ØÕóÁã¿½±´ÊÓÍ¼ |
-
-### Êı¾İµ¼³ö
-
-| ·½·¨ | ËµÃ÷ |
-|------|------|
-| `copyTo(dst[M*N])` | ĞĞÓÅÏÈ¿½±´µ½ 1D Êı×é (memcpy) |
-| `copyToColumnMajor(dst[M*N])` | ÁĞÓÅÏÈ¿½±´µ½ 1D Êı×é |
-
-### µ÷ÊÔ
-
-| ·½·¨ | ËµÃ÷ |
-|------|------|
-| `print()` | ´òÓ¡µ½ stdout (Õ»»º³å, ÎŞ¶Ñ·ÖÅä) |
-| `write_string(buf, n)` | ¸ñÊ½»¯Ğ´ÈëÓÃ»§Ìá¹©µÄ»º³åÇø |
-
----
-
-## Vector\<T,M\> -- ÁĞÏòÁ¿
-
-¼Ì³Ğ `Matrix<Type, M, 1>`£¬Ìí¼ÓÏòÁ¿×¨Êô²Ù×÷¡£
-
-### ¹¹Ôì
-
-```cpp
-Vector<float, 3> v;                          // Ä¬ÈÏ£ºÁãÏòÁ¿
-Vector<float, 3> v(arr);                     // ´Ó M ÔªËØÊı×é
-Vector<float, 3> v(matrix_3x1);              // ´Ó Mx1 ¾ØÕóÒşÊ½×ª»»
-```
-
-### µ¥Ë÷Òı·ÃÎÊ
-
-```cpp
-float x = v(0);     // µÈÍ¬ÓÚ v(0, 0)
-v(1) = 2.5f;
-```
-
-### ÏòÁ¿ÔËËã
-
-| ·½·¨ | ·µ»ØÖµ | ËµÃ÷ |
-|------|--------|------|
-| `dot(other)` | `Type` | µã»ı (ÄÚ»ı) |
-| `norm()` | `Type` | Å·¼¸ÀïµÃ·¶Êı |
-| `norm_squared()` | `Type` | ·¶ÊıÆ½·½ |
-| `length()` | `Type` | Í¬ norm() |
-| `length_squared()` | `Type` | Í¬ norm_squared() |
-| `unit()` | `Vector<T,M>` | ·µ»Øµ¥Î»ÏòÁ¿ (²»ĞŞ¸Ä×ÔÉí) |
-| `normalize()` | `void` | Ô­µØ¹éÒ»»¯ |
-
----
-
-## Vector3\<T\> -- ÈıÎ¬ÏòÁ¿
-
-¼Ì³Ğ `Vector<Type, 3>`¡£
-
-### ¹¹Ôì
-
-```cpp
-Vector3f a;                                  // ÁãÏòÁ¿ (0,0,0)
-Vector3f b(1.0f, 2.0f, 3.0f);               // Èı¸ö±êÁ¿
-Vector3f c(vec3);                            // ¿½±´
-Vector3f d(matrix_3x1);                      // ´Ó 3x1 ¾ØÕóÒşÊ½×ª»»
-```
-
-### 3D ×¨ÊôÔËËã
-
-| ·½·¨ | ·µ»ØÖµ | ËµÃ÷ |
-|------|--------|------|
-| `cross(other)` | `Vector3<T>` | ²æ»ı axb |
-| `operator%(other)` | `Vector3<T>` | ²æ»ı±ğÃû |
-| `hat()` | `SquareMatrix<T,3>` | ·´¶Ô³Æ¾ØÕó [v]x |
-| `skew()` | `SquareMatrix<T,3>` | hat() µÄ±ğÃû |
-| `vee(S)` | `Vector3<T>` (¾²Ì¬) | ´Ó·´¶Ô³Æ¾ØÕóÌáÈ¡ÏòÁ¿ |
-
-```cpp
-Vector3f a(1,0,0), b(0,1,0);
-Vector3f c = a.cross(b);         // (0,0,1)
-auto S = a.hat();                // [[0,0,0],[0,0,-1],[0,1,0]]
-Vector3f d = Vector3f::vee(S);   // (1,0,0) -- Äæ²Ù×÷
-```
-
----
-
-## SquareMatrix\<T,M\> -- ·½Õó
-
-¼Ì³Ğ `Matrix<Type, M, M>`¡£
-
-### ·½Õó×¨ÊôÔËËã
-
-| ·½·¨ | ·µ»ØÖµ | ËµÃ÷ |
-|------|--------|------|
-| `I()` | `SquareMatrix<T,M>` | ·µ»ØÄæ¾ØÕó |
-| `I(out)` | `void` | Äæ¾ØÕóĞ´Èë out (±ÜÃâ¿½±´) |
-| `trace()` | `Type` | ¼£ (¶Ô½ÇÏßÔªËØºÍ) |
-| `diag()` | `Vector<T,M>` | ÌáÈ¡¶Ô½ÇÏß |
-| `uncorrelateCovariance()` | `void` | ·Ç¶Ô½ÇÏßÇåÁã (EKF ¸¨Öú) |
-| `identity()` | `SquareMatrix<T,M>` (¾²Ì¬) | µ¥Î»¾ØÕó |
-
-### Äæ¾ØÕóËã·¨
-
-| ³ß´ç | Ëã·¨ |
-|------|------|
-| 1x1 | `1/a` |
-| 2x2 | `(1/det) * [[d,-b],[-c,a]]` |
-| 3x3 | Óà×ÓÊ½Õ¹¿ª (adjugate / det) |
-| >=4x4 | Gauss-Jordan È«Ñ¡Ö÷ÔªÏûÔª |
-
-```cpp
-SquareMatrix3f S(arr9);
-SquareMatrix3f inv = S.I();              // Äæ¾ØÕó
-SquareMatrix3f prod = S * inv;           // Ó¦Îªµ¥Î»¾ØÕó
-float tr = S.trace();                    // ¼£
-```
-
----
-
-## Scalar\<T\> -- ±êÁ¿·â×°
-
-¼Ì³Ğ `Matrix<Type, 1, 1>`£¬¿ÉÓëÆÕÍ¨¾ØÕó±í´ïÊ½»ìÓÃ¡£
-
-```cpp
-Scalar<float> s(3.5f);
-float val = s;                           // ÒşÊ½×ª»»
-s() = 99.0f;                             // Áã²ÎÊı·ÃÎÊ
-```
-
----
-
-## Slice\<T,P,Q,M,N\> -- Áã¿½±´×Ó¾ØÕó
-
-PxQ ´°¿ÚÊÓÍ¼£¬Ö¸Ïò MxN µÄºó±¸¾ØÕó¡£**²»³ÖÓĞÊı¾İ** -- ½ö´æ´¢Ö¸Õë + ĞĞ²½³¤¡£
-
-```cpp
-Matrix<float, 5, 5> M(arr25);
-auto s = M.slice<2, 3>(1, 2);          // 2x3 ÊÓÍ¼, ÆğÊ¼ÓÚ (1,2)
-
-s(0,0) = 5.0f;                          // Ğ´´©µ½ M(1,2)
-Matrix<float, 2, 3> copy(s);            // ÏÔÊ½¿½±´
-
-s = other_matrix_2x3;                   // ÕûÌå¸³Öµ (Ğ´´©)
-```
-
-> **×¢Òâ**£ºSlice ±ØĞëÔÚºó±¸¾ØÕóµÄÉúÃüÖÜÆÚÄÚÊ¹ÓÃ£¬½ûÖ¹¿çº¯Êı·µ»Ø Slice¡£
-
----
-
-## Euler\<T\> -- Å·À­½Ç
-
-¼Ì³Ğ `Vector<Type, 3>`£¬Ê¹ÓÃ **Body 3-2-1 (Z-Y-X) Tait-Bryan** Ô¼¶¨¡£
-
-- `(0)` = phi (phi) = roll  -- ÈÆ X Öá
-- `(1)` = th (theta) = pitch -- ÈÆ Y Öá
-- `(2)` = psi (psi) = yaw -- ÈÆ Z Öá
-
-```cpp
-Eulerf e(0.5f, -0.3f, 1.2f);           // roll, pitch, yaw
-float r = e.roll();   float p = e.pitch();  float y = e.yaw();
-float ph = e.phi();   float th = e.theta(); float ps = e.psi();
-
-Dcmf R = Dcmf::from_euler(e);           // -> Ğı×ª¾ØÕó
-Quatf q(e);                             // -> ËÄÔªÊı (Í¨¹ı¹¹Ôìº¯Êı)
-```
-
----
-
-## Dcm\<T\> -- ·½ÏòÓàÏÒ¾ØÕó
-
-¼Ì³Ğ `SquareMatrix<Type, 3>`£¬±íÊ¾ 3D Ğı×ª¡£Ä¬ÈÏ¹¹Ôì = µ¥Î»¾ØÕó¡£
-
-### ¹¹ÔìÓë×ª»»
-
-```cpp
-Dcmf R;                                  // µ¥Î»¾ØÕó
-Dcmf R = Dcmf::from_euler(euler);        // ´ÓÅ·À­½Ç
-Dcmf R = Dcmf::from_quaternion(quat);    // ´ÓËÄÔªÊı
-
-Eulerf e = R.to_euler();                 // -> Å·À­½Ç
-Quatf q = R.to_quaternion();             // -> ËÄÔªÊı
-```
-
-### ÏòÁ¿Ğı×ª
-
-```cpp
-Vector3f v_rot = R.rotate(v);            // Ğı×ª
-Vector3f v_rot = R * v;                  // ÔËËã·ûĞÎÊ½
-```
-
-### ÖØÕı½»»¯
-
-```cpp
-R.reorthogonalize();                     // Gram-Schmidt ĞŞÕıÊıÖµÆ¯ÒÆ
-```
-
----
-
-## Quaternion\<T\> -- ËÄÔªÊı
-
-¼Ì³Ğ `Vector<Type, 4>`¡£**Hamilton Ô¼¶¨**£ºq = (w, x, y, z)£¬w Îª±êÁ¿²¿·Ö¡£µ¥Î»ËÄÔªÊı (1,0,0,0) ±íÊ¾ÎŞĞı×ª¡£
-
-### ¹¹Ôì
-
-```cpp
-Quatf q;                                 // µ¥Î»ËÄÔªÊı (1,0,0,0)
-Quatf q(0.707f, 0.707f, 0, 0);          // ËÄ·ÖÁ¿
-Quatf q(euler);                          // ´ÓÅ·À­½Ç
-Quatf q(dcm);                            // ´Ó DCM
-Quatf q(src_vec, dst_vec);               // Á½ÏòÁ¿¼äµÄ×î¶ÌĞı×ª
-auto q = Quatf::from_axis_angle(axis, angle);  // ´Ó×ªÖá+×ª½Ç
-```
-
-### ËÄÔªÊı´úÊı
-
-| ·½·¨ | ·µ»ØÖµ | ËµÃ÷ |
-|------|--------|------|
-| `operator*(q)` | `Quat<T>` | Hamilton ³Ë·¨ (×éºÏĞı×ª) |
-| `operator*=(q)` | `void` | Ô­µØ¸´ºÏ |
-| `conjugate()` | `Quat<T>` | ¹²éî (w, -x, -y, -z) |
-| `inverse()` | `Quat<T>` | Äæ (µÈÓÚ¹²éî£¬Èô¹éÒ»»¯) |
-| `inversed()` | `Quat<T>` | ÄæµÄ±ğÃû |
-| `invert()` | `void` | Ô­µØÈ¡Äæ |
-| `canonicalize()` | `void` | È·±£ w >= 0 |
-
-### ÏòÁ¿Ğı×ª
-
-```cpp
-Vector3f v_rot = q.rotate_vector(v);     // v' = q * v * q^-^1
-Vector3f v_rot = q.conjugate(v);         // ±ğÃû (PX4 ¼æÈİ)
-Vector3f v_src = q.conjugate_inversed(v_rot);  // ÄæĞı×ª
-```
-
-### ÔË¶¯Ñ§
-
-```cpp
-Quatf dq = q.derivative(omega);          // dq/dt = 0.5*q*[0, w] (»úÌå½ÇËÙ¶È)
-Quatf dq = q.derivative2(omega);         // ÊÀ½çÏµ½ÇËÙ¶È
-```
-
-### ×ËÌ¬×ª»»
-
-| ·½·¨ | ·µ»ØÖµ | ËµÃ÷ |
-|------|--------|------|
-| `to_dcm()` | `Dcm<T>` | -> Ğı×ª¾ØÕó |
-| `to_euler()` | `Euler<T>` | -> Å·À­½Ç |
-| `to_axis_angle(axis, angle)` | `void` | -> ×ªÖá + ×ª½Ç |
-
-### ¾²Ì¬¹¤³§
-
-| ·½·¨ | ·µ»ØÖµ | ËµÃ÷ |
-|------|--------|------|
-| `from_dcm(R)` | Ğ´Èë `Quat<T>&` | DCM -> ËÄÔªÊı |
-| `from_euler(e)` | Ğ´Èë `Quat<T>&` | Å·À­½Ç -> ËÄÔªÊı |
-| `from_axis_angle(axis, angle)` | `Quat<T>` | ×ªÖá+×ª½Ç -> ËÄÔªÊı |
-
----
-
-## ÊıÑ§¹¤¾ßº¯Êı
-
-`#include "math.hpp"` »òÍ¨¹ı `matrix_for_mcu.hpp` ÒıÈë¡£
-
-### ³£Á¿
-
-| ³£Á¿ | ÀàĞÍ | Öµ |
-|------|------|-----|
-| `PI_F` | float | pi |
-| `PI_2_F` | float | pi/2 |
-| `TWO_PI_F` | float | 2pi |
-| `PI_DIV_180_F` | float | pi/180 |
-| `_180_DIV_PI_F` | float | 180/pi |
-| `PI_D` µÈ | double | ¶ÔÓ¦Ë«¾«¶È°æ±¾ |
-
-### ½Ç¶È°ü¹ü
-
-```cpp
-float a = wrap_pi(4.0f);       // Ó³Éäµ½ [-pi, pi)
-float b = wrap_2pi(7.0f);      // Ó³Éäµ½ [0, 2pi)
-float c = wrap_180(200.0f);    // Ó³Éäµ½ [-180, 180)
-float d = wrap_360(-90.0f);    // Ó³Éäµ½ [0, 360)
-```
-
-### ¸¡µã±È½Ï
-
-```cpp
-bool eq = isEqualF(a, b);           // Ä¬ÈÏÈİ²î 1e-5
-bool eq = isEqualF(a, b, 1e-4f);    // ×Ô¶¨ÒåÈİ²î
-bool eq = matrixIsEqual(ptr1, ptr2, count, eps);  // Êı×é±È½Ï
-```
-
-### Ô¼ÊøÓë·ûºÅ
-
-```cpp
-float v = constrain(x, 0.0f, 1.0f);  // ÏŞ·ù
-float m = max(a, b);                 // È¡´ó
-float n = min(a, b);                 // È¡Ğ¡
-float s = sign(x);                   // +1 / -1 / 0
-float sn = signNoZero(x);            // +1 / -1 (ÓÀÔ¶²»»á·µ»Ø0)
-```
-
-### ½Ç¶È×ª»»
-
-```cpp
-float rad = radians(180.0f);         // -> pi
-float deg = degrees(PI_F);           // -> 180.0
-```
-
----
-
-## C API ÇÅ½Ó
-
-```c
-/* Cpu0_Main.c -- ´Ó C ´úÂëµ÷ÓÃ C++ ¾ØÕó¿â */
-
-#include "matrix_for_mcu/cpp2c_api.h"
-
-void core0_main(void)
-{
-    /* ¿ìËÙ×Ô¼ì (ÉÏµçÊ±µ÷ÓÃ) */
-    if (matrix_quick_self_check() != 0) {
-        /* ×Ô¼ìÊ§°Ü -> °²È«×´Ì¬ */
-        while(1) {}
-    }
-
-    /* ÍêÕû²âÊÔÌ×¼ş */
-    matrix_test_run_all();
-
-    /* »ñÈ¡½á¹û */
-    int passed = matrix_test_get_passed();  // 193
-    int failed = matrix_test_get_failed();  // 0
-
-    while(1) {}
-}
-```
-
-| C API º¯Êı | ·µ»ØÖµ | ËµÃ÷ |
-|-----------|--------|------|
-| `matrix_quick_self_check()` | 0=Í¨¹ı | 4 Ïî¿ìËÙ¼ì²é (ÊÊºÏÉÏµç×Ô¼ì) |
-| `matrix_test_run_all()` | 0=È«²¿Í¨¹ı | ÔËĞĞÈ«²¿ 193 Ïî²âÊÔ |
-| `matrix_test_get_total()` | int | ×Ü²âÊÔÊı |
-| `matrix_test_get_passed()` | int | Í¨¹ıÊı |
-| `matrix_test_get_failed()` | int | Ê§°ÜÊı |
-
----
-
-## Æ½Ì¨ÊÊÅäËµÃ÷
-
-### AURIX Ç¶ÈëÊ½ÌØĞÔ
-
-| ÌØĞÔ | Éè¼ÆÑ¡Ôñ |
-|------|---------|
-| ÄÚ´æ·ÖÅä | **Áã¶Ñ·ÖÅä** -- È«²¿´æ´¢Îª `Type _data[M*N]` ³ÉÔ±Êı×é |
-| Òì³£ | **²»Ê¹ÓÃ** -- ÎŞ try/catch/throw |
-| RTTI | **²»Ê¹ÓÃ** -- ÎŞ dynamic_cast/typeid |
-| STL | **²»ÒÀÀµ** -- ÎŞ `<vector>` `<algorithm>` `<type_traits>` |
-| È«¾Ö¶ÔÏó | **ÎŞ** -- ËùÓĞÄ¬ÈÏ¹¹ÔìÎªÆ½·²³õÊ¼»¯ |
-| ´òÓ¡»º³å | **Õ»·ÖÅä** -- `static_assert(BUF_SIZE <= 1024)` ±£»¤ |
-
-### ´æ´¢²¼¾Ö
-
-- `Type _data[M * N]` -- Ò»Î¬ĞĞÓÅÏÈÁ¬Ğø´æ´¢
-- `element(i, j)` -> `_data[i * N + j]`
-- `memcpy` / `memset` ÓÑºÃ
-- `data()` Áã¿ªÏúÖ±½Ó·µ»Ø `Type*` Ö¸Õë
-
-### TASKING ±àÒëÆ÷
-
-```bash
-cctc --c++14 --iso=99 --language=+volatile --fp-model=3 -Ctc26xb
-```
-
-- `_io_putc()` ÓÃÓÚ printf ÖØ¶¨Ïò (·Ç `_write()`)
-- `IFX_INTERRUPT` ºê×Ô¶¯°²×°ÏòÁ¿±í (ÎŞĞèÊÖ¶¯ `installInterruptHandler`)
-- È«¾Ö C++ ¹¹Ôìº¯ÊıĞèÒª `.ctors` ¶Î (±¾¿â²»²úÉú)
-
-### Óë SeekFree / iLLD ¹²´æ
-
-¾ØÕó¿âÎª´¿Í·ÎÄ¼ş C++ Ä£°å£¬Í¨¹ı `cpp2c_api.h` ±©Â¶ C ½Ó¿Ú£¬¿ÉÎŞ·ì¼¯³Éµ½ÒÑÓĞµÄ C ¹¤³ÌÖĞ¡£²Î¼û `logger/uart_logger.h` ÁË½â UART printf ÖØ¶¨Ïò·½°¸¡£
-
----
-
-## EKF2 -- Îó²î×´Ì¬À©Õ¹¿¨¶ûÂüÂË²¨Æ÷
-
-`#include "ekf/ekf.hpp"`
-
-ÑÏ¸ñ×ñÑ­ **PX4 EKF2 Îó²î×´Ì¬ (indirect / error-state) ¼Ü¹¹**ÊµÏÖµÄÇ¶ÈëÊ½ EKF ¿ò¼Ü¡£
-
-### Îó²î×´Ì¬ EKF vs Ö±½Ó EKF
-
-| | Ö±½Ó EKF | PX4 Îó²î×´Ì¬ EKF |
-|---|---|---|
-| ×´Ì¬ÏòÁ¿ | ÎïÀí×´Ì¬ x | **±ê³Æ×´Ì¬** x (È«·ÇÏßĞÔ¶¯Á¦Ñ§) |
-| Ğ­·½²î | Cov(x) | Cov(**dx**) -- Îó²î×´Ì¬Ğ­·½²î (ÈÆÁãÏßĞÔ»¯) |
-| ×ËÌ¬Îó²î | dq (4D, ÓĞÔ¼Êø) | **dth** (3D Ğı×ªÏòÁ¿, ÎŞÔ¼Êø) |
-| ÏßĞÔ»¯µã | µ±Ç°¹À¼Æ (¿ÉÄÜºÜ´ó) | **ºãÎªÁã** (Îó²îÊ¼ÖÕĞ¡) |
-| ¸üĞÂºó | x += dx | x = x ? dx, È»ºó **dx ÒşÊ½¹éÁã** |
-
-### ¼Ü¹¹
-
-```
-ekf2_core.hpp          EKF2<Type, N>             Îó²î×´Ì¬ EKF ºËĞÄ
-    ©¦                   predict(f, Phi, Q)         ±ê³Æ×´Ì¬´«²¥ + Îó²îĞ­·½²î´«²¥
-    ©¦                   update<M>(z, h, H, R)     Îó²î¿Õ¼ä¿¨¶ûÂüÔöÒæ + Joseph ¸üĞÂ
-    ©¦                                            ¸üĞÂºóµ÷ÓÃ·½ĞèÖØ¹éÒ»»¯×ËÌ¬ËÄÔªÊı
-    ©¦
-    ©¸©¤©¤ ekf2_attitude.hpp
-        EKF2Attitude<Type>                       7 Ì¬ËÄÔªÊı×ËÌ¬ EKF
-          predict(gyro, dt, ...)                 Ö¸ÊıÓ³ÉäËÄÔªÊı´«²¥ + Phi ¾ØÕó
-          updateAccel(accel, ...)                H = [skew(h) | 0] Á¿²âÑÅ¿É±È
-          updateMag(mag, ref, ...)               (Í¬ÉÏ½á¹¹)
-          getQuat() / getGyroBias()              ×ËÌ¬/Æ«²îÌáÈ¡
-```
-
-### EKF2\<Type, N\> -- Îó²î×´Ì¬ºËĞÄ
-
-```cpp
-ekf2::EKF2<float, 24> ekf;                     // 24 Ì¬ EKF2
-ekf.x = x0;   ekf.P = P0;
-
-// Ô¤²â²½
-ekf.predict(f_nominal, Phi_error, Q_error);    // f=±ê³Æ×´Ì¬, Phi=Îó²î×ªÒÆ¾ØÕó, Q=Îó²î¹ı³ÌÔëÉù
-
-// ¸üĞÂ²½
-ekf.update<3>(z, h_pred, H_error, R_error);    // M=Á¿²âÎ¬¶È
-```
-
-| ·½·¨ | ËµÃ÷ |
-|------|------|
-| `predict(f, Phi, Q)` | ±ê³Æ×´Ì¬´«²¥ + Îó²îĞ­·½²î P=Phi.P.Phi^T+Q |
-| `update<M>(z, h, H, R)` | Îó²î¿Õ¼ä¸üĞÂ: dx=K(z-h), x+=dx, Joseph Ğ­·½²î |
-| `reset(x0, P0)` | ÖØÖÃ±ê³Æ×´Ì¬ºÍÎó²îĞ­·½²î |
-
-### EKF2Attitude\<Type\> -- 7 Ì¬×ËÌ¬¹À¼Æ
-
-**±ê³Æ×´Ì¬** (7): `[qw, qx, qy, qz, gbx, gby, gbz]`
-**Îó²î×´Ì¬** (7£¬µ«×ËÌ¬ÊÇ3DĞı×ªÏòÁ¿): `[dthx, dthy, dthz, dgbx, dgby, dgbz]`
-
-**Ô¤²â** -- Ö¸ÊıÓ³ÉäËÄÔªÊı´«²¥:
-```
-w_corr = w_meas - gb
-q' = q (*) exp(0.5.w_corr.dt)         ¡û ×¼È·µÄ´ó½Ç¶ÈĞı×ª
-gb' = gb
-Phi = Îó²î×´Ì¬×ªÒÆ¾ØÕó (7x7, À´×ÔÏßĞÔ»¯Îó²î¶¯Á¦Ñ§)
-```
-
-**¼Ó¼Æ¸üĞÂ** -- Îó²î¿Õ¼äÑÅ¿É±È:
-```
-h(q) = R(q)^T.[0,0,g]                ¡û Ô¤²âÖØÁ¦·½Ïò
-H = [skew(h) | 03?3]                 ¡û 3x7, ¶ÔĞı×ªÏòÁ¿µÄµ¼Êı
-¸üĞÂºó: ËÄÔªÊı²¿·Ö×Ô¶¯ÖØ¹éÒ»»¯
-```
-
-**ÓÃ·¨**:
-```cpp
-ekf2::EKF2Attitude<float> att;
-att.init(q0, P0);
-
-// Ã¿¸ö IMU ÖÜÆÚ
-att.predict(gyro, dt, gyro_noise, bias_noise);
-
-// µÍÕñ¶¯Ê±
-att.updateAccel(accel, accel_noise);
-
-// ´ÅÁ¦¼Æ¿ÉÓÃÊ±
-att.updateMag(mag, mag_ref, mag_noise);
-
-Quatf q = att.getQuat();            // ÒÑ¹éÒ»»¯
-```
-
-### PX4 EKF2 ¼Ü¹¹¶ÔÕÕ
-
-| Éè¼ÆÒªËØ | PX4 EKF2 | ±¾ÊµÏÖ | Ò»ÖÂĞÔ |
-|---------|---------|--------|:---:|
-| ÂË²¨Æ÷ĞÎÊ½ | Îó²î×´Ì¬ (indirect) | Îó²î×´Ì¬ | ? |
-| ×´Ì¬±íÊ¾ | ±ê³Æ + Îó²î (ÒşÊ½) | ±ê³Æ + Îó²î (ÒşÊ½) | ? |
-| ×ËÌ¬´«²¥ | Ö¸ÊıÓ³Éä `q(*)exp(w.dt/2)` | Ö¸ÊıÓ³Éä (º¬Ğ¡½Ç Taylor) | ? |
-| Ğ­·½²î¿Õ¼ä | Îó²î¿Õ¼ä | Îó²î¿Õ¼ä | ? |
-| Îó²î×ªÒÆ¾ØÕó Phi | ÏßĞÔ»¯Îó²î¶¯Á¦Ñ§ | ÏßĞÔ»¯Îó²î¶¯Á¦Ñ§ | ? |
-| ¼Ó¼ÆÁ¿²âÑÅ¿É±È | `H = [skew(h) \| 0]` | Í¬ | ? |
-| Joseph Ğ­·½²î | ¼ò»¯ `P=(I-KH)P` | **Joseph ÎÈ¶¨ĞÎÊ½** | ? ÔöÇ¿ |
-| ËÄÔªÊıÖØ¹éÒ»»¯ | Ã¿´Î¸üĞÂºó | Ã¿´Î¸üĞÂºó | ? |
-| ×´Ì¬Î¬¶È | 16/24 (ÅäÖÃ) | Ä£°å²ÎÊı N | ? |
-| ÍÓÂİÁãÆ«¹À¼Æ | ? | ? | ? |
-| ÔÚÏß±ê¶¨ | ¼Ó¼Æ/´ÅÁ¦¼ÆÄÚ²Î | °´ĞèÀ©Õ¹ | -- |
-
----
-
-## Óë PX4 Ô­°æ Matrix ¿âµÄ²îÒì
-
-### ÒÑÊµÏÖµÄ PX4 ºËĞÄÀàĞÍ
-
-| PX4 ÀàĞÍ | matrix_for_mcu | ±¸×¢ |
-|----------|:---:|------|
-| `Matrix<Type, M, N>` | ? | ÍêÕûÊµÏÖ |
-| `SquareMatrix<Type, M>` | ? | º¬Äæ¾ØÕó (1x1~4x4 ±ÕÊ½ + Gauss-Jordan) |
-| `Vector<Type, M>` | ? | º¬ dot / norm / normalize / unit |
-| `Vector2<Type>` | ? | Î´ÊµÏÖ£¬¿ÉÖ±½ÓÓÃ `Vector<Type,2>` |
-| `Vector3<Type>` | ? | º¬ cross / hat / vee / operator% |
-| `Vector4<Type>` | ? | Î´ÊµÏÖ£¬¿ÉÖ±½ÓÓÃ `Vector<Type,4>` |
-| `Scalar<Type>` | ? | ÍêÕûÊµÏÖ |
-| `Quaternion<Type>` | ? | Hamilton ³Ë·¨ / Ğı×ª / µ¼Êı / ×ËÌ¬×ª»» |
-| `Dcm<Type>` | ? | Euler/Quat »¥×ª / ÏòÁ¿Ğı×ª / ÖØÕı½»»¯ |
-| `Euler<Type>` | ? | Body 3-2-1£¬ÃüÃû·ÃÎÊ roll/pitch/yaw |
-| `AxisAngle<Type>` | ? | Í¨¹ı `Quaternion::from/to_axis_angle()` Ìæ´ú |
-| `Slice<Type,P,Q,M,N>` | ? | Áã¿½±´Ö¸Õë+stride£¬Ğ´´©ÓïÒå |
-| `Dual<Type>` | ? | ×Ô¶¯Î¢·ÖÀàĞÍ£¬Ôİ²»ĞèÒª |
-| `LeastSquaresSolver` | ? | QR Householder ×îĞ¡¶ş³Ë£¬°´ĞèÌí¼Ó |
-| `PseudoInverse` | ? | Moore-Penrose Î±Äæ£¬°´ĞèÌí¼Ó |
-
-### ÒÑÊµÏÖµÄ PX4 ¹¤¾ß
-
-| PX4 ÎÄ¼ş | matrix_for_mcu | ±¸×¢ |
-|----------|:---:|------|
-| `helper_functions.hpp` | ? `math.hpp` | wrap_pi / isEqualF / constrain / sign / radians |
-| `stdlib_imports.hpp` | ? | C ¿âµ¼Èë£¬¸ÄÓÃ `<stddef.h>` ±£Ö¤ TASKING ¼æÈİ |
-| `filter.hpp` | ? | kalman_correct£¬°´ĞèÌí¼Ó |
-| `integration.hpp` | ? | RK4 »ı·ÖÆ÷£¬°´ĞèÌí¼Ó |
-
-### API ÃüÃû²îÒì
-
-| ¹¦ÄÜ | PX4 | matrix_for_mcu | Ô­Òò |
-|------|-----|---------------|------|
-| DCM ÖØÕı½»»¯ | `renormalize()` | `reorthogonalize()` | ¸ü×¼È·ÃèÊöËã·¨ (Gram-Schmidt) |
-| ËÄÔªÊıÈ¡Äæ | `inversed()` | `inverse()` / `inversed()` | Á½¸öÃû×Ö¶¼Ö§³Ö |
-
-### ÊµÏÖ²îÒì
-
-| ÏîÄ¿ | PX4 | matrix_for_mcu | Ô­Òò |
-|------|-----|---------------|------|
-| ÄÚ²¿´æ´¢ | `Type _data[M][N]` (¶şÎ¬Êı×é) | `Type _data[M * N]` (Ò»Î¬Êı×é) | memcpy ÓÑºÃ¡¢C API Ö±´«¡¢¸üºÃµÄ»º´æ¾Ö²¿ĞÔ |
-| ¹¹Ôì/¸³Öµ/¿½±´ | ÖğÔªËØÑ­»· | `memcpy` ÅúÁ¿¸´ÖÆ | ĞÔÄÜÓÅ»¯ |
-| ÖğÔªËØÔËËã | Ë«ÖØÑ­»· | µ¥²ã `for (k=0; k<M*N; ++k)` | ±àÒëÆ÷¸üÒ×ÏòÁ¿»¯ |
-| `print()` | `new char[]` (¶Ñ·ÖÅä) | `char buf[BUF_SIZE]` (Õ»·ÖÅä) | AURIX ¶Ñ½ö 2KB |
-| `size_t` À´Ô´ | `<cstddef>` -> `std::size_t` | `<stddef.h>` -> `::size_t` | TASKING cctc ¼æÈİ |
-| Äæ¾ØÕóÅÉ·¢ | `if (M == 1) ... else if ...` | `detail::InverseHelper<T,M>` Ä£°åÌØ»¯ | ±ÜÃâ `if constexpr`£¬C++14 °²È« |
-| `_data` ¿É¼ûĞÔ | `protected` | `public` | ¿çÄ£°åÊµÀı·ÃÎÊĞèÒª (Matrix<M,N>·ÃÎÊMatrix<N,P>) |
-| `_io_putc()` | PX4 ²»Éæ¼°£¨ÔËĞĞÔÚ NuttX£© | TASKING ±àÒëÆ÷ÓÃ `_io_putc()` ¶ø·Ç `_write()` | AURIX Æ½Ì¨²îÒì |
-| È«¾Ö C++ ¶ÔÏó | NuttX ÓĞÍêÕûµÄ CRT ³õÊ¼»¯ | ½ûÖ¹·ÇÆ½·²¹¹ÔìµÄÈ«¾Ö¶ÔÏó | TASKING Á´½ÓÆ÷È±ÉÙ `.ctors` |
-
-### µäĞÍÓÃ·¨¶Ô±È
-
-```cpp
-// ===== PX4 =====                         // ===== matrix_for_mcu =====
-#include <matrix/math.hpp>                 #include "matrix_for_mcu.hpp"
-using namespace matrix;                    using namespace matrix;
-
-// ¹¹Ôì
-Matrix<float, 3, 3> A(data);              Matrix<float, 3, 3> A(data);
-Vector3f v(1, 0, 0);                      Vector3f v(1, 0, 0);
-
-// ÔËËã -- ÍêÈ«Ò»ÖÂ
-auto C = A * v;                           auto C = A * v;
-auto inv = SquareMatrix3f(A).I();         auto inv = SquareMatrix3f(A).I();
-Quatf q(euler);                           Quatf q(euler);
-auto v_rot = q.conjugate(v);              auto v_rot = q.rotate_vector(v);
-
-// PX4 ¶ÀÓĞ¹¦ÄÜ£¨matrix_for_mcu Î´ÊµÏÖ£©
-AxisAnglef aa(axis, angle);               auto q = Quatf::from_axis_angle(axis, angle);
-Vector2f pos(x, y);                       Vector<float, 2> pos; pos(0)=x; pos(1)=y;
-Dual<float> d(3.0f, 1.0f);               // Î´ÊµÏÖ
-```
-
----
-
-## ÎÄ¼şÇåµ¥
-
-```
-matrix_for_mcu/
-©À©¤©¤ README.md                  ¡û ±¾ÎÄµµ
-©À©¤©¤ matrix_for_mcu.hpp         ¡ï ×ÜÍ·ÎÄ¼ş (ÓÃ»§Ö»Ğè include ´ËÎÄ¼ş)
-©À©¤©¤ stdlib_imports.hpp          C ±ê×¼¿âµ¼Èë + MATRIX_ASSERT ºê
-©À©¤©¤ math.hpp                    ÊıÑ§³£Á¿ + ×ÔÓÉº¯Êı
-©À©¤©¤ Matrix.hpp                  ºËĞÄ¾ØÕóÄ£°å
-©À©¤©¤ Slice.hpp                   Áã¿½±´×Ó¾ØÕóÊÓÍ¼
-©À©¤©¤ Vector.hpp                  ÁĞÏòÁ¿
-©À©¤©¤ Vector3.hpp                 3D ÏòÁ¿ (²æ»ı/hat/vee)
-©À©¤©¤ Scalar.hpp                  1x1 ±êÁ¿
-©À©¤©¤ SquareMatrix.hpp            ·½Õó (Äæ¾ØÕó/¼£/¶Ô½ÇÏß)
-©À©¤©¤ Euler.hpp                   Å·À­½Ç
-©À©¤©¤ Dcm.hpp                     Ğı×ª¾ØÕó
-©À©¤©¤ Quaternion.hpp              ËÄÔªÊı (º¬ Dcm ÑÓ³Ù¶¨Òå)
-©À©¤©¤ matrix_test.cpp             ²âÊÔÌ×¼ş (193 Ïî)
-©À©¤©¤ cpp2c_api.h / .cpp          C ÇÅ½Ó API
-©¸©¤©¤ test_c_api.c                 C API Ê¾ÀıÇı¶¯
-```
+# matrix_for_mcu -- AURIX åµŒå…¥å¼çŸ©é˜µè¿ç®—åº“
+
+åŸºäº [PX4 Autopilot Matrix Library](https://github.com/PX4/PX4-Matrix) (BSD 3-Clause) ç§»æ¤çš„ **çº¯å¤´æ–‡ä»¶ C++14 æ¨¡æ¿çŸ©é˜µåº“**ï¼Œä¸“ä¸º Infineon AURIX TriCore åµŒå…¥å¼å¹³å°ä¼˜åŒ–ã€‚
+
+```
+Author : matrix_for_mcu
+License: BSD 3-Clause
+Std    : C++14 (header-only)
+Target : Infineon AURIX TC26x / TC27x / TC3xx (TASKING cctc)
+```
+
+---
+
+## ç›®å½•
+
+1. [å¿«é€Ÿå¼€å§‹](#å¿«é€Ÿå¼€å§‹)
+2. [æ ¸å¿ƒç±»å‹](#æ ¸å¿ƒç±»å‹)
+3. [Matrix\<T,M,N\> -- é€šç”¨çŸ©é˜µ](#matrixtmn--é€šç”¨çŸ©é˜µ)
+4. [Vector\<T,M\> -- åˆ—å‘é‡](#vectortm--åˆ—å‘é‡)
+5. [Vector3\<T\> -- ä¸‰ç»´å‘é‡](#vector3t--ä¸‰ç»´å‘é‡)
+6. [SquareMatrix\<T,M\> -- æ–¹é˜µ](#squarematrixtm--æ–¹é˜µ)
+7. [Scalar\<T\> -- æ ‡é‡å°è£…](#scalart--æ ‡é‡å°è£…)
+8. [Slice\<T,P,Q,M,N\> -- é›¶æ‹·è´å­çŸ©é˜µ](#slicetpqmn--é›¶æ‹·è´å­çŸ©é˜µ)
+9. [Euler\<T\> -- æ¬§æ‹‰è§’](#eulert--æ¬§æ‹‰è§’)
+10. [Dcm\<T\> -- æ–¹å‘ä½™å¼¦çŸ©é˜µ](#dcmt--æ–¹å‘ä½™å¼¦çŸ©é˜µ)
+11. [Quaternion\<T\> -- å››å…ƒæ•°](#quaterniont--å››å…ƒæ•°)
+12. [æ•°å­¦å·¥å…·å‡½æ•°](#æ•°å­¦å·¥å…·å‡½æ•°)
+13. [C API æ¡¥æ¥](#c-api-æ¡¥æ¥)
+14. [å¹³å°é€‚é…è¯´æ˜](#å¹³å°é€‚é…è¯´æ˜)
+
+---
+
+## å¿«é€Ÿå¼€å§‹
+
+```cpp
+#include "matrix_for_mcu.hpp"
+
+void example()
+{
+    using namespace matrix;
+
+    // --- çŸ©é˜µè¿ç®— ---
+    float arrA[6] = {1,2,3, 4,5,6};          // 2x3 çŸ©é˜µ
+    float arrB[3] = {7,8,9};                  // 3x1 å‘é‡
+    Matrix<float, 2, 3> A(arrA);
+    Matrix<float, 3, 1> B(arrB);
+    Matrix<float, 2, 1> C = A * B;            // C[0]=50, C[1]=122
+
+    // --- å§¿æ€æ•°å­¦ ---
+    Eulerf e(0.1f, -0.2f, 1.5f);             // roll=0.1, pitch=-0.2, yaw=1.5
+    Quatf q(e);                               // æ¬§æ‹‰è§’ -> å››å…ƒæ•°
+    Dcmf R = q.to_dcm();                      // å››å…ƒæ•° -> æ—‹è½¬çŸ©é˜µ
+    Vector3f v(1,0,0);
+    Vector3f v_rot = q.rotate_vector(v);      // æ—‹è½¬ä¸‰ç»´å‘é‡
+}
+```
+
+### ç¼–è¯‘è¦æ±‚
+
+| ç¼–è¯‘å™¨ | æœ€ä½æ ‡å‡† | æ ‡å¿— |
+|--------|---------|------|
+| TASKING cctc | C++14 | `--c++14` |
+| HighTec GCC | C++14 | `-std=c++14` |
+| PC g++/clang++ | C++14 | `-std=c++14` |
+
+---
+
+## æ ¸å¿ƒç±»å‹
+
+```
+Matrix<Type, M, N>                        é€šç”¨ MxN çŸ©é˜µï¼ˆåŸºç¡€ç±»ï¼‰
+  â”œâ”€â”€ SquareMatrix<Type, M>                MxM æ–¹é˜µï¼ˆé€†çŸ©é˜µã€è¿¹ã€å¯¹è§’çº¿ï¼‰
+  â”œâ”€â”€ Vector<Type, M>                     Mx1 åˆ—å‘é‡ï¼ˆç‚¹ç§¯ã€å½’ä¸€åŒ–ï¼‰
+  â”‚     â”œâ”€â”€ Vector3<Type>                 3D å‘é‡ï¼ˆå‰ç§¯ã€hat/skewï¼‰
+  â”‚     â”œâ”€â”€ Euler<Type>                   æ¬§æ‹‰è§’ Body 3-2-1 (roll/pitch/yaw)
+  â”‚     â””â”€â”€ Quaternion<Type>             å››å…ƒæ•°å§¿æ€ (w,x,y,z)
+  â”œâ”€â”€ Dcm<Type>                           3x3 æ—‹è½¬çŸ©é˜µ
+  â””â”€â”€ Scalar<Type>                        1x1 æ ‡é‡å°è£…
+
+Slice<Type, P, Q, M, N>                   é›¶æ‹·è´å­çŸ©é˜µè§†å›¾ï¼ˆPxQ çª—å£ -> MxN çŸ©é˜µï¼‰
+```
+
+### å¿«æ·ç±»å‹åˆ«å
+
+| float | double | å«ä¹‰ |
+|-------|--------|------|
+| `Matrix<float,3,3>` | -- | 3x3 float çŸ©é˜µ |
+| `Vector3f` | `Vector3d` | ä¸‰ç»´å‘é‡ |
+| `SquareMatrix3f` | `SquareMatrix3d` | 3x3 æ–¹é˜µ |
+| `SquareMatrix4f` | `SquareMatrix4d` | 4x4 æ–¹é˜µ |
+| `SquareMatrix6f` | `SquareMatrix6d` | 6x6 æ–¹é˜µ (EKF åæ–¹å·®) |
+| `Eulerf` | `Eulerd` | æ¬§æ‹‰è§’ |
+| `Dcmf` | `Dcmd` | æ—‹è½¬çŸ©é˜µ |
+| `Quatf` | `Quatd` | å››å…ƒæ•° |
+
+---
+
+## Matrix\<T,M,N\> -- é€šç”¨çŸ©é˜µ
+
+### æ„é€ 
+
+```cpp
+Matrix<float, 2, 3> a;                       // é»˜è®¤ï¼šé›¶çŸ©é˜µ
+Matrix<float, 2, 3> b(flat_array);           // ä» 1D æ•°ç»„ (è¡Œä¼˜å…ˆ)
+Matrix<float, 2, 3> c(two_dim_array);        // ä» 2D æ•°ç»„
+Matrix<float, 2, 3> d(other_matrix);         // æ‹·è´æ„é€ 
+auto e = Matrix<float, 2, 3>::identity();    // å•ä½çŸ©é˜µ
+auto f = Matrix<float, 2, 3>::zeros();       // é›¶çŸ©é˜µ
+```
+
+### å…ƒç´ è®¿é—®
+
+| æ–¹æ³• | ç­¾å | è¯´æ˜ |
+|------|------|------|
+| `operator()` | `Type& (i, j)` | å…ƒç´ è®¿é—® (0-based, è¡Œä¼˜å…ˆ) |
+| `data()` | `Type*` / `const Type*` | åŸå§‹æ•°æ®æŒ‡é’ˆ (è¿ç»­å†…å­˜) |
+| `row(i)` | `Type*` | ç¬¬ i è¡Œé¦–åœ°å€ |
+| `rows()` | `constexpr size_t` | è¡Œæ•° M |
+| `cols()` | `constexpr size_t` | åˆ—æ•° N |
+
+### åˆå§‹åŒ–
+
+| æ–¹æ³• | è¯´æ˜ |
+|------|------|
+| `setZero()` | å…¨éƒ¨æ¸…é›¶ (memset) |
+| `setAll(val)` | å…¨éƒ¨å¡«å……ä¸º val |
+| `setIdentity()` | å¯¹è§’çº¿ç½® 1ï¼Œå…¶ä½™ç½® 0 |
+| `identity()` | é™æ€å·¥å‚ï¼šè¿”å›å•ä½çŸ©é˜µ |
+| `zeros()` | é™æ€å·¥å‚ï¼šè¿”å›é›¶çŸ©é˜µ |
+
+### ç®—æœ¯è¿ç®—
+
+```cpp
+// çŸ©é˜µ Â± çŸ©é˜µ (åŒå°ºå¯¸)
+C = A + B;    C = A - B;    C = -A;
+
+// çŸ©é˜µä¹˜æ³• (MxN * NxP -> MxP)
+C = A * B;
+
+// é€å…ƒç´ ä¹˜é™¤ (Hadamard)
+C = A.emult(B);    C = A.edivide(B);
+
+// æ ‡é‡è¿ç®—
+C = A + s;    C = A - s;    C = A * s;    C = s * A;    C = A / s;
+
+// å¤åˆèµ‹å€¼
+A += B;   A -= B;   A *= B;   A += s;   A -= s;   A *= s;   A /= s;
+```
+
+### çŸ©é˜µå±æ€§
+
+| æ–¹æ³• | è¿”å›å€¼ | è¯´æ˜ |
+|------|--------|------|
+| `norm()` | `Type` | Frobenius èŒƒæ•° |
+| `norm_squared()` | `Type` | èŒƒæ•°å¹³æ–¹ (é¿å… sqrt) |
+| `transpose()` / `T()` | `Matrix<T,N,M>` | è½¬ç½® |
+| `isEqual(a, b, eps)` | `bool` (é™æ€) | é€å…ƒç´ å¸¦å®¹å·®æ¯”è¾ƒ |
+| `operator==` / `!=` | `bool` | ä½¿ç”¨é»˜è®¤å®¹å·® 1e-5 |
+
+### è¡Œåˆ—æ“ä½œ
+
+| æ–¹æ³• | è¯´æ˜ |
+|------|------|
+| `swapRows(r1, r2)` | äº¤æ¢ç¬¬ r1 å’Œç¬¬ r2 è¡Œ |
+| `swapCols(c1, c2)` | äº¤æ¢ç¬¬ c1 å’Œç¬¬ c2 åˆ— |
+| `slice<P,Q>(row, col)` | æå– PxQ å­çŸ©é˜µé›¶æ‹·è´è§†å›¾ |
+
+### æ•°æ®å¯¼å‡º
+
+| æ–¹æ³• | è¯´æ˜ |
+|------|------|
+| `copyTo(dst[M*N])` | è¡Œä¼˜å…ˆæ‹·è´åˆ° 1D æ•°ç»„ (memcpy) |
+| `copyToColumnMajor(dst[M*N])` | åˆ—ä¼˜å…ˆæ‹·è´åˆ° 1D æ•°ç»„ |
+
+### è°ƒè¯•
+
+| æ–¹æ³• | è¯´æ˜ |
+|------|------|
+| `print()` | æ‰“å°åˆ° stdout (æ ˆç¼“å†², æ— å †åˆ†é…) |
+| `write_string(buf, n)` | æ ¼å¼åŒ–å†™å…¥ç”¨æˆ·æä¾›çš„ç¼“å†²åŒº |
+
+---
+
+## Vector\<T,M\> -- åˆ—å‘é‡
+
+ç»§æ‰¿ `Matrix<Type, M, 1>`ï¼Œæ·»åŠ å‘é‡ä¸“å±æ“ä½œã€‚
+
+### æ„é€ 
+
+```cpp
+Vector<float, 3> v;                          // é»˜è®¤ï¼šé›¶å‘é‡
+Vector<float, 3> v(arr);                     // ä» M å…ƒç´ æ•°ç»„
+Vector<float, 3> v(matrix_3x1);              // ä» Mx1 çŸ©é˜µéšå¼è½¬æ¢
+```
+
+### å•ç´¢å¼•è®¿é—®
+
+```cpp
+float x = v(0);     // ç­‰åŒäº v(0, 0)
+v(1) = 2.5f;
+```
+
+### å‘é‡è¿ç®—
+
+| æ–¹æ³• | è¿”å›å€¼ | è¯´æ˜ |
+|------|--------|------|
+| `dot(other)` | `Type` | ç‚¹ç§¯ (å†…ç§¯) |
+| `norm()` | `Type` | æ¬§å‡ é‡Œå¾—èŒƒæ•° |
+| `norm_squared()` | `Type` | èŒƒæ•°å¹³æ–¹ |
+| `length()` | `Type` | åŒ norm() |
+| `length_squared()` | `Type` | åŒ norm_squared() |
+| `unit()` | `Vector<T,M>` | è¿”å›å•ä½å‘é‡ (ä¸ä¿®æ”¹è‡ªèº«) |
+| `normalize()` | `void` | åŸåœ°å½’ä¸€åŒ– |
+
+---
+
+## Vector3\<T\> -- ä¸‰ç»´å‘é‡
+
+ç»§æ‰¿ `Vector<Type, 3>`ã€‚
+
+### æ„é€ 
+
+```cpp
+Vector3f a;                                  // é›¶å‘é‡ (0,0,0)
+Vector3f b(1.0f, 2.0f, 3.0f);               // ä¸‰ä¸ªæ ‡é‡
+Vector3f c(vec3);                            // æ‹·è´
+Vector3f d(matrix_3x1);                      // ä» 3x1 çŸ©é˜µéšå¼è½¬æ¢
+```
+
+### 3D ä¸“å±è¿ç®—
+
+| æ–¹æ³• | è¿”å›å€¼ | è¯´æ˜ |
+|------|--------|------|
+| `cross(other)` | `Vector3<T>` | å‰ç§¯ axb |
+| `operator%(other)` | `Vector3<T>` | å‰ç§¯åˆ«å |
+| `hat()` | `SquareMatrix<T,3>` | åå¯¹ç§°çŸ©é˜µ [v]x |
+| `skew()` | `SquareMatrix<T,3>` | hat() çš„åˆ«å |
+| `vee(S)` | `Vector3<T>` (é™æ€) | ä»åå¯¹ç§°çŸ©é˜µæå–å‘é‡ |
+
+```cpp
+Vector3f a(1,0,0), b(0,1,0);
+Vector3f c = a.cross(b);         // (0,0,1)
+auto S = a.hat();                // [[0,0,0],[0,0,-1],[0,1,0]]
+Vector3f d = Vector3f::vee(S);   // (1,0,0) -- é€†æ“ä½œ
+```
+
+---
+
+## SquareMatrix\<T,M\> -- æ–¹é˜µ
+
+ç»§æ‰¿ `Matrix<Type, M, M>`ã€‚
+
+### æ–¹é˜µä¸“å±è¿ç®—
+
+| æ–¹æ³• | è¿”å›å€¼ | è¯´æ˜ |
+|------|--------|------|
+| `I()` | `SquareMatrix<T,M>` | è¿”å›é€†çŸ©é˜µ |
+| `I(out)` | `void` | é€†çŸ©é˜µå†™å…¥ out (é¿å…æ‹·è´) |
+| `trace()` | `Type` | è¿¹ (å¯¹è§’çº¿å…ƒç´ å’Œ) |
+| `diag()` | `Vector<T,M>` | æå–å¯¹è§’çº¿ |
+| `uncorrelateCovariance()` | `void` | éå¯¹è§’çº¿æ¸…é›¶ (EKF è¾…åŠ©) |
+| `identity()` | `SquareMatrix<T,M>` (é™æ€) | å•ä½çŸ©é˜µ |
+
+### é€†çŸ©é˜µç®—æ³•
+
+| å°ºå¯¸ | ç®—æ³• |
+|------|------|
+| 1x1 | `1/a` |
+| 2x2 | `(1/det) * [[d,-b],[-c,a]]` |
+| 3x3 | ä½™å­å¼å±•å¼€ (adjugate / det) |
+| >=4x4 | Gauss-Jordan å…¨é€‰ä¸»å…ƒæ¶ˆå…ƒ |
+
+```cpp
+SquareMatrix3f S(arr9);
+SquareMatrix3f inv = S.I();              // é€†çŸ©é˜µ
+SquareMatrix3f prod = S * inv;           // åº”ä¸ºå•ä½çŸ©é˜µ
+float tr = S.trace();                    // è¿¹
+```
+
+---
+
+## Scalar\<T\> -- æ ‡é‡å°è£…
+
+ç»§æ‰¿ `Matrix<Type, 1, 1>`ï¼Œå¯ä¸æ™®é€šçŸ©é˜µè¡¨è¾¾å¼æ··ç”¨ã€‚
+
+```cpp
+Scalar<float> s(3.5f);
+float val = s;                           // éšå¼è½¬æ¢
+s() = 99.0f;                             // é›¶å‚æ•°è®¿é—®
+```
+
+---
+
+## Slice\<T,P,Q,M,N\> -- é›¶æ‹·è´å­çŸ©é˜µ
+
+PxQ çª—å£è§†å›¾ï¼ŒæŒ‡å‘ MxN çš„åå¤‡çŸ©é˜µã€‚**ä¸æŒæœ‰æ•°æ®** -- ä»…å­˜å‚¨æŒ‡é’ˆ + è¡Œæ­¥é•¿ã€‚
+
+```cpp
+Matrix<float, 5, 5> M(arr25);
+auto s = M.slice<2, 3>(1, 2);          // 2x3 è§†å›¾, èµ·å§‹äº (1,2)
+
+s(0,0) = 5.0f;                          // å†™ç©¿åˆ° M(1,2)
+Matrix<float, 2, 3> copy(s);            // æ˜¾å¼æ‹·è´
+
+s = other_matrix_2x3;                   // æ•´ä½“èµ‹å€¼ (å†™ç©¿)
+```
+
+> **æ³¨æ„**ï¼šSlice å¿…é¡»åœ¨åå¤‡çŸ©é˜µçš„ç”Ÿå‘½å‘¨æœŸå†…ä½¿ç”¨ï¼Œç¦æ­¢è·¨å‡½æ•°è¿”å› Sliceã€‚
+
+---
+
+## Euler\<T\> -- æ¬§æ‹‰è§’
+
+ç»§æ‰¿ `Vector<Type, 3>`ï¼Œä½¿ç”¨ **Body 3-2-1 (Z-Y-X) Tait-Bryan** çº¦å®šã€‚
+
+- `(0)` = phi (phi) = roll  -- ç»• X è½´
+- `(1)` = th (theta) = pitch -- ç»• Y è½´
+- `(2)` = psi (psi) = yaw -- ç»• Z è½´
+
+```cpp
+Eulerf e(0.5f, -0.3f, 1.2f);           // roll, pitch, yaw
+float r = e.roll();   float p = e.pitch();  float y = e.yaw();
+float ph = e.phi();   float th = e.theta(); float ps = e.psi();
+
+Dcmf R = Dcmf::from_euler(e);           // -> æ—‹è½¬çŸ©é˜µ
+Quatf q(e);                             // -> å››å…ƒæ•° (é€šè¿‡æ„é€ å‡½æ•°)
+```
+
+---
+
+## Dcm\<T\> -- æ–¹å‘ä½™å¼¦çŸ©é˜µ
+
+ç»§æ‰¿ `SquareMatrix<Type, 3>`ï¼Œè¡¨ç¤º 3D æ—‹è½¬ã€‚é»˜è®¤æ„é€  = å•ä½çŸ©é˜µã€‚
+
+### æ„é€ ä¸è½¬æ¢
+
+```cpp
+Dcmf R;                                  // å•ä½çŸ©é˜µ
+Dcmf R = Dcmf::from_euler(euler);        // ä»æ¬§æ‹‰è§’
+Dcmf R = Dcmf::from_quaternion(quat);    // ä»å››å…ƒæ•°
+
+Eulerf e = R.to_euler();                 // -> æ¬§æ‹‰è§’
+Quatf q = R.to_quaternion();             // -> å››å…ƒæ•°
+```
+
+### å‘é‡æ—‹è½¬
+
+```cpp
+Vector3f v_rot = R.rotate(v);            // æ—‹è½¬
+Vector3f v_rot = R * v;                  // è¿ç®—ç¬¦å½¢å¼
+```
+
+### é‡æ­£äº¤åŒ–
+
+```cpp
+R.reorthogonalize();                     // Gram-Schmidt ä¿®æ­£æ•°å€¼æ¼‚ç§»
+```
+
+---
+
+## Quaternion\<T\> -- å››å…ƒæ•°
+
+ç»§æ‰¿ `Vector<Type, 4>`ã€‚**Hamilton çº¦å®š**ï¼šq = (w, x, y, z)ï¼Œw ä¸ºæ ‡é‡éƒ¨åˆ†ã€‚å•ä½å››å…ƒæ•° (1,0,0,0) è¡¨ç¤ºæ— æ—‹è½¬ã€‚
+
+### æ„é€ 
+
+```cpp
+Quatf q;                                 // å•ä½å››å…ƒæ•° (1,0,0,0)
+Quatf q(0.707f, 0.707f, 0, 0);          // å››åˆ†é‡
+Quatf q(euler);                          // ä»æ¬§æ‹‰è§’
+Quatf q(dcm);                            // ä» DCM
+Quatf q(src_vec, dst_vec);               // ä¸¤å‘é‡é—´çš„æœ€çŸ­æ—‹è½¬
+auto q = Quatf::from_axis_angle(axis, angle);  // ä»è½¬è½´+è½¬è§’
+```
+
+### å››å…ƒæ•°ä»£æ•°
+
+| æ–¹æ³• | è¿”å›å€¼ | è¯´æ˜ |
+|------|--------|------|
+| `operator*(q)` | `Quat<T>` | Hamilton ä¹˜æ³• (ç»„åˆæ—‹è½¬) |
+| `operator*=(q)` | `void` | åŸåœ°å¤åˆ |
+| `conjugate()` | `Quat<T>` | å…±è½­ (w, -x, -y, -z) |
+| `inverse()` | `Quat<T>` | é€† (ç­‰äºå…±è½­ï¼Œè‹¥å½’ä¸€åŒ–) |
+| `inversed()` | `Quat<T>` | é€†çš„åˆ«å |
+| `invert()` | `void` | åŸåœ°å–é€† |
+| `canonicalize()` | `void` | ç¡®ä¿ w >= 0 |
+
+### å‘é‡æ—‹è½¬
+
+```cpp
+Vector3f v_rot = q.rotate_vector(v);     // v' = q * v * q^-^1
+Vector3f v_rot = q.conjugate(v);         // åˆ«å (PX4 å…¼å®¹)
+Vector3f v_src = q.conjugate_inversed(v_rot);  // é€†æ—‹è½¬
+```
+
+### è¿åŠ¨å­¦
+
+```cpp
+Quatf dq = q.derivative(omega);          // dq/dt = 0.5*q*[0, w] (æœºä½“è§’é€Ÿåº¦)
+Quatf dq = q.derivative2(omega);         // ä¸–ç•Œç³»è§’é€Ÿåº¦
+```
+
+### å§¿æ€è½¬æ¢
+
+| æ–¹æ³• | è¿”å›å€¼ | è¯´æ˜ |
+|------|--------|------|
+| `to_dcm()` | `Dcm<T>` | -> æ—‹è½¬çŸ©é˜µ |
+| `to_euler()` | `Euler<T>` | -> æ¬§æ‹‰è§’ |
+| `to_axis_angle(axis, angle)` | `void` | -> è½¬è½´ + è½¬è§’ |
+
+### é™æ€å·¥å‚
+
+| æ–¹æ³• | è¿”å›å€¼ | è¯´æ˜ |
+|------|--------|------|
+| `from_dcm(R)` | å†™å…¥ `Quat<T>&` | DCM -> å››å…ƒæ•° |
+| `from_euler(e)` | å†™å…¥ `Quat<T>&` | æ¬§æ‹‰è§’ -> å››å…ƒæ•° |
+| `from_axis_angle(axis, angle)` | `Quat<T>` | è½¬è½´+è½¬è§’ -> å››å…ƒæ•° |
+
+---
+
+## æ•°å­¦å·¥å…·å‡½æ•°
+
+`#include "math.hpp"` æˆ–é€šè¿‡ `matrix_for_mcu.hpp` å¼•å…¥ã€‚
+
+### å¸¸é‡
+
+| å¸¸é‡ | ç±»å‹ | å€¼ |
+|------|------|-----|
+| `PI_F` | float | pi |
+| `PI_2_F` | float | pi/2 |
+| `TWO_PI_F` | float | 2pi |
+| `PI_DIV_180_F` | float | pi/180 |
+| `_180_DIV_PI_F` | float | 180/pi |
+| `PI_D` ç­‰ | double | å¯¹åº”åŒç²¾åº¦ç‰ˆæœ¬ |
+
+### è§’åº¦åŒ…è£¹
+
+```cpp
+float a = wrap_pi(4.0f);       // æ˜ å°„åˆ° [-pi, pi)
+float b = wrap_2pi(7.0f);      // æ˜ å°„åˆ° [0, 2pi)
+float c = wrap_180(200.0f);    // æ˜ å°„åˆ° [-180, 180)
+float d = wrap_360(-90.0f);    // æ˜ å°„åˆ° [0, 360)
+```
+
+### æµ®ç‚¹æ¯”è¾ƒ
+
+```cpp
+bool eq = isEqualF(a, b);           // é»˜è®¤å®¹å·® 1e-5
+bool eq = isEqualF(a, b, 1e-4f);    // è‡ªå®šä¹‰å®¹å·®
+bool eq = matrixIsEqual(ptr1, ptr2, count, eps);  // æ•°ç»„æ¯”è¾ƒ
+```
+
+### çº¦æŸä¸ç¬¦å·
+
+```cpp
+float v = constrain(x, 0.0f, 1.0f);  // é™å¹…
+float m = max(a, b);                 // å–å¤§
+float n = min(a, b);                 // å–å°
+float s = sign(x);                   // +1 / -1 / 0
+float sn = signNoZero(x);            // +1 / -1 (æ°¸è¿œä¸ä¼šè¿”å›0)
+```
+
+### è§’åº¦è½¬æ¢
+
+```cpp
+float rad = radians(180.0f);         // -> pi
+float deg = degrees(PI_F);           // -> 180.0
+```
+
+---
+
+## C API æ¡¥æ¥
+
+```c
+/* Cpu0_Main.c -- ä» C ä»£ç è°ƒç”¨ C++ çŸ©é˜µåº“ */
+
+#include "matrix_for_mcu/cpp2c_api.h"
+
+void core0_main(void)
+{
+    /* å¿«é€Ÿè‡ªæ£€ (ä¸Šç”µæ—¶è°ƒç”¨) */
+    if (matrix_quick_self_check() != 0) {
+        /* è‡ªæ£€å¤±è´¥ -> å®‰å…¨çŠ¶æ€ */
+        while(1) {}
+    }
+
+    /* å®Œæ•´æµ‹è¯•å¥—ä»¶ */
+    matrix_test_run_all();
+
+    /* è·å–ç»“æœ */
+    int passed = matrix_test_get_passed();  // 193
+    int failed = matrix_test_get_failed();  // 0
+
+    while(1) {}
+}
+```
+
+| C API å‡½æ•° | è¿”å›å€¼ | è¯´æ˜ |
+|-----------|--------|------|
+| `matrix_quick_self_check()` | 0=é€šè¿‡ | 4 é¡¹å¿«é€Ÿæ£€æŸ¥ (é€‚åˆä¸Šç”µè‡ªæ£€) |
+| `matrix_test_run_all()` | 0=å…¨éƒ¨é€šè¿‡ | è¿è¡Œå…¨éƒ¨ 193 é¡¹æµ‹è¯• |
+| `matrix_test_get_total()` | int | æ€»æµ‹è¯•æ•° |
+| `matrix_test_get_passed()` | int | é€šè¿‡æ•° |
+| `matrix_test_get_failed()` | int | å¤±è´¥æ•° |
+
+---
+
+## å¹³å°é€‚é…è¯´æ˜
+
+### AURIX åµŒå…¥å¼ç‰¹æ€§
+
+| ç‰¹æ€§ | è®¾è®¡é€‰æ‹© |
+|------|---------|
+| å†…å­˜åˆ†é… | **é›¶å †åˆ†é…** -- å…¨éƒ¨å­˜å‚¨ä¸º `Type _data[M*N]` æˆå‘˜æ•°ç»„ |
+| å¼‚å¸¸ | **ä¸ä½¿ç”¨** -- æ—  try/catch/throw |
+| RTTI | **ä¸ä½¿ç”¨** -- æ—  dynamic_cast/typeid |
+| STL | **ä¸ä¾èµ–** -- æ—  `<vector>` `<algorithm>` `<type_traits>` |
+| å…¨å±€å¯¹è±¡ | **æ— ** -- æ‰€æœ‰é»˜è®¤æ„é€ ä¸ºå¹³å‡¡åˆå§‹åŒ– |
+| æ‰“å°ç¼“å†² | **æ ˆåˆ†é…** -- `static_assert(BUF_SIZE <= 1024)` ä¿æŠ¤ |
+
+### å­˜å‚¨å¸ƒå±€
+
+- `Type _data[M * N]` -- ä¸€ç»´è¡Œä¼˜å…ˆè¿ç»­å­˜å‚¨
+- `element(i, j)` -> `_data[i * N + j]`
+- `memcpy` / `memset` å‹å¥½
+- `data()` é›¶å¼€é”€ç›´æ¥è¿”å› `Type*` æŒ‡é’ˆ
+
+### TASKING ç¼–è¯‘å™¨
+
+```bash
+cctc --c++14 --iso=99 --language=+volatile --fp-model=3 -Ctc26xb
+```
+
+- `_io_putc()` ç”¨äº printf é‡å®šå‘ (é `_write()`)
+- `IFX_INTERRUPT` å®è‡ªåŠ¨å®‰è£…å‘é‡è¡¨ (æ— éœ€æ‰‹åŠ¨ `installInterruptHandler`)
+- å…¨å±€ C++ æ„é€ å‡½æ•°éœ€è¦ `.ctors` æ®µ (æœ¬åº“ä¸äº§ç”Ÿ)
+
+### ä¸ SeekFree / iLLD å…±å­˜
+
+çŸ©é˜µåº“ä¸ºçº¯å¤´æ–‡ä»¶ C++ æ¨¡æ¿ï¼Œé€šè¿‡ `cpp2c_api.h` æš´éœ² C æ¥å£ï¼Œå¯æ— ç¼é›†æˆåˆ°å·²æœ‰çš„ C å·¥ç¨‹ä¸­ã€‚å‚è§ `logger/uart_logger.h` äº†è§£ UART printf é‡å®šå‘æ–¹æ¡ˆã€‚
+
+---
+
+## EKF2 -- è¯¯å·®çŠ¶æ€æ‰©å±•å¡å°”æ›¼æ»¤æ³¢å™¨
+
+`#include "ekf/ekf.hpp"`
+
+ä¸¥æ ¼éµå¾ª **PX4 EKF2 è¯¯å·®çŠ¶æ€ (indirect / error-state) æ¶æ„**å®ç°çš„åµŒå…¥å¼ EKF æ¡†æ¶ã€‚
+
+### è¯¯å·®çŠ¶æ€ EKF vs ç›´æ¥ EKF
+
+| | ç›´æ¥ EKF | PX4 è¯¯å·®çŠ¶æ€ EKF |
+|---|---|---|
+| çŠ¶æ€å‘é‡ | ç‰©ç†çŠ¶æ€ x | **æ ‡ç§°çŠ¶æ€** x (å…¨éçº¿æ€§åŠ¨åŠ›å­¦) |
+| åæ–¹å·® | Cov(x) | Cov(**dx**) -- è¯¯å·®çŠ¶æ€åæ–¹å·® (ç»•é›¶çº¿æ€§åŒ–) |
+| å§¿æ€è¯¯å·® | dq (4D, æœ‰çº¦æŸ) | **dth** (3D æ—‹è½¬å‘é‡, æ— çº¦æŸ) |
+| çº¿æ€§åŒ–ç‚¹ | å½“å‰ä¼°è®¡ (å¯èƒ½å¾ˆå¤§) | **æ’ä¸ºé›¶** (è¯¯å·®å§‹ç»ˆå°) |
+| æ›´æ–°å | x += dx | x = x ? dx, ç„¶å **dx éšå¼å½’é›¶** |
+
+### æ¶æ„
+
+```
+ekf2_core.hpp          EKF2<Type, N>             è¯¯å·®çŠ¶æ€ EKF æ ¸å¿ƒ
+    â”‚                   predict(f, Phi, Q)         æ ‡ç§°çŠ¶æ€ä¼ æ’­ + è¯¯å·®åæ–¹å·®ä¼ æ’­
+    â”‚                   update<M>(z, h, H, R)     è¯¯å·®ç©ºé—´å¡å°”æ›¼å¢ç›Š + Joseph æ›´æ–°
+    â”‚                                            æ›´æ–°åè°ƒç”¨æ–¹éœ€é‡å½’ä¸€åŒ–å§¿æ€å››å…ƒæ•°
+    â”‚
+    â””â”€â”€ ekf2_attitude.hpp
+        EKF2Attitude<Type>                       7 æ€å››å…ƒæ•°å§¿æ€ EKF
+          predict(gyro, dt, ...)                 æŒ‡æ•°æ˜ å°„å››å…ƒæ•°ä¼ æ’­ + Phi çŸ©é˜µ
+          updateAccel(accel, ...)                H = [skew(h) | 0] é‡æµ‹é›…å¯æ¯”
+          updateMag(mag, ref, ...)               (åŒä¸Šç»“æ„)
+          getQuat() / getGyroBias()              å§¿æ€/åå·®æå–
+```
+
+### EKF2\<Type, N\> -- è¯¯å·®çŠ¶æ€æ ¸å¿ƒ
+
+```cpp
+ekf2::EKF2<float, 24> ekf;                     // 24 æ€ EKF2
+ekf.x = x0;   ekf.P = P0;
+
+// é¢„æµ‹æ­¥
+ekf.predict(f_nominal, Phi_error, Q_error);    // f=æ ‡ç§°çŠ¶æ€, Phi=è¯¯å·®è½¬ç§»çŸ©é˜µ, Q=è¯¯å·®è¿‡ç¨‹å™ªå£°
+
+// æ›´æ–°æ­¥
+ekf.update<3>(z, h_pred, H_error, R_error);    // M=é‡æµ‹ç»´åº¦
+```
+
+| æ–¹æ³• | è¯´æ˜ |
+|------|------|
+| `predict(f, Phi, Q)` | æ ‡ç§°çŠ¶æ€ä¼ æ’­ + è¯¯å·®åæ–¹å·® P=Phi.P.Phi^T+Q |
+| `update<M>(z, h, H, R)` | è¯¯å·®ç©ºé—´æ›´æ–°: dx=K(z-h), x+=dx, Joseph åæ–¹å·® |
+| `reset(x0, P0)` | é‡ç½®æ ‡ç§°çŠ¶æ€å’Œè¯¯å·®åæ–¹å·® |
+
+### EKF2Attitude\<Type\> -- 7 æ€å§¿æ€ä¼°è®¡
+
+**æ ‡ç§°çŠ¶æ€** (7): `[qw, qx, qy, qz, gbx, gby, gbz]`
+**è¯¯å·®çŠ¶æ€** (7ï¼Œä½†å§¿æ€æ˜¯3Dæ—‹è½¬å‘é‡): `[dthx, dthy, dthz, dgbx, dgby, dgbz]`
+
+**é¢„æµ‹** -- æŒ‡æ•°æ˜ å°„å››å…ƒæ•°ä¼ æ’­:
+```
+w_corr = w_meas - gb
+q' = q (*) exp(0.5.w_corr.dt)         â† å‡†ç¡®çš„å¤§è§’åº¦æ—‹è½¬
+gb' = gb
+Phi = è¯¯å·®çŠ¶æ€è½¬ç§»çŸ©é˜µ (7x7, æ¥è‡ªçº¿æ€§åŒ–è¯¯å·®åŠ¨åŠ›å­¦)
+```
+
+**åŠ è®¡æ›´æ–°** -- è¯¯å·®ç©ºé—´é›…å¯æ¯”:
+```
+h(q) = R(q)^T.[0,0,g]                â† é¢„æµ‹é‡åŠ›æ–¹å‘
+H = [skew(h) | 03?3]                 â† 3x7, å¯¹æ—‹è½¬å‘é‡çš„å¯¼æ•°
+æ›´æ–°å: å››å…ƒæ•°éƒ¨åˆ†è‡ªåŠ¨é‡å½’ä¸€åŒ–
+```
+
+**ç”¨æ³•**:
+```cpp
+ekf2::EKF2Attitude<float> att;
+att.init(q0, P0);
+
+// æ¯ä¸ª IMU å‘¨æœŸ
+att.predict(gyro, dt, gyro_noise, bias_noise);
+
+// ä½æŒ¯åŠ¨æ—¶
+att.updateAccel(accel, accel_noise);
+
+// ç£åŠ›è®¡å¯ç”¨æ—¶
+att.updateMag(mag, mag_ref, mag_noise);
+
+Quatf q = att.getQuat();            // å·²å½’ä¸€åŒ–
+```
+
+### PX4 EKF2 æ¶æ„å¯¹ç…§
+
+| è®¾è®¡è¦ç´  | PX4 EKF2 | æœ¬å®ç° | ä¸€è‡´æ€§ |
+|---------|---------|--------|:---:|
+| æ»¤æ³¢å™¨å½¢å¼ | è¯¯å·®çŠ¶æ€ (indirect) | è¯¯å·®çŠ¶æ€ | ? |
+| çŠ¶æ€è¡¨ç¤º | æ ‡ç§° + è¯¯å·® (éšå¼) | æ ‡ç§° + è¯¯å·® (éšå¼) | ? |
+| å§¿æ€ä¼ æ’­ | æŒ‡æ•°æ˜ å°„ `q(*)exp(w.dt/2)` | æŒ‡æ•°æ˜ å°„ (å«å°è§’ Taylor) | ? |
+| åæ–¹å·®ç©ºé—´ | è¯¯å·®ç©ºé—´ | è¯¯å·®ç©ºé—´ | ? |
+| è¯¯å·®è½¬ç§»çŸ©é˜µ Phi | çº¿æ€§åŒ–è¯¯å·®åŠ¨åŠ›å­¦ | çº¿æ€§åŒ–è¯¯å·®åŠ¨åŠ›å­¦ | ? |
+| åŠ è®¡é‡æµ‹é›…å¯æ¯” | `H = [skew(h) \| 0]` | åŒ | ? |
+| Joseph åæ–¹å·® | ç®€åŒ– `P=(I-KH)P` | **Joseph ç¨³å®šå½¢å¼** | ? å¢å¼º |
+| å››å…ƒæ•°é‡å½’ä¸€åŒ– | æ¯æ¬¡æ›´æ–°å | æ¯æ¬¡æ›´æ–°å | ? |
+| çŠ¶æ€ç»´åº¦ | 16/24 (é…ç½®) | æ¨¡æ¿å‚æ•° N | ? |
+| é™€èºé›¶åä¼°è®¡ | ? | ? | ? |
+| åœ¨çº¿æ ‡å®š | åŠ è®¡/ç£åŠ›è®¡å†…å‚ | æŒ‰éœ€æ‰©å±• | -- |
+
+---
+
+## ä¸ PX4 åŸç‰ˆ Matrix åº“çš„å·®å¼‚
+
+### å·²å®ç°çš„ PX4 æ ¸å¿ƒç±»å‹
+
+| PX4 ç±»å‹ | matrix_for_mcu | å¤‡æ³¨ |
+|----------|:---:|------|
+| `Matrix<Type, M, N>` | ? | å®Œæ•´å®ç° |
+| `SquareMatrix<Type, M>` | ? | å«é€†çŸ©é˜µ (1x1~4x4 é—­å¼ + Gauss-Jordan) |
+| `Vector<Type, M>` | ? | å« dot / norm / normalize / unit |
+| `Vector2<Type>` | ? | æœªå®ç°ï¼Œå¯ç›´æ¥ç”¨ `Vector<Type,2>` |
+| `Vector3<Type>` | ? | å« cross / hat / vee / operator% |
+| `Vector4<Type>` | ? | æœªå®ç°ï¼Œå¯ç›´æ¥ç”¨ `Vector<Type,4>` |
+| `Scalar<Type>` | ? | å®Œæ•´å®ç° |
+| `Quaternion<Type>` | ? | Hamilton ä¹˜æ³• / æ—‹è½¬ / å¯¼æ•° / å§¿æ€è½¬æ¢ |
+| `Dcm<Type>` | ? | Euler/Quat äº’è½¬ / å‘é‡æ—‹è½¬ / é‡æ­£äº¤åŒ– |
+| `Euler<Type>` | ? | Body 3-2-1ï¼Œå‘½åè®¿é—® roll/pitch/yaw |
+| `AxisAngle<Type>` | ? | é€šè¿‡ `Quaternion::from/to_axis_angle()` æ›¿ä»£ |
+| `Slice<Type,P,Q,M,N>` | ? | é›¶æ‹·è´æŒ‡é’ˆ+strideï¼Œå†™ç©¿è¯­ä¹‰ |
+| `Dual<Type>` | ? | è‡ªåŠ¨å¾®åˆ†ç±»å‹ï¼Œæš‚ä¸éœ€è¦ |
+| `LeastSquaresSolver` | ? | QR Householder æœ€å°äºŒä¹˜ï¼ŒæŒ‰éœ€æ·»åŠ  |
+| `PseudoInverse` | ? | Moore-Penrose ä¼ªé€†ï¼ŒæŒ‰éœ€æ·»åŠ  |
+
+### å·²å®ç°çš„ PX4 å·¥å…·
+
+| PX4 æ–‡ä»¶ | matrix_for_mcu | å¤‡æ³¨ |
+|----------|:---:|------|
+| `helper_functions.hpp` | ? `math.hpp` | wrap_pi / isEqualF / constrain / sign / radians |
+| `stdlib_imports.hpp` | ? | C åº“å¯¼å…¥ï¼Œæ”¹ç”¨ `<stddef.h>` ä¿è¯ TASKING å…¼å®¹ |
+| `filter.hpp` | ? | kalman_correctï¼ŒæŒ‰éœ€æ·»åŠ  |
+| `integration.hpp` | ? | RK4 ç§¯åˆ†å™¨ï¼ŒæŒ‰éœ€æ·»åŠ  |
+
+### API å‘½åå·®å¼‚
+
+| åŠŸèƒ½ | PX4 | matrix_for_mcu | åŸå›  |
+|------|-----|---------------|------|
+| DCM é‡æ­£äº¤åŒ– | `renormalize()` | `reorthogonalize()` | æ›´å‡†ç¡®æè¿°ç®—æ³• (Gram-Schmidt) |
+| å››å…ƒæ•°å–é€† | `inversed()` | `inverse()` / `inversed()` | ä¸¤ä¸ªåå­—éƒ½æ”¯æŒ |
+
+### å®ç°å·®å¼‚
+
+| é¡¹ç›® | PX4 | matrix_for_mcu | åŸå›  |
+|------|-----|---------------|------|
+| å†…éƒ¨å­˜å‚¨ | `Type _data[M][N]` (äºŒç»´æ•°ç»„) | `Type _data[M * N]` (ä¸€ç»´æ•°ç»„) | memcpy å‹å¥½ã€C API ç›´ä¼ ã€æ›´å¥½çš„ç¼“å­˜å±€éƒ¨æ€§ |
+| æ„é€ /èµ‹å€¼/æ‹·è´ | é€å…ƒç´ å¾ªç¯ | `memcpy` æ‰¹é‡å¤åˆ¶ | æ€§èƒ½ä¼˜åŒ– |
+| é€å…ƒç´ è¿ç®— | åŒé‡å¾ªç¯ | å•å±‚ `for (k=0; k<M*N; ++k)` | ç¼–è¯‘å™¨æ›´æ˜“å‘é‡åŒ– |
+| `print()` | `new char[]` (å †åˆ†é…) | `char buf[BUF_SIZE]` (æ ˆåˆ†é…) | AURIX å †ä»… 2KB |
+| `size_t` æ¥æº | `<cstddef>` -> `std::size_t` | `<stddef.h>` -> `::size_t` | TASKING cctc å…¼å®¹ |
+| é€†çŸ©é˜µæ´¾å‘ | `if (M == 1) ... else if ...` | `detail::InverseHelper<T,M>` æ¨¡æ¿ç‰¹åŒ– | é¿å… `if constexpr`ï¼ŒC++14 å®‰å…¨ |
+| `_data` å¯è§æ€§ | `protected` | `public` | è·¨æ¨¡æ¿å®ä¾‹è®¿é—®éœ€è¦ (Matrix<M,N>è®¿é—®Matrix<N,P>) |
+| `_io_putc()` | PX4 ä¸æ¶‰åŠï¼ˆè¿è¡Œåœ¨ NuttXï¼‰ | TASKING ç¼–è¯‘å™¨ç”¨ `_io_putc()` è€Œé `_write()` | AURIX å¹³å°å·®å¼‚ |
+| å…¨å±€ C++ å¯¹è±¡ | NuttX æœ‰å®Œæ•´çš„ CRT åˆå§‹åŒ– | ç¦æ­¢éå¹³å‡¡æ„é€ çš„å…¨å±€å¯¹è±¡ | TASKING é“¾æ¥å™¨ç¼ºå°‘ `.ctors` |
+
+### å…¸å‹ç”¨æ³•å¯¹æ¯”
+
+```cpp
+// ===== PX4 =====                         // ===== matrix_for_mcu =====
+#include <matrix/math.hpp>                 #include "matrix_for_mcu.hpp"
+using namespace matrix;                    using namespace matrix;
+
+// æ„é€ 
+Matrix<float, 3, 3> A(data);              Matrix<float, 3, 3> A(data);
+Vector3f v(1, 0, 0);                      Vector3f v(1, 0, 0);
+
+// è¿ç®— -- å®Œå…¨ä¸€è‡´
+auto C = A * v;                           auto C = A * v;
+auto inv = SquareMatrix3f(A).I();         auto inv = SquareMatrix3f(A).I();
+Quatf q(euler);                           Quatf q(euler);
+auto v_rot = q.conjugate(v);              auto v_rot = q.rotate_vector(v);
+
+// PX4 ç‹¬æœ‰åŠŸèƒ½ï¼ˆmatrix_for_mcu æœªå®ç°ï¼‰
+AxisAnglef aa(axis, angle);               auto q = Quatf::from_axis_angle(axis, angle);
+Vector2f pos(x, y);                       Vector<float, 2> pos; pos(0)=x; pos(1)=y;
+Dual<float> d(3.0f, 1.0f);               // æœªå®ç°
+```
+
+---
+
+## æ–‡ä»¶æ¸…å•
+
+```
+matrix_for_mcu/
+â”œâ”€â”€ README.md                  â† æœ¬æ–‡æ¡£
+â”œâ”€â”€ matrix_for_mcu.hpp         â˜… æ€»å¤´æ–‡ä»¶ (ç”¨æˆ·åªéœ€ include æ­¤æ–‡ä»¶)
+â”œâ”€â”€ stdlib_imports.hpp          C æ ‡å‡†åº“å¯¼å…¥ + MATRIX_ASSERT å®
+â”œâ”€â”€ math.hpp                    æ•°å­¦å¸¸é‡ + è‡ªç”±å‡½æ•°
+â”œâ”€â”€ Matrix.hpp                  æ ¸å¿ƒçŸ©é˜µæ¨¡æ¿
+â”œâ”€â”€ Slice.hpp                   é›¶æ‹·è´å­çŸ©é˜µè§†å›¾
+â”œâ”€â”€ Vector.hpp                  åˆ—å‘é‡
+â”œâ”€â”€ Vector3.hpp                 3D å‘é‡ (å‰ç§¯/hat/vee)
+â”œâ”€â”€ Scalar.hpp                  1x1 æ ‡é‡
+â”œâ”€â”€ SquareMatrix.hpp            æ–¹é˜µ (é€†çŸ©é˜µ/è¿¹/å¯¹è§’çº¿)
+â”œâ”€â”€ Euler.hpp                   æ¬§æ‹‰è§’
+â”œâ”€â”€ Dcm.hpp                     æ—‹è½¬çŸ©é˜µ
+â”œâ”€â”€ Quaternion.hpp              å››å…ƒæ•° (å« Dcm å»¶è¿Ÿå®šä¹‰)
+â”œâ”€â”€ matrix_test.cpp             æµ‹è¯•å¥—ä»¶ (193 é¡¹)
+â”œâ”€â”€ cpp2c_api.h / .cpp          C æ¡¥æ¥ API
+â””â”€â”€ test_c_api.c                 C API ç¤ºä¾‹é©±åŠ¨
+```

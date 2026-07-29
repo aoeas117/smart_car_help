@@ -1,50 +1,52 @@
 /*********************************************************************************************************************
-* TC264 Opensourec Library ����TC264 ��Դ�⣩��һ�����ڹٷ� SDK �ӿڵĵ�������Դ��
-* Copyright (c) 2022 SEEKFREE ��ɿƼ�
+* TC264 Opensourec Library 即（TC264 开源库）是一个基于官方 SDK 接口的第三方开源库
+* Copyright (c) 2022 SEEKFREE 逐飞科技
 *
-* ���ļ��� TC264 ��Դ���һ����
+* 本文件是 TC264 开源库的一部分
 *
-* TC264 ��Դ�� ��������
-* �����Ը��������������ᷢ���� GPL��GNU General Public License���� GNUͨ�ù������֤��������
-* �� GPL �ĵ�3�棨�� GPL3.0������ѡ��ģ��κκ����İ汾�����·�����/���޸���
+* TC264 开源库 是免费软件
+* 您可以根据自由软件基金会发布的 GPL（GNU General Public License，即 GNU通用公共许可证）的条款
+* 即 GPL 的第3版（即 GPL3.0）或（您选择的）任何后来的版本，重新发布和/或修改它
 *
-* ����Դ��ķ�����ϣ�����ܷ������ã�����δ�������κεı�֤
-* ����û�������������Ի��ʺ��ض���;�ı�֤
-* ����ϸ����μ� GPL
+* 本开源库的发布是希望它能发挥作用，但并未对其作任何的保证
+* 甚至没有隐含的适销性或适合特定用途的保证
+* 更多细节请参见 GPL
 *
-* ��Ӧ�����յ�����Դ���ͬʱ�յ�һ�� GPL �ĸ���
-* ���û�У������<https://www.gnu.org/licenses/>
+* 您应该在收到本开源库的同时收到一份 GPL 的副本
+* 如果没有，请参阅<https://www.gnu.org/licenses/>
 *
-* ����ע����
-* ����Դ��ʹ�� GPL3.0 ��Դ���֤Э�� �����������Ϊ���İ汾
-* �������Ӣ�İ��� libraries/doc �ļ����µ� GPL3_permission_statement.txt �ļ���
-* ���֤������ libraries �ļ����� �����ļ����µ� LICENSE �ļ�
-* ��ӭ��λʹ�ò����������� ���޸�����ʱ���뱣����ɿƼ��İ�Ȩ����������������
+* 额外注明：
+* 本开源库使用 GPL3.0 开源许可证协议 以上许可申明为译文版本
+* 许可申明英文版在 libraries/doc 文件夹下的 GPL3_permission_statement.txt 文件中
+* 许可证副本在 libraries 文件夹下 即该文件夹下的 LICENSE 文件
+* 欢迎各位使用并传播本程序 但修改内容时必须保留逐飞科技的版权声明（即本声明）
 *
-* �ļ�����          zf_device_absolute_encoder
-* ��˾����          �ɶ���ɿƼ����޹�˾
-* �汾��Ϣ          �鿴 libraries/doc �ļ����� version �ļ� �汾˵��
-* ��������          ADS v1.10.2
-* ����ƽ̨          TC264D
-* ��������          https://seekfree.taobao.com/
+* 文件名称          zf_device_absolute_encoder
+* 公司名称          成都逐飞科技有限公司
+* 版本信息          查看 libraries/doc 文件夹内 version 文件 版本说明
+* 开发环境          ADS v1.10.2
+* 适用平台          TC264D
+* 店铺链接          https://seekfree.taobao.com/
 *
-* �޸ļ�¼
-* ����              ����                ��ע
-* 2022-09-15       pudding           first version
-* 2023-04-25       pudding           ��������ע��˵��
+* 修改记录
+* 日期              作者                备注
+* 2022-09-15       pudding            first version
+* 2023-04-25       pudding            增加注释说明
 ********************************************************************************************************************/
+
 /*********************************************************************************************************************
-* ���߶��壺
+* 引脚定义：
 *                   ------------------------------------
-*                   ģ��ܽ�            ��Ƭ���ܽ�
-*                   SCLK               �鿴 zf_device_absolute_encoder.h �� ABSOLUTE_ENCODER_SCLK_PIN �궨��
-*                   MOSI               �鿴 zf_device_absolute_encoder.h �� ABSOLUTE_ENCODER_MOSI_PIN �궨��
-*                   MISO               �鿴 zf_device_absolute_encoder.h �� ABSOLUTE_ENCODER_MISO_PIN �궨��
-*                   CS                 �鿴 zf_device_absolute_encoder.h �� ABSOLUTE_ENCODER_CS_PIN �궨��
-*                   VCC                3.3V��Դ
-*                   GND                ��Դ��
+*                   模块引脚           芯片引脚
+*                   SCLK               查看 zf_device_absolute_encoder.h 中 ABSOLUTE_ENCODER_SCLK_PIN 宏定义
+*                   MOSI               查看 zf_device_absolute_encoder.h 中 ABSOLUTE_ENCODER_MOSI_PIN 宏定义
+*                   MISO               查看 zf_device_absolute_encoder.h 中 ABSOLUTE_ENCODER_MISO_PIN 宏定义
+*                   CS                 查看 zf_device_absolute_encoder.h 中 ABSOLUTE_ENCODER_CS_PIN 宏定义
+*                   VCC                3.3V电源
+*                   GND                电源地
 *                   ------------------------------------
 ********************************************************************************************************************/
+
 
 
 #include "zf_common_debug.h"
@@ -55,99 +57,99 @@
 
 #include "zf_device_absolute_encoder.h"
 
-static int16 now_location = 0;                  // ��ǰλ�ö��� static:��̬�����������ļ����ô˱���
-static int16 last_location = 0;                 // �ϴ�λ�ö��� static:��̬�����������ļ����ô˱���
+static int16 now_location = 0;                  // 当前位置信息 static:静态变量生命周期为全局，作用域为本文件
+static int16 last_location = 0;                 // 上一次位置信息 static:静态变量生命周期为全局，作用域为本文件
 
 #if ABSOLUTE_ENCODER_USE_SOFT_SPI
-static soft_spi_info_struct                 absolute_encoder_spi;                                   // ����Ƕȱ��������SPI�ṹ��
-#define absolute_encoder_read()             (soft_spi_read_8bit(&absolute_encoder_spi))             // �������ݶ�ȡ����
-#define absolute_encoder_write(data)        (soft_spi_write_8bit(&absolute_encoder_spi, (data)))    // ��������д�뺯��
+static soft_spi_info_struct                 absolute_encoder_spi;                                   // 软件绝对值编码器SPI结构体
+#define absolute_encoder_read()             (soft_spi_read_8bit(&absolute_encoder_spi))             // 软件读取函数
+#define absolute_encoder_write(data)        (soft_spi_write_8bit(&absolute_encoder_spi, (data)))    // 软件写入函数
 #else
-#define absolute_encoder_read()             (spi_read_8bit(ABSOLUTE_ENCODER_SPI))                   // �������ݶ�ȡ����
-#define absolute_encoder_write(data)        (spi_write_8bit(ABSOLUTE_ENCODER_SPI, (data)))          // ��������д�뺯��
+#define absolute_encoder_read()             (spi_read_8bit(ABSOLUTE_ENCODER_SPI))                   // 硬件读取函数
+#define absolute_encoder_write(data)        (spi_write_8bit(ABSOLUTE_ENCODER_SPI, (data)))          // 硬件写入函数
 #endif
 
 //-------------------------------------------------------------------------------------------------------------------
-// �������     ����ֵ������д�Ĵ���
-// ����˵��     reg             �Ĵ�����ַ
-// ����˵��     data            ����
-// ���ز���     void
-// ʹ��ʾ��     absolute_encoder_write_register(i + 1, dat[i]);
-// ��ע��Ϣ     �ڲ�����
+// 函数名称     绝对值编码器写寄存器
+// 参数说明     reg             寄存器地址
+// 参数说明     data            数据
+// 返回参数     void
+// 使用示例     absolute_encoder_write_register(i + 1, dat[i]);
+// 备注信息     内部调用
 //-------------------------------------------------------------------------------------------------------------------
 static void absolute_encoder_write_register(uint8 reg, uint8 data)
 {
-    ABSOLUTE_ENCODER_CSN(0);                                                    // Ƭѡ����ѡ��
-    absolute_encoder_write(reg | ABSOLUTE_ENCODER_SPI_W);                       // �Ĵ���
-    absolute_encoder_write(data);                                               // ����
-    ABSOLUTE_ENCODER_CSN(1);                                                    // Ƭѡ�����ͷ�
-    system_delay_us(1);                                                         // ��Ҫ����
-    ABSOLUTE_ENCODER_CSN(0);                                                    // Ƭѡ����ѡ��
-    absolute_encoder_read();                                                    // ����᷵��д���Ƿ�ɹ� �������ж�
-    absolute_encoder_read();                                                    // ��Ҫ����
-    ABSOLUTE_ENCODER_CSN(1);                                                    // Ƭѡ�����ͷ�
+    ABSOLUTE_ENCODER_CSN(0);                                                    // 片选拉低选中
+    absolute_encoder_write(reg | ABSOLUTE_ENCODER_SPI_W);                       // 写寄存器
+    absolute_encoder_write(data);                                               // 写数据
+    ABSOLUTE_ENCODER_CSN(1);                                                    // 片选拉高释放
+    system_delay_us(1);                                                         // 必要延时
+    ABSOLUTE_ENCODER_CSN(0);                                                    // 片选拉低选中
+    absolute_encoder_read();                                                    // 验证返回写入是否成功 清除干扰
+    absolute_encoder_read();                                                    // 必要延时
+    ABSOLUTE_ENCODER_CSN(1);                                                    // 片选拉高释放
 }
 
 //-------------------------------------------------------------------------------------------------------------------
-// �������     ����ֵ���������Ĵ��� �ڲ�����
-// ����˵��     reg             �Ĵ�����ַ
-// ���ز���     uint8           ����
-// ʹ��ʾ��     absolute_encoder_read_register(6);
-// ��ע��Ϣ     �ڲ�����
+// 函数名称     绝对值编码器读寄存器 内部调用
+// 参数说明     reg             寄存器地址
+// 返回参数     uint8           数据
+// 使用示例     absolute_encoder_read_register(6);
+// 备注信息     内部调用
 //-------------------------------------------------------------------------------------------------------------------
 static uint8 absolute_encoder_read_register(uint8 reg)
 {
     uint8 data = 0;
-    ABSOLUTE_ENCODER_CSN(0);                                                    // Ƭѡ����ѡ��
-    absolute_encoder_write(reg | ABSOLUTE_ENCODER_SPI_R);                       // �Ĵ���
-    absolute_encoder_write(0x00);                                               // ռλ
-    ABSOLUTE_ENCODER_CSN(1);                                                    // Ƭѡ�����ͷ�
-    system_delay_us(1);                                                         // ��Ҫ����
-    ABSOLUTE_ENCODER_CSN(0);                                                    // Ƭѡ����ѡ��
-    data = absolute_encoder_read();                                             // ��ȡ��ȡ������
-    absolute_encoder_read();                                                    // ��Ҫ����
-    ABSOLUTE_ENCODER_CSN(1);                                                    // Ƭѡ�����ͷ�
+    ABSOLUTE_ENCODER_CSN(0);                                                    // 片选拉低选中
+    absolute_encoder_write(reg | ABSOLUTE_ENCODER_SPI_R);                       // 写寄存器
+    absolute_encoder_write(0x00);                                               // 占位
+    ABSOLUTE_ENCODER_CSN(1);                                                    // 片选拉高释放
+    system_delay_us(1);                                                         // 必要延时
+    ABSOLUTE_ENCODER_CSN(0);                                                    // 片选拉低选中
+    data = absolute_encoder_read();                                             // 读取读取到的数据
+    absolute_encoder_read();                                                    // 必要延时
+    ABSOLUTE_ENCODER_CSN(1);                                                    // 片选拉高释放
     return data;
 }
 
 //-------------------------------------------------------------------------------------------------------------------
-// �������     ����ֵ��������λ�� �ڲ�����
-// ����˵��     void
-// ���ز���     uint16          λ��ֵ
-// ʹ��ʾ��     absolute_encoder_read_data();
-// ��ע��Ϣ     �ڲ�����
+// 函数名称     绝对值编码器读位置 内部调用
+// 参数说明     void
+// 返回参数     uint16          位置值
+// 使用示例     absolute_encoder_read_data();
+// 备注信息     内部调用
 //-------------------------------------------------------------------------------------------------------------------
 static uint16 absolute_encoder_read_data (void)
 {
     uint16 data = 0;
-    ABSOLUTE_ENCODER_CSN(0);                                                    // Ƭѡ����ѡ��
-    data = absolute_encoder_read();                                             // ��ȡ�߰�λ����
-    data = (data & 0x00FF) << 8;                                                // ����λ��
-    data |= absolute_encoder_read();                                            // ��ȡ�Ͱ�λ����
-    ABSOLUTE_ENCODER_CSN(1);                                                    // Ƭѡ�����ͷ�
+    ABSOLUTE_ENCODER_CSN(0);                                                    // 片选拉低选中
+    data = absolute_encoder_read();                                             // 读取高位数据
+    data = (data & 0x00FF) << 8;                                                // 左移八位
+    data |= absolute_encoder_read();                                            // 读取低位数据
+    ABSOLUTE_ENCODER_CSN(1);                                                    // 片选拉高释放
     return data;
 }
 
 //-------------------------------------------------------------------------------------------------------------------
-// �������     ����ֵ�������Լ� �ڲ�����
-// ����˵��     void
-// ���ز���     uint8           �Լ�״̬
-// ʹ��ʾ��     absolute_encoder_self_check();
-// ��ע��Ϣ     �ڲ�����
+// 函数名称     绝对值编码器自检 内部调用
+// 参数说明     void
+// 返回参数     uint8           自检状态
+// 使用示例     absolute_encoder_self_check();
+// 备注信息     内部调用
 //-------------------------------------------------------------------------------------------------------------------
 static uint8 absolute_encoder_self_check (void)
 {
     uint8 i = 0, return_state = 0;
     uint8 dat[6] = {0, 0, 0, 0xC0, 0xFF, 0x1C};
     uint16 time_count = 0;
-    while(0x1C != absolute_encoder_read_register(6))                            // ��ȡ״̬�Ĵ���
+    while(0x1C != absolute_encoder_read_register(6))                            // 读取状态寄存器
     {
         for(i = 0; 6 > i; i ++)
         {
-            absolute_encoder_write_register(i + 1, dat[i]);                     // д��Ĭ�����ò���
+            absolute_encoder_write_register(i + 1, dat[i]);                     // 写入默认配置参数
             system_delay_ms(1);
         }
-        if(ABSOLUTE_ENCODER_TIMEOUT_COUNT < time_count ++)                      // �ȴ���ʱ
+        if(ABSOLUTE_ENCODER_TIMEOUT_COUNT < time_count ++)                      // 等待超时
         {
             return_state = 1;
             break;
@@ -157,25 +159,25 @@ static uint8 absolute_encoder_self_check (void)
 }
 
 //-------------------------------------------------------------------------------------------------------------------
-// �������     ����ֵ��������ȡ��ǰ�Ƕ�ֵ
-// ����˵��     void
-// ���ز���     int16           �Ƕ�ֵ
-// ʹ��ʾ��     absolute_encoder_get_location();
-// ��ע��Ϣ
+// 函数名称     绝对值编码器获取当前位置值
+// 参数说明     void
+// 返回参数     int16           位置值
+// 使用示例     absolute_encoder_get_location();
+// 备注信息
 //-------------------------------------------------------------------------------------------------------------------
 int16 absolute_encoder_get_location (void)
 {
-    last_location = now_location;                                               // ��������ǰ������һ�ε�λ��
-    now_location = absolute_encoder_read_data() >> 4;                           // ��ȡ��ǰλ��
+    last_location = now_location;                                               // 缓存前一次位置信息
+    now_location = absolute_encoder_read_data() >> 4;                           // 获取当前位置
     return now_location;
 }
 
 //-------------------------------------------------------------------------------------------------------------------
-// �������     ����ֵ��������ȡ����ϴ�λ�õ�ƫ��ֵ
-// ����˵��     void
-// ���ز���     int16           ƫ��ֵ
-// ʹ��ʾ��     absolute_encoder_get_offset();
-// ��ע��Ϣ
+// 函数名称     绝对值编码器获取与上一次位置的偏移值
+// 参数说明     void
+// 返回参数     int16           偏移值
+// 使用示例     absolute_encoder_get_offset();
+// 备注信息
 //-------------------------------------------------------------------------------------------------------------------
 int16 absolute_encoder_get_offset (void)
 {
@@ -192,11 +194,11 @@ int16 absolute_encoder_get_offset (void)
 }
 
 //-------------------------------------------------------------------------------------------------------------------
-// �������     ����ֵ��������ʼ��
-// ����˵��     void
-// ���ز���     uint8           ��ʼ��״̬ 0-�ɹ� 1-ʧ��
-// ʹ��ʾ��     absolute_encoder_init();
-// ��ע��Ϣ
+// 函数名称     绝对值编码器初始化
+// 参数说明     void
+// 返回参数     uint8           初始化状态 0-成功 1-失败
+// 使用示例     absolute_encoder_init();
+// 备注信息
 //-------------------------------------------------------------------------------------------------------------------
 uint8 absolute_encoder_init (void)
 {
@@ -209,6 +211,7 @@ uint8 absolute_encoder_init (void)
 #endif
     gpio_init(ABSOLUTE_ENCODER_CS_PIN, GPO, GPIO_LOW, GPO_PUSH_PULL);
 
+
     do
     {
         if(absolute_encoder_self_check())
@@ -217,10 +220,10 @@ uint8 absolute_encoder_init (void)
             zf_log(0, "absolute encoder init errror.");
             break;
         }
-        absolute_encoder_write_register(ABSOLUTE_ENCODER_DIR_REG, 0x00);                    // ������ת���� ��ת��ֵ��С��0x00   ��ת��ֵ���0x80
+        absolute_encoder_write_register(ABSOLUTE_ENCODER_DIR_REG, 0x00);                    // 设置旋转方向，逆时针值减小 0x00；顺时针值增大 0x80
         zero_position = (uint16)(4096 - zero_position);
         zero_position = zero_position << 4;
-        absolute_encoder_write_register(ABSOLUTE_ENCODER_ZERO_L_REG, (uint8)zero_position); // ������λ
+        absolute_encoder_write_register(ABSOLUTE_ENCODER_ZERO_L_REG, (uint8)zero_position); // 设置零位
         absolute_encoder_write_register(ABSOLUTE_ENCODER_ZERO_H_REG, zero_position >> 8);
     }while(0);
     return return_state;

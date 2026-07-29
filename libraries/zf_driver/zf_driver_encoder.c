@@ -1,288 +1,288 @@
-/*********************************************************************************************************************
-* TC264 Opensourec Library ¼´£¨TC264 ¿ªÔ´¿â£©ÊÇÒ»¸ö»ùÓÚ¹Ù·½ SDK ½Ó¿ÚµÄµÚÈı·½¿ªÔ´¿â
-* Copyright (c) 2022 SEEKFREE Öğ·É¿Æ¼¼
-*
-* ±¾ÎÄ¼şÊÇ TC264 ¿ªÔ´¿âµÄÒ»²¿·Ö
-*
-* TC264 ¿ªÔ´¿â ÊÇÃâ·ÑÈí¼ş
-* Äú¿ÉÒÔ¸ù¾İ×ÔÓÉÈí¼ş»ù½ğ»á·¢²¼µÄ GPL£¨GNU General Public License£¬¼´ GNUÍ¨ÓÃ¹«¹²Ğí¿ÉÖ¤£©µÄÌõ¿î
-* ¼´ GPL µÄµÚ3°æ£¨¼´ GPL3.0£©»ò£¨ÄúÑ¡ÔñµÄ£©ÈÎºÎºóÀ´µÄ°æ±¾£¬ÖØĞÂ·¢²¼ºÍ/»òĞŞ¸ÄËü
-*
-* ±¾¿ªÔ´¿âµÄ·¢²¼ÊÇÏ£ÍûËüÄÜ·¢»Ó×÷ÓÃ£¬µ«²¢Î´¶ÔÆä×÷ÈÎºÎµÄ±£Ö¤
-* ÉõÖÁÃ»ÓĞÒşº¬µÄÊÊÏúĞÔ»òÊÊºÏÌØ¶¨ÓÃÍ¾µÄ±£Ö¤
-* ¸ü¶àÏ¸½ÚÇë²Î¼û GPL
-*
-* ÄúÓ¦¸ÃÔÚÊÕµ½±¾¿ªÔ´¿âµÄÍ¬Ê±ÊÕµ½Ò»·İ GPL µÄ¸±±¾
-* Èç¹ûÃ»ÓĞ£¬Çë²ÎÔÄ<https://www.gnu.org/licenses/>
-*
-* ¶îÍâ×¢Ã÷£º
-* ±¾¿ªÔ´¿âÊ¹ÓÃ GPL3.0 ¿ªÔ´Ğí¿ÉÖ¤Ğ­Òé ÒÔÉÏĞí¿ÉÉêÃ÷ÎªÒëÎÄ°æ±¾
-* Ğí¿ÉÉêÃ÷Ó¢ÎÄ°æÔÚ libraries/doc ÎÄ¼ş¼ĞÏÂµÄ GPL3_permission_statement.txt ÎÄ¼şÖĞ
-* Ğí¿ÉÖ¤¸±±¾ÔÚ libraries ÎÄ¼ş¼ĞÏÂ ¼´¸ÃÎÄ¼ş¼ĞÏÂµÄ LICENSE ÎÄ¼ş
-* »¶Ó­¸÷Î»Ê¹ÓÃ²¢´«²¥±¾³ÌĞò µ«ĞŞ¸ÄÄÚÈİÊ±±ØĞë±£ÁôÖğ·É¿Æ¼¼µÄ°æÈ¨ÉùÃ÷£¨¼´±¾ÉùÃ÷£©
-*
-* ÎÄ¼şÃû³Æ          zf_driver_encoder
-* ¹«Ë¾Ãû³Æ          ³É¶¼Öğ·É¿Æ¼¼ÓĞÏŞ¹«Ë¾
-* °æ±¾ĞÅÏ¢          ²é¿´ libraries/doc ÎÄ¼ş¼ĞÄÚ version ÎÄ¼ş °æ±¾ËµÃ÷
-* ¿ª·¢»·¾³          ADS v1.10.2
-* ÊÊÓÃÆ½Ì¨          TC264D
-* µêÆÌÁ´½Ó          https://seekfree.taobao.com/
-*
-* ĞŞ¸Ä¼ÇÂ¼
-* ÈÕÆÚ              ×÷Õß                ±¸×¢
-* 2022-09-15       pudding            first version
-********************************************************************************************************************/
-
-#include "IfxGpt12_IncrEnc.h"
-#include "zf_common_debug.h"
-#include "zf_driver_encoder.h"
-
-static uint8 encoder_mode[TIM6_ENCODER + 1] = {0};
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     ±àÂëÆ÷µØÖ·ÉèÖÃ ÄÚ²¿µ÷ÓÃ
-// ²ÎÊıËµÃ÷     gptn            Ñ¡ÔñËùÊ¹ÓÃµÄGPT12¶¨Ê±Æ÷
-// ²ÎÊıËµÃ÷     count_pin       ÉèÖÃ¼ÆÊıÒı½Å
-// ²ÎÊıËµÃ÷     dir_pin         ÉèÖÃ¼ÆÊı·½ÏòÒı½Å
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     encoder_mapping_set(gptn, ch1_pin, ch2_pin);
-// ±¸×¢ĞÅÏ¢
-//-------------------------------------------------------------------------------------------------------------------
-static void encoder_mapping_set (encoder_index_enum encoder_n, encoder_channel1_enum ch1_pin, encoder_channel2_enum ch2_pin)
-{
-    IfxGpt12_TxIn_In  *ch1;
-    IfxGpt12_TxEud_In *ch2;
-
-    switch(encoder_n)
-    {
-        case TIM2_ENCODER:
-        {
-            if      (TIM2_ENCODER_CH1_P00_7  == ch1_pin)    ch1   = &IfxGpt120_T2INA_P00_7_IN;
-            else if (TIM2_ENCODER_CH1_P33_7  == ch1_pin)    ch1   = &IfxGpt120_T2INB_P33_7_IN;
-            else    zf_assert(FALSE);
-
-            if      (TIM2_ENCODER_CH2_P00_8  == ch2_pin)    ch2   = &IfxGpt120_T2EUDA_P00_8_IN;
-            else if (TIM2_ENCODER_CH2_P33_6  == ch2_pin)    ch2   = &IfxGpt120_T2EUDB_P33_6_IN;
-            else    zf_assert(FALSE);
-        }break;
-
-        case TIM3_ENCODER:
-        {
-            if      (TIM3_ENCODER_CH1_P02_6  == ch1_pin)    ch1   = &IfxGpt120_T3INA_P02_6_IN;
-            else    zf_assert(FALSE);
-
-            if      (TIM3_ENCODER_CH2_P02_7  == ch2_pin)    ch2   = &IfxGpt120_T3EUDA_P02_7_IN;
-            else    zf_assert(FALSE);
-        }break;
-
-        case TIM4_ENCODER:
-        {
-            if      (TIM4_ENCODER_CH1_P02_8  == ch1_pin)    ch1   = &IfxGpt120_T4INA_P02_8_IN;
-            else    zf_assert(FALSE);
-
-            if      (TIM4_ENCODER_CH2_P00_9  == ch2_pin)    ch2   = &IfxGpt120_T4EUDA_P00_9_IN;
-            else if (TIM4_ENCODER_CH2_P33_5  == ch2_pin)    ch2   = &IfxGpt120_T4EUDB_P33_5_IN;
-            else    zf_assert(FALSE);
-        }break;
-
-        case TIM5_ENCODER:
-        {
-            if      (TIM5_ENCODER_CH1_P21_7  == ch1_pin)    ch1   = &IfxGpt120_T5INA_P21_7_IN;
-            else if (TIM5_ENCODER_CH1_P10_3  == ch1_pin)    ch1   = &IfxGpt120_T5INB_P10_3_IN;
-            else    zf_assert(FALSE);
-
-            if      (TIM5_ENCODER_CH2_P21_6  == ch2_pin)    ch2   = &IfxGpt120_T5EUDA_P21_6_IN;
-            else if (TIM5_ENCODER_CH2_P10_1  == ch2_pin)    ch2   = &IfxGpt120_T5EUDB_P10_1_IN;
-            else    zf_assert(FALSE);
-        }break;
-
-        case TIM6_ENCODER:
-        {
-            if      (TIM6_ENCODER_CH1_P20_3  == ch1_pin)    ch1   = &IfxGpt120_T6INA_P20_3_IN;
-            else if (TIM6_ENCODER_CH1_P10_2  == ch1_pin)    ch1   = &IfxGpt120_T6INB_P10_2_IN;
-            else    zf_assert(FALSE);
-
-            if      (TIM6_ENCODER_CH2_P20_0  == ch2_pin)    ch2   = &IfxGpt120_T6EUDA_P20_0_IN;
-            else    zf_assert(FALSE);
-        }break;
-    }
-#pragma warning 507
-
-    IfxGpt12_initTxInPinWithPadLevel(ch1,  IfxPort_InputMode_pullUp, IfxPort_PadDriver_cmosAutomotiveSpeed1);
-    IfxGpt12_initTxEudInPinWithPadLevel(ch2, IfxPort_InputMode_pullUp, IfxPort_PadDriver_cmosAutomotiveSpeed1);
-
-#pragma warning default
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-//  º¯Êı¼ò½é      ±àÂëÆ÷Êı¾İ²É¼¯
-//  ²ÎÊıËµÃ÷      gptn            Ñ¡ÔñËùÊ¹ÓÃµÄ¶¨Ê±Æ÷
-//  ·µ»Ø²ÎÊı      void
-//  Ê¹ÓÃÊ¾Àı      int16 speed; speed = encoder_get_count(TIM2_ENCODER); // Ê¹ÓÃT2¶¨Ê±Æ÷
-//  ±¸×¢ĞÅÏ¢
-//-------------------------------------------------------------------------------------------------------------------
-int16 encoder_get_count (encoder_index_enum encoder_n)
-{
-    int16 encoder_data = 0;
-    switch(encoder_n)
-    {
-        case TIM2_ENCODER: encoder_data = (int16)IfxGpt12_T2_getTimerValue(&MODULE_GPT120); break;
-        case TIM3_ENCODER: encoder_data = (int16)IfxGpt12_T3_getTimerValue(&MODULE_GPT120); break;
-        case TIM4_ENCODER: encoder_data = (int16)IfxGpt12_T4_getTimerValue(&MODULE_GPT120); break;
-        case TIM5_ENCODER: encoder_data = (int16)IfxGpt12_T5_getTimerValue(&MODULE_GPT120); break;
-        case TIM6_ENCODER: encoder_data = (int16)IfxGpt12_T6_getTimerValue(&MODULE_GPT120); break;
-        default: encoder_data = 0;
-    }
-
-    if(0 == encoder_mode[encoder_n])
-    {
-        encoder_data = encoder_data / 4;
-    }
-
-    return encoder_data;
-}
-//-------------------------------------------------------------------------------------------------------------------
-//  º¯Êı¼ò½é      ±àÂëÆ÷¼ÆÊıÇå³ı
-//  ²ÎÊıËµÃ÷      gptn            Ñ¡ÔñËùÊ¹ÓÃµÄ¶¨Ê±Æ÷
-//  ·µ»Ø²ÎÊı      void
-//  Ê¹ÓÃÊ¾Àı      encoder_clear_count(TIM2_ENCODER);// Ê¹ÓÃT2¶¨Ê±Æ÷
-//  ±¸×¢ĞÅÏ¢
-//-------------------------------------------------------------------------------------------------------------------
-void encoder_clear_count (encoder_index_enum encoder_n)
-{
-    switch(encoder_n)
-    {
-        case TIM2_ENCODER: IfxGpt12_T2_setTimerValue(&MODULE_GPT120, 0); break;
-        case TIM3_ENCODER: IfxGpt12_T3_setTimerValue(&MODULE_GPT120, 0); break;
-        case TIM4_ENCODER: IfxGpt12_T4_setTimerValue(&MODULE_GPT120, 0); break;
-        case TIM5_ENCODER: IfxGpt12_T5_setTimerValue(&MODULE_GPT120, 0); break;
-        case TIM6_ENCODER: IfxGpt12_T6_setTimerValue(&MODULE_GPT120, 0); break;
-    }
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-//  º¯Êı¼ò½é      Õı½»±àÂëÆ÷²É¼¯³õÊ¼»¯
-//  ²ÎÊıËµÃ÷      encoder_n       Ñ¡ÔñËùÊ¹ÓÃµÄGPT12¶¨Ê±Æ÷
-//  ²ÎÊıËµÃ÷      ch1_pin         ENCODER Í¨µÀ 1
-//  ²ÎÊıËµÃ÷      ch2_pin         ENCODER Í¨µÀ 2
-//  ·µ»Ø²ÎÊı      void
-//  Ê¹ÓÃÊ¾Àı      encoder_quad_init(TIM2_ENCODER, TIM2_ENCODER_CH1_P00_7, TIM2_ENCODER_CH2_P00_8);// Ê¹ÓÃT2¶¨Ê±Æ÷   P00_7Òı½ÅÎªAÍ¨µÀ    P00_8Òı½ÅÎªBÍ¨µÀ
-//  ±¸×¢ĞÅÏ¢
-//-------------------------------------------------------------------------------------------------------------------
-void encoder_quad_init (encoder_index_enum encoder_n, encoder_channel1_enum ch1_pin, encoder_channel2_enum ch2_pin)
-{
-    zf_assert(encoder_n <= TIM4_ENCODER);    // ÍêÈ«Õı½»²É¼¯½ö TIM2 TIM3 TIM4Ö§³Ö Èç¹ûÔÚÕâÀï±¨´í ¿ÉÒÔ³¢ÊÔÊ¹ÓÃÏÂÃæµÄ·½Ïò³õÊ¼»¯encoder_dir_init
-
-    IfxGpt12_enableModule(&MODULE_GPT120);
-    IfxGpt12_setGpt1BlockPrescaler(&MODULE_GPT120, IfxGpt12_Gpt1BlockPrescaler_4);
-    IfxGpt12_setGpt2BlockPrescaler(&MODULE_GPT120, IfxGpt12_Gpt2BlockPrescaler_4);
-    encoder_mapping_set(encoder_n, ch1_pin, ch2_pin);
-
-    switch(encoder_n)
-    {
-        case TIM2_ENCODER:
-        {
-            IfxGpt12_T2_setCounterInputMode(&MODULE_GPT120, IfxGpt12_IncrementalInterfaceInputMode_bothEdgesTxINOrTxEUD);
-            IfxGpt12_T2_setDirectionSource (&MODULE_GPT120, IfxGpt12_TimerDirectionSource_external);
-            IfxGpt12_T2_setMode            (&MODULE_GPT120, IfxGpt12_Mode_incrementalInterfaceEdgeDetection);
-            IfxGpt12_T2_run                (&MODULE_GPT120, IfxGpt12_TimerRun_start);
-        }break;
-
-        case TIM3_ENCODER:
-        {
-            IfxGpt12_T3_setCounterInputMode(&MODULE_GPT120, IfxGpt12_IncrementalInterfaceInputMode_bothEdgesTxINOrTxEUD);
-            IfxGpt12_T3_setDirectionSource (&MODULE_GPT120, IfxGpt12_TimerDirectionSource_external);
-            IfxGpt12_T3_setMode            (&MODULE_GPT120, IfxGpt12_Mode_incrementalInterfaceEdgeDetection);
-            IfxGpt12_T3_run                (&MODULE_GPT120, IfxGpt12_TimerRun_start);
-        }break;
-
-        case TIM4_ENCODER:
-        {
-            IfxGpt12_T4_setCounterInputMode(&MODULE_GPT120, IfxGpt12_IncrementalInterfaceInputMode_bothEdgesTxINOrTxEUD);
-            IfxGpt12_T4_setDirectionSource (&MODULE_GPT120, IfxGpt12_TimerDirectionSource_external);
-            IfxGpt12_T4_setMode            (&MODULE_GPT120, IfxGpt12_Mode_incrementalInterfaceEdgeDetection);
-            IfxGpt12_T4_run                (&MODULE_GPT120, IfxGpt12_TimerRun_start);
-        }break;
-
-        case TIM5_ENCODER:
-        {
-            IfxGpt12_T5_setCounterInputMode(&MODULE_GPT120, IfxGpt12_IncrementalInterfaceInputMode_bothEdgesTxINOrTxEUD);
-            IfxGpt12_T5_setDirectionSource (&MODULE_GPT120, IfxGpt12_TimerDirectionSource_external);
-            IfxGpt12_T5_setMode            (&MODULE_GPT120, IfxGpt12_Mode_incrementalInterfaceEdgeDetection);
-            IfxGpt12_T5_run                (&MODULE_GPT120, IfxGpt12_TimerRun_start);
-        }break;
-
-        case TIM6_ENCODER:
-        {
-            IfxGpt12_T6_setCounterInputMode(&MODULE_GPT120, IfxGpt12_IncrementalInterfaceInputMode_bothEdgesTxINOrTxEUD);
-            IfxGpt12_T6_setDirectionSource (&MODULE_GPT120, IfxGpt12_TimerDirectionSource_external);
-            IfxGpt12_T6_setMode            (&MODULE_GPT120, IfxGpt12_Mode_incrementalInterfaceEdgeDetection);
-            IfxGpt12_T6_run                (&MODULE_GPT120, IfxGpt12_TimerRun_start);
-        }break;
-    }
-
-    encoder_mode[encoder_n] = 0;
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-//  º¯Êı¼ò½é      ·½Ïò±àÂëÆ÷²É¼¯³õÊ¼»¯
-//  ²ÎÊıËµÃ÷      encoder_n       Ñ¡ÔñËùÊ¹ÓÃµÄGPT12¶¨Ê±Æ÷
-//  ²ÎÊıËµÃ÷      ch1_pin         ÉèÖÃ¼ÆÊıÒı½Å
-//  ²ÎÊıËµÃ÷      ch2_pin         ÉèÖÃ·½ÏòÒı½Å
-//  ·µ»Ø²ÎÊı      void
-//  Ê¹ÓÃÊ¾Àı      encoder_quad_init(TIM2_ENCODER, TIM2_ENCODER_CH1_P00_7, TIM2_ENCODER_CH2_P00_8);// Ê¹ÓÃT2¶¨Ê±Æ÷   P00_7Òı½Å½øĞĞ¼ÆÊı    ¼ÆÊı·½ÏòÊ¹ÓÃP00_8Òı½Å
-//  ±¸×¢ĞÅÏ¢      Ó¢·ÉÁèÏµÁĞµ¥Æ¬»úÎŞĞèÇø·ÖÕı½»ºÍ·½Ïò±àÂëÆ÷£¬´Ë´¦½ö±£Áô½Ó¿Ú·½±ãÓÃ»§Ê¹ÓÃ
-//-------------------------------------------------------------------------------------------------------------------
-void encoder_dir_init (encoder_index_enum encoder_n, encoder_channel1_enum count_pin, encoder_channel2_enum dir_pin)
-{
-    IfxGpt12_enableModule(&MODULE_GPT120);
-    IfxGpt12_setGpt1BlockPrescaler(&MODULE_GPT120, IfxGpt12_Gpt1BlockPrescaler_4);
-    IfxGpt12_setGpt2BlockPrescaler(&MODULE_GPT120, IfxGpt12_Gpt2BlockPrescaler_4);
-    encoder_mapping_set(encoder_n, count_pin, dir_pin);
-
-    switch(encoder_n)
-    {
-        case TIM2_ENCODER:
-        {
-            IfxGpt12_T2_setCounterInputMode(&MODULE_GPT120, IfxGpt12_CounterInputMode_risingEdgeTxIN);
-            IfxGpt12_T2_setDirectionSource (&MODULE_GPT120, IfxGpt12_TimerDirectionSource_external);
-            IfxGpt12_T2_setMode            (&MODULE_GPT120, IfxGpt12_Mode_counter);
-            IfxGpt12_T2_run                (&MODULE_GPT120, IfxGpt12_TimerRun_start);
-        }break;
-
-        case TIM3_ENCODER:
-        {
-            IfxGpt12_T3_setCounterInputMode(&MODULE_GPT120, IfxGpt12_CounterInputMode_risingEdgeTxIN);
-            IfxGpt12_T3_setDirectionSource (&MODULE_GPT120, IfxGpt12_TimerDirectionSource_external);
-            IfxGpt12_T3_setMode            (&MODULE_GPT120, IfxGpt12_Mode_counter);
-            IfxGpt12_T3_run                (&MODULE_GPT120, IfxGpt12_TimerRun_start);
-        }break;
-
-        case TIM4_ENCODER:
-        {
-            IfxGpt12_T4_setCounterInputMode(&MODULE_GPT120, IfxGpt12_CounterInputMode_risingEdgeTxIN);
-            IfxGpt12_T4_setDirectionSource (&MODULE_GPT120, IfxGpt12_TimerDirectionSource_external);
-            IfxGpt12_T4_setMode            (&MODULE_GPT120, IfxGpt12_Mode_counter);
-            IfxGpt12_T4_run                (&MODULE_GPT120, IfxGpt12_TimerRun_start);
-        }break;
-
-        case TIM5_ENCODER:
-        {
-            IfxGpt12_T5_setCounterInputMode(&MODULE_GPT120, IfxGpt12_CounterInputMode_risingEdgeTxIN);
-            IfxGpt12_T5_setDirectionSource (&MODULE_GPT120, IfxGpt12_TimerDirectionSource_external);
-            IfxGpt12_T5_setMode            (&MODULE_GPT120, IfxGpt12_Mode_counter);
-            IfxGpt12_T5_run                (&MODULE_GPT120, IfxGpt12_TimerRun_start);
-        }break;
-
-        case TIM6_ENCODER:
-        {
-            IfxGpt12_T6_setCounterInputMode(&MODULE_GPT120, IfxGpt12_CounterInputMode_risingEdgeTxIN);
-            IfxGpt12_T6_setDirectionSource (&MODULE_GPT120, IfxGpt12_TimerDirectionSource_external);
-            IfxGpt12_T6_setMode            (&MODULE_GPT120, IfxGpt12_Mode_counter);
-            IfxGpt12_T6_run                (&MODULE_GPT120, IfxGpt12_TimerRun_start);
-        }break;
-    }
-
-    encoder_mode[encoder_n] = 1;
-}
-
+/*********************************************************************************************************************
+* TC264 Opensourec Library å³ï¼ˆTC264 å¼€æºåº“ï¼‰æ˜¯ä¸€ä¸ªåŸºäºå®˜æ–¹ SDK æ¥å£çš„ç¬¬ä¸‰æ–¹å¼€æºåº“
+* Copyright (c) 2022 SEEKFREE é€é£ç§‘æŠ€
+*
+* æœ¬æ–‡ä»¶æ˜¯ TC264 å¼€æºåº“çš„ä¸€éƒ¨åˆ†
+*
+* TC264 å¼€æºåº“ æ˜¯å…è´¹è½¯ä»¶
+* æ‚¨å¯ä»¥æ ¹æ®è‡ªç”±è½¯ä»¶åŸºé‡‘ä¼šå‘å¸ƒçš„ GPLï¼ˆGNU General Public Licenseï¼Œå³ GNUé€šç”¨å…¬å…±è®¸å¯è¯ï¼‰çš„æ¡æ¬¾
+* å³ GPL çš„ç¬¬3ç‰ˆï¼ˆå³ GPL3.0ï¼‰æˆ–ï¼ˆæ‚¨é€‰æ‹©çš„ï¼‰ä»»ä½•åæ¥çš„ç‰ˆæœ¬ï¼Œé‡æ–°å‘å¸ƒå’Œ/æˆ–ä¿®æ”¹å®ƒ
+*
+* æœ¬å¼€æºåº“çš„å‘å¸ƒæ˜¯å¸Œæœ›å®ƒèƒ½å‘æŒ¥ä½œç”¨ï¼Œä½†å¹¶æœªå¯¹å…¶ä½œä»»ä½•çš„ä¿è¯
+* ç”šè‡³æ²¡æœ‰éšå«çš„é€‚é”€æ€§æˆ–é€‚åˆç‰¹å®šç”¨é€”çš„ä¿è¯
+* æ›´å¤šç»†èŠ‚è¯·å‚è§ GPL
+*
+* æ‚¨åº”è¯¥åœ¨æ”¶åˆ°æœ¬å¼€æºåº“çš„åŒæ—¶æ”¶åˆ°ä¸€ä»½ GPL çš„å‰¯æœ¬
+* å¦‚æœæ²¡æœ‰ï¼Œè¯·å‚é˜…<https://www.gnu.org/licenses/>
+*
+* é¢å¤–æ³¨æ˜ï¼š
+* æœ¬å¼€æºåº“ä½¿ç”¨ GPL3.0 å¼€æºè®¸å¯è¯åè®® ä»¥ä¸Šè®¸å¯ç”³æ˜ä¸ºè¯‘æ–‡ç‰ˆæœ¬
+* è®¸å¯ç”³æ˜è‹±æ–‡ç‰ˆåœ¨ libraries/doc æ–‡ä»¶å¤¹ä¸‹çš„ GPL3_permission_statement.txt æ–‡ä»¶ä¸­
+* è®¸å¯è¯å‰¯æœ¬åœ¨ libraries æ–‡ä»¶å¤¹ä¸‹ å³è¯¥æ–‡ä»¶å¤¹ä¸‹çš„ LICENSE æ–‡ä»¶
+* æ¬¢è¿å„ä½ä½¿ç”¨å¹¶ä¼ æ’­æœ¬ç¨‹åº ä½†ä¿®æ”¹å†…å®¹æ—¶å¿…é¡»ä¿ç•™é€é£ç§‘æŠ€çš„ç‰ˆæƒå£°æ˜ï¼ˆå³æœ¬å£°æ˜ï¼‰
+*
+* æ–‡ä»¶åç§°          zf_driver_encoder
+* å…¬å¸åç§°          æˆéƒ½é€é£ç§‘æŠ€æœ‰é™å…¬å¸
+* ç‰ˆæœ¬ä¿¡æ¯          æŸ¥çœ‹ libraries/doc æ–‡ä»¶å¤¹å†… version æ–‡ä»¶ ç‰ˆæœ¬è¯´æ˜
+* å¼€å‘ç¯å¢ƒ          ADS v1.10.2
+* é€‚ç”¨å¹³å°          TC264D
+* åº—é“ºé“¾æ¥          https://seekfree.taobao.com/
+*
+* ä¿®æ”¹è®°å½•
+* æ—¥æœŸ              ä½œè€…                å¤‡æ³¨
+* 2022-09-15       pudding            first version
+********************************************************************************************************************/
+
+#include "IfxGpt12_IncrEnc.h"
+#include "zf_common_debug.h"
+#include "zf_driver_encoder.h"
+
+static uint8 encoder_mode[TIM6_ENCODER + 1] = {0};
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     ç¼–ç å™¨åœ°å€è®¾ç½® å†…éƒ¨è°ƒç”¨
+// å‚æ•°è¯´æ˜     gptn            é€‰æ‹©æ‰€ä½¿ç”¨çš„GPT12å®šæ—¶å™¨
+// å‚æ•°è¯´æ˜     count_pin       è®¾ç½®è®¡æ•°å¼•è„š
+// å‚æ•°è¯´æ˜     dir_pin         è®¾ç½®è®¡æ•°æ–¹å‘å¼•è„š
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     encoder_mapping_set(gptn, ch1_pin, ch2_pin);
+// å¤‡æ³¨ä¿¡æ¯
+//-------------------------------------------------------------------------------------------------------------------
+static void encoder_mapping_set (encoder_index_enum encoder_n, encoder_channel1_enum ch1_pin, encoder_channel2_enum ch2_pin)
+{
+    IfxGpt12_TxIn_In  *ch1;
+    IfxGpt12_TxEud_In *ch2;
+
+    switch(encoder_n)
+    {
+        case TIM2_ENCODER:
+        {
+            if      (TIM2_ENCODER_CH1_P00_7  == ch1_pin)    ch1   = &IfxGpt120_T2INA_P00_7_IN;
+            else if (TIM2_ENCODER_CH1_P33_7  == ch1_pin)    ch1   = &IfxGpt120_T2INB_P33_7_IN;
+            else    zf_assert(FALSE);
+
+            if      (TIM2_ENCODER_CH2_P00_8  == ch2_pin)    ch2   = &IfxGpt120_T2EUDA_P00_8_IN;
+            else if (TIM2_ENCODER_CH2_P33_6  == ch2_pin)    ch2   = &IfxGpt120_T2EUDB_P33_6_IN;
+            else    zf_assert(FALSE);
+        }break;
+
+        case TIM3_ENCODER:
+        {
+            if      (TIM3_ENCODER_CH1_P02_6  == ch1_pin)    ch1   = &IfxGpt120_T3INA_P02_6_IN;
+            else    zf_assert(FALSE);
+
+            if      (TIM3_ENCODER_CH2_P02_7  == ch2_pin)    ch2   = &IfxGpt120_T3EUDA_P02_7_IN;
+            else    zf_assert(FALSE);
+        }break;
+
+        case TIM4_ENCODER:
+        {
+            if      (TIM4_ENCODER_CH1_P02_8  == ch1_pin)    ch1   = &IfxGpt120_T4INA_P02_8_IN;
+            else    zf_assert(FALSE);
+
+            if      (TIM4_ENCODER_CH2_P00_9  == ch2_pin)    ch2   = &IfxGpt120_T4EUDA_P00_9_IN;
+            else if (TIM4_ENCODER_CH2_P33_5  == ch2_pin)    ch2   = &IfxGpt120_T4EUDB_P33_5_IN;
+            else    zf_assert(FALSE);
+        }break;
+
+        case TIM5_ENCODER:
+        {
+            if      (TIM5_ENCODER_CH1_P21_7  == ch1_pin)    ch1   = &IfxGpt120_T5INA_P21_7_IN;
+            else if (TIM5_ENCODER_CH1_P10_3  == ch1_pin)    ch1   = &IfxGpt120_T5INB_P10_3_IN;
+            else    zf_assert(FALSE);
+
+            if      (TIM5_ENCODER_CH2_P21_6  == ch2_pin)    ch2   = &IfxGpt120_T5EUDA_P21_6_IN;
+            else if (TIM5_ENCODER_CH2_P10_1  == ch2_pin)    ch2   = &IfxGpt120_T5EUDB_P10_1_IN;
+            else    zf_assert(FALSE);
+        }break;
+
+        case TIM6_ENCODER:
+        {
+            if      (TIM6_ENCODER_CH1_P20_3  == ch1_pin)    ch1   = &IfxGpt120_T6INA_P20_3_IN;
+            else if (TIM6_ENCODER_CH1_P10_2  == ch1_pin)    ch1   = &IfxGpt120_T6INB_P10_2_IN;
+            else    zf_assert(FALSE);
+
+            if      (TIM6_ENCODER_CH2_P20_0  == ch2_pin)    ch2   = &IfxGpt120_T6EUDA_P20_0_IN;
+            else    zf_assert(FALSE);
+        }break;
+    }
+#pragma warning 507
+
+    IfxGpt12_initTxInPinWithPadLevel(ch1,  IfxPort_InputMode_pullUp, IfxPort_PadDriver_cmosAutomotiveSpeed1);
+    IfxGpt12_initTxEudInPinWithPadLevel(ch2, IfxPort_InputMode_pullUp, IfxPort_PadDriver_cmosAutomotiveSpeed1);
+
+#pragma warning default
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+//  å‡½æ•°ç®€ä»‹      ç¼–ç å™¨æ•°æ®é‡‡é›†
+//  å‚æ•°è¯´æ˜      gptn            é€‰æ‹©æ‰€ä½¿ç”¨çš„å®šæ—¶å™¨
+//  è¿”å›å‚æ•°      void
+//  ä½¿ç”¨ç¤ºä¾‹      int16 speed; speed = encoder_get_count(TIM2_ENCODER); // ä½¿ç”¨T2å®šæ—¶å™¨
+//  å¤‡æ³¨ä¿¡æ¯
+//-------------------------------------------------------------------------------------------------------------------
+int16 encoder_get_count (encoder_index_enum encoder_n)
+{
+    int16 encoder_data = 0;
+    switch(encoder_n)
+    {
+        case TIM2_ENCODER: encoder_data = (int16)IfxGpt12_T2_getTimerValue(&MODULE_GPT120); break;
+        case TIM3_ENCODER: encoder_data = (int16)IfxGpt12_T3_getTimerValue(&MODULE_GPT120); break;
+        case TIM4_ENCODER: encoder_data = (int16)IfxGpt12_T4_getTimerValue(&MODULE_GPT120); break;
+        case TIM5_ENCODER: encoder_data = (int16)IfxGpt12_T5_getTimerValue(&MODULE_GPT120); break;
+        case TIM6_ENCODER: encoder_data = (int16)IfxGpt12_T6_getTimerValue(&MODULE_GPT120); break;
+        default: encoder_data = 0;
+    }
+
+    if(0 == encoder_mode[encoder_n])
+    {
+        encoder_data = encoder_data / 4;
+    }
+
+    return encoder_data;
+}
+//-------------------------------------------------------------------------------------------------------------------
+//  å‡½æ•°ç®€ä»‹      ç¼–ç å™¨è®¡æ•°æ¸…é™¤
+//  å‚æ•°è¯´æ˜      gptn            é€‰æ‹©æ‰€ä½¿ç”¨çš„å®šæ—¶å™¨
+//  è¿”å›å‚æ•°      void
+//  ä½¿ç”¨ç¤ºä¾‹      encoder_clear_count(TIM2_ENCODER);// ä½¿ç”¨T2å®šæ—¶å™¨
+//  å¤‡æ³¨ä¿¡æ¯
+//-------------------------------------------------------------------------------------------------------------------
+void encoder_clear_count (encoder_index_enum encoder_n)
+{
+    switch(encoder_n)
+    {
+        case TIM2_ENCODER: IfxGpt12_T2_setTimerValue(&MODULE_GPT120, 0); break;
+        case TIM3_ENCODER: IfxGpt12_T3_setTimerValue(&MODULE_GPT120, 0); break;
+        case TIM4_ENCODER: IfxGpt12_T4_setTimerValue(&MODULE_GPT120, 0); break;
+        case TIM5_ENCODER: IfxGpt12_T5_setTimerValue(&MODULE_GPT120, 0); break;
+        case TIM6_ENCODER: IfxGpt12_T6_setTimerValue(&MODULE_GPT120, 0); break;
+    }
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+//  å‡½æ•°ç®€ä»‹      æ­£äº¤ç¼–ç å™¨é‡‡é›†åˆå§‹åŒ–
+//  å‚æ•°è¯´æ˜      encoder_n       é€‰æ‹©æ‰€ä½¿ç”¨çš„GPT12å®šæ—¶å™¨
+//  å‚æ•°è¯´æ˜      ch1_pin         ENCODER é€šé“ 1
+//  å‚æ•°è¯´æ˜      ch2_pin         ENCODER é€šé“ 2
+//  è¿”å›å‚æ•°      void
+//  ä½¿ç”¨ç¤ºä¾‹      encoder_quad_init(TIM2_ENCODER, TIM2_ENCODER_CH1_P00_7, TIM2_ENCODER_CH2_P00_8);// ä½¿ç”¨T2å®šæ—¶å™¨   P00_7å¼•è„šä¸ºAé€šé“    P00_8å¼•è„šä¸ºBé€šé“
+//  å¤‡æ³¨ä¿¡æ¯
+//-------------------------------------------------------------------------------------------------------------------
+void encoder_quad_init (encoder_index_enum encoder_n, encoder_channel1_enum ch1_pin, encoder_channel2_enum ch2_pin)
+{
+    zf_assert(encoder_n <= TIM4_ENCODER);    // å®Œå…¨æ­£äº¤é‡‡é›†ä»… TIM2 TIM3 TIM4æ”¯æŒ å¦‚æœåœ¨è¿™é‡ŒæŠ¥é”™ å¯ä»¥å°è¯•ä½¿ç”¨ä¸‹é¢çš„æ–¹å‘åˆå§‹åŒ–encoder_dir_init
+
+    IfxGpt12_enableModule(&MODULE_GPT120);
+    IfxGpt12_setGpt1BlockPrescaler(&MODULE_GPT120, IfxGpt12_Gpt1BlockPrescaler_4);
+    IfxGpt12_setGpt2BlockPrescaler(&MODULE_GPT120, IfxGpt12_Gpt2BlockPrescaler_4);
+    encoder_mapping_set(encoder_n, ch1_pin, ch2_pin);
+
+    switch(encoder_n)
+    {
+        case TIM2_ENCODER:
+        {
+            IfxGpt12_T2_setCounterInputMode(&MODULE_GPT120, IfxGpt12_IncrementalInterfaceInputMode_bothEdgesTxINOrTxEUD);
+            IfxGpt12_T2_setDirectionSource (&MODULE_GPT120, IfxGpt12_TimerDirectionSource_external);
+            IfxGpt12_T2_setMode            (&MODULE_GPT120, IfxGpt12_Mode_incrementalInterfaceEdgeDetection);
+            IfxGpt12_T2_run                (&MODULE_GPT120, IfxGpt12_TimerRun_start);
+        }break;
+
+        case TIM3_ENCODER:
+        {
+            IfxGpt12_T3_setCounterInputMode(&MODULE_GPT120, IfxGpt12_IncrementalInterfaceInputMode_bothEdgesTxINOrTxEUD);
+            IfxGpt12_T3_setDirectionSource (&MODULE_GPT120, IfxGpt12_TimerDirectionSource_external);
+            IfxGpt12_T3_setMode            (&MODULE_GPT120, IfxGpt12_Mode_incrementalInterfaceEdgeDetection);
+            IfxGpt12_T3_run                (&MODULE_GPT120, IfxGpt12_TimerRun_start);
+        }break;
+
+        case TIM4_ENCODER:
+        {
+            IfxGpt12_T4_setCounterInputMode(&MODULE_GPT120, IfxGpt12_IncrementalInterfaceInputMode_bothEdgesTxINOrTxEUD);
+            IfxGpt12_T4_setDirectionSource (&MODULE_GPT120, IfxGpt12_TimerDirectionSource_external);
+            IfxGpt12_T4_setMode            (&MODULE_GPT120, IfxGpt12_Mode_incrementalInterfaceEdgeDetection);
+            IfxGpt12_T4_run                (&MODULE_GPT120, IfxGpt12_TimerRun_start);
+        }break;
+
+        case TIM5_ENCODER:
+        {
+            IfxGpt12_T5_setCounterInputMode(&MODULE_GPT120, IfxGpt12_IncrementalInterfaceInputMode_bothEdgesTxINOrTxEUD);
+            IfxGpt12_T5_setDirectionSource (&MODULE_GPT120, IfxGpt12_TimerDirectionSource_external);
+            IfxGpt12_T5_setMode            (&MODULE_GPT120, IfxGpt12_Mode_incrementalInterfaceEdgeDetection);
+            IfxGpt12_T5_run                (&MODULE_GPT120, IfxGpt12_TimerRun_start);
+        }break;
+
+        case TIM6_ENCODER:
+        {
+            IfxGpt12_T6_setCounterInputMode(&MODULE_GPT120, IfxGpt12_IncrementalInterfaceInputMode_bothEdgesTxINOrTxEUD);
+            IfxGpt12_T6_setDirectionSource (&MODULE_GPT120, IfxGpt12_TimerDirectionSource_external);
+            IfxGpt12_T6_setMode            (&MODULE_GPT120, IfxGpt12_Mode_incrementalInterfaceEdgeDetection);
+            IfxGpt12_T6_run                (&MODULE_GPT120, IfxGpt12_TimerRun_start);
+        }break;
+    }
+
+    encoder_mode[encoder_n] = 0;
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+//  å‡½æ•°ç®€ä»‹      æ–¹å‘ç¼–ç å™¨é‡‡é›†åˆå§‹åŒ–
+//  å‚æ•°è¯´æ˜      encoder_n       é€‰æ‹©æ‰€ä½¿ç”¨çš„GPT12å®šæ—¶å™¨
+//  å‚æ•°è¯´æ˜      ch1_pin         è®¾ç½®è®¡æ•°å¼•è„š
+//  å‚æ•°è¯´æ˜      ch2_pin         è®¾ç½®æ–¹å‘å¼•è„š
+//  è¿”å›å‚æ•°      void
+//  ä½¿ç”¨ç¤ºä¾‹      encoder_quad_init(TIM2_ENCODER, TIM2_ENCODER_CH1_P00_7, TIM2_ENCODER_CH2_P00_8);// ä½¿ç”¨T2å®šæ—¶å™¨   P00_7å¼•è„šè¿›è¡Œè®¡æ•°    è®¡æ•°æ–¹å‘ä½¿ç”¨P00_8å¼•è„š
+//  å¤‡æ³¨ä¿¡æ¯      è‹±é£å‡Œç³»åˆ—å•ç‰‡æœºæ— éœ€åŒºåˆ†æ­£äº¤å’Œæ–¹å‘ç¼–ç å™¨ï¼Œæ­¤å¤„ä»…ä¿ç•™æ¥å£æ–¹ä¾¿ç”¨æˆ·ä½¿ç”¨
+//-------------------------------------------------------------------------------------------------------------------
+void encoder_dir_init (encoder_index_enum encoder_n, encoder_channel1_enum count_pin, encoder_channel2_enum dir_pin)
+{
+    IfxGpt12_enableModule(&MODULE_GPT120);
+    IfxGpt12_setGpt1BlockPrescaler(&MODULE_GPT120, IfxGpt12_Gpt1BlockPrescaler_4);
+    IfxGpt12_setGpt2BlockPrescaler(&MODULE_GPT120, IfxGpt12_Gpt2BlockPrescaler_4);
+    encoder_mapping_set(encoder_n, count_pin, dir_pin);
+
+    switch(encoder_n)
+    {
+        case TIM2_ENCODER:
+        {
+            IfxGpt12_T2_setCounterInputMode(&MODULE_GPT120, IfxGpt12_CounterInputMode_risingEdgeTxIN);
+            IfxGpt12_T2_setDirectionSource (&MODULE_GPT120, IfxGpt12_TimerDirectionSource_external);
+            IfxGpt12_T2_setMode            (&MODULE_GPT120, IfxGpt12_Mode_counter);
+            IfxGpt12_T2_run                (&MODULE_GPT120, IfxGpt12_TimerRun_start);
+        }break;
+
+        case TIM3_ENCODER:
+        {
+            IfxGpt12_T3_setCounterInputMode(&MODULE_GPT120, IfxGpt12_CounterInputMode_risingEdgeTxIN);
+            IfxGpt12_T3_setDirectionSource (&MODULE_GPT120, IfxGpt12_TimerDirectionSource_external);
+            IfxGpt12_T3_setMode            (&MODULE_GPT120, IfxGpt12_Mode_counter);
+            IfxGpt12_T3_run                (&MODULE_GPT120, IfxGpt12_TimerRun_start);
+        }break;
+
+        case TIM4_ENCODER:
+        {
+            IfxGpt12_T4_setCounterInputMode(&MODULE_GPT120, IfxGpt12_CounterInputMode_risingEdgeTxIN);
+            IfxGpt12_T4_setDirectionSource (&MODULE_GPT120, IfxGpt12_TimerDirectionSource_external);
+            IfxGpt12_T4_setMode            (&MODULE_GPT120, IfxGpt12_Mode_counter);
+            IfxGpt12_T4_run                (&MODULE_GPT120, IfxGpt12_TimerRun_start);
+        }break;
+
+        case TIM5_ENCODER:
+        {
+            IfxGpt12_T5_setCounterInputMode(&MODULE_GPT120, IfxGpt12_CounterInputMode_risingEdgeTxIN);
+            IfxGpt12_T5_setDirectionSource (&MODULE_GPT120, IfxGpt12_TimerDirectionSource_external);
+            IfxGpt12_T5_setMode            (&MODULE_GPT120, IfxGpt12_Mode_counter);
+            IfxGpt12_T5_run                (&MODULE_GPT120, IfxGpt12_TimerRun_start);
+        }break;
+
+        case TIM6_ENCODER:
+        {
+            IfxGpt12_T6_setCounterInputMode(&MODULE_GPT120, IfxGpt12_CounterInputMode_risingEdgeTxIN);
+            IfxGpt12_T6_setDirectionSource (&MODULE_GPT120, IfxGpt12_TimerDirectionSource_external);
+            IfxGpt12_T6_setMode            (&MODULE_GPT120, IfxGpt12_Mode_counter);
+            IfxGpt12_T6_run                (&MODULE_GPT120, IfxGpt12_TimerRun_start);
+        }break;
+    }
+
+    encoder_mode[encoder_n] = 1;
+}
+

@@ -1,550 +1,550 @@
-/*********************************************************************************************************************
-* TC264 Opensourec Library ¼´£¨TC264 ¿ªÔ´¿â£©ÊÇÒ»¸ö»ùÓÚ¹Ù·½ SDK ½Ó¿ÚµÄµÚÈı·½¿ªÔ´¿â
-* Copyright (c) 2022 SEEKFREE Öğ·É¿Æ¼¼
-*
-* ±¾ÎÄ¼şÊÇ TC264 ¿ªÔ´¿âµÄÒ»²¿·Ö
-*
-* TC264 ¿ªÔ´¿â ÊÇÃâ·ÑÈí¼ş
-* Äú¿ÉÒÔ¸ù¾İ×ÔÓÉÈí¼ş»ù½ğ»á·¢²¼µÄ GPL£¨GNU General Public License£¬¼´ GNUÍ¨ÓÃ¹«¹²Ğí¿ÉÖ¤£©µÄÌõ¿î
-* ¼´ GPL µÄµÚ3°æ£¨¼´ GPL3.0£©»ò£¨ÄúÑ¡ÔñµÄ£©ÈÎºÎºóÀ´µÄ°æ±¾£¬ÖØĞÂ·¢²¼ºÍ/»òĞŞ¸ÄËü
-*
-* ±¾¿ªÔ´¿âµÄ·¢²¼ÊÇÏ£ÍûËüÄÜ·¢»Ó×÷ÓÃ£¬µ«²¢Î´¶ÔÆä×÷ÈÎºÎµÄ±£Ö¤
-* ÉõÖÁÃ»ÓĞÒşº¬µÄÊÊÏúĞÔ»òÊÊºÏÌØ¶¨ÓÃÍ¾µÄ±£Ö¤
-* ¸ü¶àÏ¸½ÚÇë²Î¼û GPL
-*
-* ÄúÓ¦¸ÃÔÚÊÕµ½±¾¿ªÔ´¿âµÄÍ¬Ê±ÊÕµ½Ò»·İ GPL µÄ¸±±¾
-* Èç¹ûÃ»ÓĞ£¬Çë²ÎÔÄ<https://www.gnu.org/licenses/>
-*
-* ¶îÍâ×¢Ã÷£º
-* ±¾¿ªÔ´¿âÊ¹ÓÃ GPL3.0 ¿ªÔ´Ğí¿ÉÖ¤Ğ­Òé ÒÔÉÏĞí¿ÉÉêÃ÷ÎªÒëÎÄ°æ±¾
-* Ğí¿ÉÉêÃ÷Ó¢ÎÄ°æÔÚ libraries/doc ÎÄ¼ş¼ĞÏÂµÄ GPL3_permission_statement.txt ÎÄ¼şÖĞ
-* Ğí¿ÉÖ¤¸±±¾ÔÚ libraries ÎÄ¼ş¼ĞÏÂ ¼´¸ÃÎÄ¼ş¼ĞÏÂµÄ LICENSE ÎÄ¼ş
-* »¶Ó­¸÷Î»Ê¹ÓÃ²¢´«²¥±¾³ÌĞò µ«ĞŞ¸ÄÄÚÈİÊ±±ØĞë±£ÁôÖğ·É¿Æ¼¼µÄ°æÈ¨ÉùÃ÷£¨¼´±¾ÉùÃ÷£©
-*
-* ÎÄ¼şÃû³Æ          zf_device_ov7725
-* ¹«Ë¾Ãû³Æ          ³É¶¼Öğ·É¿Æ¼¼ÓĞÏŞ¹«Ë¾
-* °æ±¾ĞÅÏ¢          ²é¿´ libraries/doc ÎÄ¼ş¼ĞÄÚ version ÎÄ¼ş °æ±¾ËµÃ÷
-* ¿ª·¢»·¾³          ADS v1.10.2
-* ÊÊÓÃÆ½Ì¨          TC264D
-* µêÆÌÁ´½Ó          https://seekfree.taobao.com/
-*
-* ĞŞ¸Ä¼ÇÂ¼
-* ÈÕÆÚ              ×÷Õß                ±¸×¢
-* 2022-09-15       pudding            first version
-********************************************************************************************************************/
-/*********************************************************************************************************************
-* ½ÓÏß¶¨Òå£º
-*                  ------------------------------------
-*                  Ä£¿é¹Ü½Å             µ¥Æ¬»ú¹Ü½Å
-*                  TXD/SCL            ²é¿´ zf_device_ov7725.h ÖĞ OV7725_COF_UART_TX »ò OV7725_COF_IIC_SCL ºê¶¨Òå
-*                  RXD/SDA            ²é¿´ zf_device_ov7725.h ÖĞ OV7725_COF_UART_RX »ò OV7725_COF_IIC_SDA ºê¶¨Òå
-*                  PCLK               ²é¿´ zf_device_ov7725.h ÖĞ OV7725_PCLK_PIN ºê¶¨Òå
-*                  VSY                ²é¿´ zf_device_ov7725.h ÖĞ OV7725_VSYNC_PIN ºê¶¨Òå
-*                  D0-D7              ²é¿´ zf_device_ov7725.h ÖĞ OV7725_DATA_PIN ºê¶¨Òå ´Ó¸Ã¶¨Òå¿ªÊ¼µÄÁ¬Ğø°Ë¸öÒı½Å
-*                  VCC                3.3VµçÔ´
-*                  GND                µçÔ´µØ
-*                  ÆäÓàÒı½ÅĞü¿Õ
-*                  ------------------------------------
-********************************************************************************************************************/
-
-#include "zf_common_interrupt.h"
-#include "zf_common_debug.h"
-#include "zf_common_fifo.h"
-#include "zf_driver_delay.h"
-#include "zf_driver_dma.h"
-#include "zf_driver_exti.h"
-#include "zf_driver_gpio.h"
-#include "zf_driver_soft_iic.h"
-#include "zf_driver_uart.h"
-#include "zf_device_camera.h"
-#include "zf_device_type.h"
-#include "zf_device_ov7725.h"
-
-vuint8 ov7725_finish_flag = 0;
-uint8  ov7725_image_binary [OV7725_H][OV7725_W / 8];                            // Í¼Ïñ±£´æÊı×é
-
-uint8 ov7725_uart_dma_init_flag;                                                // ÖØĞÂ³õÊ¼»¯DMAµÄ±êÖ¾Î»
-uint8 ov7725_dma_int_num    = 0;
-uint8 ov7725_lost_flag      = 1;
-uint8 ov7725_link_list_num  = 0;
-// ĞèÒªÅäÖÃµ½ÉãÏñÍ·µÄÊı¾İ ²»ÔÊĞíÔÚÕâĞŞ¸Ä²ÎÊı
-static uint16 ov7725_set_confing_buffer [OV7725_CONFIG_FINISH][2]=
-{
-    {OV7725_INIT,           0},                                                 // ³õÊ¼»¯ÃüÁî
-
-    {OV7725_RESERVE,        0},                                                 // ±£Áô
-    {OV7725_CONTRAST,       OV7725_CONTRAST_DEF},                               // ãĞÖµÉèÖÃ
-    {OV7725_FPS,            OV7725_FPS_DEF},                                    // Ö¡ÂÊ
-    {OV7725_COL,            OV7725_W},                                          // Í¼Ïñ¿í¶È
-    {OV7725_ROW,            OV7725_H}                                           // Í¼Ïñ¸ß¶È
-};
-
-// ´ÓÉãÏñÍ·ÄÚ²¿»ñÈ¡µ½µÄÅäÖÃÊı¾İ ²»ÔÊĞíÔÚÕâĞŞ¸Ä²ÎÊı
-static uint16 ov7725_get_confing_buffer [OV7725_CONFIG_FINISH - 1][2]=
-{
-    {OV7725_RESERVE,        0},                                                 // ±£Áô
-    {OV7725_CONTRAST,       0},                                                 // ãĞÖµÉèÖÃ
-    {OV7725_FPS,            0},                                                 // Ö¡ÂÊ
-    {OV7725_COL,            0},                                                 // Í¼Ïñ¿í¶È
-    {OV7725_ROW,            0}                                                  // Í¼Ïñ¸ß¶È
-};
-
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     ÅäÖÃÉãÏñÍ·ÄÚ²¿ÅäÖÃĞÅÏ¢
-// ²ÎÊıËµÃ÷     buff            ·¢ËÍÅäÖÃĞÅÏ¢µÄµØÖ·
-// ·µ»Ø²ÎÊı     uint8           1-Ê§°Ü 0-³É¹¦
-// Ê¹ÓÃÊ¾Àı     if(ov7725_set_config(ov7725_set_confing_buffer)){}
-// ±¸×¢ĞÅÏ¢     ÄÚ²¿µ÷ÓÃ
-//-------------------------------------------------------------------------------------------------------------------
-static uint8 ov7725_set_config (uint16 buff[OV7725_CONFIG_FINISH][2])
-{
-    uint8  return_state = 1;
-    uint8  uart_buffer[4];
-    uint16 temp = 0;
-    uint16 timeout_count = 0;
-    uint32 loop_count = 0;
-    uint32 uart_buffer_index = 0;
-
-    for(loop_count = OV7725_ROW; OV7725_SET_DATA > loop_count; loop_count --)
-    {
-        uart_buffer[0] = 0xA5;
-        uart_buffer[1] = (uint8)buff[loop_count][0];
-        temp           = buff[loop_count][1];
-        uart_buffer[2] = temp >> 8;
-        uart_buffer[3] = (uint8)temp;
-
-        uart_write_buffer(OV7725_COF_UART, uart_buffer, 4);
-        system_delay_ms(10);
-    }
-
-    do
-    {
-        if(3 <= fifo_used(&camera_receiver_fifo))
-        {
-            uart_buffer_index = 3;
-            fifo_read_buffer(&camera_receiver_fifo, uart_buffer, &uart_buffer_index, FIFO_READ_AND_CLEAN);
-            if((0xff == uart_buffer[1]) || (0xff == uart_buffer[2]))
-            {
-                return_state = 0;
-                break;
-            }
-        }
-        system_delay_ms(1);
-    }while(OV7725_INIT_TIMEOUT > timeout_count ++);
-
-    // ÒÔÉÏ²¿·Ö¶ÔÉãÏñÍ·ÅäÖÃµÄÊı¾İÈ«²¿¶¼»á±£´æÔÚÉãÏñÍ·ÉÏ51µ¥Æ¬»úµÄeepromÖĞ
-    // ÀûÓÃset_exposure_timeº¯Êıµ¥¶ÀÅäÖÃµÄÆØ¹âÊı¾İ²»´æ´¢ÔÚeepromÖĞ
-    return return_state;
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     »ñÈ¡ÉãÏñÍ·ÄÚ²¿ÅäÖÃĞÅÏ¢
-// ²ÎÊıËµÃ÷     buff            ½ÓÊÕÅäÖÃĞÅÏ¢µÄµØÖ·
-// ·µ»Ø²ÎÊı     uint8           1-Ê§°Ü 0-³É¹¦
-// Ê¹ÓÃÊ¾Àı     if(ov7725_get_config(ov7725_get_confing_buffer)){}
-// ±¸×¢ĞÅÏ¢     ÄÚ²¿µ÷ÓÃ
-//-------------------------------------------------------------------------------------------------------------------
-static uint8 ov7725_get_config (uint16 buff[OV7725_CONFIG_FINISH - 1][2])
-{
-    uint8 return_state = 0;
-    uint8  uart_buffer[4];
-    uint16 temp = 0;
-    uint16 timeout_count = 0;
-    uint32 loop_count = 0;
-    uint32 uart_buffer_index = 0;
-
-    for(loop_count = OV7725_ROW - 1; 1 <= loop_count; loop_count --)
-    {
-        uart_buffer[0] = 0xA5;
-        uart_buffer[1] = OV7725_GET_STATUS;
-        temp           = buff[loop_count][0];
-        uart_buffer[2] = temp >> 8;
-        uart_buffer[3] = (uint8)temp;
-
-        uart_write_buffer(OV7725_COF_UART, uart_buffer, 4);
-
-        system_delay_ms(10);
-
-        timeout_count = 0;
-        do
-        {
-            if(3 <= fifo_used(&camera_receiver_fifo))
-            {
-                uart_buffer_index = 3;
-                fifo_read_buffer(&camera_receiver_fifo, uart_buffer, &uart_buffer_index, FIFO_READ_AND_CLEAN);
-                buff[loop_count][1] = uart_buffer[1] << 8 | uart_buffer[2];
-                break;
-            }
-            system_delay_ms(1);
-        }while(OV7725_INIT_TIMEOUT > timeout_count ++);
-        if(OV7725_INIT_TIMEOUT < timeout_count)                                 // ³¬Ê±
-        {
-            return_state = 1;
-            break;
-        }
-    }
-    return return_state;
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     Ğ¡×ê·çÉãÏñÍ·ÄÚ²¿¼Ä´æÆ÷³õÊ¼»¯
-// ²ÎÊıËµÃ÷     void
-// ·µ»Ø²ÎÊı     uint8           1-Ê§°Ü 0-³É¹¦
-// Ê¹ÓÃÊ¾Àı     if(ov7725_iic_init()){}
-// ±¸×¢ĞÅÏ¢     ÄÚ²¿Ê¹ÓÃ ÓÃ»§ÎŞĞèµ÷ÓÃ
-//-------------------------------------------------------------------------------------------------------------------
-static uint8 ov7725_iic_init (void)
-{
-    soft_iic_info_struct ov7725_iic_struct;
-    uint8 ov7725_idcode = 0;
-    uint8 return_state = 0;
-
-    uart_rx_interrupt(OV7725_COF_UART, 0);
-
-    soft_iic_init(&ov7725_iic_struct, OV7725_DEV_ADD, OV7725_COF_IIC_DELAY, OV7725_COF_IIC_SCL, OV7725_COF_IIC_SDA);
-
-    soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_COM7, 0x80);        // ¸´Î»ÉãÏñÍ·
-    system_delay_ms(50);
-
-    do
-    {
-        ov7725_idcode = soft_iic_sccb_read_register(&ov7725_iic_struct, OV7725_VER);
-        if(OV7725_ID != ov7725_idcode)
-        {
-            return_state = 1;                                                   // Ğ£ÑéÉãÏñÍ·IDºÅ
-            break;
-        }
-
-        // IDºÅÈ·ÈÏÎŞÎó   È»ºóÅäÖÃ¼Ä´æÆ÷
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_COM4         , 0xC1);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_CLKRC        , 0x01);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_COM2         , 0x03);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_COM3         , 0xD0);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_COM7         , 0x40);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_COM8         , 0xCE);   // 0xCE:¹Ø±Õ×Ô¶¯ÆØ¹â  0xCF£º¿ªÆô×Ô¶¯ÆØ¹â
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_HSTART       , 0x3F);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_HSIZE        , 0x50);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_VSTRT        , 0x03);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_VSIZE        , 0x78);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_HREF         , 0x00);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_SCAL0        , 0x0A);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_AWB_Ctrl0    , 0xE0);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_DSPAuto      , 0xff);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_DSP_Ctrl2    , 0x0C);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_DSP_Ctrl3    , 0x00);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_DSP_Ctrl4    , 0x00);
-
-        if(OV7725_W == 80)
-        {
-            soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_HOutSize, 0x14);
-        }
-        else if(OV7725_W == 160)
-        {
-            soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_HOutSize, 0x28);
-        }
-        else if(OV7725_W == 240)
-        {
-            soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_HOutSize, 0x3c);
-        }
-        else if(OV7725_W == 320)
-        {
-            soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_HOutSize, 0x50);
-        }
-
-        if(OV7725_H == 60)
-        {
-            soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_VOutSize, 0x1E);
-        }
-        else if(OV7725_H == 120)
-        {
-            soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_VOutSize, 0x3c);
-        }
-        else if(OV7725_H == 180)
-        {
-            soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_VOutSize, 0x5a);
-        }
-        else if(OV7725_H == 240)
-        {
-            soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_VOutSize, 0x78);
-        }
-
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_REG28        , 0x01);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_EXHCH        , 0x10);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_EXHCL        , 0x1F);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_GAM1         , 0x0c);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_GAM2         , 0x16);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_GAM3         , 0x2a);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_GAM4         , 0x4e);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_GAM5         , 0x61);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_GAM6         , 0x6f);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_GAM7         , 0x7b);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_GAM8         , 0x86);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_GAM9         , 0x8e);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_GAM10        , 0x97);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_GAM11        , 0xa4);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_GAM12        , 0xaf);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_GAM13        , 0xc5);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_GAM14        , 0xd7);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_GAM15        , 0xe8);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_SLOP         , 0x20);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_LC_RADI      , 0x00);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_LC_COEF      , 0x13);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_LC_XC        , 0x08);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_LC_COEFB     , 0x14);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_LC_COEFR     , 0x17);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_LC_CTR       , 0x05);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_BDBase       , 0x99);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_BDMStep      , 0x03);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_SDE          , 0x04);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_BRIGHT       , 0x00);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_CNST         , 0x40);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_SIGN         , 0x06);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_UVADJ0       , 0x11);
-        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_UVADJ1       , 0x02);
-    }while(0);
-    return return_state;
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-//  º¯Êı¼ò½é      Ğ¡×ê·çÉãÏñÍ·´®¿ÚÍ¨ĞÅ»Øµ÷
-//  ²ÎÊıËµÃ÷      void
-//  ·µ»Ø²ÎÊı      void
-//  Ê¹ÓÃÊ¾Àı      ov7725_uart_callback();
-//-------------------------------------------------------------------------------------------------------------------
-static void ov7725_uart_handler (void)
-{
-    uint8 data = 0;
-    uart_query_byte(OV7725_COF_UART, &data);
-    if(0xA5 == data)
-    {
-        fifo_clear(&camera_receiver_fifo);
-    }
-    fifo_write_element(&camera_receiver_fifo, data);
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-//  º¯Êı¼ò½é      Ğ¡×ê·çÉãÏñÍ·³¡ÖĞ¶Ï
-//  ²ÎÊıËµÃ÷      void
-//  ·µ»Ø²ÎÊı      void
-//  Ê¹ÓÃÊ¾Àı      ov7725_vsync_handler();
-//-------------------------------------------------------------------------------------------------------------------
-static void ov7725_vsync_handler(void)
-{
-    exti_flag_clear(OV7725_VSYNC_PIN);
-    ov7725_dma_int_num = 0;
-    if((ov7725_uart_dma_init_flag || ov7725_lost_flag) && camera_type == CAMERA_BIN_UART)
-    {
-        ov7725_uart_dma_init_flag = 0;
-        IfxDma_resetChannel(&MODULE_DMA, OV7725_DMA_CH);
-        ov7725_link_list_num = dma_init(OV7725_DMA_CH,
-                                        OV7725_DATA_ADD,
-                                        ov7725_image_binary[0],
-                                        OV7725_PCLK_PIN,
-                                        EXTI_TRIGGER_RISING,
-                                        OV7725_IMAGE_SIZE);
-        dma_enable(OV7725_DMA_CH);
-    }
-    else
-    {
-        if(ov7725_link_list_num == 1)
-        {
-            dma_set_destination(OV7725_DMA_CH, ov7725_image_binary[0]);
-        }
-        dma_enable(OV7725_DMA_CH);
-    }
-    ov7725_lost_flag = 1;
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-//  º¯Êı¼ò½é      Ğ¡×ê·çÉãÏñÍ·DMAÍê³ÉÖĞ¶Ï
-//  ²ÎÊıËµÃ÷      void
-//  ·µ»Ø²ÎÊı      void
-//  Ê¹ÓÃÊ¾Àı      ov7725_dma_handler();
-//-------------------------------------------------------------------------------------------------------------------
-static void ov7725_dma_handler(void)
-{
-    clear_dma_flag(OV7725_DMA_CH);
-    if(IfxDma_getChannelTransactionRequestLost(&MODULE_DMA, OV7725_DMA_CH))
-    {//Í¼ÏñÓĞ´íÎ»
-        ov7725_finish_flag = 0;
-        dma_disable(OV7725_DMA_CH);
-        IfxDma_clearChannelTransactionRequestLost(&MODULE_DMA, OV7725_DMA_CH);
-        ov7725_uart_dma_init_flag = 1;
-    }
-    else
-    {
-        ov7725_dma_int_num++;
-        if(ov7725_dma_int_num >= ov7725_link_list_num)
-        {
-            ov7725_dma_int_num = 0;
-            ov7725_lost_flag   = 0;
-            ov7725_finish_flag = 1;
-            dma_disable(OV7725_DMA_CH);
-        }
-    }
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     »ñÈ¡ÉãÏñÍ·¹Ì¼ş ID
-// ²ÎÊıËµÃ÷     void
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     ov7725_uart_get_id();                           // µ÷ÓÃ¸Ãº¯ÊıÇ°ÇëÏÈ³õÊ¼»¯´®¿Ú
-// ±¸×¢ĞÅÏ¢
-//-------------------------------------------------------------------------------------------------------------------
-uint16 ov7725_uart_get_id (void)
-{
-    uint16 temp = 0;
-    uint8  uart_buffer[4];
-    uint16 timeout_count = 0;
-    uint16 return_value = 0;
-    uint32 uart_buffer_index = 0;
-
-    uart_buffer[0] = 0xA5;
-    uart_buffer[1] = OV7725_GET_WHO_AM_I;
-    temp           = 0;
-    uart_buffer[2] = temp >> 8;
-    uart_buffer[3] = (uint8)temp;
-
-    uart_write_buffer(OV7725_COF_UART, uart_buffer, 4);
-
-    temp = 0;
-
-    do
-    {
-        if(3 <= fifo_used(&camera_receiver_fifo))
-        {
-            uart_buffer_index = 3;
-            fifo_read_buffer(&camera_receiver_fifo, uart_buffer, &uart_buffer_index, FIFO_READ_AND_CLEAN);
-            return_value = uart_buffer[1] << 8 | uart_buffer[2];
-            break;
-        }
-        system_delay_ms(1);
-    }while(OV7725_INIT_TIMEOUT > timeout_count ++);
-    return return_value;
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     »ñÈ¡ÉãÏñÍ·¹Ì¼ş°æ±¾
-// ²ÎÊıËµÃ÷     void
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     ov7725_get_version();                           // µ÷ÓÃ¸Ãº¯ÊıÇ°ÇëÏÈ³õÊ¼»¯´®¿Ú
-// ±¸×¢ĞÅÏ¢
-//-------------------------------------------------------------------------------------------------------------------
-uint16 ov7725_get_version (void)
-{
-    uint16 temp = 0;
-    uint8  uart_buffer[4];
-    uint16 timeout_count = 0;
-    uint16 return_value = 0;
-    uint32 uart_buffer_index = 0;
-
-    uart_buffer[0] = 0xA5;
-    uart_buffer[1] = OV7725_GET_STATUS;
-    temp           = OV7725_GET_VERSION;
-    uart_buffer[2] = temp >> 8;
-    uart_buffer[3] = (uint8)temp;
-
-    uart_write_buffer(OV7725_COF_UART, uart_buffer, 4);
-
-    do
-    {
-        if(3 <= fifo_used(&camera_receiver_fifo))
-        {
-            uart_buffer_index = 3;
-            fifo_read_buffer(&camera_receiver_fifo, uart_buffer, &uart_buffer_index, FIFO_READ_AND_CLEAN);
-            return_value = uart_buffer[1] << 8 | uart_buffer[2];
-            break;
-        }
-        system_delay_ms(1);
-    }while(OV7725_INIT_TIMEOUT > timeout_count ++);
-    return return_value;
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     OV7725 ÉãÏñÍ·³õÊ¼»¯
-// ²ÎÊıËµÃ÷     NULL
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     ov7725_init();
-// ±¸×¢ĞÅÏ¢
-//-------------------------------------------------------------------------------------------------------------------
-uint8 ov7725_init (void)
-{
-    uint16 out_time = 0;
-    uint8 return_state = 0;
-
-    gpio_init(OV7725_VSYNC_PORT_PIN, GPI, GPIO_LOW, GPI_FLOATING_IN);
-    do
-    {
-        while(0 == gpio_get_level(OV7725_VSYNC_PORT_PIN))
-        {
-            system_delay_ms(1);
-            out_time ++;
-            if(OV7725_INIT_TIMEOUT < out_time)
-            {
-                // Èç¹û³ÌĞòÔÚÊä³öÁË¶ÏÑÔĞÅÏ¢ ²¢ÇÒÌáÊ¾³ö´íÎ»ÖÃÔÚÕâÀï
-                // ÄÇ´ó¸ÅÂÊÃ»ÓĞÕıÈ·Á¬½ÓĞ¡×ê·çÉãÏñÍ·
-                // ¼ì²éÒ»ÏÂ½ÓÏßºÍ¹©µçÓĞÃ»ÓĞÎÊÌâ Èç¹ûÃ»ÎÊÌâ¿ÉÄÜ¾ÍÊÇ»µÁË
-                zf_log(0, "OV7725 check error.");
-                return_state = 1;
-                break;
-            }
-        }
-
-        set_camera_type(CAMERA_BIN_UART, ov7725_vsync_handler, ov7725_dma_handler, ov7725_uart_handler);
-        camera_fifo_init();
-
-        uart_init(OV7725_COF_UART, OV7725_COF_BAUR, OV7725_COF_UART_RX, OV7725_COF_UART_TX);
-        uart_rx_interrupt(OV7725_COF_UART, 1);
-        system_delay_ms(200);
-
-        // »ñÈ¡ËùÓĞ²ÎÊı
-        if(ov7725_get_config(ov7725_get_confing_buffer))
-        {
-            uart_rx_interrupt(OV7725_COF_UART, 0);
-            system_delay_ms(200);
-            set_camera_type(CAMERA_BIN_IIC, ov7725_vsync_handler, ov7725_dma_handler, NULL);                                        // ÉèÖÃÁ¬½ÓÉãÏñÍ·ÀàĞÍ
-            if(ov7725_iic_init())
-            {
-                zf_log(0, "OV7725 IIC error.");
-                set_camera_type(NO_CAMERE, NULL, NULL, NULL);
-                return_state = 1;
-                zf_log(0, "ov7725 set config error.");
-                break;
-            }
-        }
-        else
-        {
-            // ÉèÖÃËùÓĞ²ÎÊı
-            if(ov7725_set_config(ov7725_set_confing_buffer))
-            {
-                // Èç¹û³ÌĞòÔÚÊä³öÁË¶ÏÑÔĞÅÏ¢ ²¢ÇÒÌáÊ¾³ö´íÎ»ÖÃÔÚÕâÀï
-                // ÄÇÃ´¾ÍÊÇ´®¿ÚÍ¨ĞÅ³ö´í²¢³¬Ê±ÍË³öÁË
-                // ¼ì²éÒ»ÏÂ½ÓÏßÓĞÃ»ÓĞÎÊÌâ Èç¹ûÃ»ÎÊÌâ¿ÉÄÜ¾ÍÊÇ»µÁË
-                zf_log(0, "OV7725 set confing error.");
-                uart_rx_interrupt(OV7725_COF_UART, 0);
-                set_camera_type(NO_CAMERE, NULL, NULL, NULL);
-                return_state = 1;
-                break;
-            }
-            // »ñÈ¡ËùÓĞ²ÎÊı
-            if(ov7725_get_config(ov7725_get_confing_buffer))
-            {
-                // Èç¹û³ÌĞòÔÚÊä³öÁË¶ÏÑÔĞÅÏ¢ ²¢ÇÒÌáÊ¾³ö´íÎ»ÖÃÔÚÕâÀï
-                // ÄÇÃ´¾ÍÊÇ´®¿ÚÍ¨ĞÅ³ö´í²¢³¬Ê±ÍË³öÁË
-                // ¼ì²éÒ»ÏÂ½ÓÏßÓĞÃ»ÓĞÎÊÌâ Èç¹ûÃ»ÎÊÌâ¿ÉÄÜ¾ÍÊÇ»µÁË
-                zf_log(0, "OV7725 get confing error.");
-                uart_rx_interrupt(OV7725_COF_UART, 0);
-                set_camera_type(NO_CAMERE, NULL, NULL, NULL);
-                return_state = 1;
-                break;
-            }
-        }
-        ov7725_link_list_num = camera_init(OV7725_DATA_ADD, ov7725_image_binary[0], OV7725_IMAGE_SIZE);
-    }while(0);
-    return return_state;
-}
-
-
-
-
+/*********************************************************************************************************************
+* TC264 Opensourec Library å³ï¼ˆTC264 å¼€æºåº“ï¼‰æ˜¯ä¸€ä¸ªåŸºäºå®˜æ–¹ SDK æ¥å£çš„ç¬¬ä¸‰æ–¹å¼€æºåº“
+* Copyright (c) 2022 SEEKFREE é€é£ç§‘æŠ€
+*
+* æœ¬æ–‡ä»¶æ˜¯ TC264 å¼€æºåº“çš„ä¸€éƒ¨åˆ†
+*
+* TC264 å¼€æºåº“ æ˜¯å…è´¹è½¯ä»¶
+* æ‚¨å¯ä»¥æ ¹æ®è‡ªç”±è½¯ä»¶åŸºé‡‘ä¼šå‘å¸ƒçš„ GPLï¼ˆGNU General Public Licenseï¼Œå³ GNUé€šç”¨å…¬å…±è®¸å¯è¯ï¼‰çš„æ¡æ¬¾
+* å³ GPL çš„ç¬¬3ç‰ˆï¼ˆå³ GPL3.0ï¼‰æˆ–ï¼ˆæ‚¨é€‰æ‹©çš„ï¼‰ä»»ä½•åæ¥çš„ç‰ˆæœ¬ï¼Œé‡æ–°å‘å¸ƒå’Œ/æˆ–ä¿®æ”¹å®ƒ
+*
+* æœ¬å¼€æºåº“çš„å‘å¸ƒæ˜¯å¸Œæœ›å®ƒèƒ½å‘æŒ¥ä½œç”¨ï¼Œä½†å¹¶æœªå¯¹å…¶ä½œä»»ä½•çš„ä¿è¯
+* ç”šè‡³æ²¡æœ‰éšå«çš„é€‚é”€æ€§æˆ–é€‚åˆç‰¹å®šç”¨é€”çš„ä¿è¯
+* æ›´å¤šç»†èŠ‚è¯·å‚è§ GPL
+*
+* æ‚¨åº”è¯¥åœ¨æ”¶åˆ°æœ¬å¼€æºåº“çš„åŒæ—¶æ”¶åˆ°ä¸€ä»½ GPL çš„å‰¯æœ¬
+* å¦‚æœæ²¡æœ‰ï¼Œè¯·å‚é˜…<https://www.gnu.org/licenses/>
+*
+* é¢å¤–æ³¨æ˜ï¼š
+* æœ¬å¼€æºåº“ä½¿ç”¨ GPL3.0 å¼€æºè®¸å¯è¯åè®® ä»¥ä¸Šè®¸å¯ç”³æ˜ä¸ºè¯‘æ–‡ç‰ˆæœ¬
+* è®¸å¯ç”³æ˜è‹±æ–‡ç‰ˆåœ¨ libraries/doc æ–‡ä»¶å¤¹ä¸‹çš„ GPL3_permission_statement.txt æ–‡ä»¶ä¸­
+* è®¸å¯è¯å‰¯æœ¬åœ¨ libraries æ–‡ä»¶å¤¹ä¸‹ å³è¯¥æ–‡ä»¶å¤¹ä¸‹çš„ LICENSE æ–‡ä»¶
+* æ¬¢è¿å„ä½ä½¿ç”¨å¹¶ä¼ æ’­æœ¬ç¨‹åº ä½†ä¿®æ”¹å†…å®¹æ—¶å¿…é¡»ä¿ç•™é€é£ç§‘æŠ€çš„ç‰ˆæƒå£°æ˜ï¼ˆå³æœ¬å£°æ˜ï¼‰
+*
+* æ–‡ä»¶åç§°          zf_device_ov7725
+* å…¬å¸åç§°          æˆéƒ½é€é£ç§‘æŠ€æœ‰é™å…¬å¸
+* ç‰ˆæœ¬ä¿¡æ¯          æŸ¥çœ‹ libraries/doc æ–‡ä»¶å¤¹å†… version æ–‡ä»¶ ç‰ˆæœ¬è¯´æ˜
+* å¼€å‘ç¯å¢ƒ          ADS v1.10.2
+* é€‚ç”¨å¹³å°          TC264D
+* åº—é“ºé“¾æ¥          https://seekfree.taobao.com/
+*
+* ä¿®æ”¹è®°å½•
+* æ—¥æœŸ              ä½œè€…                å¤‡æ³¨
+* 2022-09-15       pudding            first version
+********************************************************************************************************************/
+/*********************************************************************************************************************
+* æ¥çº¿å®šä¹‰ï¼š
+*                  ------------------------------------
+*                  æ¨¡å—ç®¡è„š             å•ç‰‡æœºç®¡è„š
+*                  TXD/SCL            æŸ¥çœ‹ zf_device_ov7725.h ä¸­ OV7725_COF_UART_TX æˆ– OV7725_COF_IIC_SCL å®å®šä¹‰
+*                  RXD/SDA            æŸ¥çœ‹ zf_device_ov7725.h ä¸­ OV7725_COF_UART_RX æˆ– OV7725_COF_IIC_SDA å®å®šä¹‰
+*                  PCLK               æŸ¥çœ‹ zf_device_ov7725.h ä¸­ OV7725_PCLK_PIN å®å®šä¹‰
+*                  VSY                æŸ¥çœ‹ zf_device_ov7725.h ä¸­ OV7725_VSYNC_PIN å®å®šä¹‰
+*                  D0-D7              æŸ¥çœ‹ zf_device_ov7725.h ä¸­ OV7725_DATA_PIN å®å®šä¹‰ ä»è¯¥å®šä¹‰å¼€å§‹çš„è¿ç»­å…«ä¸ªå¼•è„š
+*                  VCC                3.3Vç”µæº
+*                  GND                ç”µæºåœ°
+*                  å…¶ä½™å¼•è„šæ‚¬ç©º
+*                  ------------------------------------
+********************************************************************************************************************/
+
+#include "zf_common_interrupt.h"
+#include "zf_common_debug.h"
+#include "zf_common_fifo.h"
+#include "zf_driver_delay.h"
+#include "zf_driver_dma.h"
+#include "zf_driver_exti.h"
+#include "zf_driver_gpio.h"
+#include "zf_driver_soft_iic.h"
+#include "zf_driver_uart.h"
+#include "zf_device_camera.h"
+#include "zf_device_type.h"
+#include "zf_device_ov7725.h"
+
+vuint8 ov7725_finish_flag = 0;
+uint8  ov7725_image_binary [OV7725_H][OV7725_W / 8];                            // å›¾åƒä¿å­˜æ•°ç»„
+
+uint8 ov7725_uart_dma_init_flag;                                                // é‡æ–°åˆå§‹åŒ–DMAçš„æ ‡å¿—ä½
+uint8 ov7725_dma_int_num    = 0;
+uint8 ov7725_lost_flag      = 1;
+uint8 ov7725_link_list_num  = 0;
+// éœ€è¦é…ç½®åˆ°æ‘„åƒå¤´çš„æ•°æ® ä¸å…è®¸åœ¨è¿™ä¿®æ”¹å‚æ•°
+static uint16 ov7725_set_confing_buffer [OV7725_CONFIG_FINISH][2]=
+{
+    {OV7725_INIT,           0},                                                 // åˆå§‹åŒ–å‘½ä»¤
+
+    {OV7725_RESERVE,        0},                                                 // ä¿ç•™
+    {OV7725_CONTRAST,       OV7725_CONTRAST_DEF},                               // é˜ˆå€¼è®¾ç½®
+    {OV7725_FPS,            OV7725_FPS_DEF},                                    // å¸§ç‡
+    {OV7725_COL,            OV7725_W},                                          // å›¾åƒå®½åº¦
+    {OV7725_ROW,            OV7725_H}                                           // å›¾åƒé«˜åº¦
+};
+
+// ä»æ‘„åƒå¤´å†…éƒ¨è·å–åˆ°çš„é…ç½®æ•°æ® ä¸å…è®¸åœ¨è¿™ä¿®æ”¹å‚æ•°
+static uint16 ov7725_get_confing_buffer [OV7725_CONFIG_FINISH - 1][2]=
+{
+    {OV7725_RESERVE,        0},                                                 // ä¿ç•™
+    {OV7725_CONTRAST,       0},                                                 // é˜ˆå€¼è®¾ç½®
+    {OV7725_FPS,            0},                                                 // å¸§ç‡
+    {OV7725_COL,            0},                                                 // å›¾åƒå®½åº¦
+    {OV7725_ROW,            0}                                                  // å›¾åƒé«˜åº¦
+};
+
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     é…ç½®æ‘„åƒå¤´å†…éƒ¨é…ç½®ä¿¡æ¯
+// å‚æ•°è¯´æ˜     buff            å‘é€é…ç½®ä¿¡æ¯çš„åœ°å€
+// è¿”å›å‚æ•°     uint8           1-å¤±è´¥ 0-æˆåŠŸ
+// ä½¿ç”¨ç¤ºä¾‹     if(ov7725_set_config(ov7725_set_confing_buffer)){}
+// å¤‡æ³¨ä¿¡æ¯     å†…éƒ¨è°ƒç”¨
+//-------------------------------------------------------------------------------------------------------------------
+static uint8 ov7725_set_config (uint16 buff[OV7725_CONFIG_FINISH][2])
+{
+    uint8  return_state = 1;
+    uint8  uart_buffer[4];
+    uint16 temp = 0;
+    uint16 timeout_count = 0;
+    uint32 loop_count = 0;
+    uint32 uart_buffer_index = 0;
+
+    for(loop_count = OV7725_ROW; OV7725_SET_DATA > loop_count; loop_count --)
+    {
+        uart_buffer[0] = 0xA5;
+        uart_buffer[1] = (uint8)buff[loop_count][0];
+        temp           = buff[loop_count][1];
+        uart_buffer[2] = temp >> 8;
+        uart_buffer[3] = (uint8)temp;
+
+        uart_write_buffer(OV7725_COF_UART, uart_buffer, 4);
+        system_delay_ms(10);
+    }
+
+    do
+    {
+        if(3 <= fifo_used(&camera_receiver_fifo))
+        {
+            uart_buffer_index = 3;
+            fifo_read_buffer(&camera_receiver_fifo, uart_buffer, &uart_buffer_index, FIFO_READ_AND_CLEAN);
+            if((0xff == uart_buffer[1]) || (0xff == uart_buffer[2]))
+            {
+                return_state = 0;
+                break;
+            }
+        }
+        system_delay_ms(1);
+    }while(OV7725_INIT_TIMEOUT > timeout_count ++);
+
+    // ä»¥ä¸Šéƒ¨åˆ†å¯¹æ‘„åƒå¤´é…ç½®çš„æ•°æ®å…¨éƒ¨éƒ½ä¼šä¿å­˜åœ¨æ‘„åƒå¤´ä¸Š51å•ç‰‡æœºçš„eepromä¸­
+    // åˆ©ç”¨set_exposure_timeå‡½æ•°å•ç‹¬é…ç½®çš„æ›å…‰æ•°æ®ä¸å­˜å‚¨åœ¨eepromä¸­
+    return return_state;
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     è·å–æ‘„åƒå¤´å†…éƒ¨é…ç½®ä¿¡æ¯
+// å‚æ•°è¯´æ˜     buff            æ¥æ”¶é…ç½®ä¿¡æ¯çš„åœ°å€
+// è¿”å›å‚æ•°     uint8           1-å¤±è´¥ 0-æˆåŠŸ
+// ä½¿ç”¨ç¤ºä¾‹     if(ov7725_get_config(ov7725_get_confing_buffer)){}
+// å¤‡æ³¨ä¿¡æ¯     å†…éƒ¨è°ƒç”¨
+//-------------------------------------------------------------------------------------------------------------------
+static uint8 ov7725_get_config (uint16 buff[OV7725_CONFIG_FINISH - 1][2])
+{
+    uint8 return_state = 0;
+    uint8  uart_buffer[4];
+    uint16 temp = 0;
+    uint16 timeout_count = 0;
+    uint32 loop_count = 0;
+    uint32 uart_buffer_index = 0;
+
+    for(loop_count = OV7725_ROW - 1; 1 <= loop_count; loop_count --)
+    {
+        uart_buffer[0] = 0xA5;
+        uart_buffer[1] = OV7725_GET_STATUS;
+        temp           = buff[loop_count][0];
+        uart_buffer[2] = temp >> 8;
+        uart_buffer[3] = (uint8)temp;
+
+        uart_write_buffer(OV7725_COF_UART, uart_buffer, 4);
+
+        system_delay_ms(10);
+
+        timeout_count = 0;
+        do
+        {
+            if(3 <= fifo_used(&camera_receiver_fifo))
+            {
+                uart_buffer_index = 3;
+                fifo_read_buffer(&camera_receiver_fifo, uart_buffer, &uart_buffer_index, FIFO_READ_AND_CLEAN);
+                buff[loop_count][1] = uart_buffer[1] << 8 | uart_buffer[2];
+                break;
+            }
+            system_delay_ms(1);
+        }while(OV7725_INIT_TIMEOUT > timeout_count ++);
+        if(OV7725_INIT_TIMEOUT < timeout_count)                                 // è¶…æ—¶
+        {
+            return_state = 1;
+            break;
+        }
+    }
+    return return_state;
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     å°é’»é£æ‘„åƒå¤´å†…éƒ¨å¯„å­˜å™¨åˆå§‹åŒ–
+// å‚æ•°è¯´æ˜     void
+// è¿”å›å‚æ•°     uint8           1-å¤±è´¥ 0-æˆåŠŸ
+// ä½¿ç”¨ç¤ºä¾‹     if(ov7725_iic_init()){}
+// å¤‡æ³¨ä¿¡æ¯     å†…éƒ¨ä½¿ç”¨ ç”¨æˆ·æ— éœ€è°ƒç”¨
+//-------------------------------------------------------------------------------------------------------------------
+static uint8 ov7725_iic_init (void)
+{
+    soft_iic_info_struct ov7725_iic_struct;
+    uint8 ov7725_idcode = 0;
+    uint8 return_state = 0;
+
+    uart_rx_interrupt(OV7725_COF_UART, 0);
+
+    soft_iic_init(&ov7725_iic_struct, OV7725_DEV_ADD, OV7725_COF_IIC_DELAY, OV7725_COF_IIC_SCL, OV7725_COF_IIC_SDA);
+
+    soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_COM7, 0x80);        // å¤ä½æ‘„åƒå¤´
+    system_delay_ms(50);
+
+    do
+    {
+        ov7725_idcode = soft_iic_sccb_read_register(&ov7725_iic_struct, OV7725_VER);
+        if(OV7725_ID != ov7725_idcode)
+        {
+            return_state = 1;                                                   // æ ¡éªŒæ‘„åƒå¤´IDå·
+            break;
+        }
+
+        // IDå·ç¡®è®¤æ— è¯¯   ç„¶åé…ç½®å¯„å­˜å™¨
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_COM4         , 0xC1);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_CLKRC        , 0x01);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_COM2         , 0x03);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_COM3         , 0xD0);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_COM7         , 0x40);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_COM8         , 0xCE);   // 0xCE:å…³é—­è‡ªåŠ¨æ›å…‰  0xCFï¼šå¼€å¯è‡ªåŠ¨æ›å…‰
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_HSTART       , 0x3F);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_HSIZE        , 0x50);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_VSTRT        , 0x03);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_VSIZE        , 0x78);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_HREF         , 0x00);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_SCAL0        , 0x0A);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_AWB_Ctrl0    , 0xE0);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_DSPAuto      , 0xff);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_DSP_Ctrl2    , 0x0C);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_DSP_Ctrl3    , 0x00);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_DSP_Ctrl4    , 0x00);
+
+        if(OV7725_W == 80)
+        {
+            soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_HOutSize, 0x14);
+        }
+        else if(OV7725_W == 160)
+        {
+            soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_HOutSize, 0x28);
+        }
+        else if(OV7725_W == 240)
+        {
+            soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_HOutSize, 0x3c);
+        }
+        else if(OV7725_W == 320)
+        {
+            soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_HOutSize, 0x50);
+        }
+
+        if(OV7725_H == 60)
+        {
+            soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_VOutSize, 0x1E);
+        }
+        else if(OV7725_H == 120)
+        {
+            soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_VOutSize, 0x3c);
+        }
+        else if(OV7725_H == 180)
+        {
+            soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_VOutSize, 0x5a);
+        }
+        else if(OV7725_H == 240)
+        {
+            soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_VOutSize, 0x78);
+        }
+
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_REG28        , 0x01);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_EXHCH        , 0x10);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_EXHCL        , 0x1F);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_GAM1         , 0x0c);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_GAM2         , 0x16);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_GAM3         , 0x2a);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_GAM4         , 0x4e);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_GAM5         , 0x61);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_GAM6         , 0x6f);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_GAM7         , 0x7b);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_GAM8         , 0x86);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_GAM9         , 0x8e);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_GAM10        , 0x97);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_GAM11        , 0xa4);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_GAM12        , 0xaf);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_GAM13        , 0xc5);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_GAM14        , 0xd7);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_GAM15        , 0xe8);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_SLOP         , 0x20);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_LC_RADI      , 0x00);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_LC_COEF      , 0x13);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_LC_XC        , 0x08);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_LC_COEFB     , 0x14);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_LC_COEFR     , 0x17);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_LC_CTR       , 0x05);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_BDBase       , 0x99);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_BDMStep      , 0x03);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_SDE          , 0x04);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_BRIGHT       , 0x00);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_CNST         , 0x40);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_SIGN         , 0x06);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_UVADJ0       , 0x11);
+        soft_iic_sccb_write_register(&ov7725_iic_struct, OV7725_UVADJ1       , 0x02);
+    }while(0);
+    return return_state;
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+//  å‡½æ•°ç®€ä»‹      å°é’»é£æ‘„åƒå¤´ä¸²å£é€šä¿¡å›è°ƒ
+//  å‚æ•°è¯´æ˜      void
+//  è¿”å›å‚æ•°      void
+//  ä½¿ç”¨ç¤ºä¾‹      ov7725_uart_callback();
+//-------------------------------------------------------------------------------------------------------------------
+static void ov7725_uart_handler (void)
+{
+    uint8 data = 0;
+    uart_query_byte(OV7725_COF_UART, &data);
+    if(0xA5 == data)
+    {
+        fifo_clear(&camera_receiver_fifo);
+    }
+    fifo_write_element(&camera_receiver_fifo, data);
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+//  å‡½æ•°ç®€ä»‹      å°é’»é£æ‘„åƒå¤´åœºä¸­æ–­
+//  å‚æ•°è¯´æ˜      void
+//  è¿”å›å‚æ•°      void
+//  ä½¿ç”¨ç¤ºä¾‹      ov7725_vsync_handler();
+//-------------------------------------------------------------------------------------------------------------------
+static void ov7725_vsync_handler(void)
+{
+    exti_flag_clear(OV7725_VSYNC_PIN);
+    ov7725_dma_int_num = 0;
+    if((ov7725_uart_dma_init_flag || ov7725_lost_flag) && camera_type == CAMERA_BIN_UART)
+    {
+        ov7725_uart_dma_init_flag = 0;
+        IfxDma_resetChannel(&MODULE_DMA, OV7725_DMA_CH);
+        ov7725_link_list_num = dma_init(OV7725_DMA_CH,
+                                        OV7725_DATA_ADD,
+                                        ov7725_image_binary[0],
+                                        OV7725_PCLK_PIN,
+                                        EXTI_TRIGGER_RISING,
+                                        OV7725_IMAGE_SIZE);
+        dma_enable(OV7725_DMA_CH);
+    }
+    else
+    {
+        if(ov7725_link_list_num == 1)
+        {
+            dma_set_destination(OV7725_DMA_CH, ov7725_image_binary[0]);
+        }
+        dma_enable(OV7725_DMA_CH);
+    }
+    ov7725_lost_flag = 1;
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+//  å‡½æ•°ç®€ä»‹      å°é’»é£æ‘„åƒå¤´DMAå®Œæˆä¸­æ–­
+//  å‚æ•°è¯´æ˜      void
+//  è¿”å›å‚æ•°      void
+//  ä½¿ç”¨ç¤ºä¾‹      ov7725_dma_handler();
+//-------------------------------------------------------------------------------------------------------------------
+static void ov7725_dma_handler(void)
+{
+    clear_dma_flag(OV7725_DMA_CH);
+    if(IfxDma_getChannelTransactionRequestLost(&MODULE_DMA, OV7725_DMA_CH))
+    {//å›¾åƒæœ‰é”™ä½
+        ov7725_finish_flag = 0;
+        dma_disable(OV7725_DMA_CH);
+        IfxDma_clearChannelTransactionRequestLost(&MODULE_DMA, OV7725_DMA_CH);
+        ov7725_uart_dma_init_flag = 1;
+    }
+    else
+    {
+        ov7725_dma_int_num++;
+        if(ov7725_dma_int_num >= ov7725_link_list_num)
+        {
+            ov7725_dma_int_num = 0;
+            ov7725_lost_flag   = 0;
+            ov7725_finish_flag = 1;
+            dma_disable(OV7725_DMA_CH);
+        }
+    }
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     è·å–æ‘„åƒå¤´å›ºä»¶ ID
+// å‚æ•°è¯´æ˜     void
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     ov7725_uart_get_id();                           // è°ƒç”¨è¯¥å‡½æ•°å‰è¯·å…ˆåˆå§‹åŒ–ä¸²å£
+// å¤‡æ³¨ä¿¡æ¯
+//-------------------------------------------------------------------------------------------------------------------
+uint16 ov7725_uart_get_id (void)
+{
+    uint16 temp = 0;
+    uint8  uart_buffer[4];
+    uint16 timeout_count = 0;
+    uint16 return_value = 0;
+    uint32 uart_buffer_index = 0;
+
+    uart_buffer[0] = 0xA5;
+    uart_buffer[1] = OV7725_GET_WHO_AM_I;
+    temp           = 0;
+    uart_buffer[2] = temp >> 8;
+    uart_buffer[3] = (uint8)temp;
+
+    uart_write_buffer(OV7725_COF_UART, uart_buffer, 4);
+
+    temp = 0;
+
+    do
+    {
+        if(3 <= fifo_used(&camera_receiver_fifo))
+        {
+            uart_buffer_index = 3;
+            fifo_read_buffer(&camera_receiver_fifo, uart_buffer, &uart_buffer_index, FIFO_READ_AND_CLEAN);
+            return_value = uart_buffer[1] << 8 | uart_buffer[2];
+            break;
+        }
+        system_delay_ms(1);
+    }while(OV7725_INIT_TIMEOUT > timeout_count ++);
+    return return_value;
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     è·å–æ‘„åƒå¤´å›ºä»¶ç‰ˆæœ¬
+// å‚æ•°è¯´æ˜     void
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     ov7725_get_version();                           // è°ƒç”¨è¯¥å‡½æ•°å‰è¯·å…ˆåˆå§‹åŒ–ä¸²å£
+// å¤‡æ³¨ä¿¡æ¯
+//-------------------------------------------------------------------------------------------------------------------
+uint16 ov7725_get_version (void)
+{
+    uint16 temp = 0;
+    uint8  uart_buffer[4];
+    uint16 timeout_count = 0;
+    uint16 return_value = 0;
+    uint32 uart_buffer_index = 0;
+
+    uart_buffer[0] = 0xA5;
+    uart_buffer[1] = OV7725_GET_STATUS;
+    temp           = OV7725_GET_VERSION;
+    uart_buffer[2] = temp >> 8;
+    uart_buffer[3] = (uint8)temp;
+
+    uart_write_buffer(OV7725_COF_UART, uart_buffer, 4);
+
+    do
+    {
+        if(3 <= fifo_used(&camera_receiver_fifo))
+        {
+            uart_buffer_index = 3;
+            fifo_read_buffer(&camera_receiver_fifo, uart_buffer, &uart_buffer_index, FIFO_READ_AND_CLEAN);
+            return_value = uart_buffer[1] << 8 | uart_buffer[2];
+            break;
+        }
+        system_delay_ms(1);
+    }while(OV7725_INIT_TIMEOUT > timeout_count ++);
+    return return_value;
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     OV7725 æ‘„åƒå¤´åˆå§‹åŒ–
+// å‚æ•°è¯´æ˜     NULL
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     ov7725_init();
+// å¤‡æ³¨ä¿¡æ¯
+//-------------------------------------------------------------------------------------------------------------------
+uint8 ov7725_init (void)
+{
+    uint16 out_time = 0;
+    uint8 return_state = 0;
+
+    gpio_init(OV7725_VSYNC_PORT_PIN, GPI, GPIO_LOW, GPI_FLOATING_IN);
+    do
+    {
+        while(0 == gpio_get_level(OV7725_VSYNC_PORT_PIN))
+        {
+            system_delay_ms(1);
+            out_time ++;
+            if(OV7725_INIT_TIMEOUT < out_time)
+            {
+                // å¦‚æœç¨‹åºåœ¨è¾“å‡ºäº†æ–­è¨€ä¿¡æ¯ å¹¶ä¸”æç¤ºå‡ºé”™ä½ç½®åœ¨è¿™é‡Œ
+                // é‚£å¤§æ¦‚ç‡æ²¡æœ‰æ­£ç¡®è¿æ¥å°é’»é£æ‘„åƒå¤´
+                // æ£€æŸ¥ä¸€ä¸‹æ¥çº¿å’Œä¾›ç”µæœ‰æ²¡æœ‰é—®é¢˜ å¦‚æœæ²¡é—®é¢˜å¯èƒ½å°±æ˜¯åäº†
+                zf_log(0, "OV7725 check error.");
+                return_state = 1;
+                break;
+            }
+        }
+
+        set_camera_type(CAMERA_BIN_UART, ov7725_vsync_handler, ov7725_dma_handler, ov7725_uart_handler);
+        camera_fifo_init();
+
+        uart_init(OV7725_COF_UART, OV7725_COF_BAUR, OV7725_COF_UART_RX, OV7725_COF_UART_TX);
+        uart_rx_interrupt(OV7725_COF_UART, 1);
+        system_delay_ms(200);
+
+        // è·å–æ‰€æœ‰å‚æ•°
+        if(ov7725_get_config(ov7725_get_confing_buffer))
+        {
+            uart_rx_interrupt(OV7725_COF_UART, 0);
+            system_delay_ms(200);
+            set_camera_type(CAMERA_BIN_IIC, ov7725_vsync_handler, ov7725_dma_handler, NULL);                                        // è®¾ç½®è¿æ¥æ‘„åƒå¤´ç±»å‹
+            if(ov7725_iic_init())
+            {
+                zf_log(0, "OV7725 IIC error.");
+                set_camera_type(NO_CAMERE, NULL, NULL, NULL);
+                return_state = 1;
+                zf_log(0, "ov7725 set config error.");
+                break;
+            }
+        }
+        else
+        {
+            // è®¾ç½®æ‰€æœ‰å‚æ•°
+            if(ov7725_set_config(ov7725_set_confing_buffer))
+            {
+                // å¦‚æœç¨‹åºåœ¨è¾“å‡ºäº†æ–­è¨€ä¿¡æ¯ å¹¶ä¸”æç¤ºå‡ºé”™ä½ç½®åœ¨è¿™é‡Œ
+                // é‚£ä¹ˆå°±æ˜¯ä¸²å£é€šä¿¡å‡ºé”™å¹¶è¶…æ—¶é€€å‡ºäº†
+                // æ£€æŸ¥ä¸€ä¸‹æ¥çº¿æœ‰æ²¡æœ‰é—®é¢˜ å¦‚æœæ²¡é—®é¢˜å¯èƒ½å°±æ˜¯åäº†
+                zf_log(0, "OV7725 set confing error.");
+                uart_rx_interrupt(OV7725_COF_UART, 0);
+                set_camera_type(NO_CAMERE, NULL, NULL, NULL);
+                return_state = 1;
+                break;
+            }
+            // è·å–æ‰€æœ‰å‚æ•°
+            if(ov7725_get_config(ov7725_get_confing_buffer))
+            {
+                // å¦‚æœç¨‹åºåœ¨è¾“å‡ºäº†æ–­è¨€ä¿¡æ¯ å¹¶ä¸”æç¤ºå‡ºé”™ä½ç½®åœ¨è¿™é‡Œ
+                // é‚£ä¹ˆå°±æ˜¯ä¸²å£é€šä¿¡å‡ºé”™å¹¶è¶…æ—¶é€€å‡ºäº†
+                // æ£€æŸ¥ä¸€ä¸‹æ¥çº¿æœ‰æ²¡æœ‰é—®é¢˜ å¦‚æœæ²¡é—®é¢˜å¯èƒ½å°±æ˜¯åäº†
+                zf_log(0, "OV7725 get confing error.");
+                uart_rx_interrupt(OV7725_COF_UART, 0);
+                set_camera_type(NO_CAMERE, NULL, NULL, NULL);
+                return_state = 1;
+                break;
+            }
+        }
+        ov7725_link_list_num = camera_init(OV7725_DATA_ADD, ov7725_image_binary[0], OV7725_IMAGE_SIZE);
+    }while(0);
+    return return_state;
+}
+
+
+
+

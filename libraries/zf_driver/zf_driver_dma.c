@@ -1,198 +1,198 @@
-/*********************************************************************************************************************
-* TC264 Opensourec Library ¼´£¨TC264 ¿ªÔ´¿â£©ÊÇÒ»¸ö»ùÓÚ¹Ù·½ SDK ½Ó¿ÚµÄµÚÈı·½¿ªÔ´¿â
-* Copyright (c) 2022 SEEKFREE Öğ·É¿Æ¼¼
-*
-* ±¾ÎÄ¼şÊÇ TC264 ¿ªÔ´¿âµÄÒ»²¿·Ö
-*
-* TC264 ¿ªÔ´¿â ÊÇÃâ·ÑÈí¼ş
-* Äú¿ÉÒÔ¸ù¾İ×ÔÓÉÈí¼ş»ù½ğ»á·¢²¼µÄ GPL£¨GNU General Public License£¬¼´ GNUÍ¨ÓÃ¹«¹²Ğí¿ÉÖ¤£©µÄÌõ¿î
-* ¼´ GPL µÄµÚ3°æ£¨¼´ GPL3.0£©»ò£¨ÄúÑ¡ÔñµÄ£©ÈÎºÎºóÀ´µÄ°æ±¾£¬ÖØĞÂ·¢²¼ºÍ/»òĞŞ¸ÄËü
-*
-* ±¾¿ªÔ´¿âµÄ·¢²¼ÊÇÏ£ÍûËüÄÜ·¢»Ó×÷ÓÃ£¬µ«²¢Î´¶ÔÆä×÷ÈÎºÎµÄ±£Ö¤
-* ÉõÖÁÃ»ÓĞÒşº¬µÄÊÊÏúĞÔ»òÊÊºÏÌØ¶¨ÓÃÍ¾µÄ±£Ö¤
-* ¸ü¶àÏ¸½ÚÇë²Î¼û GPL
-*
-* ÄúÓ¦¸ÃÔÚÊÕµ½±¾¿ªÔ´¿âµÄÍ¬Ê±ÊÕµ½Ò»·İ GPL µÄ¸±±¾
-* Èç¹ûÃ»ÓĞ£¬Çë²ÎÔÄ<https://www.gnu.org/licenses/>
-*
-* ¶îÍâ×¢Ã÷£º
-* ±¾¿ªÔ´¿âÊ¹ÓÃ GPL3.0 ¿ªÔ´Ğí¿ÉÖ¤Ğ­Òé ÒÔÉÏĞí¿ÉÉêÃ÷ÎªÒëÎÄ°æ±¾
-* Ğí¿ÉÉêÃ÷Ó¢ÎÄ°æÔÚ libraries/doc ÎÄ¼ş¼ĞÏÂµÄ GPL3_permission_statement.txt ÎÄ¼şÖĞ
-* Ğí¿ÉÖ¤¸±±¾ÔÚ libraries ÎÄ¼ş¼ĞÏÂ ¼´¸ÃÎÄ¼ş¼ĞÏÂµÄ LICENSE ÎÄ¼ş
-* »¶Ó­¸÷Î»Ê¹ÓÃ²¢´«²¥±¾³ÌĞò µ«ĞŞ¸ÄÄÚÈİÊ±±ØĞë±£ÁôÖğ·É¿Æ¼¼µÄ°æÈ¨ÉùÃ÷£¨¼´±¾ÉùÃ÷£©
-*
-* ÎÄ¼şÃû³Æ          zf_driver_dma
-* ¹«Ë¾Ãû³Æ          ³É¶¼Öğ·É¿Æ¼¼ÓĞÏŞ¹«Ë¾
-* °æ±¾ĞÅÏ¢          ²é¿´ libraries/doc ÎÄ¼ş¼ĞÄÚ version ÎÄ¼ş °æ±¾ËµÃ÷
-* ¿ª·¢»·¾³          ADS v1.10.2
-* ÊÊÓÃÆ½Ì¨          TC264D
-* µêÆÌÁ´½Ó          https://seekfree.taobao.com/
-*
-* ĞŞ¸Ä¼ÇÂ¼
-* ÈÕÆÚ              ×÷Õß                ±¸×¢
-* 2022-09-15       pudding            first version
-********************************************************************************************************************/
-
-#include "IfxDma_Dma.h"
-#include "IfxScuEru.h"
-#include "isr_config.h"
-#include "zf_common_debug.h"
-#include "zf_driver_dma.h"
-
-typedef struct
-{
-    Ifx_DMA_CH linked_list[10];              // DMAÁ´±í
-    IfxDma_Dma_Channel channel;             // DMAÍ¨µÀ¾ä±ú
-}DMA_LINK;
-
-#if(0 == DMA_INT_SERVICE)
-#pragma section all "cpu0_dsram"
-IFX_ALIGN(256) DMA_LINK dma_link_list;
-
-#elif(1 == DMA_INT_SERVICE)
-#pragma section all "cpu1_dsram"
-IFX_ALIGN(256) DMA_LINK dma_link_list;
-
-#endif
-#pragma section all restore
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é      dma³õÊ¼»¯
-// ²ÎÊıËµÃ÷      dma_ch              Ñ¡ÔñDMAÍ¨µÀ
-// ²ÎÊıËµÃ÷      source_addr         ÉèÖÃÔ´µØÖ·
-// ²ÎÊıËµÃ÷      destination_addr    ÉèÖÃÄ¿µÄµØÖ·
-// ²ÎÊıËµÃ÷      exti_pin            ÉèÖÃ´¥·¢µÄeruÍ¨µÀ
-// ²ÎÊıËµÃ÷      trigger             ÉèÖÃ´¥·¢·½Ê½
-// ²ÎÊıËµÃ÷      dma_count           ÉèÖÃdma°áÒÆ´ÎÊı
-// ·µ»Ø²ÎÊı      uint8
-// Ê¹ÓÃÊ¾Àı      dma_init(MT9V03X_DMA_CH, MT9V03X_DATA_ADD, mt9v03x_image[0], MT9V03X_PCLK_PIN, EXTI_TRIGGER_RISING, MT9V03X_IMAGE_SIZE);
-// ±¸×¢ĞÅÏ¢
-//-------------------------------------------------------------------------------------------------------------------
-uint8 dma_init (IfxDma_ChannelId dma_ch, uint8 *source_addr, uint8 *destination_addr, exti_pin_enum exti_pin, exti_trigger_enum trigger, uint32 dma_count)
-{
-    IfxDma_Dma_Channel dmaChn;
-
-    exti_init(exti_pin, trigger);               // eru´¥·¢DMAÍ¨µÀºÅ   ÔÚeruÎÄ¼şÖĞÉèÖÃeruµÄÓÅÏÈ¼¶£¬¼´Îª´¥·¢µÄÍ¨µÀ
-
-    IfxDma_Dma_Config        dmaConfig;
-    IfxDma_Dma_initModuleConfig(&dmaConfig, &MODULE_DMA);
-
-    IfxDma_Dma               dma;
-    IfxDma_Dma_initModule(&dma, &dmaConfig);
-
-    IfxDma_Dma_ChannelConfig cfg;
-    IfxDma_Dma_initChannelConfig(&cfg, &dma);
-
-    uint8  list_num, i;
-    uint32 single_channel_dma_count;
-
-    zf_assert(!(dma_count % 8));                  // ´«Êä´ÎÊı±ØĞëÎª8µÄ±¶Êı
-
-
-    list_num = 1;
-    single_channel_dma_count = dma_count / list_num;
-    if(16384 < single_channel_dma_count)
-    {
-        while(TRUE)
-        {
-            single_channel_dma_count = dma_count / list_num;
-            if((single_channel_dma_count <= 16384) && !(dma_count % list_num))
-            {
-                break;
-            }
-            list_num++;
-            if(list_num > 10)
-            {
-                zf_assert(FALSE);
-            }
-        }
-    }
-
-
-    if(1 == list_num)
-    {
-        cfg.shadowControl               = IfxDma_ChannelShadow_none;
-        cfg.operationMode               = IfxDma_ChannelOperationMode_single;
-        cfg.shadowAddress               = 0;
-    }
-    else
-    {
-        cfg.shadowControl               = IfxDma_ChannelShadow_linkedList;
-        cfg.operationMode               = IfxDma_ChannelOperationMode_continuous;
-        cfg.shadowAddress               = IFXCPU_GLB_ADDR_DSPR(IfxCpu_getCoreId(), (unsigned)&dma_link_list.linked_list[1]);
-    }
-
-    cfg.requestMode                     = IfxDma_ChannelRequestMode_oneTransferPerRequest;
-    cfg.moveSize                        = IfxDma_ChannelMoveSize_8bit;
-    cfg.busPriority                     = IfxDma_ChannelBusPriority_high;
-
-    cfg.sourceAddress                   = IFXCPU_GLB_ADDR_DSPR(IfxCpu_getCoreId(), source_addr);
-    cfg.sourceAddressCircularRange      = IfxDma_ChannelIncrementCircular_none;
-    cfg.sourceCircularBufferEnabled     = TRUE;
-
-    cfg.destinationAddressIncrementStep = IfxDma_ChannelIncrementStep_1;
-
-    cfg.channelId                       = (IfxDma_ChannelId)dma_ch;
-    cfg.hardwareRequestEnabled          = FALSE;
-    cfg.channelInterruptEnabled         = TRUE;
-    cfg.channelInterruptPriority        = DMA_INT_PRIO;
-    cfg.channelInterruptTypeOfService   = DMA_INT_SERVICE;
-
-
-
-    cfg.destinationAddress              = IFXCPU_GLB_ADDR_DSPR(IfxCpu_getCoreId(), destination_addr);
-
-    cfg.transferCount                   = (uint16)single_channel_dma_count;
-
-    IfxDma_Dma_initChannel(&dmaChn, &cfg);
-
-    if(1 < list_num)
-    {
-        i = 0;
-        while(i < list_num)
-        {
-            cfg.destinationAddress      = IFXCPU_GLB_ADDR_DSPR(IfxCpu_getCoreId(), destination_addr + single_channel_dma_count * i);
-            if(i == (list_num - 1))
-            {
-                cfg.shadowAddress       = IFXCPU_GLB_ADDR_DSPR(IfxCpu_getCoreId(), (uint32)&dma_link_list.linked_list[0]);
-            }
-            else
-            {
-                cfg.shadowAddress       = IFXCPU_GLB_ADDR_DSPR(IfxCpu_getCoreId(), (uint32)&dma_link_list.linked_list[i+1]);
-            }
-            cfg.transferCount           = (uint16)single_channel_dma_count;
-
-            IfxDma_Dma_initLinkedListEntry((void *)&dma_link_list.linked_list[i], &cfg);
-            i++;
-        }
-    }
-
-    IfxDma_Dma_getSrcPointer(&dma_link_list.channel)->B.CLRR = 1;
-
-    return list_num;
-}
-
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     dma ´«Êä½ûÖ¹
-// ²ÎÊıËµÃ÷     ch              Ñ¡Ôñ dma Í¨µÀ (Ïê¼û zf_driver_dma.h ÖĞÃ¶¾Ù dma_channel_enum ¶¨Òå)
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     dma_disable(MT9V03X_DMA_CH);
-// ±¸×¢ĞÅÏ¢
-//-------------------------------------------------------------------------------------------------------------------
-void dma_disable (IfxDma_ChannelId dma_ch)
-{
-    IfxDma_disableChannelTransaction(&MODULE_DMA, dma_ch);
-}
-
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     dma ´«ÊäÊ¹ÄÜ
-// ²ÎÊıËµÃ÷     ch              Ñ¡Ôñ dma Í¨µÀ (Ïê¼û zf_driver_dma.h ÖĞÃ¶¾Ù dma_channel_enum ¶¨Òå)
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     dma_enable(MT9V03X_DMA_CH);
-// ±¸×¢ĞÅÏ¢
-//-------------------------------------------------------------------------------------------------------------------
-void dma_enable (IfxDma_ChannelId dma_ch)
-{
-    IfxDma_enableChannelTransaction(&MODULE_DMA, dma_ch);
-}
+/*********************************************************************************************************************
+* TC264 Opensourec Library å³ï¼ˆTC264 å¼€æºåº“ï¼‰æ˜¯ä¸€ä¸ªåŸºäºå®˜æ–¹ SDK æ¥å£çš„ç¬¬ä¸‰æ–¹å¼€æºåº“
+* Copyright (c) 2022 SEEKFREE é€é£ç§‘æŠ€
+*
+* æœ¬æ–‡ä»¶æ˜¯ TC264 å¼€æºåº“çš„ä¸€éƒ¨åˆ†
+*
+* TC264 å¼€æºåº“ æ˜¯å…è´¹è½¯ä»¶
+* æ‚¨å¯ä»¥æ ¹æ®è‡ªç”±è½¯ä»¶åŸºé‡‘ä¼šå‘å¸ƒçš„ GPLï¼ˆGNU General Public Licenseï¼Œå³ GNUé€šç”¨å…¬å…±è®¸å¯è¯ï¼‰çš„æ¡æ¬¾
+* å³ GPL çš„ç¬¬3ç‰ˆï¼ˆå³ GPL3.0ï¼‰æˆ–ï¼ˆæ‚¨é€‰æ‹©çš„ï¼‰ä»»ä½•åæ¥çš„ç‰ˆæœ¬ï¼Œé‡æ–°å‘å¸ƒå’Œ/æˆ–ä¿®æ”¹å®ƒ
+*
+* æœ¬å¼€æºåº“çš„å‘å¸ƒæ˜¯å¸Œæœ›å®ƒèƒ½å‘æŒ¥ä½œç”¨ï¼Œä½†å¹¶æœªå¯¹å…¶ä½œä»»ä½•çš„ä¿è¯
+* ç”šè‡³æ²¡æœ‰éšå«çš„é€‚é”€æ€§æˆ–é€‚åˆç‰¹å®šç”¨é€”çš„ä¿è¯
+* æ›´å¤šç»†èŠ‚è¯·å‚è§ GPL
+*
+* æ‚¨åº”è¯¥åœ¨æ”¶åˆ°æœ¬å¼€æºåº“çš„åŒæ—¶æ”¶åˆ°ä¸€ä»½ GPL çš„å‰¯æœ¬
+* å¦‚æœæ²¡æœ‰ï¼Œè¯·å‚é˜…<https://www.gnu.org/licenses/>
+*
+* é¢å¤–æ³¨æ˜ï¼š
+* æœ¬å¼€æºåº“ä½¿ç”¨ GPL3.0 å¼€æºè®¸å¯è¯åè®® ä»¥ä¸Šè®¸å¯ç”³æ˜ä¸ºè¯‘æ–‡ç‰ˆæœ¬
+* è®¸å¯ç”³æ˜è‹±æ–‡ç‰ˆåœ¨ libraries/doc æ–‡ä»¶å¤¹ä¸‹çš„ GPL3_permission_statement.txt æ–‡ä»¶ä¸­
+* è®¸å¯è¯å‰¯æœ¬åœ¨ libraries æ–‡ä»¶å¤¹ä¸‹ å³è¯¥æ–‡ä»¶å¤¹ä¸‹çš„ LICENSE æ–‡ä»¶
+* æ¬¢è¿å„ä½ä½¿ç”¨å¹¶ä¼ æ’­æœ¬ç¨‹åº ä½†ä¿®æ”¹å†…å®¹æ—¶å¿…é¡»ä¿ç•™é€é£ç§‘æŠ€çš„ç‰ˆæƒå£°æ˜ï¼ˆå³æœ¬å£°æ˜ï¼‰
+*
+* æ–‡ä»¶åç§°          zf_driver_dma
+* å…¬å¸åç§°          æˆéƒ½é€é£ç§‘æŠ€æœ‰é™å…¬å¸
+* ç‰ˆæœ¬ä¿¡æ¯          æŸ¥çœ‹ libraries/doc æ–‡ä»¶å¤¹å†… version æ–‡ä»¶ ç‰ˆæœ¬è¯´æ˜
+* å¼€å‘ç¯å¢ƒ          ADS v1.10.2
+* é€‚ç”¨å¹³å°          TC264D
+* åº—é“ºé“¾æ¥          https://seekfree.taobao.com/
+*
+* ä¿®æ”¹è®°å½•
+* æ—¥æœŸ              ä½œè€…                å¤‡æ³¨
+* 2022-09-15       pudding            first version
+********************************************************************************************************************/
+
+#include "IfxDma_Dma.h"
+#include "IfxScuEru.h"
+#include "isr_config.h"
+#include "zf_common_debug.h"
+#include "zf_driver_dma.h"
+
+typedef struct
+{
+    Ifx_DMA_CH linked_list[10];              // DMAé“¾è¡¨
+    IfxDma_Dma_Channel channel;             // DMAé€šé“å¥æŸ„
+}DMA_LINK;
+
+#if(0 == DMA_INT_SERVICE)
+#pragma section all "cpu0_dsram"
+IFX_ALIGN(256) DMA_LINK dma_link_list;
+
+#elif(1 == DMA_INT_SERVICE)
+#pragma section all "cpu1_dsram"
+IFX_ALIGN(256) DMA_LINK dma_link_list;
+
+#endif
+#pragma section all restore
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹      dmaåˆå§‹åŒ–
+// å‚æ•°è¯´æ˜      dma_ch              é€‰æ‹©DMAé€šé“
+// å‚æ•°è¯´æ˜      source_addr         è®¾ç½®æºåœ°å€
+// å‚æ•°è¯´æ˜      destination_addr    è®¾ç½®ç›®çš„åœ°å€
+// å‚æ•°è¯´æ˜      exti_pin            è®¾ç½®è§¦å‘çš„erué€šé“
+// å‚æ•°è¯´æ˜      trigger             è®¾ç½®è§¦å‘æ–¹å¼
+// å‚æ•°è¯´æ˜      dma_count           è®¾ç½®dmaæ¬ç§»æ¬¡æ•°
+// è¿”å›å‚æ•°      uint8
+// ä½¿ç”¨ç¤ºä¾‹      dma_init(MT9V03X_DMA_CH, MT9V03X_DATA_ADD, mt9v03x_image[0], MT9V03X_PCLK_PIN, EXTI_TRIGGER_RISING, MT9V03X_IMAGE_SIZE);
+// å¤‡æ³¨ä¿¡æ¯
+//-------------------------------------------------------------------------------------------------------------------
+uint8 dma_init (IfxDma_ChannelId dma_ch, uint8 *source_addr, uint8 *destination_addr, exti_pin_enum exti_pin, exti_trigger_enum trigger, uint32 dma_count)
+{
+    IfxDma_Dma_Channel dmaChn;
+
+    exti_init(exti_pin, trigger);               // eruè§¦å‘DMAé€šé“å·   åœ¨eruæ–‡ä»¶ä¸­è®¾ç½®eruçš„ä¼˜å…ˆçº§ï¼Œå³ä¸ºè§¦å‘çš„é€šé“
+
+    IfxDma_Dma_Config        dmaConfig;
+    IfxDma_Dma_initModuleConfig(&dmaConfig, &MODULE_DMA);
+
+    IfxDma_Dma               dma;
+    IfxDma_Dma_initModule(&dma, &dmaConfig);
+
+    IfxDma_Dma_ChannelConfig cfg;
+    IfxDma_Dma_initChannelConfig(&cfg, &dma);
+
+    uint8  list_num, i;
+    uint32 single_channel_dma_count;
+
+    zf_assert(!(dma_count % 8));                  // ä¼ è¾“æ¬¡æ•°å¿…é¡»ä¸º8çš„å€æ•°
+
+
+    list_num = 1;
+    single_channel_dma_count = dma_count / list_num;
+    if(16384 < single_channel_dma_count)
+    {
+        while(TRUE)
+        {
+            single_channel_dma_count = dma_count / list_num;
+            if((single_channel_dma_count <= 16384) && !(dma_count % list_num))
+            {
+                break;
+            }
+            list_num++;
+            if(list_num > 10)
+            {
+                zf_assert(FALSE);
+            }
+        }
+    }
+
+
+    if(1 == list_num)
+    {
+        cfg.shadowControl               = IfxDma_ChannelShadow_none;
+        cfg.operationMode               = IfxDma_ChannelOperationMode_single;
+        cfg.shadowAddress               = 0;
+    }
+    else
+    {
+        cfg.shadowControl               = IfxDma_ChannelShadow_linkedList;
+        cfg.operationMode               = IfxDma_ChannelOperationMode_continuous;
+        cfg.shadowAddress               = IFXCPU_GLB_ADDR_DSPR(IfxCpu_getCoreId(), (unsigned)&dma_link_list.linked_list[1]);
+    }
+
+    cfg.requestMode                     = IfxDma_ChannelRequestMode_oneTransferPerRequest;
+    cfg.moveSize                        = IfxDma_ChannelMoveSize_8bit;
+    cfg.busPriority                     = IfxDma_ChannelBusPriority_high;
+
+    cfg.sourceAddress                   = IFXCPU_GLB_ADDR_DSPR(IfxCpu_getCoreId(), source_addr);
+    cfg.sourceAddressCircularRange      = IfxDma_ChannelIncrementCircular_none;
+    cfg.sourceCircularBufferEnabled     = TRUE;
+
+    cfg.destinationAddressIncrementStep = IfxDma_ChannelIncrementStep_1;
+
+    cfg.channelId                       = (IfxDma_ChannelId)dma_ch;
+    cfg.hardwareRequestEnabled          = FALSE;
+    cfg.channelInterruptEnabled         = TRUE;
+    cfg.channelInterruptPriority        = DMA_INT_PRIO;
+    cfg.channelInterruptTypeOfService   = DMA_INT_SERVICE;
+
+
+
+    cfg.destinationAddress              = IFXCPU_GLB_ADDR_DSPR(IfxCpu_getCoreId(), destination_addr);
+
+    cfg.transferCount                   = (uint16)single_channel_dma_count;
+
+    IfxDma_Dma_initChannel(&dmaChn, &cfg);
+
+    if(1 < list_num)
+    {
+        i = 0;
+        while(i < list_num)
+        {
+            cfg.destinationAddress      = IFXCPU_GLB_ADDR_DSPR(IfxCpu_getCoreId(), destination_addr + single_channel_dma_count * i);
+            if(i == (list_num - 1))
+            {
+                cfg.shadowAddress       = IFXCPU_GLB_ADDR_DSPR(IfxCpu_getCoreId(), (uint32)&dma_link_list.linked_list[0]);
+            }
+            else
+            {
+                cfg.shadowAddress       = IFXCPU_GLB_ADDR_DSPR(IfxCpu_getCoreId(), (uint32)&dma_link_list.linked_list[i+1]);
+            }
+            cfg.transferCount           = (uint16)single_channel_dma_count;
+
+            IfxDma_Dma_initLinkedListEntry((void *)&dma_link_list.linked_list[i], &cfg);
+            i++;
+        }
+    }
+
+    IfxDma_Dma_getSrcPointer(&dma_link_list.channel)->B.CLRR = 1;
+
+    return list_num;
+}
+
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     dma ä¼ è¾“ç¦æ­¢
+// å‚æ•°è¯´æ˜     ch              é€‰æ‹© dma é€šé“ (è¯¦è§ zf_driver_dma.h ä¸­æšä¸¾ dma_channel_enum å®šä¹‰)
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     dma_disable(MT9V03X_DMA_CH);
+// å¤‡æ³¨ä¿¡æ¯
+//-------------------------------------------------------------------------------------------------------------------
+void dma_disable (IfxDma_ChannelId dma_ch)
+{
+    IfxDma_disableChannelTransaction(&MODULE_DMA, dma_ch);
+}
+
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     dma ä¼ è¾“ä½¿èƒ½
+// å‚æ•°è¯´æ˜     ch              é€‰æ‹© dma é€šé“ (è¯¦è§ zf_driver_dma.h ä¸­æšä¸¾ dma_channel_enum å®šä¹‰)
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     dma_enable(MT9V03X_DMA_CH);
+// å¤‡æ³¨ä¿¡æ¯
+//-------------------------------------------------------------------------------------------------------------------
+void dma_enable (IfxDma_ChannelId dma_ch)
+{
+    IfxDma_enableChannelTransaction(&MODULE_DMA, dma_ch);
+}

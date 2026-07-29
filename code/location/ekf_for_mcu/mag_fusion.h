@@ -1,13 +1,13 @@
 /**********************************************************************************************************************
  * \file mag_fusion.h
- * \brief 3ά������ʸ���ں� -- �Ա� PX4 `mag_fusion.cpp`��
+ * \brief 3维磁力计矢量融合 — 参考 PX4 mag_fusion.cpp
  *
- *  �۲���:  z = �궨��Ĵ����ƶ��� (��������ϵ) [uT]
- *  Ԥ����:  h = R(q)^T . mag_NED
- *  �ſɱ�:  H = [[h]x | 0_{3x3} | 0_{3x3} | 0_{3x3} | 0_{3x3}]  (3x15)
+ *  观测方程:  z = 标定后的磁力计读数 (载体坐标系) [uT]
+ *  预测方程:  h = R(q)^T . mag_NED
+ *  雅可比:    H = [[h]x | 0_{3x3} | 0_{3x3} | 0_{3x3} | 0_{3x3}]  (3x15)
  *
- *  ���״̬ EKF �Ĺؼ�����:
- *    H = [h]x ������ת����, delta_theta �Ǿ�ȷ��, ����Ԫ��������
+ *  全状态 EKF 的关键区别:
+ *    H = [h]x 不是旋转矩阵, delta_theta 精度足够, 无需四元数修正.
  *
  * \copyright BSD 3-Clause
  *********************************************************************************************************************/
@@ -21,6 +21,7 @@
 namespace ekf2
 {
 
+/** 磁力计融合: z=标定磁力计值, h=R(q)^T·mag_NED, H=[[h]x|0_{3x12}] */
 inline bool fuseMag(Ekf& ekf, const MagSample& mag)
 {
     if (!(ekf.params.fusion_mask & FUSE_MAG)) return false;
@@ -29,28 +30,28 @@ inline bool fuseMag(Ekf& ekf, const MagSample& mag)
     // ---- 姿态检查 (复用 Ekf 内置欧拉角计算) ----
     if (!magInclinationOk(ekf.eulerRoll(), ekf.eulerPitch())) return false;
 
-    // ---- �궨���� ----
+    // ---- 观测向量: z = 标定后的磁力计读数 ----
     Vec3 z(mag.data.field_ga[0], mag.data.field_ga[1], mag.data.field_ga[2]);
     ekf.calib.mag.correct(z);
 
-    // ---- Ԥ����:  h = R(q)^T . mag_NED ----
+    // ---- 预测:  h = R(q)^T . mag_NED ----
     Vec3 mag_ref = ekf.earthMagField();
     Dcm  Rq = ekf.getQuat().to_dcm();
     Vec3 h = Rq.transpose() * mag_ref;
 
-    // ---- �ſɱ�:  H = [[h]x | 0_{3x12}]
+    // ---- 雅可比:  H = [[h]x | 0_{3x12}]
     //     [h]x = [[  0, -hz,  hy],
     //             [ hz,   0, -hx],
     //             [-hy,  hx,   0]]
     //
-    //   ȡ ƫh/ƫ(delta_theta) �ľ�ȷ��ʽ -- �޽��ơ�
+    //   取 偏h/偏(delta_theta) 的精确式 — 无需近似
     MatMN<3> H;
     H.setZero();
     H(0, ErrState::DTHY) = -h(2);   H(0, ErrState::DTHZ) =  h(1);
     H(1, ErrState::DTHX) =  h(2);   H(1, ErrState::DTHZ) = -h(0);
     H(2, ErrState::DTHX) = -h(1);   H(2, ErrState::DTHY) =  h(0);
 
-    // ---- �۲����� ----
+    // ---- 观测噪声 ----
     T r_xy = ekf.params.sensor.mag_xy * ekf.params.sensor.mag_xy;
     T r_z  = ekf.params.sensor.mag_z  * ekf.params.sensor.mag_z;
     Mat3 R;

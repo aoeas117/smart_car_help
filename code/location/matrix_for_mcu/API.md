@@ -1,668 +1,668 @@
-# matrix_for_mcu -- API º¯Êı½Ó¿Ú±í
-
-> ËùÓĞ API Î»ÓÚ `namespace matrix`£¬ÓÃ»§Í¨¹ı `#include "matrix_for_mcu.hpp"` ÒıÈë¡£
-
----
-
-## Ä¿Â¼
-
-- [1. Í¨ÓÃÔ¼¶¨](#1-Í¨ÓÃÔ¼¶¨)
-- [2. Matrix\<T,M,N\> -- Í¨ÓÃ¾ØÕó](#2-matrixtmn--Í¨ÓÃ¾ØÕó)
-- [3. Vector\<T,M\> -- ÁĞÏòÁ¿](#3-vectortm--ÁĞÏòÁ¿)
-- [4. Vector3\<T\> -- ÈıÎ¬ÏòÁ¿](#4-vector3t--ÈıÎ¬ÏòÁ¿)
-- [5. Scalar\<T\> -- ±êÁ¿·â×°](#5-scalart--±êÁ¿·â×°)
-- [6. SquareMatrix\<T,M\> -- ·½Õó](#6-squarematrixtm--·½Õó)
-- [7. Slice\<T,P,Q,M,N\> -- Áã¿½±´×Ó¾ØÕó](#7-slicetpqmn--Áã¿½±´×Ó¾ØÕó)
-- [8. Euler\<T\> -- Å·À­½Ç](#8-eulert--Å·À­½Ç)
-- [9. Dcm\<T\> -- ·½ÏòÓàÏÒ¾ØÕó](#9-dcmt--·½ÏòÓàÏÒ¾ØÕó)
-- [10. Quaternion\<T\> -- ËÄÔªÊı](#10-quaterniont--ËÄÔªÊı)
-- [11. ÊıÑ§¹¤¾ßº¯Êı£¨×ÔÓÉº¯Êı£©](#11-ÊıÑ§¹¤¾ßº¯Êı×ÔÓÉº¯Êı)
-- [12. C API£¨cpp2c_api.h£©](#12-c-apicpp2c_apih)
-- [13. ÀàĞÍ±ğÃûËÙ²é±í](#13-ÀàĞÍ±ğÃûËÙ²é±í)
-
----
-
-## 1. Í¨ÓÃÔ¼¶¨
-
-| Ô¼¶¨ | ËµÃ÷ |
-|------|------|
-| Ä£°å²ÎÊı `T` | ¸¡µãÀàĞÍ£¬Í¨³£Îª `float` »ò `double` |
-| Ä£°å²ÎÊı `M` | ĞĞÊı£¨±àÒëÆÚ³£Á¿£© |
-| Ä£°å²ÎÊı `N` | ÁĞÊı£¨±àÒëÆÚ³£Á¿£© |
-| ´æ´¢²¼¾Ö | **ĞĞÓÅÏÈ** 1D Êı×é£º`element(i,j)` -> `_data[i * N + j]` |
-| ÄÚ´æ·ÖÅä | È«²¿Õ»·ÖÅä£¨`T _data[M * N]`£©£¬Áã¶ÑÊ¹ÓÃ |
-| Ë÷Òı»ù×¼ | È«²¿ 0-based |
-| Ä¬ÈÏÈİ²î | `1e-5` (float) / `1e-10` (double) |
-| ÃüÃû¿Õ¼ä | `matrix` |
-
----
-
-## 2. Matrix\<T,M,N\> -- Í¨ÓÃ¾ØÕó
-
-**ÎÄ¼ş£º** `Matrix.hpp`
-**¼Ì³ĞÁ´£º** »ùÀà£¨ÎŞ¸¸Àà£©
-
-### 2.1 ¹¹Ôìº¯Êı
-
-| Ç©Ãû | ËµÃ÷ |
-|------|------|
-| `Matrix()` | Ä¬ÈÏ¹¹Ôì£¬È«²¿ÔªËØÁã³õÊ¼»¯ |
-| `Matrix(const T data_[M*N])` | ´Ó 1D ĞĞÓÅÏÈÊı×é¹¹Ôì£¨memcpy£© |
-| `Matrix(const T data_[M][N])` | ´Ó 2D Êı×é¹¹Ôì |
-| `Matrix(const Matrix<T,M,N>& other)` | ¿½±´¹¹Ôì£¨memcpy£© |
-| `Matrix(const Slice<T,M,N,P,Q>& in_slice)` | ´Ó Slice ¿½±´¹¹Ôì |
-
-### 2.2 ÔªËØ·ÃÎÊ
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `operator()(size_t i, size_t j)` | `T&` | ¿É¶ÁĞ´ÔªËØ·ÃÎÊ |
-| `operator()(size_t i, size_t j) const` | `const T&` | Ö»¶ÁÔªËØ·ÃÎÊ |
-| `data()` | `T*` | ·µ»ØÔ­Ê¼Êı¾İÖ¸Õë£¨Á¬ĞøÄÚ´æ£© |
-| `data() const` | `const T*` | Ö»¶ÁÔ­Ê¼Êı¾İÖ¸Õë |
-| `row(size_t i)` | `T*` | µÚ i ĞĞÊ×µØÖ· |
-| `row(size_t i) const` | `const T*` | µÚ i ĞĞÖ»¶ÁÊ×µØÖ· |
-
-### 2.3 ¾²Ì¬ÊôĞÔ
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `rows()` | `constexpr size_t` | ĞĞÊı M |
-| `cols()` | `constexpr size_t` | ÁĞÊı N |
-
-### 2.4 ³õÊ¼»¯
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `setZero()` | `void` | È«²¿ÇåÁã£¨memset£© |
-| `setAll(T val)` | `void` | È«²¿Ìî³äÎª val |
-| `setIdentity()` | `void` | ¶Ô½ÇÖÃ 1£¬ÆäÓàÖÃ 0 |
-| `identity()` | `Matrix<T,M,N>` (static) | ¾²Ì¬¹¤³§£º·µ»Øµ¥Î»¾ØÕó |
-| `zeros()` | `Matrix<T,M,N>` (static) | ¾²Ì¬¹¤³§£º·µ»ØÁã¾ØÕó |
-
-### 2.5 ¸³Öµ
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `operator=(const Matrix<T,M,N>& other)` | `Matrix<T,M,N>&` | Éî¿½±´£¨memcpy£¬×Ô¸³Öµ°²È«£© |
-
-### 2.6 ¾ØÕóËãÊõ£¨Í¬³ß´ç£©
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `operator+(const Matrix<T,M,N>&)` | `Matrix<T,M,N>` | ¾ØÕó¼Ó·¨ |
-| `operator-(const Matrix<T,M,N>&)` | `Matrix<T,M,N>` | ¾ØÕó¼õ·¨ |
-| `operator-()` | `Matrix<T,M,N>` | Ò»ÔªÈ¡¸º |
-| `operator+=(const Matrix<T,M,N>&)` | `void` | Ô­µØ¼Ó·¨ |
-| `operator-=(const Matrix<T,M,N>&)` | `void` | Ô­µØ¼õ·¨ |
-
-### 2.7 ¾ØÕó³Ë·¨
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `operator*(const Matrix<T,N,P>&) const` | `Matrix<T,M,P>` | (MxN) x (NxP) -> (MxP) |
-| `operator*=(const Matrix<T,N,P>&)` | `void` | Ô­µØ³Ë·¨£¨ÒªÇó P==N£© |
-
-### 2.8 ÖğÔªËØÔËËã£¨Hadamard£©
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `emult(const Matrix<T,M,N>&) const` | `Matrix<T,M,N>` | ÖğÔªËØ³Ë·¨ |
-| `edivide(const Matrix<T,M,N>&) const` | `Matrix<T,M,N>` | ÖğÔªËØ³ı·¨ |
-
-### 2.9 ±êÁ¿ÔËËã
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `operator+(T scalar) const` | `Matrix<T,M,N>` | ¾ØÕó + ±êÁ¿ |
-| `operator-(T scalar) const` | `Matrix<T,M,N>` | ¾ØÕó - ±êÁ¿ |
-| `operator*(T scalar) const` | `Matrix<T,M,N>` | ¾ØÕó x ±êÁ¿ |
-| `operator/(T scalar) const` | `Matrix<T,M,N>` | ¾ØÕó / ±êÁ¿ |
-| `operator+=(T scalar)` | `void` | Ô­µØ¼Ó±êÁ¿ |
-| `operator-=(T scalar)` | `void` | Ô­µØ¼õ±êÁ¿ |
-| `operator*=(T scalar)` | `void` | Ô­µØ³Ë±êÁ¿ |
-| `operator/=(T scalar)` | `void` | Ô­µØ³ı±êÁ¿ |
-
-### 2.10 ¾ØÕóÊôĞÔ
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `norm() const` | `T` | Frobenius ·¶Êı |
-| `norm_squared() const` | `T` | ·¶ÊıÆ½·½£¨±ÜÃâ sqrt£© |
-| `transpose() const` | `Matrix<T,N,M>` | ×ªÖÃ |
-| `T() const` | `Matrix<T,N,M>` | ×ªÖÃ±ğÃû |
-
-### 2.11 ±È½Ï
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `operator==(const Matrix<T,M,N>&) const` | `bool` | ÖğÔªËØÏàµÈ£¨Èİ²î 1e-5£© |
-| `operator!=(const Matrix<T,M,N>&) const` | `bool` | ÖğÔªËØ²»µÈ |
-| `isEqual(const Matrix& a, const Matrix& b, T eps)` | `bool` (static) | ´ø×Ô¶¨ÒåÈİ²î±È½Ï |
-
-### 2.12 ĞĞÁĞ²Ù×÷
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `swapRows(size_t r1, size_t r2)` | `void` | ½»»»Á½ĞĞ |
-| `swapCols(size_t c1, size_t c2)` | `void` | ½»»»Á½ÁĞ |
-
-### 2.13 ×Ó¾ØÕóÊÓÍ¼
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `slice<P,Q>(size_t row, size_t col)` | `Slice<T,P,Q,M,N>` | ÌáÈ¡ PxQ Áã¿½±´×Ó¾ØÕó |
-| `slice<P,Q>(size_t row, size_t col) const` | `const Slice<T,P,Q,M,N>` | Ö»¶ÁÁã¿½±´×Ó¾ØÕó |
-
-### 2.14 Êı¾İµ¼³ö
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `copyTo(T dst[M*N]) const` | `void` | ĞĞÓÅÏÈ¿½±´µ½ 1D Êı×é£¨memcpy£© |
-| `copyToColumnMajor(T dst[M*N]) const` | `void` | ÁĞÓÅÏÈ¿½±´µ½ 1D Êı×é |
-
-### 2.15 µ÷ÊÔ
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `write_string(char* buf, size_t n) const` | `void` | ¸ñÊ½»¯Ğ´ÈëÓÃ»§»º³åÇø |
-| `print() const` | `void` | printf ´òÓ¡£¨Õ»»º³å <=1024 ×Ö½Ú£© |
-
-### 2.16 ·Ç³ÉÔ±º¯Êı
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `operator*(T scalar, const Matrix<T,M,N>& m)` | `Matrix<T,M,N>` | ±êÁ¿ x ¾ØÕó£¨½»»»ÂÉ£© |
-
----
-
-## 3. Vector\<T,M\> -- ÁĞÏòÁ¿
-
-**ÎÄ¼ş£º** `Vector.hpp`
-**¼Ì³Ğ£º** `Matrix<T, M, 1>`
-
-### 3.1 ¹¹Ôìº¯Êı
-
-| Ç©Ãû | ËµÃ÷ |
-|------|------|
-| `Vector()` | Ä¬ÈÏ¹¹Ôì£¬Mx1 ÁãÏòÁ¿ |
-| `Vector(const T data_[M])` | ´Ó M ÔªËØÊı×é¹¹Ôì |
-| `Vector(const Matrix<T,M,1>& other)` | ´Ó Mx1 ¾ØÕóÒşÊ½×ª»» |
-| `Vector(const Vector<T,M>& other)` | ¿½±´¹¹Ôì |
-| £¨¼Ì³Ğ×Ô Matrix µÄÆäËû¹¹Ôìº¯Êı£© | |
-
-### 3.2 ÔªËØ·ÃÎÊ
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `operator()(size_t i)` | `T&` | µ¥Ë÷ÒıÔªËØ·ÃÎÊ |
-| `operator()(size_t i) const` | `const T&` | Ö»¶Áµ¥Ë÷Òı·ÃÎÊ |
-
-### 3.3 ¸³Öµ
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `operator=(const Matrix<T,M,1>&)` | `Vector<T,M>&` | ´Ó Mx1 ¾ØÕó¸³Öµ |
-| `operator=(const Vector<T,M>&)` | `Vector<T,M>&` | ¿½±´¸³Öµ |
-
-### 3.4 ÏòÁ¿ÔËËã
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `dot(const Vector<T,M>& other) const` | `T` | µã»ı£¨ÄÚ»ı£© |
-| `norm() const` | `T` | Å·¼¸ÀïµÃ·¶Êı |
-| `norm_squared() const` | `T` | ·¶ÊıÆ½·½ |
-| `length() const` | `T` | Í¬ norm() |
-| `length_squared() const` | `T` | Í¬ norm_squared() |
-| `unit() const` | `Vector<T,M>` | ·µ»Øµ¥Î»ÏòÁ¿£¨²»ĞŞ¸Ä×ÔÉí£¬ÁãÏòÁ¿·µ»ØÁãÏòÁ¿£© |
-| `normalize()` | `void` | Ô­µØ¹éÒ»»¯£¨ÁãÏòÁ¿ÎŞ²Ù×÷£© |
-
----
-
-## 4. Vector3\<T\> -- ÈıÎ¬ÏòÁ¿
-
-**ÎÄ¼ş£º** `Vector3.hpp`
-**¼Ì³Ğ£º** `Vector<T, 3>`
-
-### 4.1 ¹¹Ôìº¯Êı
-
-| Ç©Ãû | ËµÃ÷ |
-|------|------|
-| `Vector3()` | Ä¬ÈÏ¹¹Ôì£¬(0,0,0) |
-| `Vector3(T x, T y, T z)` | Èı¸ö±êÁ¿·ÖÁ¿ |
-| `Vector3(const T data_[3])` | ´Ó 3 ÔªËØÊı×é¹¹Ôì |
-| `Vector3(const Vector<T,3>& other)` | ´Ó Vector ¿½±´ |
-| `Vector3(const Matrix<T,3,1>& other)` | ´Ó 3x1 ¾ØÕóÒşÊ½×ª»» |
-
-### 4.2 3D ÏòÁ¿×¨ÊôÔËËã
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `cross(const Vector3<T>& other) const` | `Vector3<T>` | ²æ»ı **a** x **b** |
-| `operator%(const Vector3<T>& other) const` | `Vector3<T>` | ²æ»ıÔËËã·û±ğÃû£¨PX4 ¼æÈİ£© |
-| `hat() const` | `SquareMatrix<T,3>` | ·´¶Ô³Æ¾ØÕó [v]x£¬Âú×ã [v]x.**w** = **v**x**w** |
-| `skew() const` | `SquareMatrix<T,3>` | hat() ±ğÃû |
-| `vee(const SquareMatrix<T,3>& S)` | `Vector3<T>` (static) | ´Ó·´¶Ô³Æ¾ØÕóÌáÈ¡ÏòÁ¿£¨hat µÄÄæ£© |
-
-### 4.3 ±ãÀûÀàĞÍ±ğÃû
-
-| ±ğÃû | ÍêÕûÀàĞÍ |
-|------|---------|
-| `Vector3f` | `Vector3<float>` |
-| `Vector3d` | `Vector3<double>` |
-
----
-
-## 5. Scalar\<T\> -- ±êÁ¿·â×°
-
-**ÎÄ¼ş£º** `Scalar.hpp`
-**¼Ì³Ğ£º** `Matrix<T, 1, 1>`
-
-### 5.1 ¹¹Ôìº¯ÊıÓë¸³Öµ
-
-| Ç©Ãû | ËµÃ÷ |
-|------|------|
-| `Scalar()` | Ä¬ÈÏ¹¹Ôì£¬ÖµÎª 0 |
-| `Scalar(T val)` | ´ÓÔ­Ê¼ÀàĞÍ¹¹Ôì |
-| `Scalar(const Matrix<T,1,1>& other)` | ´Ó 1x1 ¾ØÕó¹¹Ôì |
-| `operator T() const` | ÒşÊ½×ª»»Îª T |
-| `operator=(T val)` | ´ÓÔ­Ê¼ÀàĞÍ¸³Öµ |
-
-### 5.2 ·ÃÎÊÆ÷
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `operator()()` | `T&` | Áã²ÎÊı¶ÁĞ´·ÃÎÊ |
-| `operator()() const` | `const T&` | Áã²ÎÊıÖ»¶Á·ÃÎÊ |
-
----
-
-## 6. SquareMatrix\<T,M\> -- ·½Õó
-
-**ÎÄ¼ş£º** `SquareMatrix.hpp`
-**¼Ì³Ğ£º** `Matrix<T, M, M>`
-
-### 6.1 ¹¹Ôìº¯Êı
-
-| Ç©Ãû | ËµÃ÷ |
-|------|------|
-| `SquareMatrix()` | Ä¬ÈÏ¹¹Ôì£¬MxM Áã¾ØÕó |
-| `SquareMatrix(const Matrix<T,M,M>& other)` | ´Ó MxM ¾ØÕóÒşÊ½×ª»» |
-| £¨¼Ì³Ğ×Ô Matrix µÄÆäËû¹¹Ôìº¯Êı£© | |
-
-### 6.2 ¾²Ì¬¹¤³§
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `identity()` | `SquareMatrix<T,M>` (static) | ·µ»Øµ¥Î»¾ØÕó |
-
-### 6.3 ·½Õó×¨ÊôÔËËã
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `I() const` | `SquareMatrix<T,M>` | ·µ»ØÄæ¾ØÕó |
-| `I(SquareMatrix<T,M>& out) const` | `void` | Äæ¾ØÕóĞ´Èë out£¨±ÜÃâ¿½±´£© |
-| `trace() const` | `T` | ¼££¨¶Ô½ÇÏßÔªËØºÍ£© |
-| `diag() const` | `Vector<T,M>` | ÌáÈ¡¶Ô½ÇÏßÎªÁĞÏòÁ¿ |
-| `uncorrelateCovariance()` | `void` | ·Ç¶Ô½ÇÏßÖÃÁã£¨EKF Ğ­·½²î¸¨Öú£© |
-
-### 6.4 Äæ¾ØÕóËã·¨£¨×Ô¶¯ÅÉ·¢£©
-
-| ³ß´ç | Ëã·¨ |
-|:----:|------|
-| 1x1 | `1/a` |
-| 2x2 | ±ÕÊ½½â `(1/det) * [[d,-b],[-c,a]]` |
-| 3x3 | Óà×ÓÊ½Õ¹¿ª£¨adjugate / det£© |
-| >=4x4 | Gauss-Jordan È«Ñ¡Ö÷ÔªÏûÔª£¨Õ»ÉÏÏŞ M<=10£© |
-
-### 6.5 ±ãÀûÀàĞÍ±ğÃû
-
-| ±ğÃû | ÍêÕûÀàĞÍ |
-|------|---------|
-| `SquareMatrix2f` / `SquareMatrix2d` | `SquareMatrix<float/double, 2>` |
-| `SquareMatrix3f` / `SquareMatrix3d` | `SquareMatrix<float/double, 3>` |
-| `SquareMatrix4f` / `SquareMatrix4d` | `SquareMatrix<float/double, 4>` |
-| `SquareMatrix6f` / `SquareMatrix6d` | `SquareMatrix<float/double, 6>` |
-
----
-
-## 7. Slice\<T,P,Q,M,N\> -- Áã¿½±´×Ó¾ØÕó
-
-**ÎÄ¼ş£º** `Slice.hpp`
-**¼Ì³Ğ£º** ¶ÀÁ¢Àà£¨²»¼Ì³Ğ Matrix£©
-
-> PxQ ´°¿ÚÊÓÍ¼£¬Ö¸Ïò MxN µÄºó±¸¾ØÕó¡£**²»³ÖÓĞÊı¾İ** -- ½ö´æ´¢Ö¸Õë + ĞĞ²½³¤¡£
-> !! ±ØĞëÔÚºó±¸¾ØÕóÉúÃüÖÜÆÚÄÚÊ¹ÓÃ£¬½ûÖ¹¿çº¯Êı·µ»Ø¡£
-
-### 7.1 ¹¹Ôìº¯Êı
-
-| Ç©Ãû | ËµÃ÷ |
-|------|------|
-| `Slice(Matrix<T,M,N>& backing, size_t row, size_t col)` | ´Ó¿É¶ÁĞ´ Matrix ¹¹Ôì |
-| `Slice(const Matrix<T,M,N>& backing, size_t row, size_t col)` | ´ÓÖ»¶Á Matrix ¹¹Ôì |
-
-### 7.2 ÔªËØ·ÃÎÊ
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `operator()(size_t i, size_t j)` | `T&` | ¿É¶ÁĞ´£¨Ğ´´©µ½ºó±¸¾ØÕó£© |
-| `operator()(size_t i, size_t j) const` | `const T&` | Ö»¶Á |
-
-### 7.3 ¸³Öµ£¨Ğ´´©£©
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `operator=(const Matrix<T,P,Q>& other)` | `Slice&` | ´Ó Matrix ÕûÌå¸³Öµ£¨Ğ´´©£© |
-| `operator=(const Slice<T,P,Q,MM,NN>& other)` | `Slice&` | ´ÓÁíÒ»¸ö Slice ¸³Öµ£¨Ğ´´©£© |
-
----
-
-## 8. Euler\<T\> -- Å·À­½Ç
-
-**ÎÄ¼ş£º** `Euler.hpp`
-**¼Ì³Ğ£º** `Vector<T, 3>`
-**Ô¼¶¨£º** Body 3-2-1 (Z-Y-X) Tait-Bryan
-
-| Ë÷Òı | Ï£À°×ÖÄ¸ | Ó¢ÎÄÃû | º¬Òå |
-|:----:|:--------:|--------|------|
-| 0 | phi (phi) | roll | ÈÆ X ÖáĞı×ª |
-| 1 | th (theta) | pitch | ÈÆ Y ÖáĞı×ª |
-| 2 | psi (psi) | yaw | ÈÆ Z ÖáĞı×ª |
-
-### 8.1 ¹¹Ôìº¯Êı
-
-| Ç©Ãû | ËµÃ÷ |
-|------|------|
-| `Euler()` | Ä¬ÈÏ¹¹Ôì£¬(0,0,0) |
-| `Euler(T roll, T pitch, T yaw)` | Èı¸ö½Ç¶È·ÖÁ¿ |
-| `Euler(const Vector<T,3>& other)` | ´Ó Vector<3> ¹¹Ôì |
-
-### 8.2 ÃüÃû·ÃÎÊÆ÷
-
-| Ç©Ãû (¶ÁĞ´) | Ç©Ãû (Ö»¶Á) | ËµÃ÷ |
-|:-----------|:-----------|------|
-| `phi()` | `phi() const` | phi = roll |
-| `theta()` | `theta() const` | th = pitch |
-| `psi()` | `psi() const` | psi = yaw |
-| `roll()` | `roll() const` | Í¬ phi() |
-| `pitch()` | `pitch() const` | Í¬ theta() |
-| `yaw()` | `yaw() const` | Í¬ psi() |
-
-### 8.3 ±ãÀûÀàĞÍ±ğÃû
-
-| ±ğÃû | ÍêÕûÀàĞÍ |
-|------|---------|
-| `Eulerf` | `Euler<float>` |
-| `Eulerd` | `Euler<double>` |
-
----
-
-## 9. Dcm\<T\> -- ·½ÏòÓàÏÒ¾ØÕó
-
-**ÎÄ¼ş£º** `Dcm.hpp`
-**¼Ì³Ğ£º** `SquareMatrix<T, 3>`
-**Ä¬ÈÏ¹¹Ôì£º** µ¥Î»¾ØÕó£¨ÎŞĞı×ª£©
-
-### 9.1 ¹¹Ôìº¯Êı
-
-| Ç©Ãû | ËµÃ÷ |
-|------|------|
-| `Dcm()` | Ä¬ÈÏ£ºµ¥Î»¾ØÕó |
-| `Dcm(const SquareMatrix<T,3>& m)` | ´Ó 3x3 ·½Õó×ª»» |
-| `Dcm(const Matrix<T,3,3>& m)` | ´Ó 3x3 ¾ØÕó×ª»» |
-
-### 9.2 Å·À­½Ç×ª»»
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `from_euler(const Euler<T>& euler)` | `Dcm<T>` (static) | Å·À­½Ç -> DCM£¨Body 3-2-1£© |
-| `to_euler() const` | `Euler<T>` | DCM -> Å·À­½Ç£¨º¬ÍòÏò½ÚËø´¦Àí£© |
-
-### 9.3 ËÄÔªÊı×ª»»
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `from_quaternion(const Quaternion<T>& q)` | `Dcm<T>` (static) | ËÄÔªÊı -> DCM |
-| `to_quaternion() const` | `Quaternion<T>` | DCM -> ËÄÔªÊı |
-
-### 9.4 ÏòÁ¿Ğı×ª
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `rotate(const Vector3<T>& v) const` | `Vector3<T>` | **v'** = **R** . **v** |
-| `operator*(const Vector3<T>& v) const` | `Vector3<T>` | rotate() ÔËËã·ûĞÎÊ½ |
-
-### 9.5 ÖØÕı½»»¯
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `reorthogonalize()` | `void` | Gram-Schmidt ¶Ô³ÆĞŞÕıÊıÖµÆ¯ÒÆ |
-
-### 9.6 ±ãÀûÀàĞÍ±ğÃû
-
-| ±ğÃû | ÍêÕûÀàĞÍ |
-|------|---------|
-| `Dcmf` | `Dcm<float>` |
-| `Dcmd` | `Dcm<double>` |
-
----
-
-## 10. Quaternion\<T\> -- ËÄÔªÊı
-
-**ÎÄ¼ş£º** `Quaternion.hpp`
-**¼Ì³Ğ£º** `Vector<T, 4>`
-**Ô¼¶¨£º** Hamilton ±íÊ¾ q = (w, x, y, z)£¬µ¥Î»ËÄÔªÊı (1,0,0,0) ±íÊ¾ÎŞĞı×ª
-
-### 10.1 ¹¹Ôìº¯Êı
-
-| Ç©Ãû | ËµÃ÷ |
-|------|------|
-| `Quaternion()` | Ä¬ÈÏ£ºµ¥Î»ËÄÔªÊı (1,0,0,0) |
-| `Quaternion(T w, T x, T y, T z)` | ËÄ¸ö·ÖÁ¿ |
-| `Quaternion(const T data_[4])` | ´Ó 4 ÔªËØÊı×é¹¹Ôì |
-| `Quaternion(const Vector<T,4>& other)` | ´Ó Vector<4> ¹¹Ôì |
-| `Quaternion(const Quaternion<T>& other)` | ¿½±´¹¹Ôì |
-| `Quaternion(const Dcm<T>& R)` | ´Ó DCM ¹¹Ôì |
-| `Quaternion(const Euler<T>& euler)` | ´ÓÅ·À­½Ç¹¹Ôì |
-| `Quaternion(const Vector3<T>& src, const Vector3<T>& dst)` | Á½ÏòÁ¿¼ä×î¶ÌĞı×ª |
-
-### 10.2 ·ÖÁ¿·ÃÎÊ
-
-| Ç©Ãû (¶ÁĞ´) | Ç©Ãû (Ö»¶Á) | ·ÖÁ¿ |
-|:-----------|:-----------|:----:|
-| `w()` | `w() const` | ±êÁ¿²¿·Ö |
-| `x()` | `x() const` | ÏòÁ¿ x |
-| `y()` | `y() const` | ÏòÁ¿ y |
-| `z()` | `z() const` | ÏòÁ¿ z |
-
-### 10.3 ËÄÔªÊı´úÊı
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `operator*(const Quaternion<T>& q) const` | `Quaternion<T>` | Hamilton ³Ë·¨£¨×éºÏĞı×ª£© |
-| `operator*=(const Quaternion<T>& q)` | `void` | Ô­µØ Hamilton ³Ë·¨ |
-| `conjugate() const` | `Quaternion<T>` | ¹²éî (w, -x, -y, -z) |
-| `inverse() const` | `Quaternion<T>` | Äæ£¨µ¥Î»ËÄÔªÊıµÈÍ¬¹²éî£© |
-| `inversed() const` | `Quaternion<T>` | ÄæµÄ±ğÃû£¨PX4 ¼æÈİ£© |
-| `invert()` | `void` | Ô­µØÈ¡Äæ |
-| `canonicalize()` | `void` | È·±£ w >= 0£¨q Óë -q µÈ¼Û£© |
-
-### 10.4 ÏòÁ¿Ğı×ª
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `rotate_vector(const Vector3<T>& v) const` | `Vector3<T>` | **v'** = q.**v**.q^-^1£¨¸ßĞ§Ö±½Ó¹«Ê½£¬²»¾­¹ı DCM£© |
-| `conjugate(const Vector3<T>& v) const` | `Vector3<T>` | rotate_vector ±ğÃû£¨PX4 ¼æÈİ£© |
-| `conjugate_inversed(const Vector3<T>& v) const` | `Vector3<T>` | ÄæĞı×ª£º**v** = q^-^1.**v'**.q |
-
-### 10.5 ÔË¶¯Ñ§µ¼Êı
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `derivative(const Vector3<T>& omega) const` | `Quaternion<T>` | dq/dt = 1/2.q.[0,**w**]£¬**w** Îª**»úÌå**Ïµ½ÇËÙ¶È |
-| `derivative1(const Vector3<T>& omega) const` | `Quaternion<T>` | derivative ±ğÃû£¨PX4 ¼æÈİ£© |
-| `derivative2(const Vector3<T>& omega) const` | `Quaternion<T>` | dq/dt = 1/2.[0,**w**].q£¬**w** Îª**ÊÀ½ç**Ïµ½ÇËÙ¶È |
-
-### 10.6 ×ËÌ¬×ª»»
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `to_dcm() const` | `Dcm<T>` | -> Ğı×ª¾ØÕó |
-| `to_dcm(const Quaternion& q, Dcm& R)` | `void` (static) | ËÄÔªÊı -> DCM£¨Ğ´ÈëÒÑÓĞ¶ÔÏó£© |
-| `to_euler() const` | `Euler<T>` | -> Å·À­½Ç |
-| `to_axis_angle(Vector3<T>& axis, T& angle) const` | `void` | -> ×ªÖá£¨¹éÒ»»¯£©+ ×ª½Ç [rad] |
-
-### 10.7 ¾²Ì¬¹¤³§
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `from_dcm(Quaternion& q, const Dcm& R)` | `void` (static) | DCM -> ËÄÔªÊı£¨Ğ´ÈëÒÑÓĞ¶ÔÏó£© |
-| `from_euler(Quaternion& q, const Euler& e)` | `void` (static) | Å·À­½Ç -> ËÄÔªÊı£¨Ğ´ÈëÒÑÓĞ¶ÔÏó£© |
-| `from_axis_angle(const Vector3<T>& axis, T angle)` | `Quaternion<T>` (static) | ×ªÖá + ×ª½Ç -> ËÄÔªÊı |
-
-### 10.8 ±ãÀûÀàĞÍ±ğÃû
-
-| ±ğÃû | ÍêÕûÀàĞÍ |
-|------|---------|
-| `Quatf` | `Quaternion<float>` |
-| `Quatd` | `Quaternion<double>` |
-
----
-
-## 11. ÊıÑ§¹¤¾ßº¯Êı£¨×ÔÓÉº¯Êı£©
-
-**ÎÄ¼ş£º** `math.hpp`
-**Î»ÖÃ£º** `namespace matrix`
-
-### 11.1 ³£Á¿
-
-| ³£Á¿ | float °æ | double °æ | Öµ |
-|------|:--------:|:---------:|----|
-| pi | `PI_F` | `PI_D` | 3.14159265... |
-| pi/2 | `PI_2_F` | `PI_2_D` | 1.57079633... |
-| pi/4 | `PI_4_F` | `PI_4_D` | 0.78539816... |
-| 2pi | `TWO_PI_F` | `TWO_PI_D` | 6.28318531... |
-| pi/180 | `PI_DIV_180_F` | `PI_DIV_180_D` | 0.01745329... |
-| 180/pi | `_180_DIV_PI_F` | `_180_DIV_PI_D` | 57.29577951... |
-
-### 11.2 ½Ç¶È°ü¹ü
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `wrap_pi(T angle)` | `T` | °ü¹üµ½ [-pi, pi) |
-| `wrap_2pi(T angle)` | `T` | °ü¹üµ½ [0, 2pi) |
-| `wrap_180(T angle)` | `T` | °ü¹üµ½ [-180, 180) ¶È |
-| `wrap_360(T angle)` | `T` | °ü¹üµ½ [0, 360) ¶È |
-
-### 11.3 ¸¡µã±È½Ï
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `isEqualF(T a, T b, T eps)` | `bool` | ×Ô¶¨ÒåÈİ²î±È½Ï |
-| `isEqualF(float a, float b)` | `bool` | float Ä¬ÈÏÈİ²î 1e-5 |
-| `isEqualF(double a, double b)` | `bool` | double Ä¬ÈÏÈİ²î 1e-10 |
-| `matrixIsEqual(const T* a, const T* b, size_t n, T eps)` | `bool` | Êı×éÖğÔªËØ±È½Ï |
-
-### 11.4 Ô¼ÊøÓë·ûºÅ
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `constrain(T val, T lower, T upper)` | `T` | ÏŞ·ùµ½ [lower, upper] |
-| `max(T a, T b)` | `T` | È¡½Ï´óÖµ |
-| `min(T a, T b)` | `T` | È¡½ÏĞ¡Öµ |
-| `sign(T val)` | `T` | ·ûºÅº¯Êı£º+1 / -1 / 0 |
-| `signNoZero(T val)` | `T` | ·ûºÅº¯Êı£º+1 / -1£¨ÓÀ²»Îª 0£© |
-
-### 11.5 ½Ç¶È×ª»»
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `radians(T degrees)` | `T` | ¶È -> »¡¶È |
-| `degrees(T radians)` | `T` | »¡¶È -> ¶È |
-
-### 11.6 ¸¡µã·ÖÀà
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `is_finite(T val)` | `bool` | ¼ì²éÊÇ·ñÎªÓĞÏŞÖµ£¨·Ç NaN ·Ç Inf£© |
-
----
-
-## 12. C API£¨cpp2c_api.h£©
-
-**ÎÄ¼ş£º** `cpp2c_api.h` / `cpp2c_api.cpp`
-**ÊÊÓÃ£º** ´Ó C ´úÂë£¨Èç `Cpu0_Main.c`£©µ÷ÓÃ C++ ¾ØÕó¿â
-
-### 12.1 ²âÊÔÌ×¼ş
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `matrix_test_run_all(void)` | `int` | ÔËĞĞÈ«²¿ 193 Ïî²âÊÔ£¬0=È«²¿Í¨¹ı |
-| `matrix_test_get_passed(void)` | `int` | ×î½üÒ»´Î²âÊÔÍ¨¹ıÊı |
-| `matrix_test_get_failed(void)` | `int` | ×î½üÒ»´Î²âÊÔÊ§°ÜÊı |
-| `matrix_test_get_total(void)` | `int` | ×î½üÒ»´Î²âÊÔ×ÜÊı |
-
-### 12.2 ¿ìËÙ×Ô¼ì
-
-| Ç©Ãû | ·µ»Ø | ËµÃ÷ |
-|------|------|------|
-| `matrix_quick_self_check(void)` | `int` | 4 Ïî¿ìËÙ¼ì²é£¨¾ØÕó³Ë + Äæ + ËÄÔªÊı + Euler-DCM Íù·µ£©£¬0=Í¨¹ı£¬ÊÊºÏÉÏµç×Ô¼ì |
-
----
-
-## 13. ÀàĞÍ±ğÃûËÙ²é±í
-
-### 13.1 float ±ğÃû£¨ÍÆ¼ö£¬ÊÊÅä AURIX Ó²¼ş FPU£©
-
-| ±ğÃû | ÍêÕûÀàĞÍ | ÓÃÍ¾ |
-|------|---------|------|
-| `Vector3f` | `Vector3<float>` | 3D ÏòÁ¿ |
-| `Eulerf` | `Euler<float>` | Å·À­½Ç |
-| `Dcmf` | `Dcm<float>` | Ğı×ª¾ØÕó |
-| `Quatf` | `Quaternion<float>` | ËÄÔªÊı |
-| `SquareMatrix2f` | `SquareMatrix<float, 2>` | 2x2 ·½Õó |
-| `SquareMatrix3f` | `SquareMatrix<float, 3>` | 3x3 ·½Õó |
-| `SquareMatrix4f` | `SquareMatrix<float, 4>` | 4x4 ·½Õó |
-| `SquareMatrix6f` | `SquareMatrix<float, 6>` | 6x6 ·½Õó£¨EKF Ğ­·½²î£© |
-
-### 13.2 double ±ğÃû
-
-| ±ğÃû | ÍêÕûÀàĞÍ |
-|------|---------|
-| `Vector3d` | `Vector3<double>` |
-| `Eulerd` | `Euler<double>` |
-| `Dcmd` | `Dcm<double>` |
-| `Quatd` | `Quaternion<double>` |
-| `SquareMatrix2d` | `SquareMatrix<double, 2>` |
-| `SquareMatrix3d` | `SquareMatrix<double, 3>` |
-| `SquareMatrix4d` | `SquareMatrix<double, 4>` |
-| `SquareMatrix6d` | `SquareMatrix<double, 6>` |
-
-### 13.3 Í¨ÓÃ±ğÃû
-
-| ±ğÃû | ÍêÕûÀàĞÍ |
-|------|---------|
-| `matrix::size_t` | `::size_t`£¨¿çÆ½Ì¨¼æÈİ£© |
-
----
-
-## ¿ìËÙË÷Òı£¨°´¹¦ÄÜ²éÕÒ£©
-
-| Ïë×öÊ²Ã´ | Ê¹ÓÃ |
-|---------|------|
-| ¾ØÕó³Ë·¨ | `Matrix::operator*()` |
-| ÇóÄæ¾ØÕó | `SquareMatrix::I()` |
-| ÏòÁ¿µã»ı | `Vector::dot()` |
-| ÏòÁ¿²æ»ı | `Vector3::cross()` »ò `operator%()` |
-| ÏòÁ¿¹éÒ»»¯ | `Vector::unit()` / `Vector::normalize()` |
-| ·´¶Ô³Æ¾ØÕó | `Vector3::hat()` / `Vector3::skew()` |
-| ËÄÔªÊıĞı×ªÏòÁ¿ | `Quaternion::rotate_vector()` |
-| Å·À­½Ç->ËÄÔªÊı | `Quaternion(Euler)` ¹¹Ôìº¯Êı |
-| ËÄÔªÊı->DCM | `Quaternion::to_dcm()` |
-| DCM->Å·À­½Ç | `Dcm::to_euler()` |
-| ËÄÔªÊıÔË¶¯Ñ§ | `Quaternion::derivative(omega)` |
-| ½Ç¶È°ü¹ü | `wrap_pi()` / `wrap_2pi()` |
-| ×Ó¾ØÕóÊÓÍ¼ | `Matrix::slice<P,Q>()` |
-| Ğ­·½²î·Ç¶Ô½ÇÇåÁã | `SquareMatrix::uncorrelateCovariance()` |
-| DCM ÊıÖµÆ¯ÒÆĞŞÕı | `Dcm::reorthogonalize()` |
-| C ´úÂëµ÷ÓÃ | `#include "cpp2c_api.h"` |
+# matrix_for_mcu -- API å‡½æ•°æ¥å£è¡¨
+
+> æ‰€æœ‰ API ä½äº `namespace matrix`ï¼Œç”¨æˆ·é€šè¿‡ `#include "matrix_for_mcu.hpp"` å¼•å…¥ã€‚
+
+---
+
+## ç›®å½•
+
+- [1. é€šç”¨çº¦å®š](#1-é€šç”¨çº¦å®š)
+- [2. Matrix\<T,M,N\> -- é€šç”¨çŸ©é˜µ](#2-matrixtmn--é€šç”¨çŸ©é˜µ)
+- [3. Vector\<T,M\> -- åˆ—å‘é‡](#3-vectortm--åˆ—å‘é‡)
+- [4. Vector3\<T\> -- ä¸‰ç»´å‘é‡](#4-vector3t--ä¸‰ç»´å‘é‡)
+- [5. Scalar\<T\> -- æ ‡é‡å°è£…](#5-scalart--æ ‡é‡å°è£…)
+- [6. SquareMatrix\<T,M\> -- æ–¹é˜µ](#6-squarematrixtm--æ–¹é˜µ)
+- [7. Slice\<T,P,Q,M,N\> -- é›¶æ‹·è´å­çŸ©é˜µ](#7-slicetpqmn--é›¶æ‹·è´å­çŸ©é˜µ)
+- [8. Euler\<T\> -- æ¬§æ‹‰è§’](#8-eulert--æ¬§æ‹‰è§’)
+- [9. Dcm\<T\> -- æ–¹å‘ä½™å¼¦çŸ©é˜µ](#9-dcmt--æ–¹å‘ä½™å¼¦çŸ©é˜µ)
+- [10. Quaternion\<T\> -- å››å…ƒæ•°](#10-quaterniont--å››å…ƒæ•°)
+- [11. æ•°å­¦å·¥å…·å‡½æ•°ï¼ˆè‡ªç”±å‡½æ•°ï¼‰](#11-æ•°å­¦å·¥å…·å‡½æ•°è‡ªç”±å‡½æ•°)
+- [12. C APIï¼ˆcpp2c_api.hï¼‰](#12-c-apicpp2c_apih)
+- [13. ç±»å‹åˆ«åé€ŸæŸ¥è¡¨](#13-ç±»å‹åˆ«åé€ŸæŸ¥è¡¨)
+
+---
+
+## 1. é€šç”¨çº¦å®š
+
+| çº¦å®š | è¯´æ˜ |
+|------|------|
+| æ¨¡æ¿å‚æ•° `T` | æµ®ç‚¹ç±»å‹ï¼Œé€šå¸¸ä¸º `float` æˆ– `double` |
+| æ¨¡æ¿å‚æ•° `M` | è¡Œæ•°ï¼ˆç¼–è¯‘æœŸå¸¸é‡ï¼‰ |
+| æ¨¡æ¿å‚æ•° `N` | åˆ—æ•°ï¼ˆç¼–è¯‘æœŸå¸¸é‡ï¼‰ |
+| å­˜å‚¨å¸ƒå±€ | **è¡Œä¼˜å…ˆ** 1D æ•°ç»„ï¼š`element(i,j)` -> `_data[i * N + j]` |
+| å†…å­˜åˆ†é… | å…¨éƒ¨æ ˆåˆ†é…ï¼ˆ`T _data[M * N]`ï¼‰ï¼Œé›¶å †ä½¿ç”¨ |
+| ç´¢å¼•åŸºå‡† | å…¨éƒ¨ 0-based |
+| é»˜è®¤å®¹å·® | `1e-5` (float) / `1e-10` (double) |
+| å‘½åç©ºé—´ | `matrix` |
+
+---
+
+## 2. Matrix\<T,M,N\> -- é€šç”¨çŸ©é˜µ
+
+**æ–‡ä»¶ï¼š** `Matrix.hpp`
+**ç»§æ‰¿é“¾ï¼š** åŸºç±»ï¼ˆæ— çˆ¶ç±»ï¼‰
+
+### 2.1 æ„é€ å‡½æ•°
+
+| ç­¾å | è¯´æ˜ |
+|------|------|
+| `Matrix()` | é»˜è®¤æ„é€ ï¼Œå…¨éƒ¨å…ƒç´ é›¶åˆå§‹åŒ– |
+| `Matrix(const T data_[M*N])` | ä» 1D è¡Œä¼˜å…ˆæ•°ç»„æ„é€ ï¼ˆmemcpyï¼‰ |
+| `Matrix(const T data_[M][N])` | ä» 2D æ•°ç»„æ„é€  |
+| `Matrix(const Matrix<T,M,N>& other)` | æ‹·è´æ„é€ ï¼ˆmemcpyï¼‰ |
+| `Matrix(const Slice<T,M,N,P,Q>& in_slice)` | ä» Slice æ‹·è´æ„é€  |
+
+### 2.2 å…ƒç´ è®¿é—®
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `operator()(size_t i, size_t j)` | `T&` | å¯è¯»å†™å…ƒç´ è®¿é—® |
+| `operator()(size_t i, size_t j) const` | `const T&` | åªè¯»å…ƒç´ è®¿é—® |
+| `data()` | `T*` | è¿”å›åŸå§‹æ•°æ®æŒ‡é’ˆï¼ˆè¿ç»­å†…å­˜ï¼‰ |
+| `data() const` | `const T*` | åªè¯»åŸå§‹æ•°æ®æŒ‡é’ˆ |
+| `row(size_t i)` | `T*` | ç¬¬ i è¡Œé¦–åœ°å€ |
+| `row(size_t i) const` | `const T*` | ç¬¬ i è¡Œåªè¯»é¦–åœ°å€ |
+
+### 2.3 é™æ€å±æ€§
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `rows()` | `constexpr size_t` | è¡Œæ•° M |
+| `cols()` | `constexpr size_t` | åˆ—æ•° N |
+
+### 2.4 åˆå§‹åŒ–
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `setZero()` | `void` | å…¨éƒ¨æ¸…é›¶ï¼ˆmemsetï¼‰ |
+| `setAll(T val)` | `void` | å…¨éƒ¨å¡«å……ä¸º val |
+| `setIdentity()` | `void` | å¯¹è§’ç½® 1ï¼Œå…¶ä½™ç½® 0 |
+| `identity()` | `Matrix<T,M,N>` (static) | é™æ€å·¥å‚ï¼šè¿”å›å•ä½çŸ©é˜µ |
+| `zeros()` | `Matrix<T,M,N>` (static) | é™æ€å·¥å‚ï¼šè¿”å›é›¶çŸ©é˜µ |
+
+### 2.5 èµ‹å€¼
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `operator=(const Matrix<T,M,N>& other)` | `Matrix<T,M,N>&` | æ·±æ‹·è´ï¼ˆmemcpyï¼Œè‡ªèµ‹å€¼å®‰å…¨ï¼‰ |
+
+### 2.6 çŸ©é˜µç®—æœ¯ï¼ˆåŒå°ºå¯¸ï¼‰
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `operator+(const Matrix<T,M,N>&)` | `Matrix<T,M,N>` | çŸ©é˜µåŠ æ³• |
+| `operator-(const Matrix<T,M,N>&)` | `Matrix<T,M,N>` | çŸ©é˜µå‡æ³• |
+| `operator-()` | `Matrix<T,M,N>` | ä¸€å…ƒå–è´Ÿ |
+| `operator+=(const Matrix<T,M,N>&)` | `void` | åŸåœ°åŠ æ³• |
+| `operator-=(const Matrix<T,M,N>&)` | `void` | åŸåœ°å‡æ³• |
+
+### 2.7 çŸ©é˜µä¹˜æ³•
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `operator*(const Matrix<T,N,P>&) const` | `Matrix<T,M,P>` | (MxN) x (NxP) -> (MxP) |
+| `operator*=(const Matrix<T,N,P>&)` | `void` | åŸåœ°ä¹˜æ³•ï¼ˆè¦æ±‚ P==Nï¼‰ |
+
+### 2.8 é€å…ƒç´ è¿ç®—ï¼ˆHadamardï¼‰
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `emult(const Matrix<T,M,N>&) const` | `Matrix<T,M,N>` | é€å…ƒç´ ä¹˜æ³• |
+| `edivide(const Matrix<T,M,N>&) const` | `Matrix<T,M,N>` | é€å…ƒç´ é™¤æ³• |
+
+### 2.9 æ ‡é‡è¿ç®—
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `operator+(T scalar) const` | `Matrix<T,M,N>` | çŸ©é˜µ + æ ‡é‡ |
+| `operator-(T scalar) const` | `Matrix<T,M,N>` | çŸ©é˜µ - æ ‡é‡ |
+| `operator*(T scalar) const` | `Matrix<T,M,N>` | çŸ©é˜µ x æ ‡é‡ |
+| `operator/(T scalar) const` | `Matrix<T,M,N>` | çŸ©é˜µ / æ ‡é‡ |
+| `operator+=(T scalar)` | `void` | åŸåœ°åŠ æ ‡é‡ |
+| `operator-=(T scalar)` | `void` | åŸåœ°å‡æ ‡é‡ |
+| `operator*=(T scalar)` | `void` | åŸåœ°ä¹˜æ ‡é‡ |
+| `operator/=(T scalar)` | `void` | åŸåœ°é™¤æ ‡é‡ |
+
+### 2.10 çŸ©é˜µå±æ€§
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `norm() const` | `T` | Frobenius èŒƒæ•° |
+| `norm_squared() const` | `T` | èŒƒæ•°å¹³æ–¹ï¼ˆé¿å… sqrtï¼‰ |
+| `transpose() const` | `Matrix<T,N,M>` | è½¬ç½® |
+| `T() const` | `Matrix<T,N,M>` | è½¬ç½®åˆ«å |
+
+### 2.11 æ¯”è¾ƒ
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `operator==(const Matrix<T,M,N>&) const` | `bool` | é€å…ƒç´ ç›¸ç­‰ï¼ˆå®¹å·® 1e-5ï¼‰ |
+| `operator!=(const Matrix<T,M,N>&) const` | `bool` | é€å…ƒç´ ä¸ç­‰ |
+| `isEqual(const Matrix& a, const Matrix& b, T eps)` | `bool` (static) | å¸¦è‡ªå®šä¹‰å®¹å·®æ¯”è¾ƒ |
+
+### 2.12 è¡Œåˆ—æ“ä½œ
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `swapRows(size_t r1, size_t r2)` | `void` | äº¤æ¢ä¸¤è¡Œ |
+| `swapCols(size_t c1, size_t c2)` | `void` | äº¤æ¢ä¸¤åˆ— |
+
+### 2.13 å­çŸ©é˜µè§†å›¾
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `slice<P,Q>(size_t row, size_t col)` | `Slice<T,P,Q,M,N>` | æå– PxQ é›¶æ‹·è´å­çŸ©é˜µ |
+| `slice<P,Q>(size_t row, size_t col) const` | `const Slice<T,P,Q,M,N>` | åªè¯»é›¶æ‹·è´å­çŸ©é˜µ |
+
+### 2.14 æ•°æ®å¯¼å‡º
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `copyTo(T dst[M*N]) const` | `void` | è¡Œä¼˜å…ˆæ‹·è´åˆ° 1D æ•°ç»„ï¼ˆmemcpyï¼‰ |
+| `copyToColumnMajor(T dst[M*N]) const` | `void` | åˆ—ä¼˜å…ˆæ‹·è´åˆ° 1D æ•°ç»„ |
+
+### 2.15 è°ƒè¯•
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `write_string(char* buf, size_t n) const` | `void` | æ ¼å¼åŒ–å†™å…¥ç”¨æˆ·ç¼“å†²åŒº |
+| `print() const` | `void` | printf æ‰“å°ï¼ˆæ ˆç¼“å†² <=1024 å­—èŠ‚ï¼‰ |
+
+### 2.16 éæˆå‘˜å‡½æ•°
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `operator*(T scalar, const Matrix<T,M,N>& m)` | `Matrix<T,M,N>` | æ ‡é‡ x çŸ©é˜µï¼ˆäº¤æ¢å¾‹ï¼‰ |
+
+---
+
+## 3. Vector\<T,M\> -- åˆ—å‘é‡
+
+**æ–‡ä»¶ï¼š** `Vector.hpp`
+**ç»§æ‰¿ï¼š** `Matrix<T, M, 1>`
+
+### 3.1 æ„é€ å‡½æ•°
+
+| ç­¾å | è¯´æ˜ |
+|------|------|
+| `Vector()` | é»˜è®¤æ„é€ ï¼ŒMx1 é›¶å‘é‡ |
+| `Vector(const T data_[M])` | ä» M å…ƒç´ æ•°ç»„æ„é€  |
+| `Vector(const Matrix<T,M,1>& other)` | ä» Mx1 çŸ©é˜µéšå¼è½¬æ¢ |
+| `Vector(const Vector<T,M>& other)` | æ‹·è´æ„é€  |
+| ï¼ˆç»§æ‰¿è‡ª Matrix çš„å…¶ä»–æ„é€ å‡½æ•°ï¼‰ | |
+
+### 3.2 å…ƒç´ è®¿é—®
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `operator()(size_t i)` | `T&` | å•ç´¢å¼•å…ƒç´ è®¿é—® |
+| `operator()(size_t i) const` | `const T&` | åªè¯»å•ç´¢å¼•è®¿é—® |
+
+### 3.3 èµ‹å€¼
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `operator=(const Matrix<T,M,1>&)` | `Vector<T,M>&` | ä» Mx1 çŸ©é˜µèµ‹å€¼ |
+| `operator=(const Vector<T,M>&)` | `Vector<T,M>&` | æ‹·è´èµ‹å€¼ |
+
+### 3.4 å‘é‡è¿ç®—
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `dot(const Vector<T,M>& other) const` | `T` | ç‚¹ç§¯ï¼ˆå†…ç§¯ï¼‰ |
+| `norm() const` | `T` | æ¬§å‡ é‡Œå¾—èŒƒæ•° |
+| `norm_squared() const` | `T` | èŒƒæ•°å¹³æ–¹ |
+| `length() const` | `T` | åŒ norm() |
+| `length_squared() const` | `T` | åŒ norm_squared() |
+| `unit() const` | `Vector<T,M>` | è¿”å›å•ä½å‘é‡ï¼ˆä¸ä¿®æ”¹è‡ªèº«ï¼Œé›¶å‘é‡è¿”å›é›¶å‘é‡ï¼‰ |
+| `normalize()` | `void` | åŸåœ°å½’ä¸€åŒ–ï¼ˆé›¶å‘é‡æ— æ“ä½œï¼‰ |
+
+---
+
+## 4. Vector3\<T\> -- ä¸‰ç»´å‘é‡
+
+**æ–‡ä»¶ï¼š** `Vector3.hpp`
+**ç»§æ‰¿ï¼š** `Vector<T, 3>`
+
+### 4.1 æ„é€ å‡½æ•°
+
+| ç­¾å | è¯´æ˜ |
+|------|------|
+| `Vector3()` | é»˜è®¤æ„é€ ï¼Œ(0,0,0) |
+| `Vector3(T x, T y, T z)` | ä¸‰ä¸ªæ ‡é‡åˆ†é‡ |
+| `Vector3(const T data_[3])` | ä» 3 å…ƒç´ æ•°ç»„æ„é€  |
+| `Vector3(const Vector<T,3>& other)` | ä» Vector æ‹·è´ |
+| `Vector3(const Matrix<T,3,1>& other)` | ä» 3x1 çŸ©é˜µéšå¼è½¬æ¢ |
+
+### 4.2 3D å‘é‡ä¸“å±è¿ç®—
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `cross(const Vector3<T>& other) const` | `Vector3<T>` | å‰ç§¯ **a** x **b** |
+| `operator%(const Vector3<T>& other) const` | `Vector3<T>` | å‰ç§¯è¿ç®—ç¬¦åˆ«åï¼ˆPX4 å…¼å®¹ï¼‰ |
+| `hat() const` | `SquareMatrix<T,3>` | åå¯¹ç§°çŸ©é˜µ [v]xï¼Œæ»¡è¶³ [v]x.**w** = **v**x**w** |
+| `skew() const` | `SquareMatrix<T,3>` | hat() åˆ«å |
+| `vee(const SquareMatrix<T,3>& S)` | `Vector3<T>` (static) | ä»åå¯¹ç§°çŸ©é˜µæå–å‘é‡ï¼ˆhat çš„é€†ï¼‰ |
+
+### 4.3 ä¾¿åˆ©ç±»å‹åˆ«å
+
+| åˆ«å | å®Œæ•´ç±»å‹ |
+|------|---------|
+| `Vector3f` | `Vector3<float>` |
+| `Vector3d` | `Vector3<double>` |
+
+---
+
+## 5. Scalar\<T\> -- æ ‡é‡å°è£…
+
+**æ–‡ä»¶ï¼š** `Scalar.hpp`
+**ç»§æ‰¿ï¼š** `Matrix<T, 1, 1>`
+
+### 5.1 æ„é€ å‡½æ•°ä¸èµ‹å€¼
+
+| ç­¾å | è¯´æ˜ |
+|------|------|
+| `Scalar()` | é»˜è®¤æ„é€ ï¼Œå€¼ä¸º 0 |
+| `Scalar(T val)` | ä»åŸå§‹ç±»å‹æ„é€  |
+| `Scalar(const Matrix<T,1,1>& other)` | ä» 1x1 çŸ©é˜µæ„é€  |
+| `operator T() const` | éšå¼è½¬æ¢ä¸º T |
+| `operator=(T val)` | ä»åŸå§‹ç±»å‹èµ‹å€¼ |
+
+### 5.2 è®¿é—®å™¨
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `operator()()` | `T&` | é›¶å‚æ•°è¯»å†™è®¿é—® |
+| `operator()() const` | `const T&` | é›¶å‚æ•°åªè¯»è®¿é—® |
+
+---
+
+## 6. SquareMatrix\<T,M\> -- æ–¹é˜µ
+
+**æ–‡ä»¶ï¼š** `SquareMatrix.hpp`
+**ç»§æ‰¿ï¼š** `Matrix<T, M, M>`
+
+### 6.1 æ„é€ å‡½æ•°
+
+| ç­¾å | è¯´æ˜ |
+|------|------|
+| `SquareMatrix()` | é»˜è®¤æ„é€ ï¼ŒMxM é›¶çŸ©é˜µ |
+| `SquareMatrix(const Matrix<T,M,M>& other)` | ä» MxM çŸ©é˜µéšå¼è½¬æ¢ |
+| ï¼ˆç»§æ‰¿è‡ª Matrix çš„å…¶ä»–æ„é€ å‡½æ•°ï¼‰ | |
+
+### 6.2 é™æ€å·¥å‚
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `identity()` | `SquareMatrix<T,M>` (static) | è¿”å›å•ä½çŸ©é˜µ |
+
+### 6.3 æ–¹é˜µä¸“å±è¿ç®—
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `I() const` | `SquareMatrix<T,M>` | è¿”å›é€†çŸ©é˜µ |
+| `I(SquareMatrix<T,M>& out) const` | `void` | é€†çŸ©é˜µå†™å…¥ outï¼ˆé¿å…æ‹·è´ï¼‰ |
+| `trace() const` | `T` | è¿¹ï¼ˆå¯¹è§’çº¿å…ƒç´ å’Œï¼‰ |
+| `diag() const` | `Vector<T,M>` | æå–å¯¹è§’çº¿ä¸ºåˆ—å‘é‡ |
+| `uncorrelateCovariance()` | `void` | éå¯¹è§’çº¿ç½®é›¶ï¼ˆEKF åæ–¹å·®è¾…åŠ©ï¼‰ |
+
+### 6.4 é€†çŸ©é˜µç®—æ³•ï¼ˆè‡ªåŠ¨æ´¾å‘ï¼‰
+
+| å°ºå¯¸ | ç®—æ³• |
+|:----:|------|
+| 1x1 | `1/a` |
+| 2x2 | é—­å¼è§£ `(1/det) * [[d,-b],[-c,a]]` |
+| 3x3 | ä½™å­å¼å±•å¼€ï¼ˆadjugate / detï¼‰ |
+| >=4x4 | Gauss-Jordan å…¨é€‰ä¸»å…ƒæ¶ˆå…ƒï¼ˆæ ˆä¸Šé™ M<=10ï¼‰ |
+
+### 6.5 ä¾¿åˆ©ç±»å‹åˆ«å
+
+| åˆ«å | å®Œæ•´ç±»å‹ |
+|------|---------|
+| `SquareMatrix2f` / `SquareMatrix2d` | `SquareMatrix<float/double, 2>` |
+| `SquareMatrix3f` / `SquareMatrix3d` | `SquareMatrix<float/double, 3>` |
+| `SquareMatrix4f` / `SquareMatrix4d` | `SquareMatrix<float/double, 4>` |
+| `SquareMatrix6f` / `SquareMatrix6d` | `SquareMatrix<float/double, 6>` |
+
+---
+
+## 7. Slice\<T,P,Q,M,N\> -- é›¶æ‹·è´å­çŸ©é˜µ
+
+**æ–‡ä»¶ï¼š** `Slice.hpp`
+**ç»§æ‰¿ï¼š** ç‹¬ç«‹ç±»ï¼ˆä¸ç»§æ‰¿ Matrixï¼‰
+
+> PxQ çª—å£è§†å›¾ï¼ŒæŒ‡å‘ MxN çš„åå¤‡çŸ©é˜µã€‚**ä¸æŒæœ‰æ•°æ®** -- ä»…å­˜å‚¨æŒ‡é’ˆ + è¡Œæ­¥é•¿ã€‚
+> !! å¿…é¡»åœ¨åå¤‡çŸ©é˜µç”Ÿå‘½å‘¨æœŸå†…ä½¿ç”¨ï¼Œç¦æ­¢è·¨å‡½æ•°è¿”å›ã€‚
+
+### 7.1 æ„é€ å‡½æ•°
+
+| ç­¾å | è¯´æ˜ |
+|------|------|
+| `Slice(Matrix<T,M,N>& backing, size_t row, size_t col)` | ä»å¯è¯»å†™ Matrix æ„é€  |
+| `Slice(const Matrix<T,M,N>& backing, size_t row, size_t col)` | ä»åªè¯» Matrix æ„é€  |
+
+### 7.2 å…ƒç´ è®¿é—®
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `operator()(size_t i, size_t j)` | `T&` | å¯è¯»å†™ï¼ˆå†™ç©¿åˆ°åå¤‡çŸ©é˜µï¼‰ |
+| `operator()(size_t i, size_t j) const` | `const T&` | åªè¯» |
+
+### 7.3 èµ‹å€¼ï¼ˆå†™ç©¿ï¼‰
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `operator=(const Matrix<T,P,Q>& other)` | `Slice&` | ä» Matrix æ•´ä½“èµ‹å€¼ï¼ˆå†™ç©¿ï¼‰ |
+| `operator=(const Slice<T,P,Q,MM,NN>& other)` | `Slice&` | ä»å¦ä¸€ä¸ª Slice èµ‹å€¼ï¼ˆå†™ç©¿ï¼‰ |
+
+---
+
+## 8. Euler\<T\> -- æ¬§æ‹‰è§’
+
+**æ–‡ä»¶ï¼š** `Euler.hpp`
+**ç»§æ‰¿ï¼š** `Vector<T, 3>`
+**çº¦å®šï¼š** Body 3-2-1 (Z-Y-X) Tait-Bryan
+
+| ç´¢å¼• | å¸Œè…Šå­—æ¯ | è‹±æ–‡å | å«ä¹‰ |
+|:----:|:--------:|--------|------|
+| 0 | phi (phi) | roll | ç»• X è½´æ—‹è½¬ |
+| 1 | th (theta) | pitch | ç»• Y è½´æ—‹è½¬ |
+| 2 | psi (psi) | yaw | ç»• Z è½´æ—‹è½¬ |
+
+### 8.1 æ„é€ å‡½æ•°
+
+| ç­¾å | è¯´æ˜ |
+|------|------|
+| `Euler()` | é»˜è®¤æ„é€ ï¼Œ(0,0,0) |
+| `Euler(T roll, T pitch, T yaw)` | ä¸‰ä¸ªè§’åº¦åˆ†é‡ |
+| `Euler(const Vector<T,3>& other)` | ä» Vector<3> æ„é€  |
+
+### 8.2 å‘½åè®¿é—®å™¨
+
+| ç­¾å (è¯»å†™) | ç­¾å (åªè¯») | è¯´æ˜ |
+|:-----------|:-----------|------|
+| `phi()` | `phi() const` | phi = roll |
+| `theta()` | `theta() const` | th = pitch |
+| `psi()` | `psi() const` | psi = yaw |
+| `roll()` | `roll() const` | åŒ phi() |
+| `pitch()` | `pitch() const` | åŒ theta() |
+| `yaw()` | `yaw() const` | åŒ psi() |
+
+### 8.3 ä¾¿åˆ©ç±»å‹åˆ«å
+
+| åˆ«å | å®Œæ•´ç±»å‹ |
+|------|---------|
+| `Eulerf` | `Euler<float>` |
+| `Eulerd` | `Euler<double>` |
+
+---
+
+## 9. Dcm\<T\> -- æ–¹å‘ä½™å¼¦çŸ©é˜µ
+
+**æ–‡ä»¶ï¼š** `Dcm.hpp`
+**ç»§æ‰¿ï¼š** `SquareMatrix<T, 3>`
+**é»˜è®¤æ„é€ ï¼š** å•ä½çŸ©é˜µï¼ˆæ— æ—‹è½¬ï¼‰
+
+### 9.1 æ„é€ å‡½æ•°
+
+| ç­¾å | è¯´æ˜ |
+|------|------|
+| `Dcm()` | é»˜è®¤ï¼šå•ä½çŸ©é˜µ |
+| `Dcm(const SquareMatrix<T,3>& m)` | ä» 3x3 æ–¹é˜µè½¬æ¢ |
+| `Dcm(const Matrix<T,3,3>& m)` | ä» 3x3 çŸ©é˜µè½¬æ¢ |
+
+### 9.2 æ¬§æ‹‰è§’è½¬æ¢
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `from_euler(const Euler<T>& euler)` | `Dcm<T>` (static) | æ¬§æ‹‰è§’ -> DCMï¼ˆBody 3-2-1ï¼‰ |
+| `to_euler() const` | `Euler<T>` | DCM -> æ¬§æ‹‰è§’ï¼ˆå«ä¸‡å‘èŠ‚é”å¤„ç†ï¼‰ |
+
+### 9.3 å››å…ƒæ•°è½¬æ¢
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `from_quaternion(const Quaternion<T>& q)` | `Dcm<T>` (static) | å››å…ƒæ•° -> DCM |
+| `to_quaternion() const` | `Quaternion<T>` | DCM -> å››å…ƒæ•° |
+
+### 9.4 å‘é‡æ—‹è½¬
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `rotate(const Vector3<T>& v) const` | `Vector3<T>` | **v'** = **R** . **v** |
+| `operator*(const Vector3<T>& v) const` | `Vector3<T>` | rotate() è¿ç®—ç¬¦å½¢å¼ |
+
+### 9.5 é‡æ­£äº¤åŒ–
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `reorthogonalize()` | `void` | Gram-Schmidt å¯¹ç§°ä¿®æ­£æ•°å€¼æ¼‚ç§» |
+
+### 9.6 ä¾¿åˆ©ç±»å‹åˆ«å
+
+| åˆ«å | å®Œæ•´ç±»å‹ |
+|------|---------|
+| `Dcmf` | `Dcm<float>` |
+| `Dcmd` | `Dcm<double>` |
+
+---
+
+## 10. Quaternion\<T\> -- å››å…ƒæ•°
+
+**æ–‡ä»¶ï¼š** `Quaternion.hpp`
+**ç»§æ‰¿ï¼š** `Vector<T, 4>`
+**çº¦å®šï¼š** Hamilton è¡¨ç¤º q = (w, x, y, z)ï¼Œå•ä½å››å…ƒæ•° (1,0,0,0) è¡¨ç¤ºæ— æ—‹è½¬
+
+### 10.1 æ„é€ å‡½æ•°
+
+| ç­¾å | è¯´æ˜ |
+|------|------|
+| `Quaternion()` | é»˜è®¤ï¼šå•ä½å››å…ƒæ•° (1,0,0,0) |
+| `Quaternion(T w, T x, T y, T z)` | å››ä¸ªåˆ†é‡ |
+| `Quaternion(const T data_[4])` | ä» 4 å…ƒç´ æ•°ç»„æ„é€  |
+| `Quaternion(const Vector<T,4>& other)` | ä» Vector<4> æ„é€  |
+| `Quaternion(const Quaternion<T>& other)` | æ‹·è´æ„é€  |
+| `Quaternion(const Dcm<T>& R)` | ä» DCM æ„é€  |
+| `Quaternion(const Euler<T>& euler)` | ä»æ¬§æ‹‰è§’æ„é€  |
+| `Quaternion(const Vector3<T>& src, const Vector3<T>& dst)` | ä¸¤å‘é‡é—´æœ€çŸ­æ—‹è½¬ |
+
+### 10.2 åˆ†é‡è®¿é—®
+
+| ç­¾å (è¯»å†™) | ç­¾å (åªè¯») | åˆ†é‡ |
+|:-----------|:-----------|:----:|
+| `w()` | `w() const` | æ ‡é‡éƒ¨åˆ† |
+| `x()` | `x() const` | å‘é‡ x |
+| `y()` | `y() const` | å‘é‡ y |
+| `z()` | `z() const` | å‘é‡ z |
+
+### 10.3 å››å…ƒæ•°ä»£æ•°
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `operator*(const Quaternion<T>& q) const` | `Quaternion<T>` | Hamilton ä¹˜æ³•ï¼ˆç»„åˆæ—‹è½¬ï¼‰ |
+| `operator*=(const Quaternion<T>& q)` | `void` | åŸåœ° Hamilton ä¹˜æ³• |
+| `conjugate() const` | `Quaternion<T>` | å…±è½­ (w, -x, -y, -z) |
+| `inverse() const` | `Quaternion<T>` | é€†ï¼ˆå•ä½å››å…ƒæ•°ç­‰åŒå…±è½­ï¼‰ |
+| `inversed() const` | `Quaternion<T>` | é€†çš„åˆ«åï¼ˆPX4 å…¼å®¹ï¼‰ |
+| `invert()` | `void` | åŸåœ°å–é€† |
+| `canonicalize()` | `void` | ç¡®ä¿ w >= 0ï¼ˆq ä¸ -q ç­‰ä»·ï¼‰ |
+
+### 10.4 å‘é‡æ—‹è½¬
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `rotate_vector(const Vector3<T>& v) const` | `Vector3<T>` | **v'** = q.**v**.q^-^1ï¼ˆé«˜æ•ˆç›´æ¥å…¬å¼ï¼Œä¸ç»è¿‡ DCMï¼‰ |
+| `conjugate(const Vector3<T>& v) const` | `Vector3<T>` | rotate_vector åˆ«åï¼ˆPX4 å…¼å®¹ï¼‰ |
+| `conjugate_inversed(const Vector3<T>& v) const` | `Vector3<T>` | é€†æ—‹è½¬ï¼š**v** = q^-^1.**v'**.q |
+
+### 10.5 è¿åŠ¨å­¦å¯¼æ•°
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `derivative(const Vector3<T>& omega) const` | `Quaternion<T>` | dq/dt = 1/2.q.[0,**w**]ï¼Œ**w** ä¸º**æœºä½“**ç³»è§’é€Ÿåº¦ |
+| `derivative1(const Vector3<T>& omega) const` | `Quaternion<T>` | derivative åˆ«åï¼ˆPX4 å…¼å®¹ï¼‰ |
+| `derivative2(const Vector3<T>& omega) const` | `Quaternion<T>` | dq/dt = 1/2.[0,**w**].qï¼Œ**w** ä¸º**ä¸–ç•Œ**ç³»è§’é€Ÿåº¦ |
+
+### 10.6 å§¿æ€è½¬æ¢
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `to_dcm() const` | `Dcm<T>` | -> æ—‹è½¬çŸ©é˜µ |
+| `to_dcm(const Quaternion& q, Dcm& R)` | `void` (static) | å››å…ƒæ•° -> DCMï¼ˆå†™å…¥å·²æœ‰å¯¹è±¡ï¼‰ |
+| `to_euler() const` | `Euler<T>` | -> æ¬§æ‹‰è§’ |
+| `to_axis_angle(Vector3<T>& axis, T& angle) const` | `void` | -> è½¬è½´ï¼ˆå½’ä¸€åŒ–ï¼‰+ è½¬è§’ [rad] |
+
+### 10.7 é™æ€å·¥å‚
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `from_dcm(Quaternion& q, const Dcm& R)` | `void` (static) | DCM -> å››å…ƒæ•°ï¼ˆå†™å…¥å·²æœ‰å¯¹è±¡ï¼‰ |
+| `from_euler(Quaternion& q, const Euler& e)` | `void` (static) | æ¬§æ‹‰è§’ -> å››å…ƒæ•°ï¼ˆå†™å…¥å·²æœ‰å¯¹è±¡ï¼‰ |
+| `from_axis_angle(const Vector3<T>& axis, T angle)` | `Quaternion<T>` (static) | è½¬è½´ + è½¬è§’ -> å››å…ƒæ•° |
+
+### 10.8 ä¾¿åˆ©ç±»å‹åˆ«å
+
+| åˆ«å | å®Œæ•´ç±»å‹ |
+|------|---------|
+| `Quatf` | `Quaternion<float>` |
+| `Quatd` | `Quaternion<double>` |
+
+---
+
+## 11. æ•°å­¦å·¥å…·å‡½æ•°ï¼ˆè‡ªç”±å‡½æ•°ï¼‰
+
+**æ–‡ä»¶ï¼š** `math.hpp`
+**ä½ç½®ï¼š** `namespace matrix`
+
+### 11.1 å¸¸é‡
+
+| å¸¸é‡ | float ç‰ˆ | double ç‰ˆ | å€¼ |
+|------|:--------:|:---------:|----|
+| pi | `PI_F` | `PI_D` | 3.14159265... |
+| pi/2 | `PI_2_F` | `PI_2_D` | 1.57079633... |
+| pi/4 | `PI_4_F` | `PI_4_D` | 0.78539816... |
+| 2pi | `TWO_PI_F` | `TWO_PI_D` | 6.28318531... |
+| pi/180 | `PI_DIV_180_F` | `PI_DIV_180_D` | 0.01745329... |
+| 180/pi | `_180_DIV_PI_F` | `_180_DIV_PI_D` | 57.29577951... |
+
+### 11.2 è§’åº¦åŒ…è£¹
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `wrap_pi(T angle)` | `T` | åŒ…è£¹åˆ° [-pi, pi) |
+| `wrap_2pi(T angle)` | `T` | åŒ…è£¹åˆ° [0, 2pi) |
+| `wrap_180(T angle)` | `T` | åŒ…è£¹åˆ° [-180, 180) åº¦ |
+| `wrap_360(T angle)` | `T` | åŒ…è£¹åˆ° [0, 360) åº¦ |
+
+### 11.3 æµ®ç‚¹æ¯”è¾ƒ
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `isEqualF(T a, T b, T eps)` | `bool` | è‡ªå®šä¹‰å®¹å·®æ¯”è¾ƒ |
+| `isEqualF(float a, float b)` | `bool` | float é»˜è®¤å®¹å·® 1e-5 |
+| `isEqualF(double a, double b)` | `bool` | double é»˜è®¤å®¹å·® 1e-10 |
+| `matrixIsEqual(const T* a, const T* b, size_t n, T eps)` | `bool` | æ•°ç»„é€å…ƒç´ æ¯”è¾ƒ |
+
+### 11.4 çº¦æŸä¸ç¬¦å·
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `constrain(T val, T lower, T upper)` | `T` | é™å¹…åˆ° [lower, upper] |
+| `max(T a, T b)` | `T` | å–è¾ƒå¤§å€¼ |
+| `min(T a, T b)` | `T` | å–è¾ƒå°å€¼ |
+| `sign(T val)` | `T` | ç¬¦å·å‡½æ•°ï¼š+1 / -1 / 0 |
+| `signNoZero(T val)` | `T` | ç¬¦å·å‡½æ•°ï¼š+1 / -1ï¼ˆæ°¸ä¸ä¸º 0ï¼‰ |
+
+### 11.5 è§’åº¦è½¬æ¢
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `radians(T degrees)` | `T` | åº¦ -> å¼§åº¦ |
+| `degrees(T radians)` | `T` | å¼§åº¦ -> åº¦ |
+
+### 11.6 æµ®ç‚¹åˆ†ç±»
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `is_finite(T val)` | `bool` | æ£€æŸ¥æ˜¯å¦ä¸ºæœ‰é™å€¼ï¼ˆé NaN é Infï¼‰ |
+
+---
+
+## 12. C APIï¼ˆcpp2c_api.hï¼‰
+
+**æ–‡ä»¶ï¼š** `cpp2c_api.h` / `cpp2c_api.cpp`
+**é€‚ç”¨ï¼š** ä» C ä»£ç ï¼ˆå¦‚ `Cpu0_Main.c`ï¼‰è°ƒç”¨ C++ çŸ©é˜µåº“
+
+### 12.1 æµ‹è¯•å¥—ä»¶
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `matrix_test_run_all(void)` | `int` | è¿è¡Œå…¨éƒ¨ 193 é¡¹æµ‹è¯•ï¼Œ0=å…¨éƒ¨é€šè¿‡ |
+| `matrix_test_get_passed(void)` | `int` | æœ€è¿‘ä¸€æ¬¡æµ‹è¯•é€šè¿‡æ•° |
+| `matrix_test_get_failed(void)` | `int` | æœ€è¿‘ä¸€æ¬¡æµ‹è¯•å¤±è´¥æ•° |
+| `matrix_test_get_total(void)` | `int` | æœ€è¿‘ä¸€æ¬¡æµ‹è¯•æ€»æ•° |
+
+### 12.2 å¿«é€Ÿè‡ªæ£€
+
+| ç­¾å | è¿”å› | è¯´æ˜ |
+|------|------|------|
+| `matrix_quick_self_check(void)` | `int` | 4 é¡¹å¿«é€Ÿæ£€æŸ¥ï¼ˆçŸ©é˜µä¹˜ + é€† + å››å…ƒæ•° + Euler-DCM å¾€è¿”ï¼‰ï¼Œ0=é€šè¿‡ï¼Œé€‚åˆä¸Šç”µè‡ªæ£€ |
+
+---
+
+## 13. ç±»å‹åˆ«åé€ŸæŸ¥è¡¨
+
+### 13.1 float åˆ«åï¼ˆæ¨èï¼Œé€‚é… AURIX ç¡¬ä»¶ FPUï¼‰
+
+| åˆ«å | å®Œæ•´ç±»å‹ | ç”¨é€” |
+|------|---------|------|
+| `Vector3f` | `Vector3<float>` | 3D å‘é‡ |
+| `Eulerf` | `Euler<float>` | æ¬§æ‹‰è§’ |
+| `Dcmf` | `Dcm<float>` | æ—‹è½¬çŸ©é˜µ |
+| `Quatf` | `Quaternion<float>` | å››å…ƒæ•° |
+| `SquareMatrix2f` | `SquareMatrix<float, 2>` | 2x2 æ–¹é˜µ |
+| `SquareMatrix3f` | `SquareMatrix<float, 3>` | 3x3 æ–¹é˜µ |
+| `SquareMatrix4f` | `SquareMatrix<float, 4>` | 4x4 æ–¹é˜µ |
+| `SquareMatrix6f` | `SquareMatrix<float, 6>` | 6x6 æ–¹é˜µï¼ˆEKF åæ–¹å·®ï¼‰ |
+
+### 13.2 double åˆ«å
+
+| åˆ«å | å®Œæ•´ç±»å‹ |
+|------|---------|
+| `Vector3d` | `Vector3<double>` |
+| `Eulerd` | `Euler<double>` |
+| `Dcmd` | `Dcm<double>` |
+| `Quatd` | `Quaternion<double>` |
+| `SquareMatrix2d` | `SquareMatrix<double, 2>` |
+| `SquareMatrix3d` | `SquareMatrix<double, 3>` |
+| `SquareMatrix4d` | `SquareMatrix<double, 4>` |
+| `SquareMatrix6d` | `SquareMatrix<double, 6>` |
+
+### 13.3 é€šç”¨åˆ«å
+
+| åˆ«å | å®Œæ•´ç±»å‹ |
+|------|---------|
+| `matrix::size_t` | `::size_t`ï¼ˆè·¨å¹³å°å…¼å®¹ï¼‰ |
+
+---
+
+## å¿«é€Ÿç´¢å¼•ï¼ˆæŒ‰åŠŸèƒ½æŸ¥æ‰¾ï¼‰
+
+| æƒ³åšä»€ä¹ˆ | ä½¿ç”¨ |
+|---------|------|
+| çŸ©é˜µä¹˜æ³• | `Matrix::operator*()` |
+| æ±‚é€†çŸ©é˜µ | `SquareMatrix::I()` |
+| å‘é‡ç‚¹ç§¯ | `Vector::dot()` |
+| å‘é‡å‰ç§¯ | `Vector3::cross()` æˆ– `operator%()` |
+| å‘é‡å½’ä¸€åŒ– | `Vector::unit()` / `Vector::normalize()` |
+| åå¯¹ç§°çŸ©é˜µ | `Vector3::hat()` / `Vector3::skew()` |
+| å››å…ƒæ•°æ—‹è½¬å‘é‡ | `Quaternion::rotate_vector()` |
+| æ¬§æ‹‰è§’->å››å…ƒæ•° | `Quaternion(Euler)` æ„é€ å‡½æ•° |
+| å››å…ƒæ•°->DCM | `Quaternion::to_dcm()` |
+| DCM->æ¬§æ‹‰è§’ | `Dcm::to_euler()` |
+| å››å…ƒæ•°è¿åŠ¨å­¦ | `Quaternion::derivative(omega)` |
+| è§’åº¦åŒ…è£¹ | `wrap_pi()` / `wrap_2pi()` |
+| å­çŸ©é˜µè§†å›¾ | `Matrix::slice<P,Q>()` |
+| åæ–¹å·®éå¯¹è§’æ¸…é›¶ | `SquareMatrix::uncorrelateCovariance()` |
+| DCM æ•°å€¼æ¼‚ç§»ä¿®æ­£ | `Dcm::reorthogonalize()` |
+| C ä»£ç è°ƒç”¨ | `#include "cpp2c_api.h"` |

@@ -1,215 +1,215 @@
-/*********************************************************************************************************************
-* TC264 Opensourec Library ¼´£¨TC264 ¿ªÔ´¿â£©ÊÇÒ»¸ö»ùÓÚ¹Ù·½ SDK ½Ó¿ÚµÄµÚÈı·½¿ªÔ´¿â
-* Copyright (c) 2022 SEEKFREE Öğ·É¿Æ¼¼
-*
-* ±¾ÎÄ¼şÊÇ TC264 ¿ªÔ´¿âµÄÒ»²¿·Ö
-*
-* TC264 ¿ªÔ´¿â ÊÇÃâ·ÑÈí¼ş
-* Äú¿ÉÒÔ¸ù¾İ×ÔÓÉÈí¼ş»ù½ğ»á·¢²¼µÄ GPL£¨GNU General Public License£¬¼´ GNUÍ¨ÓÃ¹«¹²Ğí¿ÉÖ¤£©µÄÌõ¿î
-* ¼´ GPL µÄµÚ3°æ£¨¼´ GPL3.0£©»ò£¨ÄúÑ¡ÔñµÄ£©ÈÎºÎºóÀ´µÄ°æ±¾£¬ÖØĞÂ·¢²¼ºÍ/»òĞŞ¸ÄËü
-*
-* ±¾¿ªÔ´¿âµÄ·¢²¼ÊÇÏ£ÍûËüÄÜ·¢»Ó×÷ÓÃ£¬µ«²¢Î´¶ÔÆä×÷ÈÎºÎµÄ±£Ö¤
-* ÉõÖÁÃ»ÓĞÒşº¬µÄÊÊÏúĞÔ»òÊÊºÏÌØ¶¨ÓÃÍ¾µÄ±£Ö¤
-* ¸ü¶àÏ¸½ÚÇë²Î¼û GPL
-*
-* ÄúÓ¦¸ÃÔÚÊÕµ½±¾¿ªÔ´¿âµÄÍ¬Ê±ÊÕµ½Ò»·İ GPL µÄ¸±±¾
-* Èç¹ûÃ»ÓĞ£¬Çë²ÎÔÄ<https://www.gnu.org/licenses/>
-*
-* ¶îÍâ×¢Ã÷£º
-* ±¾¿ªÔ´¿âÊ¹ÓÃ GPL3.0 ¿ªÔ´Ğí¿ÉÖ¤Ğ­Òé ÒÔÉÏĞí¿ÉÉêÃ÷ÎªÒëÎÄ°æ±¾
-* Ğí¿ÉÉêÃ÷Ó¢ÎÄ°æÔÚ libraries/doc ÎÄ¼ş¼ĞÏÂµÄ GPL3_permission_statement.txt ÎÄ¼şÖĞ
-* Ğí¿ÉÖ¤¸±±¾ÔÚ libraries ÎÄ¼ş¼ĞÏÂ ¼´¸ÃÎÄ¼ş¼ĞÏÂµÄ LICENSE ÎÄ¼ş
-* »¶Ó­¸÷Î»Ê¹ÓÃ²¢´«²¥±¾³ÌĞò µ«ĞŞ¸ÄÄÚÈİÊ±±ØĞë±£ÁôÖğ·É¿Æ¼¼µÄ°æÈ¨ÉùÃ÷£¨¼´±¾ÉùÃ÷£©
-*
-* ÎÄ¼şÃû³Æ          zf_device_dl1a
-* ¹«Ë¾Ãû³Æ          ³É¶¼Öğ·É¿Æ¼¼ÓĞÏŞ¹«Ë¾
-* °æ±¾ĞÅÏ¢          ²é¿´ libraries/doc ÎÄ¼ş¼ĞÄÚ version ÎÄ¼ş °æ±¾ËµÃ÷
-* ¿ª·¢»·¾³          ADS v1.10.2
-* ÊÊÓÃÆ½Ì¨          TC264D
-* µêÆÌÁ´½Ó          https://seekfree.taobao.com/
-*
-* ĞŞ¸Ä¼ÇÂ¼
-* ÈÕÆÚ              ×÷Õß                ±¸×¢
-* 2022-09-15       pudding            first version
-* 2023-04-28       pudding            Ôö¼ÓÖĞÎÄ×¢ÊÍËµÃ÷
-********************************************************************************************************************/
-/*********************************************************************************************************************
-* ½ÓÏß¶¨Òå£º
-*                   ------------------------------------
-*                   Ä£¿é¹Ü½Å            µ¥Æ¬»ú¹Ü½Å
-*                   SCL                 ²é¿´ zf_device_dl1a.h ÖĞ DL1A_SCL_PIN  ºê¶¨Òå
-*                   SDA                 ²é¿´ zf_device_dl1a.h ÖĞ DL1A_SDA_PIN  ºê¶¨Òå
-*                   VCC                 5V µçÔ´
-*                   GND                 µçÔ´µØ
-*                   ------------------------------------
-*                   ------------------------------------
-********************************************************************************************************************/
-
-#ifndef _ZF_DEVICE_DL1A_H_
-#define _ZF_DEVICE_DL1A_H_
-
-#include "zf_common_typedef.h"
-
-
-// ĞèÒª×¢ÒâµÄÊÇ DL1A ×î¸ßÖ§³Ö 400KHz µÄ IIC Í¨ĞÅËÙÂÊ
-// ĞèÒª×¢ÒâµÄÊÇ DL1A ×î¸ßÖ§³Ö 400KHz µÄ IIC Í¨ĞÅËÙÂÊ
-// ĞèÒª×¢ÒâµÄÊÇ DL1A ×î¸ßÖ§³Ö 400KHz µÄ IIC Í¨ĞÅËÙÂÊ
-
-//=================================================¶¨Òå DL1A²â¾àÄ£¿é »ù±¾ÅäÖÃ================================================
-#define DL1A_USE_SOFT_IIC                                   (1)                 // Ä¬ÈÏÊ¹ÓÃÈí¼ş IIC ·½Ê½Çı¶¯ ½¨ÒéÊ¹ÓÃÈí¼ş IIC ·½Ê½
-#if DL1A_USE_SOFT_IIC                                                           // ÕâÁ½¶Î ÑÕÉ«Õı³£µÄ²ÅÊÇÕıÈ·µÄ ÑÕÉ«»ÒµÄ¾ÍÊÇÃ»ÓĞÓÃµÄ
-//====================================================Èí¼ş IIC Çı¶¯====================================================
-#define DL1A_SOFT_IIC_DELAY                                 (100)               // Èí¼ş IIC µÄÊ±ÖÓÑÓÊ±ÖÜÆÚ ÊıÖµÔ½Ğ¡ IIC Í¨ĞÅËÙÂÊÔ½¿ì
-#define DL1A_SCL_PIN                                        (P33_4)             // Èí¼ş IIC SCL Òı½Å Á¬½Ó VL53L0X µÄ SCL Òı½Å
-#define DL1A_SDA_PIN                                        (P33_5)             // Èí¼ş IIC SDA Òı½Å Á¬½Ó VL53L0X µÄ SDA Òı½Å
-//====================================================Èí¼ş IIC Çı¶¯====================================================
-#else
-#error "Ôİ²»Ö§³ÖÓ²¼şIICÍ¨Ñ¶"
-#endif
-
-#define DL1A_XS_PIN                                         (P20_10)
-#define DL1A_INT_ENABLE                                     ( 1 )               // ÊÇ·ñÆôÓÃ INT Òı½Å ÆôÓÃÔò»á×Ô¶¯¸üĞÂÊı¾İ
-#if DL1A_INT_ENABLE
-#define DL1A_INT_PIN                                        (ERU_CH1_REQ10_P14_3)
-#endif
-#define DL1A_TIMEOUT_COUNT                                  (0x00FF)            // VL53L0X ³¬Ê±¼ÆÊı
-
-#define DL1A_MIN_TIMING_BUDGET                              (20000)
-
-#define DL1A_GET_START_OVERHEAD                             (1910)
-#define DL1A_SET_START_OVERHEAD                             (1320)
-#define DL1A_END_OVERHEAD                                   (960 )
-#define DL1A_TCC_OVERHEAD                                   (590 )
-#define DL1A_DSS_OVERHEAD                                   (690 )
-#define DL1A_MSRC_OVERHEAD                                  (660 )
-#define DL1A_PRERANGE_OVERHEAD                              (660 )
-#define DL1A_FINALlRANGE_OVERHEAD                           (550 )
-//=================================================¶¨Òå DL1A²â¾àÄ£¿é »ù±¾ÅäÖÃ================================================
-
-
-//=================================================¶¨Òå DL1A²â¾àÄ£¿é ÄÚ²¿µØÖ·================================================
-#define DL1A_DEV_ADDR                                       (0x52 >> 1)         // 0b0101001
-
-#define DL1A_SYSRANGE_START                                 (0x00)
-
-#define DL1A_SYSTEM_SEQUENCE_CONFIG                         (0x01)
-#define DL1A_SYSTEM_INTERMEASUREMENT_PERIOD                 (0x04)
-#define DL1A_SYSTEM_RANGE_CONFIG                            (0x09)
-#define DL1A_SYSTEM_INTERRUPT_GPIO_CONFIG                   (0x0A)
-#define DL1A_SYSTEM_INTERRUPT_CLEAR                         (0x0B)
-#define DL1A_SYSTEM_THRESH_HIGH                             (0x0C)
-#define DL1A_SYSTEM_THRESH_LOW                              (0x0E)
-#define DL1A_SYSTEM_HISTOGRAM_BIN                           (0x81)
-
-#define DL1A_RESULT_INTERRUPT_STATUS                        (0x13)
-#define DL1A_RESULT_RANGE_STATUS                            (0x14)
-#define DL1A_RESULT_PEAK_SIGNAL_RATE_REF                    (0xB6)
-#define DL1A_RESULT_CORE_AMBIENT_WINDOW_EVENTS_RTN          (0xBC)
-#define DL1A_RESULT_CORE_RANGING_TOTAL_EVENTS_RTN           (0xC0)
-#define DL1A_RESULT_CORE_AMBIENT_WINDOW_EVENTS_REF          (0xD0)
-#define DL1A_RESULT_CORE_RANGING_TOTAL_EVENTS_REF           (0xD4)
-
-#define DL1A_PRE_RANGE_CONFIG_MIN_SNR                       (0x27)
-#define DL1A_PRE_RANGE_CONFIG_VCSEL_PERIOD                  (0x50)
-#define DL1A_PRE_RANGE_CONFIG_TIMEOUT_MACROP_HI             (0x51)
-#define DL1A_PRE_RANGE_CONFIG_TIMEOUT_MACROP_LO             (0x52)
-#define DL1A_PRE_RANGE_CONFIG_VALID_PHASE_LOW               (0x56)
-#define DL1A_PRE_RANGE_CONFIG_VALID_PHASE_HIGH              (0x57)
-#define DL1A_PRE_RANGE_CONFIG_SIGMA_THRESH_HI               (0x61)
-#define DL1A_PRE_RANGE_CONFIG_SIGMA_THRESH_LO               (0x62)
-#define DL1A_PRE_RANGE_MIN_COUNT_RATE_RTN_LIMIT             (0x64)
-
-#define DL1A_FINAL_RANGE_CONFIG_VALID_PHASE_LOW             (0x47)
-#define DL1A_FINAL_RANGE_CONFIG_VALID_PHASE_HIGH            (0x48)
-#define DL1A_FINAL_RANGE_CONFIG_MIN_COUNT_RATE_RTN_LIMIT    (0x44)
-#define DL1A_FINAL_RANGE_CONFIG_MIN_SNR                     (0x67)
-#define DL1A_FINAL_RANGE_CONFIG_VCSEL_PERIOD                (0x70)
-#define DL1A_FINAL_RANGE_CONFIG_TIMEOUT_MACROP_HI           (0x71)
-#define DL1A_FINAL_RANGE_CONFIG_TIMEOUT_MACROP_LO           (0x72)
-
-#define DL1A_GLOBAL_CONFIG_VCSEL_WIDTH                      (0x32)
-#define DL1A_GLOBAL_CONFIG_SPAD_ENABLES_REF_0               (0xB0)
-#define DL1A_GLOBAL_CONFIG_SPAD_ENABLES_REF_1               (0xB1)
-#define DL1A_GLOBAL_CONFIG_SPAD_ENABLES_REF_2               (0xB2)
-#define DL1A_GLOBAL_CONFIG_SPAD_ENABLES_REF_3               (0xB3)
-#define DL1A_GLOBAL_CONFIG_SPAD_ENABLES_REF_4               (0xB4)
-#define DL1A_GLOBAL_CONFIG_SPAD_ENABLES_REF_5               (0xB5)
-#define DL1A_GLOBAL_CONFIG_REF_EN_START_SELECT              (0xB6)
-
-#define DL1A_ALGO_PART_TO_PART_RANGE_OFFSET_MM              (0x28)
-#define DL1A_ALGO_PHASECAL_LIM                              (0x30)
-#define DL1A_ALGO_PHASECAL_CONFIG_TIMEOUT                   (0x30)
-
-#define DL1A_HISTOGRAM_CONFIG_INITIAL_PHASE_SELECT          (0x33)
-#define DL1A_HISTOGRAM_CONFIG_READOUT_CTRL                  (0x55)
-
-#define DL1A_DYNAMIC_SPAD_NUM_REQUESTED_REF_SPAD            (0x4E)
-#define DL1A_DYNAMIC_SPAD_REF_EN_START_OFFSET               (0x4F)
-
-#define DL1A_MSRC_CONFIG_TIMEOUT_MACROP                     (0x46)
-#define DL1A_MSRC_CONFIG                                    (0x60)
-
-#define DL1A_IDENTIFICATION_MODEL_ID                        (0xC0)
-#define DL1A_IDENTIFICATION_REVISION_ID                     (0xC2)
-
-#define DL1A_CROSSTALK_COMPENSATION_PEAK_RATE_MCPS          (0x20)
-
-#define DL1A_POWER_MANAGEMENT_GO1_POWER_FORCE               (0x80)
-
-#define DL1A_GPIO_HV_MUX_ACTIVE_HIGH                        (0x84)
-
-#define DL1A_I2C_SLAVE_DEVICE_ADDRESS                       (0x8A)
-
-#define DL1A_SOFT_RESET_GO2_SOFT_RESET_N                    (0xBF)
-
-#define DL1A_OSC_CALIBRATE_VAL                              (0xF8)
-
-#define DL1A_IO_VOLTAGE_CONFIG                              (0x89)              // IO µçÑ¹ÉèÖÃ¼Ä´æÆ÷µØÖ· Ä¬ÈÏ 1V8 Ê¹ÓÃĞŞ¸ÄÎª 2V8
-//=================================================¶¨Òå DL1A²â¾àÄ£¿é ÄÚ²¿µØÖ·================================================
-
-
-//================================================¶¨Òå DL1A²â¾àÄ£¿é ²ÎÊı½á¹¹Ìå================================================
-typedef enum
-{
-    DL1A_VCSEL_PERIOD_PER_RANGE,
-    DL1A_VCSEL_PERIOD_FINAL_RANGE,
-}dl1a_vcsel_period_type_enum;
-
-typedef struct
-{
-    uint8 tcc;
-    uint8 msrc;
-    uint8 dss;
-    uint8 pre_range;
-    uint8 final_range;
-}dl1a_sequence_enables_step_struct;
-
-typedef struct
-{
-    uint16 pre_range_vcsel_period_pclks;
-    uint16 final_range_vcsel_period_pclks;
-
-    uint16 msrc_dss_tcc_mclks;
-    uint16 pre_range_mclks;
-    uint16 final_range_mclks;
-    uint32 msrc_dss_tcc_us;
-    uint32 pre_range_us;
-    uint32 final_range_us;
-}dl1a_sequence_timeout_step_struct;
-//================================================¶¨Òå DL1A²â¾àÄ£¿é ²ÎÊı½á¹¹Ìå================================================
-
-
-//=================================================ÉùÃ÷ DL1A²â¾àÄ£¿é È«¾Ö±äÁ¿================================================
-extern uint8 dl1a_finsh_flag;                               // ÉùÃ÷²É¼¯Íê³É±êÖ¾Î»
-extern uint16 dl1a_distance_mm;                             // ÉùÃ÷¾àÀëÊı¾İ´æ·Å±äÁ¿
-//=================================================ÉùÃ÷ DL1A²â¾àÄ£¿é È«¾Ö±äÁ¿================================================
-
-
-//=================================================ÉùÃ÷ DL1A²â¾àÄ£¿é »ù´¡º¯Êı================================================
-void   dl1a_get_distance (void);                            // ·µ»ØÒÔºÁÃ×Îªµ¥Î»µÄ·¶Î§¶ÁÊı
-void   dl1a_int_handler  (void);                            // DL1A INT ÖĞ¶ÏÏìÓ¦´¦Àíº¯Êı
-uint8  dl1a_init         (void);                            // ³õÊ¼»¯ DL1A
-//=================================================ÉùÃ÷ DL1A²â¾àÄ£¿é »ù´¡º¯Êı================================================
-
-#endif
-
+/*********************************************************************************************************************
+* TC264 Opensourec Library å³ï¼ˆTC264 å¼€æºåº“ï¼‰æ˜¯ä¸€ä¸ªåŸºäºå®˜æ–¹ SDK æ¥å£çš„ç¬¬ä¸‰æ–¹å¼€æºåº“
+* Copyright (c) 2022 SEEKFREE é€é£ç§‘æŠ€
+*
+* æœ¬æ–‡ä»¶æ˜¯ TC264 å¼€æºåº“çš„ä¸€éƒ¨åˆ†
+*
+* TC264 å¼€æºåº“ æ˜¯å…è´¹è½¯ä»¶
+* æ‚¨å¯ä»¥æ ¹æ®è‡ªç”±è½¯ä»¶åŸºé‡‘ä¼šå‘å¸ƒçš„ GPLï¼ˆGNU General Public Licenseï¼Œå³ GNUé€šç”¨å…¬å…±è®¸å¯è¯ï¼‰çš„æ¡æ¬¾
+* å³ GPL çš„ç¬¬3ç‰ˆï¼ˆå³ GPL3.0ï¼‰æˆ–ï¼ˆæ‚¨é€‰æ‹©çš„ï¼‰ä»»ä½•åæ¥çš„ç‰ˆæœ¬ï¼Œé‡æ–°å‘å¸ƒå’Œ/æˆ–ä¿®æ”¹å®ƒ
+*
+* æœ¬å¼€æºåº“çš„å‘å¸ƒæ˜¯å¸Œæœ›å®ƒèƒ½å‘æŒ¥ä½œç”¨ï¼Œä½†å¹¶æœªå¯¹å…¶ä½œä»»ä½•çš„ä¿è¯
+* ç”šè‡³æ²¡æœ‰éšå«çš„é€‚é”€æ€§æˆ–é€‚åˆç‰¹å®šç”¨é€”çš„ä¿è¯
+* æ›´å¤šç»†èŠ‚è¯·å‚è§ GPL
+*
+* æ‚¨åº”è¯¥åœ¨æ”¶åˆ°æœ¬å¼€æºåº“çš„åŒæ—¶æ”¶åˆ°ä¸€ä»½ GPL çš„å‰¯æœ¬
+* å¦‚æœæ²¡æœ‰ï¼Œè¯·å‚é˜…<https://www.gnu.org/licenses/>
+*
+* é¢å¤–æ³¨æ˜ï¼š
+* æœ¬å¼€æºåº“ä½¿ç”¨ GPL3.0 å¼€æºè®¸å¯è¯åè®® ä»¥ä¸Šè®¸å¯ç”³æ˜ä¸ºè¯‘æ–‡ç‰ˆæœ¬
+* è®¸å¯ç”³æ˜è‹±æ–‡ç‰ˆåœ¨ libraries/doc æ–‡ä»¶å¤¹ä¸‹çš„ GPL3_permission_statement.txt æ–‡ä»¶ä¸­
+* è®¸å¯è¯å‰¯æœ¬åœ¨ libraries æ–‡ä»¶å¤¹ä¸‹ å³è¯¥æ–‡ä»¶å¤¹ä¸‹çš„ LICENSE æ–‡ä»¶
+* æ¬¢è¿å„ä½ä½¿ç”¨å¹¶ä¼ æ’­æœ¬ç¨‹åº ä½†ä¿®æ”¹å†…å®¹æ—¶å¿…é¡»ä¿ç•™é€é£ç§‘æŠ€çš„ç‰ˆæƒå£°æ˜ï¼ˆå³æœ¬å£°æ˜ï¼‰
+*
+* æ–‡ä»¶åç§°          zf_device_dl1a
+* å…¬å¸åç§°          æˆéƒ½é€é£ç§‘æŠ€æœ‰é™å…¬å¸
+* ç‰ˆæœ¬ä¿¡æ¯          æŸ¥çœ‹ libraries/doc æ–‡ä»¶å¤¹å†… version æ–‡ä»¶ ç‰ˆæœ¬è¯´æ˜
+* å¼€å‘ç¯å¢ƒ          ADS v1.10.2
+* é€‚ç”¨å¹³å°          TC264D
+* åº—é“ºé“¾æ¥          https://seekfree.taobao.com/
+*
+* ä¿®æ”¹è®°å½•
+* æ—¥æœŸ              ä½œè€…                å¤‡æ³¨
+* 2022-09-15       pudding            first version
+* 2023-04-28       pudding            å¢åŠ ä¸­æ–‡æ³¨é‡Šè¯´æ˜
+********************************************************************************************************************/
+/*********************************************************************************************************************
+* æ¥çº¿å®šä¹‰ï¼š
+*                   ------------------------------------
+*                   æ¨¡å—ç®¡è„š            å•ç‰‡æœºç®¡è„š
+*                   SCL                 æŸ¥çœ‹ zf_device_dl1a.h ä¸­ DL1A_SCL_PIN  å®å®šä¹‰
+*                   SDA                 æŸ¥çœ‹ zf_device_dl1a.h ä¸­ DL1A_SDA_PIN  å®å®šä¹‰
+*                   VCC                 5V ç”µæº
+*                   GND                 ç”µæºåœ°
+*                   ------------------------------------
+*                   ------------------------------------
+********************************************************************************************************************/
+
+#ifndef _ZF_DEVICE_DL1A_H_
+#define _ZF_DEVICE_DL1A_H_
+
+#include "zf_common_typedef.h"
+
+
+// éœ€è¦æ³¨æ„çš„æ˜¯ DL1A æœ€é«˜æ”¯æŒ 400KHz çš„ IIC é€šä¿¡é€Ÿç‡
+// éœ€è¦æ³¨æ„çš„æ˜¯ DL1A æœ€é«˜æ”¯æŒ 400KHz çš„ IIC é€šä¿¡é€Ÿç‡
+// éœ€è¦æ³¨æ„çš„æ˜¯ DL1A æœ€é«˜æ”¯æŒ 400KHz çš„ IIC é€šä¿¡é€Ÿç‡
+
+//=================================================å®šä¹‰ DL1Aæµ‹è·æ¨¡å— åŸºæœ¬é…ç½®================================================
+#define DL1A_USE_SOFT_IIC                                   (1)                 // é»˜è®¤ä½¿ç”¨è½¯ä»¶ IIC æ–¹å¼é©±åŠ¨ å»ºè®®ä½¿ç”¨è½¯ä»¶ IIC æ–¹å¼
+#if DL1A_USE_SOFT_IIC                                                           // è¿™ä¸¤æ®µ é¢œè‰²æ­£å¸¸çš„æ‰æ˜¯æ­£ç¡®çš„ é¢œè‰²ç°çš„å°±æ˜¯æ²¡æœ‰ç”¨çš„
+//====================================================è½¯ä»¶ IIC é©±åŠ¨====================================================
+#define DL1A_SOFT_IIC_DELAY                                 (100)               // è½¯ä»¶ IIC çš„æ—¶é’Ÿå»¶æ—¶å‘¨æœŸ æ•°å€¼è¶Šå° IIC é€šä¿¡é€Ÿç‡è¶Šå¿«
+#define DL1A_SCL_PIN                                        (P33_4)             // è½¯ä»¶ IIC SCL å¼•è„š è¿æ¥ VL53L0X çš„ SCL å¼•è„š
+#define DL1A_SDA_PIN                                        (P33_5)             // è½¯ä»¶ IIC SDA å¼•è„š è¿æ¥ VL53L0X çš„ SDA å¼•è„š
+//====================================================è½¯ä»¶ IIC é©±åŠ¨====================================================
+#else
+#error "æš‚ä¸æ”¯æŒç¡¬ä»¶IICé€šè®¯"
+#endif
+
+#define DL1A_XS_PIN                                         (P20_10)
+#define DL1A_INT_ENABLE                                     ( 1 )               // æ˜¯å¦å¯ç”¨ INT å¼•è„š å¯ç”¨åˆ™ä¼šè‡ªåŠ¨æ›´æ–°æ•°æ®
+#if DL1A_INT_ENABLE
+#define DL1A_INT_PIN                                        (ERU_CH1_REQ10_P14_3)
+#endif
+#define DL1A_TIMEOUT_COUNT                                  (0x00FF)            // VL53L0X è¶…æ—¶è®¡æ•°
+
+#define DL1A_MIN_TIMING_BUDGET                              (20000)
+
+#define DL1A_GET_START_OVERHEAD                             (1910)
+#define DL1A_SET_START_OVERHEAD                             (1320)
+#define DL1A_END_OVERHEAD                                   (960 )
+#define DL1A_TCC_OVERHEAD                                   (590 )
+#define DL1A_DSS_OVERHEAD                                   (690 )
+#define DL1A_MSRC_OVERHEAD                                  (660 )
+#define DL1A_PRERANGE_OVERHEAD                              (660 )
+#define DL1A_FINALlRANGE_OVERHEAD                           (550 )
+//=================================================å®šä¹‰ DL1Aæµ‹è·æ¨¡å— åŸºæœ¬é…ç½®================================================
+
+
+//=================================================å®šä¹‰ DL1Aæµ‹è·æ¨¡å— å†…éƒ¨åœ°å€================================================
+#define DL1A_DEV_ADDR                                       (0x52 >> 1)         // 0b0101001
+
+#define DL1A_SYSRANGE_START                                 (0x00)
+
+#define DL1A_SYSTEM_SEQUENCE_CONFIG                         (0x01)
+#define DL1A_SYSTEM_INTERMEASUREMENT_PERIOD                 (0x04)
+#define DL1A_SYSTEM_RANGE_CONFIG                            (0x09)
+#define DL1A_SYSTEM_INTERRUPT_GPIO_CONFIG                   (0x0A)
+#define DL1A_SYSTEM_INTERRUPT_CLEAR                         (0x0B)
+#define DL1A_SYSTEM_THRESH_HIGH                             (0x0C)
+#define DL1A_SYSTEM_THRESH_LOW                              (0x0E)
+#define DL1A_SYSTEM_HISTOGRAM_BIN                           (0x81)
+
+#define DL1A_RESULT_INTERRUPT_STATUS                        (0x13)
+#define DL1A_RESULT_RANGE_STATUS                            (0x14)
+#define DL1A_RESULT_PEAK_SIGNAL_RATE_REF                    (0xB6)
+#define DL1A_RESULT_CORE_AMBIENT_WINDOW_EVENTS_RTN          (0xBC)
+#define DL1A_RESULT_CORE_RANGING_TOTAL_EVENTS_RTN           (0xC0)
+#define DL1A_RESULT_CORE_AMBIENT_WINDOW_EVENTS_REF          (0xD0)
+#define DL1A_RESULT_CORE_RANGING_TOTAL_EVENTS_REF           (0xD4)
+
+#define DL1A_PRE_RANGE_CONFIG_MIN_SNR                       (0x27)
+#define DL1A_PRE_RANGE_CONFIG_VCSEL_PERIOD                  (0x50)
+#define DL1A_PRE_RANGE_CONFIG_TIMEOUT_MACROP_HI             (0x51)
+#define DL1A_PRE_RANGE_CONFIG_TIMEOUT_MACROP_LO             (0x52)
+#define DL1A_PRE_RANGE_CONFIG_VALID_PHASE_LOW               (0x56)
+#define DL1A_PRE_RANGE_CONFIG_VALID_PHASE_HIGH              (0x57)
+#define DL1A_PRE_RANGE_CONFIG_SIGMA_THRESH_HI               (0x61)
+#define DL1A_PRE_RANGE_CONFIG_SIGMA_THRESH_LO               (0x62)
+#define DL1A_PRE_RANGE_MIN_COUNT_RATE_RTN_LIMIT             (0x64)
+
+#define DL1A_FINAL_RANGE_CONFIG_VALID_PHASE_LOW             (0x47)
+#define DL1A_FINAL_RANGE_CONFIG_VALID_PHASE_HIGH            (0x48)
+#define DL1A_FINAL_RANGE_CONFIG_MIN_COUNT_RATE_RTN_LIMIT    (0x44)
+#define DL1A_FINAL_RANGE_CONFIG_MIN_SNR                     (0x67)
+#define DL1A_FINAL_RANGE_CONFIG_VCSEL_PERIOD                (0x70)
+#define DL1A_FINAL_RANGE_CONFIG_TIMEOUT_MACROP_HI           (0x71)
+#define DL1A_FINAL_RANGE_CONFIG_TIMEOUT_MACROP_LO           (0x72)
+
+#define DL1A_GLOBAL_CONFIG_VCSEL_WIDTH                      (0x32)
+#define DL1A_GLOBAL_CONFIG_SPAD_ENABLES_REF_0               (0xB0)
+#define DL1A_GLOBAL_CONFIG_SPAD_ENABLES_REF_1               (0xB1)
+#define DL1A_GLOBAL_CONFIG_SPAD_ENABLES_REF_2               (0xB2)
+#define DL1A_GLOBAL_CONFIG_SPAD_ENABLES_REF_3               (0xB3)
+#define DL1A_GLOBAL_CONFIG_SPAD_ENABLES_REF_4               (0xB4)
+#define DL1A_GLOBAL_CONFIG_SPAD_ENABLES_REF_5               (0xB5)
+#define DL1A_GLOBAL_CONFIG_REF_EN_START_SELECT              (0xB6)
+
+#define DL1A_ALGO_PART_TO_PART_RANGE_OFFSET_MM              (0x28)
+#define DL1A_ALGO_PHASECAL_LIM                              (0x30)
+#define DL1A_ALGO_PHASECAL_CONFIG_TIMEOUT                   (0x30)
+
+#define DL1A_HISTOGRAM_CONFIG_INITIAL_PHASE_SELECT          (0x33)
+#define DL1A_HISTOGRAM_CONFIG_READOUT_CTRL                  (0x55)
+
+#define DL1A_DYNAMIC_SPAD_NUM_REQUESTED_REF_SPAD            (0x4E)
+#define DL1A_DYNAMIC_SPAD_REF_EN_START_OFFSET               (0x4F)
+
+#define DL1A_MSRC_CONFIG_TIMEOUT_MACROP                     (0x46)
+#define DL1A_MSRC_CONFIG                                    (0x60)
+
+#define DL1A_IDENTIFICATION_MODEL_ID                        (0xC0)
+#define DL1A_IDENTIFICATION_REVISION_ID                     (0xC2)
+
+#define DL1A_CROSSTALK_COMPENSATION_PEAK_RATE_MCPS          (0x20)
+
+#define DL1A_POWER_MANAGEMENT_GO1_POWER_FORCE               (0x80)
+
+#define DL1A_GPIO_HV_MUX_ACTIVE_HIGH                        (0x84)
+
+#define DL1A_I2C_SLAVE_DEVICE_ADDRESS                       (0x8A)
+
+#define DL1A_SOFT_RESET_GO2_SOFT_RESET_N                    (0xBF)
+
+#define DL1A_OSC_CALIBRATE_VAL                              (0xF8)
+
+#define DL1A_IO_VOLTAGE_CONFIG                              (0x89)              // IO ç”µå‹è®¾ç½®å¯„å­˜å™¨åœ°å€ é»˜è®¤ 1V8 ä½¿ç”¨ä¿®æ”¹ä¸º 2V8
+//=================================================å®šä¹‰ DL1Aæµ‹è·æ¨¡å— å†…éƒ¨åœ°å€================================================
+
+
+//================================================å®šä¹‰ DL1Aæµ‹è·æ¨¡å— å‚æ•°ç»“æ„ä½“================================================
+typedef enum
+{
+    DL1A_VCSEL_PERIOD_PER_RANGE,
+    DL1A_VCSEL_PERIOD_FINAL_RANGE,
+}dl1a_vcsel_period_type_enum;
+
+typedef struct
+{
+    uint8 tcc;
+    uint8 msrc;
+    uint8 dss;
+    uint8 pre_range;
+    uint8 final_range;
+}dl1a_sequence_enables_step_struct;
+
+typedef struct
+{
+    uint16 pre_range_vcsel_period_pclks;
+    uint16 final_range_vcsel_period_pclks;
+
+    uint16 msrc_dss_tcc_mclks;
+    uint16 pre_range_mclks;
+    uint16 final_range_mclks;
+    uint32 msrc_dss_tcc_us;
+    uint32 pre_range_us;
+    uint32 final_range_us;
+}dl1a_sequence_timeout_step_struct;
+//================================================å®šä¹‰ DL1Aæµ‹è·æ¨¡å— å‚æ•°ç»“æ„ä½“================================================
+
+
+//=================================================å£°æ˜ DL1Aæµ‹è·æ¨¡å— å…¨å±€å˜é‡================================================
+extern uint8 dl1a_finsh_flag;                               // å£°æ˜é‡‡é›†å®Œæˆæ ‡å¿—ä½
+extern uint16 dl1a_distance_mm;                             // å£°æ˜è·ç¦»æ•°æ®å­˜æ”¾å˜é‡
+//=================================================å£°æ˜ DL1Aæµ‹è·æ¨¡å— å…¨å±€å˜é‡================================================
+
+
+//=================================================å£°æ˜ DL1Aæµ‹è·æ¨¡å— åŸºç¡€å‡½æ•°================================================
+void   dl1a_get_distance (void);                            // è¿”å›ä»¥æ¯«ç±³ä¸ºå•ä½çš„èŒƒå›´è¯»æ•°
+void   dl1a_int_handler  (void);                            // DL1A INT ä¸­æ–­å“åº”å¤„ç†å‡½æ•°
+uint8  dl1a_init         (void);                            // åˆå§‹åŒ– DL1A
+//=================================================å£°æ˜ DL1Aæµ‹è·æ¨¡å— åŸºç¡€å‡½æ•°================================================
+
+#endif
+

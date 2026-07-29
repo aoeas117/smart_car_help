@@ -1,6 +1,6 @@
 /**********************************************************************************************************************
  * \file        control.h
- * \brief       EKF2 ���Ʋ��� (PX4 EKF2 ��׼�㷨)
+ * \brief       EKF2 门控与传感器管理 (PX4 EKF2 标准算法)
  *
  * \copyright BSD 3-Clause
  *********************************************************************************************************************/
@@ -17,29 +17,31 @@ namespace ekf2
 using MatNN = matrix::SquareMatrix<float, N_ERR>;
 
 /* =========================================================================
- *  ���Ʋ���
+ *  1. 创新门控 (Innovation Gate)
  * ========================================================================= */
 
+/** 门控检测结果 */
 struct GateResult {
-    bool    passed;               // true = ͨ�����޼��
+    bool    passed;               // true = 通过门控检测
     float   test_ratio;           // eps / gate_sq
     float   innovation_norm;      // sqrt(y^T * S^{-1} * y) or sqrt(SUM y[i]^2 / S[i][i])
-    uint8_t consecutive_fails;    // ����ʧ�ܴ���
+    uint8_t consecutive_fails;    // 连续失败计数
 };
 
+/** 创新门控: 卡方检验 + 连续失败防抖 */
 class InnovationGate
 {
 public:
-    float   gate_sq;                      // ����ֵƽ��
-    uint8_t max_consecutive_fails;        // �������ʧ�ܴ���
-    uint8_t fail_count;                   // ��ǰʧ�ܴ���
+    float   gate_sq;                      // 门控值平方
+    uint8_t max_consecutive_fails;        // 最大连续失败次数
+    uint8_t fail_count;                   // 当前失败计数
 
-    // ��ʼ�����޺��������ʧ�ܴ���(! ����ʧЧ������ init() �ж��θ�ֵ)
+    // 初始化时不清除连续失败计数(! 仅在失效后通过 init() 重置门控值)
     InnovationGate(float gate = 5.0f, uint8_t max_fail = 5)
         : gate_sq(gate * gate), max_consecutive_fails(max_fail), fail_count(0)
     {}
 
-    // ��� y^T * S^{-1} * y < gate_sq, ��ʹ�öԽ���Ԫ�� (O(M))
+    // 若 y^T * S^{-1} * y < gate_sq, 使用逐元素对角简化 (O(M))
     GateResult checkDiagonal(const float y[], const float S_diag[], uint8_t M)
     {
         GateResult r{};
@@ -58,15 +60,15 @@ public:
 
     // 重置失败计数
     void reset() { fail_count = 0; }
-    
-    // ��ʼ�����޺��������ʧ�ܴ���
+
+    // 初始化门控值和连续失败计数
     void init(float gate, uint8_t max_fail) {
         gate_sq = gate * gate; max_consecutive_fails = max_fail; fail_count = 0;
     }
 };
 
 /* =========================================================================
- *  Э���������
+ *  2. 协方差辅助 (Covariance Monitor)
  * ========================================================================= */
 /* P 矩阵数值稳定化 (纯静态方法) */
 namespace CovarianceMonitor {
@@ -100,7 +102,7 @@ inline void clampNegativeDiag(MatNN& P, float min_val = 1e-4f) {
 } // namespace CovarianceMonitor
 
 /* =========================================================================
- *  3.  ������״̬����
+ *  3. 传感器状态维护 (Sensor Health)
  * ========================================================================= */
 
 struct SensorStatus {
@@ -118,13 +120,13 @@ public:
     us_t mag_timeout_us = 100000;       // 100 ms
     SensorHealth() {}
 
-    // ����������ι�룬����״̬
+    // 更新传感器喂狗信号，清除超时状态
     bool feed(SensorStatus& s, us_t ts) {
         s.last_timestamp = ts; s.timeout_count = 0; s.present = s.healthy = true;
         return false;
     }
 
-    // ��鴫������ʱ������״̬
+    // 检查传感器数据超时状态
     void checkTimeouts(us_t now_us) {
         auto chk = [now_us](SensorStatus& s, us_t to) {
             if (!s.present) return;
@@ -133,23 +135,23 @@ public:
         chk(gps, gps_timeout_us); chk(mag, mag_timeout_us);
     }
 
-    // ��¼���������ϣ�����״̬
+    // 记录传感器故障，更新健康状态
     void recordFault(SensorStatus& s) { s.fault_count++; if (s.fault_count > 10) s.healthy = false; }
-    
-    // ������������ϣ�����״̬
+
+    // 清除传感器故障，恢复健康状态
     void clearFault(SensorStatus& s)  { s.fault_count = 0; s.healthy = true; }
 };
 
 /* =========================================================================
- *  4.  ??????????? (INIT -> TILT -> HEADING -> NAV -> FAULT)
+ *  4. 滤波器模式控制 (INIT -> TILT -> HEADING -> NAV -> FAULT)
  * ========================================================================= */
 
 class FilterModeCtrl
 {
 public:
     FilterMode mode              = MODE_INIT;
-    float still_threshold_rad    = 0.05f;       // ?????????? [rad/s]
-    float still_duration_s       = 0.5f;        // ???�r???? [s]
+    float still_threshold_rad    = 0.05f;       // 静止检测阈值 [rad/s]
+    float still_duration_s       = 0.5f;        // 静止持续时长 [s]
     float still_timer            = 0.0f;
     FilterModeCtrl() {}
 
@@ -171,7 +173,7 @@ public:
 };
 
 /* =========================================================================
- *  5.  ???????
+ *  5. 控制块 (Control Block)
  * ========================================================================= */
 
 struct ControlBlock {

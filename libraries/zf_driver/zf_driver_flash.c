@@ -1,213 +1,213 @@
-/*********************************************************************************************************************
-* TC264 Opensourec Library ¼´£¨TC264 ¿ªÔ´¿â£©ÊÇÒ»¸ö»ùÓÚ¹Ù·½ SDK ½Ó¿ÚµÄµÚÈı·½¿ªÔ´¿â
-* Copyright (c) 2022 SEEKFREE Öğ·É¿Æ¼¼
-*
-* ±¾ÎÄ¼şÊÇ TC264 ¿ªÔ´¿âµÄÒ»²¿·Ö
-*
-* TC264 ¿ªÔ´¿â ÊÇÃâ·ÑÈí¼ş
-* Äú¿ÉÒÔ¸ù¾İ×ÔÓÉÈí¼ş»ù½ğ»á·¢²¼µÄ GPL£¨GNU General Public License£¬¼´ GNUÍ¨ÓÃ¹«¹²Ğí¿ÉÖ¤£©µÄÌõ¿î
-* ¼´ GPL µÄµÚ3°æ£¨¼´ GPL3.0£©»ò£¨ÄúÑ¡ÔñµÄ£©ÈÎºÎºóÀ´µÄ°æ±¾£¬ÖØĞÂ·¢²¼ºÍ/»òĞŞ¸ÄËü
-*
-* ±¾¿ªÔ´¿âµÄ·¢²¼ÊÇÏ£ÍûËüÄÜ·¢»Ó×÷ÓÃ£¬µ«²¢Î´¶ÔÆä×÷ÈÎºÎµÄ±£Ö¤
-* ÉõÖÁÃ»ÓĞÒşº¬µÄÊÊÏúĞÔ»òÊÊºÏÌØ¶¨ÓÃÍ¾µÄ±£Ö¤
-* ¸ü¶àÏ¸½ÚÇë²Î¼û GPL
-*
-* ÄúÓ¦¸ÃÔÚÊÕµ½±¾¿ªÔ´¿âµÄÍ¬Ê±ÊÕµ½Ò»·İ GPL µÄ¸±±¾
-* Èç¹ûÃ»ÓĞ£¬Çë²ÎÔÄ<https://www.gnu.org/licenses/>
-*
-* ¶îÍâ×¢Ã÷£º
-* ±¾¿ªÔ´¿âÊ¹ÓÃ GPL3.0 ¿ªÔ´Ğí¿ÉÖ¤Ğ­Òé ÒÔÉÏĞí¿ÉÉêÃ÷ÎªÒëÎÄ°æ±¾
-* Ğí¿ÉÉêÃ÷Ó¢ÎÄ°æÔÚ libraries/doc ÎÄ¼ş¼ĞÏÂµÄ GPL3_permission_statement.txt ÎÄ¼şÖĞ
-* Ğí¿ÉÖ¤¸±±¾ÔÚ libraries ÎÄ¼ş¼ĞÏÂ ¼´¸ÃÎÄ¼ş¼ĞÏÂµÄ LICENSE ÎÄ¼ş
-* »¶Ó­¸÷Î»Ê¹ÓÃ²¢´«²¥±¾³ÌĞò µ«ĞŞ¸ÄÄÚÈİÊ±±ØĞë±£ÁôÖğ·É¿Æ¼¼µÄ°æÈ¨ÉùÃ÷£¨¼´±¾ÉùÃ÷£©
-*
-* ÎÄ¼şÃû³Æ          zf_driver_flash
-* ¹«Ë¾Ãû³Æ          ³É¶¼Öğ·É¿Æ¼¼ÓĞÏŞ¹«Ë¾
-* °æ±¾ĞÅÏ¢          ²é¿´ libraries/doc ÎÄ¼ş¼ĞÄÚ version ÎÄ¼ş °æ±¾ËµÃ÷
-* ¿ª·¢»·¾³          ADS v1.10.2
-* ÊÊÓÃÆ½Ì¨          TC264D
-* µêÆÌÁ´½Ó          https://seekfree.taobao.com/
-*
-* ĞŞ¸Ä¼ÇÂ¼
-* ÈÕÆÚ              ×÷Õß                ±¸×¢
-* 2022-09-15       pudding            first version
-* 2023-07-14       pudding            ĞŞ¸´Ö®Ç°²»ÍêÕûµÄ¶ÏÑÔÅĞ¶ÏÒÔ¼°´íÎóµÄ×¢ÊÍÄÚÈİ
-* 2023-07-15       pudding            Ğ´ÈëÊ±µ¥¶ÀÔö¼ÓÊÇ·ñ²Á³ıÅĞ¶Ï£¬·ÀÖ¹ÓÃ»§Ê¹ÓÃ±¨´í
-********************************************************************************************************************/
-
-#include "IfxScuWdt.h"
-#include "IfxFlash.h"
-#include "zf_common_debug.h"
-#include "zf_driver_flash.h"
-
-
-
-flash_data_union flash_union_buffer[EEPROM_PAGE_LENGTH];                    // FLASH ²Ù×÷µÄÊı¾İ»º³åÇø
-static uint8     flash_erase_page_flag;                                     // FLASH ²Á³ıÒ³±êÖ¾Î»  Èç¹ûÓÃ»§Ã»ÓĞÖ÷¶¯²Á³ıºóÔÙĞ´Èë Ôò°ïÓÃ»§²Á³ı
-
-//-------------------------------------------------------------------------------------------------------------------
-//  º¯Êı¼ò½é      Ğ£ÑéFLASHÒ³ÊÇ·ñÓĞÊı¾İ
-//  ²ÎÊıËµÃ÷      sector_num    ½ö¿ÉÌîĞ´0  ´Ë´¦ÉÈÇø±àºÅ²¢ÎŞÊµ¼Ê×÷ÓÃ£¬Ö»ÊÇÁô³ö½Ó¿Ú
-//  ²ÎÊıËµÃ÷      page_num      ĞèÒªĞ´ÈëµÄÒ³±àºÅ   ²ÎÊı·¶Î§0-11
-//  ·µ»Ø²ÎÊı      ·µ»Ø1ÓĞÊı¾İ£¬·µ»Ø0Ã»ÓĞÊı¾İ£¬Èç¹ûĞèÒª¶ÔÓĞÊı¾İµÄÇøÓòĞ´ÈëĞÂµÄÊı¾İÔòÓ¦¸Ã¶ÔËùÔÚÉÈÇø½øĞĞ²Á³ı²Ù×÷
-//  Ê¹ÓÃÊ¾Àı      flash_check(0, 0); // Ğ£Ñé0Ò³ÊÇ·ñÓĞÊı¾İ
-//  ±¸×¢ĞÅÏ¢
-//-------------------------------------------------------------------------------------------------------------------
-uint8 flash_check (uint32 sector_num, uint32 page_num)
-{
-    zf_assert(EEPROM_PAGE_NUM > page_num);
-
-    uint32 sector_addr = IfxFlash_dFlashTableEepLog[page_num].start;
-
-    uint32 num = 0;
-
-    for(num = 0; num < EEPROM_PAGE_LENGTH && *(uint32 *)(sector_addr + num  * FLASH_DATA_SIZE) == 0; num ++);
-
-    return num == EEPROM_PAGE_LENGTH ? 0 : 1;
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-//  º¯Êı¼ò½é      ²Á³ıÒ³
-//  ²ÎÊıËµÃ÷      sector_num    ½ö¿ÉÌîĞ´0  ´Ë´¦ÉÈÇø±àºÅ²¢ÎŞÊµ¼Ê×÷ÓÃ£¬Ö»ÊÇÁô³ö½Ó¿Ú
-//  ²ÎÊıËµÃ÷      page_num      ĞèÒªĞ´ÈëµÄÒ³±àºÅ   ²ÎÊı·¶Î§0-11
-//  ·µ»Ø²ÎÊı      void
-//  Ê¹ÓÃÊ¾Àı      flash_erase_page(0, 0);
-//  ±¸×¢ĞÅÏ¢
-//-------------------------------------------------------------------------------------------------------------------
-void flash_erase_page (uint32 sector_num, uint32 page_num)
-{
-    zf_assert(EEPROM_PAGE_NUM > page_num);
-
-    uint32 flash = 0;
-    uint16 end_init_sfty_pw;
-    uint32 sector_addr = IfxFlash_dFlashTableEepLog[page_num].start;
-
-    end_init_sfty_pw   = IfxScuWdt_getSafetyWatchdogPassword();
-
-    IfxScuWdt_clearSafetyEndinit(end_init_sfty_pw);
-    IfxFlash_eraseSector        (sector_addr);
-    IfxScuWdt_setSafetyEndinit  (end_init_sfty_pw);
-
-    IfxFlash_waitUnbusy(flash, IfxFlash_FlashType_D0);
-    
-    flash_erase_page_flag = 1;
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     ¶ÁÈ¡Ò»Ò³
-// ²ÎÊıËµÃ÷     sector_num      ½ö¿ÉÌîĞ´0  ´Ë´¦ÉÈÇø±àºÅ²¢ÎŞÊµ¼Ê×÷ÓÃ£¬Ö»ÊÇÁô³ö½Ó¿Ú
-// ²ÎÊıËµÃ÷     page_num        µ±Ç°ÉÈÇøÒ³µÄ±àºÅ   ²ÎÊı·¶Î§ <0 - 11>
-// ²ÎÊıËµÃ÷     buf             ĞèÒª¶ÁÈ¡µÄÊı¾İµØÖ·   ´«ÈëµÄÊı×éÀàĞÍ±ØĞëÎªuint32
-// ²ÎÊıËµÃ÷     len             ĞèÒªĞ´ÈëµÄÊı¾İ³¤¶È   ²ÎÊı·¶Î§ 1-1023
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     flash_read_page(0, 11, data_buffer, 256);
-// ±¸×¢ĞÅÏ¢
-//-------------------------------------------------------------------------------------------------------------------
-void flash_read_page(uint32 sector_num, uint32 page_num, uint32 *buf, uint16 len)
-{
-    uint32 data_cont = 0;
-    zf_assert(EEPROM_PAGE_NUM > page_num);
-    zf_assert(EEPROM_PAGE_LENGTH >= len);
-
-    for(data_cont = 0; data_cont < len; data_cont ++)
-    {
-        *buf ++ = *((uint32 *)((EEPROM_BASE_ADDR + page_num * EEPROM_PAGE_SIZE) + (data_cont * FLASH_DATA_SIZE)));
-    }
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-//  º¯Êı¼ò½é      ±à³ÌÒ»Ò³
-//  ²ÎÊıËµÃ÷      sector_num      ½ö¿ÉÌîĞ´0  ´Ë´¦ÉÈÇø±àºÅ²¢ÎŞÊµ¼Ê×÷ÓÃ£¬Ö»ÊÇÁô³ö½Ó¿Ú
-//  ²ÎÊıËµÃ÷      page_num        µ±Ç°ÉÈÇøÒ³µÄ±àºÅ    ²ÎÊı·¶Î§ <0 - 11>
-//  ²ÎÊıËµÃ÷      buf             ĞèÒªĞ´ÈëµÄÊı¾İµØÖ·   ´«ÈëµÄÊı×éÀàĞÍ±ØĞëÎª uint32
-//  ²ÎÊıËµÃ÷      len             ĞèÒªĞ´ÈëµÄÊı¾İ³¤¶È   ²ÎÊı·¶Î§ 1-1024
-//  ·µ»Ø²ÎÊı      void
-//  Ê¹ÓÃÊ¾Àı      flash_write_page(0, 0, buf, 10);
-//  ±¸×¢ĞÅÏ¢
-//-------------------------------------------------------------------------------------------------------------------
-void flash_write_page (uint32 sector_num, uint32 page_num, const uint32 *buf, uint16 len)
-{
-    zf_assert(EEPROM_PAGE_NUM > page_num);
-    zf_assert(EEPROM_PAGE_LENGTH >= len);
-
-    uint16 end_init_sfty_pw;
-    uint32 flash_addr = IfxFlash_dFlashTableEepLog[page_num].start;
-    uint32 data_addr = 0;
-    uint32 data_cont = 0;
-    end_init_sfty_pw   = IfxScuWdt_getSafetyWatchdogPassword();
-
-    if(flash_erase_page_flag == 0 && flash_check(sector_num, page_num))
-    {
-        flash_erase_page(sector_num, page_num);
-    }
-
-    for(data_cont = 0; data_cont < len; data_cont ++)
-    {
-        data_addr  = flash_addr + data_cont * FLASH_DATA_SIZE;
-
-        zf_assert(0 == IfxFlash_enterPageMode(data_addr));
-
-        IfxFlash_waitUnbusy(0, IfxFlash_FlashType_D0);
-
-        IfxFlash_loadPage(data_addr, *buf ++, 0);
-
-        IfxScuWdt_clearSafetyEndinit(end_init_sfty_pw);
-        IfxFlash_writePage          (data_addr);
-        IfxScuWdt_setSafetyEndinit  (end_init_sfty_pw);
-
-        IfxFlash_waitUnbusy(0, IfxFlash_FlashType_D0);
-    }
-
-    flash_erase_page_flag = 0;
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     ´ÓÖ¸¶¨ FLASH µÄÉÈÇøµÄÖ¸¶¨Ò³Âë¶ÁÈ¡Êı¾İµ½»º³åÇø
-// ²ÎÊıËµÃ÷     sector_num      ½ö¿ÉÌîĞ´0  ´Ë´¦ÉÈÇø±àºÅ²¢ÎŞÊµ¼Ê×÷ÓÃ£¬Ö»ÊÇÁô³ö½Ó¿Ú
-// ²ÎÊıËµÃ÷     page_num        µ±Ç°ÉÈÇøÒ³µÄ±àºÅ   ²ÎÊı·¶Î§ <0 - 11>
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     flash_read_page_to_buffer(0, 11);
-// ±¸×¢ĞÅÏ¢
-//-------------------------------------------------------------------------------------------------------------------
-void flash_read_page_to_buffer (uint32 sector_num, uint32 page_num)
-{
-    uint32 data_cont = 0;
-    zf_assert(EEPROM_PAGE_NUM > page_num);
-
-    uint32 flash_addr = IfxFlash_dFlashTableEepLog[page_num].start; // ÌáÈ¡µ±Ç° Flash µØÖ·
-
-    for(data_cont = 0; data_cont < EEPROM_PAGE_LENGTH; data_cont ++)
-    {
-        flash_union_buffer[data_cont].uint32_type = *((uint32 *)(flash_addr + (data_cont * FLASH_DATA_SIZE)));
-    }
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     ÏòÖ¸¶¨ FLASH µÄÉÈÇøµÄÖ¸¶¨Ò³ÂëĞ´Èë»º³åÇøµÄÊı¾İ
-// ²ÎÊıËµÃ÷     sector_num      ½ö¿ÉÌîĞ´0  ´Ë´¦ÉÈÇø±àºÅ²¢ÎŞÊµ¼Ê×÷ÓÃ£¬Ö»ÊÇÁô³ö½Ó¿Ú
-// ²ÎÊıËµÃ÷     page_num        µ±Ç°ÉÈÇøÒ³µÄ±àºÅ   ²ÎÊı·¶Î§ <0 - 11>
-// ·µ»Ø²ÎÊı     uint8           1-±íÊ¾Ê§°Ü 0-±íÊ¾³É¹¦
-// Ê¹ÓÃÊ¾Àı     flash_write_page_from_buffer(0, 11);
-// ±¸×¢ĞÅÏ¢
-//-------------------------------------------------------------------------------------------------------------------
-uint8 flash_write_page_from_buffer (uint32 sector_num, uint32 page_num)
-{
-    uint32 *data_pointer = (uint32 *)flash_union_buffer;
-
-    flash_write_page(0, page_num, data_pointer, EEPROM_PAGE_LENGTH);
-
-    return 0;
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     Çå¿ÕÊı¾İ»º³åÇø
-// ²ÎÊıËµÃ÷     void
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     flash_buffer_clear();
-// ±¸×¢ĞÅÏ¢
-//-------------------------------------------------------------------------------------------------------------------
-void flash_buffer_clear (void)
-{
-    memset(flash_union_buffer, 0xFF, EEPROM_PAGE_LENGTH);
-}
-
+/*********************************************************************************************************************
+* TC264 Opensourec Library å³ï¼ˆTC264 å¼€æºåº“ï¼‰æ˜¯ä¸€ä¸ªåŸºäºå®˜æ–¹ SDK æ¥å£çš„ç¬¬ä¸‰æ–¹å¼€æºåº“
+* Copyright (c) 2022 SEEKFREE é€é£ç§‘æŠ€
+*
+* æœ¬æ–‡ä»¶æ˜¯ TC264 å¼€æºåº“çš„ä¸€éƒ¨åˆ†
+*
+* TC264 å¼€æºåº“ æ˜¯å…è´¹è½¯ä»¶
+* æ‚¨å¯ä»¥æ ¹æ®è‡ªç”±è½¯ä»¶åŸºé‡‘ä¼šå‘å¸ƒçš„ GPLï¼ˆGNU General Public Licenseï¼Œå³ GNUé€šç”¨å…¬å…±è®¸å¯è¯ï¼‰çš„æ¡æ¬¾
+* å³ GPL çš„ç¬¬3ç‰ˆï¼ˆå³ GPL3.0ï¼‰æˆ–ï¼ˆæ‚¨é€‰æ‹©çš„ï¼‰ä»»ä½•åæ¥çš„ç‰ˆæœ¬ï¼Œé‡æ–°å‘å¸ƒå’Œ/æˆ–ä¿®æ”¹å®ƒ
+*
+* æœ¬å¼€æºåº“çš„å‘å¸ƒæ˜¯å¸Œæœ›å®ƒèƒ½å‘æŒ¥ä½œç”¨ï¼Œä½†å¹¶æœªå¯¹å…¶ä½œä»»ä½•çš„ä¿è¯
+* ç”šè‡³æ²¡æœ‰éšå«çš„é€‚é”€æ€§æˆ–é€‚åˆç‰¹å®šç”¨é€”çš„ä¿è¯
+* æ›´å¤šç»†èŠ‚è¯·å‚è§ GPL
+*
+* æ‚¨åº”è¯¥åœ¨æ”¶åˆ°æœ¬å¼€æºåº“çš„åŒæ—¶æ”¶åˆ°ä¸€ä»½ GPL çš„å‰¯æœ¬
+* å¦‚æœæ²¡æœ‰ï¼Œè¯·å‚é˜…<https://www.gnu.org/licenses/>
+*
+* é¢å¤–æ³¨æ˜ï¼š
+* æœ¬å¼€æºåº“ä½¿ç”¨ GPL3.0 å¼€æºè®¸å¯è¯åè®® ä»¥ä¸Šè®¸å¯ç”³æ˜ä¸ºè¯‘æ–‡ç‰ˆæœ¬
+* è®¸å¯ç”³æ˜è‹±æ–‡ç‰ˆåœ¨ libraries/doc æ–‡ä»¶å¤¹ä¸‹çš„ GPL3_permission_statement.txt æ–‡ä»¶ä¸­
+* è®¸å¯è¯å‰¯æœ¬åœ¨ libraries æ–‡ä»¶å¤¹ä¸‹ å³è¯¥æ–‡ä»¶å¤¹ä¸‹çš„ LICENSE æ–‡ä»¶
+* æ¬¢è¿å„ä½ä½¿ç”¨å¹¶ä¼ æ’­æœ¬ç¨‹åº ä½†ä¿®æ”¹å†…å®¹æ—¶å¿…é¡»ä¿ç•™é€é£ç§‘æŠ€çš„ç‰ˆæƒå£°æ˜ï¼ˆå³æœ¬å£°æ˜ï¼‰
+*
+* æ–‡ä»¶åç§°          zf_driver_flash
+* å…¬å¸åç§°          æˆéƒ½é€é£ç§‘æŠ€æœ‰é™å…¬å¸
+* ç‰ˆæœ¬ä¿¡æ¯          æŸ¥çœ‹ libraries/doc æ–‡ä»¶å¤¹å†… version æ–‡ä»¶ ç‰ˆæœ¬è¯´æ˜
+* å¼€å‘ç¯å¢ƒ          ADS v1.10.2
+* é€‚ç”¨å¹³å°          TC264D
+* åº—é“ºé“¾æ¥          https://seekfree.taobao.com/
+*
+* ä¿®æ”¹è®°å½•
+* æ—¥æœŸ              ä½œè€…                å¤‡æ³¨
+* 2022-09-15       pudding            first version
+* 2023-07-14       pudding            ä¿®å¤ä¹‹å‰ä¸å®Œæ•´çš„æ–­è¨€åˆ¤æ–­ä»¥åŠé”™è¯¯çš„æ³¨é‡Šå†…å®¹
+* 2023-07-15       pudding            å†™å…¥æ—¶å•ç‹¬å¢åŠ æ˜¯å¦æ“¦é™¤åˆ¤æ–­ï¼Œé˜²æ­¢ç”¨æˆ·ä½¿ç”¨æŠ¥é”™
+********************************************************************************************************************/
+
+#include "IfxScuWdt.h"
+#include "IfxFlash.h"
+#include "zf_common_debug.h"
+#include "zf_driver_flash.h"
+
+
+
+flash_data_union flash_union_buffer[EEPROM_PAGE_LENGTH];                    // FLASH æ“ä½œçš„æ•°æ®ç¼“å†²åŒº
+static uint8     flash_erase_page_flag;                                     // FLASH æ“¦é™¤é¡µæ ‡å¿—ä½  å¦‚æœç”¨æˆ·æ²¡æœ‰ä¸»åŠ¨æ“¦é™¤åå†å†™å…¥ åˆ™å¸®ç”¨æˆ·æ“¦é™¤
+
+//-------------------------------------------------------------------------------------------------------------------
+//  å‡½æ•°ç®€ä»‹      æ ¡éªŒFLASHé¡µæ˜¯å¦æœ‰æ•°æ®
+//  å‚æ•°è¯´æ˜      sector_num    ä»…å¯å¡«å†™0  æ­¤å¤„æ‰‡åŒºç¼–å·å¹¶æ— å®é™…ä½œç”¨ï¼Œåªæ˜¯ç•™å‡ºæ¥å£
+//  å‚æ•°è¯´æ˜      page_num      éœ€è¦å†™å…¥çš„é¡µç¼–å·   å‚æ•°èŒƒå›´0-11
+//  è¿”å›å‚æ•°      è¿”å›1æœ‰æ•°æ®ï¼Œè¿”å›0æ²¡æœ‰æ•°æ®ï¼Œå¦‚æœéœ€è¦å¯¹æœ‰æ•°æ®çš„åŒºåŸŸå†™å…¥æ–°çš„æ•°æ®åˆ™åº”è¯¥å¯¹æ‰€åœ¨æ‰‡åŒºè¿›è¡Œæ“¦é™¤æ“ä½œ
+//  ä½¿ç”¨ç¤ºä¾‹      flash_check(0, 0); // æ ¡éªŒ0é¡µæ˜¯å¦æœ‰æ•°æ®
+//  å¤‡æ³¨ä¿¡æ¯
+//-------------------------------------------------------------------------------------------------------------------
+uint8 flash_check (uint32 sector_num, uint32 page_num)
+{
+    zf_assert(EEPROM_PAGE_NUM > page_num);
+
+    uint32 sector_addr = IfxFlash_dFlashTableEepLog[page_num].start;
+
+    uint32 num = 0;
+
+    for(num = 0; num < EEPROM_PAGE_LENGTH && *(uint32 *)(sector_addr + num  * FLASH_DATA_SIZE) == 0; num ++);
+
+    return num == EEPROM_PAGE_LENGTH ? 0 : 1;
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+//  å‡½æ•°ç®€ä»‹      æ“¦é™¤é¡µ
+//  å‚æ•°è¯´æ˜      sector_num    ä»…å¯å¡«å†™0  æ­¤å¤„æ‰‡åŒºç¼–å·å¹¶æ— å®é™…ä½œç”¨ï¼Œåªæ˜¯ç•™å‡ºæ¥å£
+//  å‚æ•°è¯´æ˜      page_num      éœ€è¦å†™å…¥çš„é¡µç¼–å·   å‚æ•°èŒƒå›´0-11
+//  è¿”å›å‚æ•°      void
+//  ä½¿ç”¨ç¤ºä¾‹      flash_erase_page(0, 0);
+//  å¤‡æ³¨ä¿¡æ¯
+//-------------------------------------------------------------------------------------------------------------------
+void flash_erase_page (uint32 sector_num, uint32 page_num)
+{
+    zf_assert(EEPROM_PAGE_NUM > page_num);
+
+    uint32 flash = 0;
+    uint16 end_init_sfty_pw;
+    uint32 sector_addr = IfxFlash_dFlashTableEepLog[page_num].start;
+
+    end_init_sfty_pw   = IfxScuWdt_getSafetyWatchdogPassword();
+
+    IfxScuWdt_clearSafetyEndinit(end_init_sfty_pw);
+    IfxFlash_eraseSector        (sector_addr);
+    IfxScuWdt_setSafetyEndinit  (end_init_sfty_pw);
+
+    IfxFlash_waitUnbusy(flash, IfxFlash_FlashType_D0);
+    
+    flash_erase_page_flag = 1;
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     è¯»å–ä¸€é¡µ
+// å‚æ•°è¯´æ˜     sector_num      ä»…å¯å¡«å†™0  æ­¤å¤„æ‰‡åŒºç¼–å·å¹¶æ— å®é™…ä½œç”¨ï¼Œåªæ˜¯ç•™å‡ºæ¥å£
+// å‚æ•°è¯´æ˜     page_num        å½“å‰æ‰‡åŒºé¡µçš„ç¼–å·   å‚æ•°èŒƒå›´ <0 - 11>
+// å‚æ•°è¯´æ˜     buf             éœ€è¦è¯»å–çš„æ•°æ®åœ°å€   ä¼ å…¥çš„æ•°ç»„ç±»å‹å¿…é¡»ä¸ºuint32
+// å‚æ•°è¯´æ˜     len             éœ€è¦å†™å…¥çš„æ•°æ®é•¿åº¦   å‚æ•°èŒƒå›´ 1-1023
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     flash_read_page(0, 11, data_buffer, 256);
+// å¤‡æ³¨ä¿¡æ¯
+//-------------------------------------------------------------------------------------------------------------------
+void flash_read_page(uint32 sector_num, uint32 page_num, uint32 *buf, uint16 len)
+{
+    uint32 data_cont = 0;
+    zf_assert(EEPROM_PAGE_NUM > page_num);
+    zf_assert(EEPROM_PAGE_LENGTH >= len);
+
+    for(data_cont = 0; data_cont < len; data_cont ++)
+    {
+        *buf ++ = *((uint32 *)((EEPROM_BASE_ADDR + page_num * EEPROM_PAGE_SIZE) + (data_cont * FLASH_DATA_SIZE)));
+    }
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+//  å‡½æ•°ç®€ä»‹      ç¼–ç¨‹ä¸€é¡µ
+//  å‚æ•°è¯´æ˜      sector_num      ä»…å¯å¡«å†™0  æ­¤å¤„æ‰‡åŒºç¼–å·å¹¶æ— å®é™…ä½œç”¨ï¼Œåªæ˜¯ç•™å‡ºæ¥å£
+//  å‚æ•°è¯´æ˜      page_num        å½“å‰æ‰‡åŒºé¡µçš„ç¼–å·    å‚æ•°èŒƒå›´ <0 - 11>
+//  å‚æ•°è¯´æ˜      buf             éœ€è¦å†™å…¥çš„æ•°æ®åœ°å€   ä¼ å…¥çš„æ•°ç»„ç±»å‹å¿…é¡»ä¸º uint32
+//  å‚æ•°è¯´æ˜      len             éœ€è¦å†™å…¥çš„æ•°æ®é•¿åº¦   å‚æ•°èŒƒå›´ 1-1024
+//  è¿”å›å‚æ•°      void
+//  ä½¿ç”¨ç¤ºä¾‹      flash_write_page(0, 0, buf, 10);
+//  å¤‡æ³¨ä¿¡æ¯
+//-------------------------------------------------------------------------------------------------------------------
+void flash_write_page (uint32 sector_num, uint32 page_num, const uint32 *buf, uint16 len)
+{
+    zf_assert(EEPROM_PAGE_NUM > page_num);
+    zf_assert(EEPROM_PAGE_LENGTH >= len);
+
+    uint16 end_init_sfty_pw;
+    uint32 flash_addr = IfxFlash_dFlashTableEepLog[page_num].start;
+    uint32 data_addr = 0;
+    uint32 data_cont = 0;
+    end_init_sfty_pw   = IfxScuWdt_getSafetyWatchdogPassword();
+
+    if(flash_erase_page_flag == 0 && flash_check(sector_num, page_num))
+    {
+        flash_erase_page(sector_num, page_num);
+    }
+
+    for(data_cont = 0; data_cont < len; data_cont ++)
+    {
+        data_addr  = flash_addr + data_cont * FLASH_DATA_SIZE;
+
+        zf_assert(0 == IfxFlash_enterPageMode(data_addr));
+
+        IfxFlash_waitUnbusy(0, IfxFlash_FlashType_D0);
+
+        IfxFlash_loadPage(data_addr, *buf ++, 0);
+
+        IfxScuWdt_clearSafetyEndinit(end_init_sfty_pw);
+        IfxFlash_writePage          (data_addr);
+        IfxScuWdt_setSafetyEndinit  (end_init_sfty_pw);
+
+        IfxFlash_waitUnbusy(0, IfxFlash_FlashType_D0);
+    }
+
+    flash_erase_page_flag = 0;
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     ä»æŒ‡å®š FLASH çš„æ‰‡åŒºçš„æŒ‡å®šé¡µç è¯»å–æ•°æ®åˆ°ç¼“å†²åŒº
+// å‚æ•°è¯´æ˜     sector_num      ä»…å¯å¡«å†™0  æ­¤å¤„æ‰‡åŒºç¼–å·å¹¶æ— å®é™…ä½œç”¨ï¼Œåªæ˜¯ç•™å‡ºæ¥å£
+// å‚æ•°è¯´æ˜     page_num        å½“å‰æ‰‡åŒºé¡µçš„ç¼–å·   å‚æ•°èŒƒå›´ <0 - 11>
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     flash_read_page_to_buffer(0, 11);
+// å¤‡æ³¨ä¿¡æ¯
+//-------------------------------------------------------------------------------------------------------------------
+void flash_read_page_to_buffer (uint32 sector_num, uint32 page_num)
+{
+    uint32 data_cont = 0;
+    zf_assert(EEPROM_PAGE_NUM > page_num);
+
+    uint32 flash_addr = IfxFlash_dFlashTableEepLog[page_num].start; // æå–å½“å‰ Flash åœ°å€
+
+    for(data_cont = 0; data_cont < EEPROM_PAGE_LENGTH; data_cont ++)
+    {
+        flash_union_buffer[data_cont].uint32_type = *((uint32 *)(flash_addr + (data_cont * FLASH_DATA_SIZE)));
+    }
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     å‘æŒ‡å®š FLASH çš„æ‰‡åŒºçš„æŒ‡å®šé¡µç å†™å…¥ç¼“å†²åŒºçš„æ•°æ®
+// å‚æ•°è¯´æ˜     sector_num      ä»…å¯å¡«å†™0  æ­¤å¤„æ‰‡åŒºç¼–å·å¹¶æ— å®é™…ä½œç”¨ï¼Œåªæ˜¯ç•™å‡ºæ¥å£
+// å‚æ•°è¯´æ˜     page_num        å½“å‰æ‰‡åŒºé¡µçš„ç¼–å·   å‚æ•°èŒƒå›´ <0 - 11>
+// è¿”å›å‚æ•°     uint8           1-è¡¨ç¤ºå¤±è´¥ 0-è¡¨ç¤ºæˆåŠŸ
+// ä½¿ç”¨ç¤ºä¾‹     flash_write_page_from_buffer(0, 11);
+// å¤‡æ³¨ä¿¡æ¯
+//-------------------------------------------------------------------------------------------------------------------
+uint8 flash_write_page_from_buffer (uint32 sector_num, uint32 page_num)
+{
+    uint32 *data_pointer = (uint32 *)flash_union_buffer;
+
+    flash_write_page(0, page_num, data_pointer, EEPROM_PAGE_LENGTH);
+
+    return 0;
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     æ¸…ç©ºæ•°æ®ç¼“å†²åŒº
+// å‚æ•°è¯´æ˜     void
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     flash_buffer_clear();
+// å¤‡æ³¨ä¿¡æ¯
+//-------------------------------------------------------------------------------------------------------------------
+void flash_buffer_clear (void)
+{
+    memset(flash_union_buffer, 0xFF, EEPROM_PAGE_LENGTH);
+}
+

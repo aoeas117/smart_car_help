@@ -1,40 +1,40 @@
-#ifndef _FILITER_H_
-#define _FILITER_H_
-
-#include "control_common.h"
-
-struct kalman_s
-{
-    float P[4];
-    float R;
-    float QA;
-    float QB;
-
-    float gyro;
-    float angle;
-    float bias;
-
-    float K[2];
-};
-
-/* Ò»Î¬¿¨¶ûÂü */
-typedef struct {
-    float x;  // ×´Ì¬Á¿
-    float A;  // ×´Ì¬ÍâÍÆ·½³Ì£ºx(n)=A*x(n-1)+u(n),u(n)~N(0,q)
-    float H;  // ¹Û²âÁ¿        z(n)=H*x(n)+w(n),w(n)~N(0,r)
-    float q;  // ¹ı³ÌÔëÉù
-    float r;  // ²âÁ¿ÔëÉù
-    float p;  // ¹À¼ÆÆ«²î
-    float gain; // ¿¨¶ûÂüÔöÒæ
-} kalman1_state;
-
-
-float sliding_filter(float* buffer, uint8_t size, float new_value);
-float average_filter(float* buffer, uint8_t size);
-
-void  kalman_init(struct kalman_s* kalman,float QA,float QB,float R);
-float kalman_filter(struct kalman_s* kalman,float gyro,float acc_angle,float dt);
-
-void kalman1_init(kalman1_state *state, float init_x, float init_p,float init_q,float init_r);
-float kalman1_filter(kalman1_state *state, float z_measure);
-#endif
+#ifndef _FILITER_H_
+#define _FILITER_H_
+
+#include "control_common.h"
+
+struct kalman_s
+{
+    float P[4];
+    float R;
+    float QA;
+    float QB;
+
+    float gyro;
+    float angle;
+    float bias;
+
+    float K[2];
+};
+
+/* ä¸€ç»´å¡å°”æ›¼ */
+typedef struct {
+    float x;  // çŠ¶æ€é‡
+    float A;  // çŠ¶æ€å¤–æ¨æ–¹ç¨‹ï¼šx(n)=A*x(n-1)+u(n),u(n)~N(0,q)
+    float H;  // è§‚æµ‹é‡        z(n)=H*x(n)+w(n),w(n)~N(0,r)
+    float q;  // è¿‡ç¨‹å™ªå£°
+    float r;  // æµ‹é‡å™ªå£°
+    float p;  // ä¼°è®¡åå·®
+    float gain; // å¡å°”æ›¼å¢ç›Š
+} kalman1_state;
+
+
+float sliding_filter(float* buffer, uint8_t size, float new_value);
+float average_filter(float* buffer, uint8_t size);
+
+void  kalman_init(struct kalman_s* kalman,float QA,float QB,float R);
+float kalman_filter(struct kalman_s* kalman,float gyro,float acc_angle,float dt);
+
+void kalman1_init(kalman1_state *state, float init_x, float init_p,float init_q,float init_r);
+float kalman1_filter(kalman1_state *state, float z_measure);
+#endif

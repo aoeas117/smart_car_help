@@ -1,95 +1,95 @@
-/*********************************************************************************************************************
-* TC264 Opensourec Library ¼´£¨TC264 ¿ªÔ´¿â£©ÊÇÒ»¸ö»ùÓÚ¹Ù·½ SDK ½Ó¿ÚµÄµÚÈı·½¿ªÔ´¿â
-* Copyright (c) 2022 SEEKFREE Öğ·É¿Æ¼¼
-*
-* ±¾ÎÄ¼şÊÇ TC264 ¿ªÔ´¿âµÄÒ»²¿·Ö
-*
-* TC264 ¿ªÔ´¿â ÊÇÃâ·ÑÈí¼ş
-* Äú¿ÉÒÔ¸ù¾İ×ÔÓÉÈí¼ş»ù½ğ»á·¢²¼µÄ GPL£¨GNU General Public License£¬¼´ GNUÍ¨ÓÃ¹«¹²Ğí¿ÉÖ¤£©µÄÌõ¿î
-* ¼´ GPL µÄµÚ3°æ£¨¼´ GPL3.0£©»ò£¨ÄúÑ¡ÔñµÄ£©ÈÎºÎºóÀ´µÄ°æ±¾£¬ÖØĞÂ·¢²¼ºÍ/»òĞŞ¸ÄËü
-*
-* ±¾¿ªÔ´¿âµÄ·¢²¼ÊÇÏ£ÍûËüÄÜ·¢»Ó×÷ÓÃ£¬µ«²¢Î´¶ÔÆä×÷ÈÎºÎµÄ±£Ö¤
-* ÉõÖÁÃ»ÓĞÒşº¬µÄÊÊÏúĞÔ»òÊÊºÏÌØ¶¨ÓÃÍ¾µÄ±£Ö¤
-* ¸ü¶àÏ¸½ÚÇë²Î¼û GPL
-*
-* ÄúÓ¦¸ÃÔÚÊÕµ½±¾¿ªÔ´¿âµÄÍ¬Ê±ÊÕµ½Ò»·İ GPL µÄ¸±±¾
-* Èç¹ûÃ»ÓĞ£¬Çë²ÎÔÄ<https://www.gnu.org/licenses/>
-*
-* ¶îÍâ×¢Ã÷£º
-* ±¾¿ªÔ´¿âÊ¹ÓÃ GPL3.0 ¿ªÔ´Ğí¿ÉÖ¤Ğ­Òé ÒÔÉÏĞí¿ÉÉêÃ÷ÎªÒëÎÄ°æ±¾
-* Ğí¿ÉÉêÃ÷Ó¢ÎÄ°æÔÚ libraries/doc ÎÄ¼ş¼ĞÏÂµÄ GPL3_permission_statement.txt ÎÄ¼şÖĞ
-* Ğí¿ÉÖ¤¸±±¾ÔÚ libraries ÎÄ¼ş¼ĞÏÂ ¼´¸ÃÎÄ¼ş¼ĞÏÂµÄ LICENSE ÎÄ¼ş
-* »¶Ó­¸÷Î»Ê¹ÓÃ²¢´«²¥±¾³ÌĞò µ«ĞŞ¸ÄÄÚÈİÊ±±ØĞë±£ÁôÖğ·É¿Æ¼¼µÄ°æÈ¨ÉùÃ÷£¨¼´±¾ÉùÃ÷£©
-*
-* ÎÄ¼şÃû³Æ          zf_device_type
-* ¹«Ë¾Ãû³Æ          ³É¶¼Öğ·É¿Æ¼¼ÓĞÏŞ¹«Ë¾
-* °æ±¾ĞÅÏ¢          ²é¿´ libraries/doc ÎÄ¼ş¼ĞÄÚ version ÎÄ¼ş °æ±¾ËµÃ÷
-* ¿ª·¢»·¾³          ADS v1.10.2
-* ÊÊÓÃÆ½Ì¨          TC264D
-* µêÆÌÁ´½Ó          https://seekfree.taobao.com/
-*
-* ĞŞ¸Ä¼ÇÂ¼
-* ÈÕÆÚ              ×÷Õß                ±¸×¢
-* 2022-09-15       pudding            first version
-* 2023-04-28       pudding            Ôö¼ÓÖĞÎÄ×¢ÊÍËµÃ÷
-* 2023-05-26       pudding            ĞÂÔöSPI WIFI ÖĞ¶Ï»Øµ÷Ö¸Õë
-********************************************************************************************************************/
-
-#ifndef _zf_device_type_h_
-#define _zf_device_type_h_
-
-#include "zf_common_debug.h"
-
-//==============================================¶¨Òå ÍâÉè ²ÎÊı½á¹¹Ìå==================================================
-typedef enum
-{
-    NO_CAMERE = 0,                                                              // ÎŞÉãÏñÍ·
-    CAMERA_BIN_IIC,                                                             // Ğ¡×ê·ç IIC °æ±¾
-    CAMERA_BIN_UART,                                                            // Ğ¡×ê·ç UART °æ±¾
-    CAMERA_GRAYSCALE,                                                           // ×Ü×ê·ç
-    CAMERA_COLOR,                                                               // ÁèÍ«
-}camera_type_enum;
-
-typedef enum
-{
-    NO_WIRELESS = 0,                                                            // ÎŞÉè±¸
-    WIRELESS_UART,                                                              // ÎŞÏß´®¿Ú
-    BLE6A20,                                                                    // À¶ÑÀ´®¿Ú
-    BLUETOOTH_CH9141,                                                           // À¶ÑÀ CH9141
-    WIFI_UART,                                                                  // ´®¿Ú WiFi
-    RECEIVER_UART,                                                              // Ç¹Ê½Ò£¿ØÆ÷
-}wireless_type_enum;
-
-typedef enum
-{
-    NO_TOF = 0,                                                                 // ÎŞÉè±¸
-    TOF_DL1A,                                                                   // DL1A
-    TOF_DL1B,                                                                   // DL1B
-}tof_type_enum;
-//==============================================¶¨Òå ÍâÉè ²ÎÊı½á¹¹Ìå==================================================
-
-
-//===========================================ÉùÃ÷ »Øµ÷º¯ÊıÖ¸Õë¼°ÍâÉè ÀàĞÍ==============================================
-typedef void (*callback_function)(void);
-
-extern wireless_type_enum wireless_type;
-extern callback_function wireless_module_uart_handler;                          // ÎŞÏß´®¿Ú½ÓÊÕÖĞ¶Ïº¯ÊıÖ¸Õë£¬¸ù¾İ³õÊ¼»¯Ê±ÉèÖÃµÄº¯Êı½øĞĞÌø×ª
-
-extern camera_type_enum camera_type;
-extern callback_function camera_dma_handler;                                    // ´®¿ÚÍ¨Ñ¶ÖĞ¶Ïº¯ÊıÖ¸Õë£¬¸ù¾İ³õÊ¼»¯Ê±ÉèÖÃµÄº¯Êı½øĞĞÌø×ª
-extern callback_function camera_vsync_handler;                                  // ´®¿ÚÍ¨Ñ¶ÖĞ¶Ïº¯ÊıÖ¸Õë£¬¸ù¾İ³õÊ¼»¯Ê±ÉèÖÃµÄº¯Êı½øĞĞÌø×ª
-extern callback_function camera_uart_handler;                                   // ´®¿ÚÍ¨Ñ¶ÖĞ¶Ïº¯ÊıÖ¸Õë£¬¸ù¾İ³õÊ¼»¯Ê±ÉèÖÃµÄº¯Êı½øĞĞÌø×ª
-extern callback_function wireless_module_spi_handler;                           // WIFI SPI GPIOÖĞ¶Ïº¯ÊıÖ¸Õë£¬¸ù¾İ³õÊ¼»¯Ê±ÉèÖÃµÄº¯Êı½øĞĞÌø×ª
-
-extern tof_type_enum     tof_type;                                              // ToF Ä£¿é ÀàĞÍ
-extern callback_function tof_module_exti_handler;                               // ToF Ä£¿é INT ¸üĞÂÖĞ¶Ï
-//===========================================ÉùÃ÷ »Øµ÷º¯ÊıÖ¸Õë¼°ÍâÉè ÀàĞÍ==============================================
-
-
-//=============================================ÉùÃ÷ ÖĞ¶Ï»Øµ÷ »ù´¡º¯Êı================================================
-void   set_camera_type          (camera_type_enum type_set, callback_function vsync_callback, callback_function dma_callback, callback_function uart_callback);
-void   set_wireless_type        (wireless_type_enum type_set, callback_function wireless_callback);
-void   set_tof_type             (tof_type_enum type_set, callback_function exti_callback);
-//=============================================ÉùÃ÷ ÖĞ¶Ï»Øµ÷ »ù´¡º¯Êı================================================
-
-#endif
+/*********************************************************************************************************************
+* TC264 Opensourec Library å³ï¼ˆTC264 å¼€æºåº“ï¼‰æ˜¯ä¸€ä¸ªåŸºäºå®˜æ–¹ SDK æ¥å£çš„ç¬¬ä¸‰æ–¹å¼€æºåº“
+* Copyright (c) 2022 SEEKFREE é€é£ç§‘æŠ€
+*
+* æœ¬æ–‡ä»¶æ˜¯ TC264 å¼€æºåº“çš„ä¸€éƒ¨åˆ†
+*
+* TC264 å¼€æºåº“ æ˜¯å…è´¹è½¯ä»¶
+* æ‚¨å¯ä»¥æ ¹æ®è‡ªç”±è½¯ä»¶åŸºé‡‘ä¼šå‘å¸ƒçš„ GPLï¼ˆGNU General Public Licenseï¼Œå³ GNUé€šç”¨å…¬å…±è®¸å¯è¯ï¼‰çš„æ¡æ¬¾
+* å³ GPL çš„ç¬¬3ç‰ˆï¼ˆå³ GPL3.0ï¼‰æˆ–ï¼ˆæ‚¨é€‰æ‹©çš„ï¼‰ä»»ä½•åæ¥çš„ç‰ˆæœ¬ï¼Œé‡æ–°å‘å¸ƒå’Œ/æˆ–ä¿®æ”¹å®ƒ
+*
+* æœ¬å¼€æºåº“çš„å‘å¸ƒæ˜¯å¸Œæœ›å®ƒèƒ½å‘æŒ¥ä½œç”¨ï¼Œä½†å¹¶æœªå¯¹å…¶ä½œä»»ä½•çš„ä¿è¯
+* ç”šè‡³æ²¡æœ‰éšå«çš„é€‚é”€æ€§æˆ–é€‚åˆç‰¹å®šç”¨é€”çš„ä¿è¯
+* æ›´å¤šç»†èŠ‚è¯·å‚è§ GPL
+*
+* æ‚¨åº”è¯¥åœ¨æ”¶åˆ°æœ¬å¼€æºåº“çš„åŒæ—¶æ”¶åˆ°ä¸€ä»½ GPL çš„å‰¯æœ¬
+* å¦‚æœæ²¡æœ‰ï¼Œè¯·å‚é˜…<https://www.gnu.org/licenses/>
+*
+* é¢å¤–æ³¨æ˜ï¼š
+* æœ¬å¼€æºåº“ä½¿ç”¨ GPL3.0 å¼€æºè®¸å¯è¯åè®® ä»¥ä¸Šè®¸å¯ç”³æ˜ä¸ºè¯‘æ–‡ç‰ˆæœ¬
+* è®¸å¯ç”³æ˜è‹±æ–‡ç‰ˆåœ¨ libraries/doc æ–‡ä»¶å¤¹ä¸‹çš„ GPL3_permission_statement.txt æ–‡ä»¶ä¸­
+* è®¸å¯è¯å‰¯æœ¬åœ¨ libraries æ–‡ä»¶å¤¹ä¸‹ å³è¯¥æ–‡ä»¶å¤¹ä¸‹çš„ LICENSE æ–‡ä»¶
+* æ¬¢è¿å„ä½ä½¿ç”¨å¹¶ä¼ æ’­æœ¬ç¨‹åº ä½†ä¿®æ”¹å†…å®¹æ—¶å¿…é¡»ä¿ç•™é€é£ç§‘æŠ€çš„ç‰ˆæƒå£°æ˜ï¼ˆå³æœ¬å£°æ˜ï¼‰
+*
+* æ–‡ä»¶åç§°          zf_device_type
+* å…¬å¸åç§°          æˆéƒ½é€é£ç§‘æŠ€æœ‰é™å…¬å¸
+* ç‰ˆæœ¬ä¿¡æ¯          æŸ¥çœ‹ libraries/doc æ–‡ä»¶å¤¹å†… version æ–‡ä»¶ ç‰ˆæœ¬è¯´æ˜
+* å¼€å‘ç¯å¢ƒ          ADS v1.10.2
+* é€‚ç”¨å¹³å°          TC264D
+* åº—é“ºé“¾æ¥          https://seekfree.taobao.com/
+*
+* ä¿®æ”¹è®°å½•
+* æ—¥æœŸ              ä½œè€…                å¤‡æ³¨
+* 2022-09-15       pudding            first version
+* 2023-04-28       pudding            å¢åŠ ä¸­æ–‡æ³¨é‡Šè¯´æ˜
+* 2023-05-26       pudding            æ–°å¢SPI WIFI ä¸­æ–­å›è°ƒæŒ‡é’ˆ
+********************************************************************************************************************/
+
+#ifndef _zf_device_type_h_
+#define _zf_device_type_h_
+
+#include "zf_common_debug.h"
+
+//==============================================å®šä¹‰ å¤–è®¾ å‚æ•°ç»“æ„ä½“==================================================
+typedef enum
+{
+    NO_CAMERE = 0,                                                              // æ— æ‘„åƒå¤´
+    CAMERA_BIN_IIC,                                                             // å°é’»é£ IIC ç‰ˆæœ¬
+    CAMERA_BIN_UART,                                                            // å°é’»é£ UART ç‰ˆæœ¬
+    CAMERA_GRAYSCALE,                                                           // æ€»é’»é£
+    CAMERA_COLOR,                                                               // å‡Œç³
+}camera_type_enum;
+
+typedef enum
+{
+    NO_WIRELESS = 0,                                                            // æ— è®¾å¤‡
+    WIRELESS_UART,                                                              // æ— çº¿ä¸²å£
+    BLE6A20,                                                                    // è“ç‰™ä¸²å£
+    BLUETOOTH_CH9141,                                                           // è“ç‰™ CH9141
+    WIFI_UART,                                                                  // ä¸²å£ WiFi
+    RECEIVER_UART,                                                              // æªå¼é¥æ§å™¨
+}wireless_type_enum;
+
+typedef enum
+{
+    NO_TOF = 0,                                                                 // æ— è®¾å¤‡
+    TOF_DL1A,                                                                   // DL1A
+    TOF_DL1B,                                                                   // DL1B
+}tof_type_enum;
+//==============================================å®šä¹‰ å¤–è®¾ å‚æ•°ç»“æ„ä½“==================================================
+
+
+//===========================================å£°æ˜ å›è°ƒå‡½æ•°æŒ‡é’ˆåŠå¤–è®¾ ç±»å‹==============================================
+typedef void (*callback_function)(void);
+
+extern wireless_type_enum wireless_type;
+extern callback_function wireless_module_uart_handler;                          // æ— çº¿ä¸²å£æ¥æ”¶ä¸­æ–­å‡½æ•°æŒ‡é’ˆï¼Œæ ¹æ®åˆå§‹åŒ–æ—¶è®¾ç½®çš„å‡½æ•°è¿›è¡Œè·³è½¬
+
+extern camera_type_enum camera_type;
+extern callback_function camera_dma_handler;                                    // ä¸²å£é€šè®¯ä¸­æ–­å‡½æ•°æŒ‡é’ˆï¼Œæ ¹æ®åˆå§‹åŒ–æ—¶è®¾ç½®çš„å‡½æ•°è¿›è¡Œè·³è½¬
+extern callback_function camera_vsync_handler;                                  // ä¸²å£é€šè®¯ä¸­æ–­å‡½æ•°æŒ‡é’ˆï¼Œæ ¹æ®åˆå§‹åŒ–æ—¶è®¾ç½®çš„å‡½æ•°è¿›è¡Œè·³è½¬
+extern callback_function camera_uart_handler;                                   // ä¸²å£é€šè®¯ä¸­æ–­å‡½æ•°æŒ‡é’ˆï¼Œæ ¹æ®åˆå§‹åŒ–æ—¶è®¾ç½®çš„å‡½æ•°è¿›è¡Œè·³è½¬
+extern callback_function wireless_module_spi_handler;                           // WIFI SPI GPIOä¸­æ–­å‡½æ•°æŒ‡é’ˆï¼Œæ ¹æ®åˆå§‹åŒ–æ—¶è®¾ç½®çš„å‡½æ•°è¿›è¡Œè·³è½¬
+
+extern tof_type_enum     tof_type;                                              // ToF æ¨¡å— ç±»å‹
+extern callback_function tof_module_exti_handler;                               // ToF æ¨¡å— INT æ›´æ–°ä¸­æ–­
+//===========================================å£°æ˜ å›è°ƒå‡½æ•°æŒ‡é’ˆåŠå¤–è®¾ ç±»å‹==============================================
+
+
+//=============================================å£°æ˜ ä¸­æ–­å›è°ƒ åŸºç¡€å‡½æ•°================================================
+void   set_camera_type          (camera_type_enum type_set, callback_function vsync_callback, callback_function dma_callback, callback_function uart_callback);
+void   set_wireless_type        (wireless_type_enum type_set, callback_function wireless_callback);
+void   set_tof_type             (tof_type_enum type_set, callback_function exti_callback);
+//=============================================å£°æ˜ ä¸­æ–­å›è°ƒ åŸºç¡€å‡½æ•°================================================
+
+#endif

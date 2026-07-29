@@ -1,499 +1,499 @@
-/*********************************************************************************************************************
-* TC264 Opensourec Library ¼´£¨TC264 ¿ªÔ´¿â£©ÊÇÒ»¸ö»ùÓÚ¹Ù·½ SDK ½Ó¿ÚµÄµÚÈı·½¿ªÔ´¿â
-* Copyright (c) 2022 SEEKFREE Öğ·É¿Æ¼¼
-*
-* ±¾ÎÄ¼şÊÇ TC264 ¿ªÔ´¿âµÄÒ»²¿·Ö
-*
-* TC264 ¿ªÔ´¿â ÊÇÃâ·ÑÈí¼ş
-* Äú¿ÉÒÔ¸ù¾İ×ÔÓÉÈí¼ş»ù½ğ»á·¢²¼µÄ GPL£¨GNU General Public License£¬¼´ GNUÍ¨ÓÃ¹«¹²Ğí¿ÉÖ¤£©µÄÌõ¿î
-* ¼´ GPL µÄµÚ3°æ£¨¼´ GPL3.0£©»ò£¨ÄúÑ¡ÔñµÄ£©ÈÎºÎºóÀ´µÄ°æ±¾£¬ÖØĞÂ·¢²¼ºÍ/»òĞŞ¸ÄËü
-*
-* ±¾¿ªÔ´¿âµÄ·¢²¼ÊÇÏ£ÍûËüÄÜ·¢»Ó×÷ÓÃ£¬µ«²¢Î´¶ÔÆä×÷ÈÎºÎµÄ±£Ö¤
-* ÉõÖÁÃ»ÓĞÒşº¬µÄÊÊÏúĞÔ»òÊÊºÏÌØ¶¨ÓÃÍ¾µÄ±£Ö¤
-* ¸ü¶àÏ¸½ÚÇë²Î¼û GPL
-*
-* ÄúÓ¦¸ÃÔÚÊÕµ½±¾¿ªÔ´¿âµÄÍ¬Ê±ÊÕµ½Ò»·İ GPL µÄ¸±±¾
-* Èç¹ûÃ»ÓĞ£¬Çë²ÎÔÄ<https://www.gnu.org/licenses/>
-*
-* ¶îÍâ×¢Ã÷£º
-* ±¾¿ªÔ´¿âÊ¹ÓÃ GPL3.0 ¿ªÔ´Ğí¿ÉÖ¤Ğ­Òé ÒÔÉÏĞí¿ÉÉêÃ÷ÎªÒëÎÄ°æ±¾
-* Ğí¿ÉÉêÃ÷Ó¢ÎÄ°æÔÚ libraries/doc ÎÄ¼ş¼ĞÏÂµÄ GPL3_permission_statement.txt ÎÄ¼şÖĞ
-* Ğí¿ÉÖ¤¸±±¾ÔÚ libraries ÎÄ¼ş¼ĞÏÂ ¼´¸ÃÎÄ¼ş¼ĞÏÂµÄ LICENSE ÎÄ¼ş
-* »¶Ó­¸÷Î»Ê¹ÓÃ²¢´«²¥±¾³ÌĞò µ«ĞŞ¸ÄÄÚÈİÊ±±ØĞë±£ÁôÖğ·É¿Æ¼¼µÄ°æÈ¨ÉùÃ÷£¨¼´±¾ÉùÃ÷£©
-*
-* ÎÄ¼şÃû³Æ          zf_device_imu660rx
-* ¹«Ë¾Ãû³Æ          ³É¶¼Öğ·É¿Æ¼¼ÓĞÏŞ¹«Ë¾
-* °æ±¾ĞÅÏ¢          ²é¿´ libraries/doc ÎÄ¼ş¼ĞÄÚ version ÎÄ¼ş °æ±¾ËµÃ÷
-* ¿ª·¢»·¾³          ADS v1.10.2
-* ÊÊÓÃÆ½Ì¨          TC264D
-* µêÆÌÁ´½Ó          https://seekfree.taobao.com/
-*
-* ĞŞ¸Ä¼ÇÂ¼
-* ÈÕÆÚ              ×÷Õß                ±¸×¢
-* 2025-03-6        SeekFree            first version
-********************************************************************************************************************/
-/*********************************************************************************************************************
-* ½ÓÏß¶¨Òå£º
-*                   ------------------------------------
-*                   Ä£¿é¹Ü½Å            µ¥Æ¬»ú¹Ü½Å
-*                   // Ó²¼ş SPI Òı½Å
-*                   SCL/SPC           ²é¿´ zf_device_imu660rx.h ÖĞ IMU660RX_SPC_PIN ºê¶¨Òå
-*                   SDA/DSI           ²é¿´ zf_device_imu660rx.h ÖĞ IMU660RX_SDI_PIN ºê¶¨Òå
-*                   SA0/SDO           ²é¿´ zf_device_imu660rx.h ÖĞ IMU660RX_SDO_PIN ºê¶¨Òå
-*                   CS                ²é¿´ zf_device_imu660rx.h ÖĞ IMU660RX_CS_PIN ºê¶¨Òå
-*                   VCC               3.3VµçÔ´
-*                   GND               µçÔ´µØ
-*                   ÆäÓàÒı½ÅĞü¿Õ
-*
-*                   // Èí¼ş IIC Òı½Å
-*                   SCL/SPC           ²é¿´ zf_device_imu660rx.h ÖĞ IMU660RX_SCL_PIN ºê¶¨Òå
-*                   SDA/DSI           ²é¿´ zf_device_imu660rx.h ÖĞ IMU660RX_SDA_PIN ºê¶¨Òå
-*                   VCC               3.3VµçÔ´
-*                   GND               µçÔ´µØ
-*                   ÆäÓàÒı½ÅĞü¿Õ
-*                   ------------------------------------
-********************************************************************************************************************/
-
-#include "zf_common_debug.h"
-#include "zf_driver_delay.h"
-#include "zf_driver_spi.h"
-#include "zf_driver_gpio.h"
-#include "zf_driver_soft_iic.h"
-#include "zf_device_config.h"
-#include "zf_device_imu660ra.h"
-#include "zf_device_imu660rb.h"
-
-#include "zf_device_imu660rx.h"
-
-
-int16 imu660rx_gyro_x = 0, imu660rx_gyro_y = 0, imu660rx_gyro_z = 0;            // ÈıÖáÍÓÂİÒÇÊı¾İ   gyro (ÍÓÂİÒÇ)
-int16 imu660rx_acc_x = 0, imu660rx_acc_y = 0, imu660rx_acc_z = 0;               // ÈıÖá¼ÓËÙ¶È¼ÆÊı¾İ  acc  (accelerometer ¼ÓËÙ¶È¼Æ)
-float imu660rx_transition_factor[2] = {4096, 16.4};
-
-
-uint8 imu660rx_self_check_id = 0;
-uint8  imu660rx_acc_address = 0, imu660rx_gyro_address = 0;
-
-#if IMU660RX_USE_SOFT_IIC
-static soft_iic_info_struct imu660rx_iic_struct;
-#define imu660rx_write_register(reg, data)        (soft_iic_write_8bit_register (&imu660rx_iic_struct, (reg), (data)))
-#define imu660rx_write_registers(reg, data, len)  (soft_iic_write_8bit_registers(&imu660rx_iic_struct, (reg), (data), (len)))
-#define imu660rx_read_registers(reg, data, len)   (soft_iic_read_8bit_registers (&imu660rx_iic_struct, (reg), (data), (len)))
-
-#else
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     IMU660RX Ğ´¼Ä´æÆ÷
-// ²ÎÊıËµÃ÷     reg             ¼Ä´æÆ÷µØÖ·
-// ²ÎÊıËµÃ÷     data            Êı¾İ
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     imu660rx_write_register(IMU660RB_PWR_CONF, 0x00);                   // ¹Ø±Õ¸ß¼¶Ê¡µçÄ£Ê½
-// ±¸×¢ĞÅÏ¢     ÄÚ²¿µ÷ÓÃ
-//-------------------------------------------------------------------------------------------------------------------
-static void imu660rx_write_register(uint8 reg, uint8 data)
-{
-    IMU660RX_CS(0);
-    spi_write_8bit_register(IMU660RX_SPI, reg | IMU660RX_SPI_W, data);
-    IMU660RX_CS(1);
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     IMU660RX Ğ´Êı¾İ
-// ²ÎÊıËµÃ÷     reg             ¼Ä´æÆ÷µØÖ·
-// ²ÎÊıËµÃ÷     data            Êı¾İ
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     imu660rx_write_registers(IMU660RA_INIT_DATA, imu660ra_config_file, sizeof(imu660ra_config_file));
-// ±¸×¢ĞÅÏ¢     ÄÚ²¿µ÷ÓÃ
-//-------------------------------------------------------------------------------------------------------------------
-static void imu660rx_write_registers(uint8 reg, const uint8 *data, uint32 len)
-{
-    IMU660RX_CS(0);
-    spi_write_8bit_registers(IMU660RX_SPI, reg | IMU660RX_SPI_W, data, len);
-    IMU660RX_CS(1);
-}
-
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     IMU660RX ¶ÁÊı¾İ
-// ²ÎÊıËµÃ÷     reg             ¼Ä´æÆ÷µØÖ·
-// ²ÎÊıËµÃ÷     data            Êı¾İ»º³åÇø
-// ²ÎÊıËµÃ÷     len             Êı¾İ³¤¶È
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     imu660rx_read_registers(IMU660RB_ACC_ADDRESS, dat, 6);
-// ±¸×¢ĞÅÏ¢     ÄÚ²¿µ÷ÓÃ
-//-------------------------------------------------------------------------------------------------------------------
-static void imu660rx_read_registers(uint8 reg, uint8 *data, uint32 len)
-{
-    uint8 temp_data[8];
-
-    IMU660RX_CS(0);
-    if (imu660rx_self_check_id == IMU660RX_CHIP_IDA)
-    {
-        spi_read_8bit_registers(IMU660RX_SPI, reg | IMU660RX_SPI_R, temp_data, len + 1);
-        IMU660RX_CS(1);
-        for(int i = 0; i < len; i ++)
-        {
-            *(data ++) = temp_data[i + 1];
-        }
-    }
-    else if (imu660rx_self_check_id == IMU660RX_CHIP_IDB)
-    {
-        spi_read_8bit_registers(IMU660RX_SPI, reg | IMU660RX_SPI_R, data, len);
-        IMU660RX_CS(1);
-    }
-
-}
-
-#endif
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     IMU660RX ¶Á¼Ä´æÆ÷
-// ²ÎÊıËµÃ÷     reg             ¼Ä´æÆ÷µØÖ·
-// ²ÎÊıËµÃ÷     bit             ¼Ä´æÆ÷Î»Êı
-// ·µ»Ø²ÎÊı     uint8           Êı¾İ
-// Ê¹ÓÃÊ¾Àı     imu660rx_read_register(IMU660RA_CHIP_ID1,2);
-// ±¸×¢ĞÅÏ¢     ÄÚ²¿µ÷ÓÃ
-//-------------------------------------------------------------------------------------------------------------------
-static uint8 imu660rx_read_register(uint8 reg, uint8 bit)
-{
-    uint8 data[2];
-#if IMU660RX_USE_SOFT_IIC
-    return soft_iic_read_8bit_register (&imu660rx_iic_struct, (reg));
-#else
-    IMU660RX_CS(0);
-    spi_read_8bit_registers(IMU660RX_SPI, reg | IMU660RX_SPI_R, data, bit);
-    IMU660RX_CS(1);
-#endif
-
-    return data[bit - 1];
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     IMU660RX ×Ô¼ì
-// ²ÎÊıËµÃ÷     void
-// ·µ»Ø²ÎÊı     uint8           1-×Ô¼ìÊ§°Ü 0-×Ô¼ì³É¹¦
-// Ê¹ÓÃÊ¾Àı     imu660rx_self_check();
-// ±¸×¢ĞÅÏ¢     ÄÚ²¿µ÷ÓÃ
-//-------------------------------------------------------------------------------------------------------------------
-static uint8 imu660rx_self_check (void)
-{
-    uint8 dat = 0, return_state = 0;
-    uint16 timeout_count = 0;
-    do
-    {
-        if(timeout_count ++ > IMU660RX_TIMEOUT_COUNT)
-        {
-            return_state =  1;
-            break;
-        }
-#if IMU660RX_USE_SOFT_IIC
-        imu660rx_iic_struct.addr = IMU660RA_DEV_ADDR;
-#endif
-        dat = imu660rx_read_register(IMU660RX_CHIP_IDA,2);
-        system_delay_ms(1);
-        if(0x24 == dat)                                             // ¶ÁÈ¡Éè±¸ID1ÊÇ·ñµÈÓÚ0X24£¬Èç¹û²»ÊÇ0X24ÔòÈÏÎªÃ»¼ì²âµ½Éè±¸
-        {
-            imu660rx_self_check_id = IMU660RX_CHIP_IDA;             //¼ÇÂ¼¶ÁÈ¡µ½µÄÉè±¸ID
-            break;
-        }
-#if IMU660RX_USE_SOFT_IIC
-        imu660rx_iic_struct.addr = IMU660RB_DEV_ADDR;
-#endif
-        dat = imu660rx_read_register(IMU660RX_CHIP_IDB,1);
-        system_delay_ms(1);
-        if(0x6B == dat)                                              // ¶ÁÈ¡Éè±¸ID2ÊÇ·ñµÈÓÚ0X6B£¬Èç¹û²»ÊÇ0X6BÔòÈÏÎªÃ»¼ì²âµ½Éè±¸
-        {
-            imu660rx_self_check_id = IMU660RX_CHIP_IDB;               //¼ÇÂ¼¶ÁÈ¡µ½µÄÉè±¸ID
-            break;
-        }
-    }while(1);
-    return return_state;
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     »ñÈ¡ IMU660RX ¼ÓËÙ¶È¼ÆÊı¾İ
-// ²ÎÊıËµÃ÷     void
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     imu660rx_get_acc();                                             // Ö´ĞĞ¸Ãº¯Êıºó£¬Ö±½Ó²é¿´¶ÔÓ¦µÄ±äÁ¿¼´¿É
-// ±¸×¢ĞÅÏ¢     Ê¹ÓÃ SPI µÄ²É¼¯Ê±¼äÎª69us
-//             Ê¹ÓÃ IIC µÄ²É¼¯Ê±¼äÎª126us        ²É¼¯¼ÓËÙ¶È¼ÆµÄÊ±¼äÓë²É¼¯ÍÓÂİÒÇµÄÊ±¼äÒ»ÖÂµÄÔ­ÒòÊÇ¶¼Ö»ÊÇ¶ÁÈ¡¼Ä´æÆ÷Êı¾İ
-//-------------------------------------------------------------------------------------------------------------------
-void imu660rx_get_acc (void)
-{
-    uint8 dat[6];
-
-    imu660rx_read_registers(imu660rx_acc_address, dat, 6);
-    imu660rx_acc_x = (int16)(((uint16)dat[1]<<8 | dat[0]));
-    imu660rx_acc_y = (int16)(((uint16)dat[3]<<8 | dat[2]));
-    imu660rx_acc_z = (int16)(((uint16)dat[5]<<8 | dat[4]));
-}
-
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     »ñÈ¡ IMU660RX ÍÓÂİÒÇÊı¾İ
-// ²ÎÊıËµÃ÷     void
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     imu660rx_get_gyro();                                            // Ö´ĞĞ¸Ãº¯Êıºó£¬Ö±½Ó²é¿´¶ÔÓ¦µÄ±äÁ¿¼´¿É
-// ±¸×¢ĞÅÏ¢     Ê¹ÓÃ SPI µÄ²É¼¯Ê±¼äÎª69us
-//             Ê¹ÓÃ IIC µÄ²É¼¯Ê±¼äÎª126us
-//-------------------------------------------------------------------------------------------------------------------
-void imu660rx_get_gyro (void)
-{
-    uint8 dat[6];
-
-    imu660rx_read_registers(imu660rx_gyro_address, dat, 6);
-    imu660rx_gyro_x = (int16)(((uint16)dat[1]<<8 | dat[0]));
-    imu660rx_gyro_y = (int16)(((uint16)dat[3]<<8 | dat[2]));
-    imu660rx_gyro_z = (int16)(((uint16)dat[5]<<8 | dat[4]));
-}
-
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     ³õÊ¼»¯ IMU660RX
-// ²ÎÊıËµÃ÷     void
-// ·µ»Ø²ÎÊı     uint8           1-³õÊ¼»¯Ê§°Ü 0-³õÊ¼»¯³É¹¦
-// Ê¹ÓÃÊ¾Àı     imu660rx_init();
-// ±¸×¢ĞÅÏ¢
-//-------------------------------------------------------------------------------------------------------------------
-uint8 imu660rx_init (void)
-{
-    uint8 return_state = 0;
-    system_delay_ms(20);                                                        // µÈ´ıÉè±¸ÉÏµç³É¹¦
-
-#if IMU660RX_USE_SOFT_IIC
-    soft_iic_init(&imu660rx_iic_struct, IMU660RX_DEV_ADDR, IMU660RX_SOFT_IIC_DELAY, IMU660RX_SCL_PIN, IMU660RX_SDA_PIN);        // ÅäÖÃ IMU660RX µÄ IIC ¶Ë¿Ú
-#else
-    spi_init(IMU660RX_SPI, SPI_MODE0, IMU660RX_SPI_SPEED, IMU660RX_SPC_PIN, IMU660RX_SDI_PIN, IMU660RX_SDO_PIN, SPI_CS_NULL);   // ÅäÖÃ IMU660RX µÄ SPI ¶Ë¿Ú
-    gpio_init(IMU660RX_CS_PIN, GPO, GPIO_HIGH, GPO_PUSH_PULL);                  // ÅäÖÃ IMU660RX µÄ CS ¶Ë¿Ú
-
-#endif
-
-    do{
-        if(imu660rx_self_check())                                               // IMU660RX ×Ô¼ì
-        {
-            // Èç¹û³ÌĞòÔÚÊä³öÁË¶ÏÑÔĞÅÏ¢ ²¢ÇÒÌáÊ¾³ö´íÎ»ÖÃÔÚÕâÀï
-            // ÄÇÃ´¾ÍÊÇ IMU660RX ×Ô¼ì³ö´í²¢³¬Ê±ÍË³öÁË
-            // ¼ì²éÒ»ÏÂ½ÓÏßÓĞÃ»ÓĞÎÊÌâ Èç¹ûÃ»ÎÊÌâ¿ÉÄÜ¾ÍÊÇ»µÁË
-            zf_log(0, "imu660rx self check error.");
-            return_state = 1;
-            break;
-        }
-
-        if (imu660rx_self_check_id == IMU660RX_CHIP_IDA)
-        {
-            imu660rx_acc_address = IMU660RA_ACC_ADDRESS;
-            imu660rx_gyro_address = IMU660RA_GYRO_ADDRESS;
-
-            imu660rx_write_register(IMU660RA_PWR_CONF, 0x00);                       // ¹Ø±Õ¸ß¼¶Ê¡µçÄ£Ê½
-            system_delay_ms(1);
-            imu660rx_write_register(IMU660RA_INIT_CTRL, 0x00);                      // ¿ªÊ¼¶ÔÄ£¿é½øĞĞ³õÊ¼»¯ÅäÖÃ
-            imu660rx_write_registers(IMU660RA_INIT_DATA, imu660ra_config_file, sizeof(imu660ra_config_file));   // Êä³öÅäÖÃÎÄ¼ş
-            imu660rx_write_register(IMU660RA_INIT_CTRL, 0x01);                      // ³õÊ¼»¯ÅäÖÃ½áÊø
-            system_delay_ms(20);
-            if(1 != imu660rx_read_register(IMU660RA_INT_STA,2))                       // ¼ì²éÊÇ·ñÅäÖÃÍê³É
-            {
-                // Èç¹û³ÌĞòÔÚÊä³öÁË¶ÏÑÔĞÅÏ¢ ²¢ÇÒÌáÊ¾³ö´íÎ»ÖÃÔÚÕâÀï
-                // ÄÇÃ´¾ÍÊÇ IMU660RA ÅäÖÃ³õÊ¼»¯ÎÄ¼ş³ö´íÁË
-                // ¼ì²éÒ»ÏÂ½ÓÏßÓĞÃ»ÓĞÎÊÌâ Èç¹ûÃ»ÎÊÌâ¿ÉÄÜ¾ÍÊÇ»µÁË
-                zf_log(0, "imu660ra init error.");
-                return_state = 1;
-                break;
-            }
-            imu660rx_write_register(IMU660RA_PWR_CTRL, 0x0E);                       // ¿ªÆôĞÔÄÜÄ£Ê½  Ê¹ÄÜÍÓÂİÒÇ¡¢¼ÓËÙ¶È¡¢ÎÂ¶È´«¸ĞÆ÷
-            imu660rx_write_register(IMU660RA_ACC_CONF, 0xA7);                       // ¼ÓËÙ¶È²É¼¯ÅäÖÃ ĞÔÄÜÄ£Ê½ Õı³£²É¼¯ 50Hz  ²ÉÑùÆµÂÊ
-            imu660rx_write_register(IMU660RA_GYR_CONF, 0xA9);                       // ÍÓÂİÒÇ²É¼¯ÅäÖÃ ĞÔÄÜÄ£Ê½ Õı³£²É¼¯ 200Hz ²ÉÑùÆµÂÊ
-
-            // IMU660RA_ACC_SAMPLE ¼Ä´æÆ÷
-            // ÉèÖÃÎª 0x00 ¼ÓËÙ¶È¼ÆÁ¿³ÌÎª ¡À2  g   »ñÈ¡µ½µÄ¼ÓËÙ¶È¼ÆÊı¾İ³ıÒÔ 16384  ¿ÉÒÔ×ª»¯Îª´øÎïÀíµ¥Î»µÄÊı¾İ (g ´ú±íÖØÁ¦¼ÓËÙ¶È ÎïÀíÑ§Ãû´Ê Ò»°ãÇé¿öÏÂ g È¡ 9.8 m/s^2 Îª±ê×¼Öµ)
-            // ÉèÖÃÎª 0x01 ¼ÓËÙ¶È¼ÆÁ¿³ÌÎª ¡À4  g   »ñÈ¡µ½µÄ¼ÓËÙ¶È¼ÆÊı¾İ³ıÒÔ 8192   ¿ÉÒÔ×ª»¯Îª´øÎïÀíµ¥Î»µÄÊı¾İ (g ´ú±íÖØÁ¦¼ÓËÙ¶È ÎïÀíÑ§Ãû´Ê Ò»°ãÇé¿öÏÂ g È¡ 9.8 m/s^2 Îª±ê×¼Öµ)
-            // ÉèÖÃÎª 0x02 ¼ÓËÙ¶È¼ÆÁ¿³ÌÎª ¡À8  g   »ñÈ¡µ½µÄ¼ÓËÙ¶È¼ÆÊı¾İ³ıÒÔ 4096   ¿ÉÒÔ×ª»¯Îª´øÎïÀíµ¥Î»µÄÊı¾İ (g ´ú±íÖØÁ¦¼ÓËÙ¶È ÎïÀíÑ§Ãû´Ê Ò»°ãÇé¿öÏÂ g È¡ 9.8 m/s^2 Îª±ê×¼Öµ)
-            // ÉèÖÃÎª 0x03 ¼ÓËÙ¶È¼ÆÁ¿³ÌÎª ¡À16 g   »ñÈ¡µ½µÄ¼ÓËÙ¶È¼ÆÊı¾İ³ıÒÔ 2048   ¿ÉÒÔ×ª»¯Îª´øÎïÀíµ¥Î»µÄÊı¾İ (g ´ú±íÖØÁ¦¼ÓËÙ¶È ÎïÀíÑ§Ãû´Ê Ò»°ãÇé¿öÏÂ g È¡ 9.8 m/s^2 Îª±ê×¼Öµ)
-            switch(IMU660RA_ACC_SAMPLE_DEFAULT)
-            {
-                default:
-                {
-                    zf_log(0, "IMU660RA_ACC_SAMPLE_DEFAULT set error.");
-                    return_state = 1;
-                }break;
-                case IMU660RA_ACC_SAMPLE_SGN_2G:
-                {
-                    imu660rx_write_register(IMU660RA_ACC_RANGE, 0x00);
-                    imu660rx_transition_factor[0] = 16384;
-                }break;
-                case IMU660RA_ACC_SAMPLE_SGN_4G:
-                {
-                    imu660rx_write_register(IMU660RA_ACC_RANGE, 0x01);
-                    imu660rx_transition_factor[0] = 8192;
-                }break;
-                case IMU660RA_ACC_SAMPLE_SGN_8G:
-                {
-                    imu660rx_write_register(IMU660RA_ACC_RANGE, 0x02);
-                    imu660rx_transition_factor[0] = 4096;
-                }break;
-                case IMU660RA_ACC_SAMPLE_SGN_16G:
-                {
-                    imu660rx_write_register(IMU660RA_ACC_RANGE, 0x03);
-                    imu660rx_transition_factor[0] = 2048;
-                }break;
-            }
-            if(1 == return_state)
-            {
-                break;
-            }
-
-            // IMU660RA_GYR_RANGE ¼Ä´æÆ÷
-            // ÉèÖÃÎª 0x04 ÍÓÂİÒÇÁ¿³ÌÎª ¡À125  dps    »ñÈ¡µ½µÄÍÓÂİÒÇÊı¾İ³ıÒÔ 262.4   ¿ÉÒÔ×ª»¯Îª´øÎïÀíµ¥Î»µÄÊı¾İ µ¥Î»Îª ¡ã/s
-            // ÉèÖÃÎª 0x03 ÍÓÂİÒÇÁ¿³ÌÎª ¡À250  dps    »ñÈ¡µ½µÄÍÓÂİÒÇÊı¾İ³ıÒÔ 131.2   ¿ÉÒÔ×ª»¯Îª´øÎïÀíµ¥Î»µÄÊı¾İ µ¥Î»Îª ¡ã/s
-            // ÉèÖÃÎª 0x02 ÍÓÂİÒÇÁ¿³ÌÎª ¡À500  dps    »ñÈ¡µ½µÄÍÓÂİÒÇÊı¾İ³ıÒÔ 65.6    ¿ÉÒÔ×ª»¯Îª´øÎïÀíµ¥Î»µÄÊı¾İ µ¥Î»Îª ¡ã/s
-            // ÉèÖÃÎª 0x01 ÍÓÂİÒÇÁ¿³ÌÎª ¡À1000 dps    »ñÈ¡µ½µÄÍÓÂİÒÇÊı¾İ³ıÒÔ 32.8    ¿ÉÒÔ×ª»¯Îª´øÎïÀíµ¥Î»µÄÊı¾İ µ¥Î»Îª ¡ã/s
-            // ÉèÖÃÎª 0x00 ÍÓÂİÒÇÁ¿³ÌÎª ¡À2000 dps    »ñÈ¡µ½µÄÍÓÂİÒÇÊı¾İ³ıÒÔ 16.4    ¿ÉÒÔ×ª»¯Îª´øÎïÀíµ¥Î»µÄÊı¾İ µ¥Î»Îª ¡ã/s
-            switch(IMU660RA_GYRO_SAMPLE_DEFAULT)
-            {
-                default:
-                {
-                    zf_log(0, "IMU660RA_GYRO_SAMPLE_DEFAULT set error.");
-                    return_state = 1;
-                }break;
-                case IMU660RA_GYRO_SAMPLE_SGN_125DPS:
-                {
-                    imu660rx_write_register(IMU660RA_GYR_RANGE, 0x04);
-                    imu660rx_transition_factor[1] = 262.4;
-                }break;
-                case IMU660RA_GYRO_SAMPLE_SGN_250DPS:
-                {
-                    imu660rx_write_register(IMU660RA_GYR_RANGE, 0x03);
-                    imu660rx_transition_factor[1] = 131.2;
-                }break;
-                case IMU660RA_GYRO_SAMPLE_SGN_500DPS:
-                {
-                    imu660rx_write_register(IMU660RA_GYR_RANGE, 0x02);
-                    imu660rx_transition_factor[1] = 65.6;
-                }break;
-                case IMU660RA_GYRO_SAMPLE_SGN_1000DPS:
-                {
-                    imu660rx_write_register(IMU660RA_GYR_RANGE, 0x01);
-                    imu660rx_transition_factor[1] = 32.8;
-                }break;
-                case IMU660RA_GYRO_SAMPLE_SGN_2000DPS:
-                {
-                    imu660rx_write_register(IMU660RA_GYR_RANGE, 0x00);
-                    imu660rx_transition_factor[1] = 16.4;
-                }break;
-            }
-            if(1 == return_state)
-            {
-                break;
-            }
-        }
-        else if (imu660rx_self_check_id == IMU660RX_CHIP_IDB)
-        {
-            imu660rx_acc_address = IMU660RB_OUTX_L_A;
-            imu660rx_gyro_address = IMU660RB_OUTX_L_G;
-
-            imu660rx_write_register(IMU660RB_FUNC_CFG_ACCESS, 0x00);       // ¹Ø±ÕHUB¼Ä´æÆ÷·ÃÎÊ
-            imu660rx_write_register(IMU660RB_CTRL3_C, 0x01);               // ¸´Î»Éè±¸
-            system_delay_ms(2);
-            imu660rx_write_register(IMU660RB_FUNC_CFG_ACCESS, 0x00);       // ¹Ø±ÕHUB¼Ä´æÆ÷·ÃÎÊ
-
-            imu660rx_write_register(IMU660RB_INT1_CTRL, 0x03);             // ¿ªÆôÍÓÂİÒÇ ¼ÓËÙ¶ÈÊı¾İ¾ÍĞ÷ÖĞ¶Ï
-
-            // IMU660RB_CTRL1_XL ¼Ä´æÆ÷
-            // ÉèÖÃÎª 0x30 ¼ÓËÙ¶ÈÁ¿³ÌÎª ¡À2  G    »ñÈ¡µ½µÄ¼ÓËÙ¶È¼ÆÊı¾İ³ıÒÔ 16393  ¿ÉÒÔ×ª»¯Îª´øÎïÀíµ¥Î»µÄÊı¾İ µ¥Î» g(m/s^2)
-            // ÉèÖÃÎª 0x38 ¼ÓËÙ¶ÈÁ¿³ÌÎª ¡À4  G    »ñÈ¡µ½µÄ¼ÓËÙ¶È¼ÆÊı¾İ³ıÒÔ 8197   ¿ÉÒÔ×ª»¯Îª´øÎïÀíµ¥Î»µÄÊı¾İ µ¥Î» g(m/s^2)
-            // ÉèÖÃÎª 0x3C ¼ÓËÙ¶ÈÁ¿³ÌÎª ¡À8  G    »ñÈ¡µ½µÄ¼ÓËÙ¶È¼ÆÊı¾İ³ıÒÔ 4098   ¿ÉÒÔ×ª»¯Îª´øÎïÀíµ¥Î»µÄÊı¾İ µ¥Î» g(m/s^2)
-            // ÉèÖÃÎª 0x34 ¼ÓËÙ¶ÈÁ¿³ÌÎª ¡À16 G    »ñÈ¡µ½µÄ¼ÓËÙ¶È¼ÆÊı¾İ³ıÒÔ 2049   ¿ÉÒÔ×ª»¯Îª´øÎïÀíµ¥Î»µÄÊı¾İ µ¥Î» g(m/s^2)
-            switch(IMU660RB_ACC_SAMPLE_DEFAULT)
-            {
-                default:
-                {
-                    zf_log(0, "IMU660RB_ACC_SAMPLE_DEFAULT set error.");
-                    return_state = 1;
-                }break;
-                case IMU660RB_ACC_SAMPLE_SGN_2G:
-                {
-                    imu660rx_write_register(IMU660RB_CTRL1_XL, 0x30);
-                    imu660rx_transition_factor[0] = 16393;
-                }break;
-                case IMU660RB_ACC_SAMPLE_SGN_4G:
-                {
-                    imu660rx_write_register(IMU660RB_CTRL1_XL, 0x38);
-                    imu660rx_transition_factor[0] = 8197;
-                }break;
-                case IMU660RB_ACC_SAMPLE_SGN_8G:
-                {
-                    imu660rx_write_register(IMU660RB_CTRL1_XL, 0x3C);
-                    imu660rx_transition_factor[0] = 4098;
-                }break;
-                case IMU660RB_ACC_SAMPLE_SGN_16G:
-                {
-                    imu660rx_write_register(IMU660RB_CTRL1_XL, 0x34);
-                    imu660rx_transition_factor[0] = 2049;
-                }break;
-            }
-            if(1 == return_state)
-            {
-                break;
-            }
-
-            // IMU660RB_CTRL2_G ¼Ä´æÆ÷
-            // ÉèÖÃÎª 0x52 ÍÓÂİÒÇÁ¿³ÌÎª ¡À125  dps    »ñÈ¡µ½µÄÍÓÂİÒÇÊı¾İ³ıÒÔ 228.6   ¿ÉÒÔ×ª»¯Îª´øÎïÀíµ¥Î»µÄÊı¾İ µ¥Î»Îª ¡ã/s
-            // ÉèÖÃÎª 0x50 ÍÓÂİÒÇÁ¿³ÌÎª ¡À250  dps    »ñÈ¡µ½µÄÍÓÂİÒÇÊı¾İ³ıÒÔ 114.3   ¿ÉÒÔ×ª»¯Îª´øÎïÀíµ¥Î»µÄÊı¾İ µ¥Î»Îª ¡ã/s
-            // ÉèÖÃÎª 0x54 ÍÓÂİÒÇÁ¿³ÌÎª ¡À500  dps    »ñÈ¡µ½µÄÍÓÂİÒÇÊı¾İ³ıÒÔ 57.1    ¿ÉÒÔ×ª»¯Îª´øÎïÀíµ¥Î»µÄÊı¾İ µ¥Î»Îª ¡ã/s
-            // ÉèÖÃÎª 0x58 ÍÓÂİÒÇÁ¿³ÌÎª ¡À1000 dps    »ñÈ¡µ½µÄÍÓÂİÒÇÊı¾İ³ıÒÔ 28.6    ¿ÉÒÔ×ª»¯Îª´øÎïÀíµ¥Î»µÄÊı¾İ µ¥Î»Îª ¡ã/s
-            // ÉèÖÃÎª 0x5C ÍÓÂİÒÇÁ¿³ÌÎª ¡À2000 dps    »ñÈ¡µ½µÄÍÓÂİÒÇÊı¾İ³ıÒÔ 14.3    ¿ÉÒÔ×ª»¯Îª´øÎïÀíµ¥Î»µÄÊı¾İ µ¥Î»Îª ¡ã/s
-            // ÉèÖÃÎª 0x51 ÍÓÂİÒÇÁ¿³ÌÎª ¡À4000 dps    »ñÈ¡µ½µÄÍÓÂİÒÇÊı¾İ³ıÒÔ 7.1     ¿ÉÒÔ×ª»¯Îª´øÎïÀíµ¥Î»µÄÊı¾İ µ¥Î»Îª ¡ã/s
-            switch(IMU660RB_GYRO_SAMPLE_DEFAULT)
-            {
-                default:
-                {
-                    zf_log(0, "IMU660RB_GYRO_SAMPLE_DEFAULT set error.");
-                    return_state = 1;
-                }break;
-                case IMU660RB_GYRO_SAMPLE_SGN_125DPS:
-                {
-                    imu660rx_write_register(IMU660RB_CTRL2_G, 0x52);
-                    imu660rx_transition_factor[1] = 228.6;
-                }break;
-                case IMU660RB_GYRO_SAMPLE_SGN_250DPS:
-                {
-                    imu660rx_write_register(IMU660RB_CTRL2_G, 0x50);
-                    imu660rx_transition_factor[1] = 114.3;
-                }break;
-                case IMU660RB_GYRO_SAMPLE_SGN_500DPS:
-                {
-                    imu660rx_write_register(IMU660RB_CTRL2_G, 0x54);
-                    imu660rx_transition_factor[1] = 57.1;
-                }break;
-                case IMU660RB_GYRO_SAMPLE_SGN_1000DPS:
-                {
-                    imu660rx_write_register(IMU660RB_CTRL2_G, 0x58);
-                    imu660rx_transition_factor[1] = 28.6;
-                }break;
-                case IMU660RB_GYRO_SAMPLE_SGN_2000DPS:
-                {
-                    imu660rx_write_register(IMU660RB_CTRL2_G, 0x5C);
-                    imu660rx_transition_factor[1] = 14.3;
-                }break;
-                case IMU660RB_GYRO_SAMPLE_SGN_4000DPS:
-                {
-                    imu660rx_write_register(IMU660RB_CTRL2_G, 0x51);
-                    imu660rx_transition_factor[1] = 7.1;
-                }break;
-            }
-            if(1 == return_state)
-            {
-                break;
-            }
-
-            imu660rx_write_register(IMU660RB_CTRL3_C, 0x44);                   // Ê¹ÄÜÍÓÂİÒÇÊı×ÖµÍÍ¨ÂË²¨Æ÷
-            imu660rx_write_register(IMU660RB_CTRL4_C, 0x02);                   // Ê¹ÄÜÊı×ÖµÍÍ¨ÂË²¨Æ÷
-            imu660rx_write_register(IMU660RB_CTRL5_C, 0x00);                   // ¼ÓËÙ¶È¼ÆÓëÍÓÂİÒÇËÄÉáÎåÈë
-            imu660rx_write_register(IMU660RB_CTRL6_C, 0x00);                   // ¿ªÆô¼ÓËÙ¶È¼Æ¸ßĞÔÄÜÄ£Ê½ ÍÓÂİÒÇµÍÍ¨ÂË²¨ 133hz
-            imu660rx_write_register(IMU660RB_CTRL7_G, 0x00);                   // ¿ªÆôÍÓÂİÒÇ¸ßĞÔÄÜÄ£Ê½ ¹Ø±Õ¸ßÍ¨ÂË²¨
-            imu660rx_write_register(IMU660RB_CTRL9_XL, 0x01);                  // ¹Ø±ÕI3C½Ó¿Ú
-        }
-    }while(0);
-    return return_state;
-}
-
-
+/*********************************************************************************************************************
+* TC264 Opensourec Library å³ï¼ˆTC264 å¼€æºåº“ï¼‰æ˜¯ä¸€ä¸ªåŸºäºå®˜æ–¹ SDK æ¥å£çš„ç¬¬ä¸‰æ–¹å¼€æºåº“
+* Copyright (c) 2022 SEEKFREE é€é£ç§‘æŠ€
+*
+* æœ¬æ–‡ä»¶æ˜¯ TC264 å¼€æºåº“çš„ä¸€éƒ¨åˆ†
+*
+* TC264 å¼€æºåº“ æ˜¯å…è´¹è½¯ä»¶
+* æ‚¨å¯ä»¥æ ¹æ®è‡ªç”±è½¯ä»¶åŸºé‡‘ä¼šå‘å¸ƒçš„ GPLï¼ˆGNU General Public Licenseï¼Œå³ GNUé€šç”¨å…¬å…±è®¸å¯è¯ï¼‰çš„æ¡æ¬¾
+* å³ GPL çš„ç¬¬3ç‰ˆï¼ˆå³ GPL3.0ï¼‰æˆ–ï¼ˆæ‚¨é€‰æ‹©çš„ï¼‰ä»»ä½•åæ¥çš„ç‰ˆæœ¬ï¼Œé‡æ–°å‘å¸ƒå’Œ/æˆ–ä¿®æ”¹å®ƒ
+*
+* æœ¬å¼€æºåº“çš„å‘å¸ƒæ˜¯å¸Œæœ›å®ƒèƒ½å‘æŒ¥ä½œç”¨ï¼Œä½†å¹¶æœªå¯¹å…¶ä½œä»»ä½•çš„ä¿è¯
+* ç”šè‡³æ²¡æœ‰éšå«çš„é€‚é”€æ€§æˆ–é€‚åˆç‰¹å®šç”¨é€”çš„ä¿è¯
+* æ›´å¤šç»†èŠ‚è¯·å‚è§ GPL
+*
+* æ‚¨åº”è¯¥åœ¨æ”¶åˆ°æœ¬å¼€æºåº“çš„åŒæ—¶æ”¶åˆ°ä¸€ä»½ GPL çš„å‰¯æœ¬
+* å¦‚æœæ²¡æœ‰ï¼Œè¯·å‚é˜…<https://www.gnu.org/licenses/>
+*
+* é¢å¤–æ³¨æ˜ï¼š
+* æœ¬å¼€æºåº“ä½¿ç”¨ GPL3.0 å¼€æºè®¸å¯è¯åè®® ä»¥ä¸Šè®¸å¯ç”³æ˜ä¸ºè¯‘æ–‡ç‰ˆæœ¬
+* è®¸å¯ç”³æ˜è‹±æ–‡ç‰ˆåœ¨ libraries/doc æ–‡ä»¶å¤¹ä¸‹çš„ GPL3_permission_statement.txt æ–‡ä»¶ä¸­
+* è®¸å¯è¯å‰¯æœ¬åœ¨ libraries æ–‡ä»¶å¤¹ä¸‹ å³è¯¥æ–‡ä»¶å¤¹ä¸‹çš„ LICENSE æ–‡ä»¶
+* æ¬¢è¿å„ä½ä½¿ç”¨å¹¶ä¼ æ’­æœ¬ç¨‹åº ä½†ä¿®æ”¹å†…å®¹æ—¶å¿…é¡»ä¿ç•™é€é£ç§‘æŠ€çš„ç‰ˆæƒå£°æ˜ï¼ˆå³æœ¬å£°æ˜ï¼‰
+*
+* æ–‡ä»¶åç§°          zf_device_imu660rx
+* å…¬å¸åç§°          æˆéƒ½é€é£ç§‘æŠ€æœ‰é™å…¬å¸
+* ç‰ˆæœ¬ä¿¡æ¯          æŸ¥çœ‹ libraries/doc æ–‡ä»¶å¤¹å†… version æ–‡ä»¶ ç‰ˆæœ¬è¯´æ˜
+* å¼€å‘ç¯å¢ƒ          ADS v1.10.2
+* é€‚ç”¨å¹³å°          TC264D
+* åº—é“ºé“¾æ¥          https://seekfree.taobao.com/
+*
+* ä¿®æ”¹è®°å½•
+* æ—¥æœŸ              ä½œè€…                å¤‡æ³¨
+* 2025-03-6        SeekFree            first version
+********************************************************************************************************************/
+/*********************************************************************************************************************
+* æ¥çº¿å®šä¹‰ï¼š
+*                   ------------------------------------
+*                   æ¨¡å—ç®¡è„š            å•ç‰‡æœºç®¡è„š
+*                   // ç¡¬ä»¶ SPI å¼•è„š
+*                   SCL/SPC           æŸ¥çœ‹ zf_device_imu660rx.h ä¸­ IMU660RX_SPC_PIN å®å®šä¹‰
+*                   SDA/DSI           æŸ¥çœ‹ zf_device_imu660rx.h ä¸­ IMU660RX_SDI_PIN å®å®šä¹‰
+*                   SA0/SDO           æŸ¥çœ‹ zf_device_imu660rx.h ä¸­ IMU660RX_SDO_PIN å®å®šä¹‰
+*                   CS                æŸ¥çœ‹ zf_device_imu660rx.h ä¸­ IMU660RX_CS_PIN å®å®šä¹‰
+*                   VCC               3.3Vç”µæº
+*                   GND               ç”µæºåœ°
+*                   å…¶ä½™å¼•è„šæ‚¬ç©º
+*
+*                   // è½¯ä»¶ IIC å¼•è„š
+*                   SCL/SPC           æŸ¥çœ‹ zf_device_imu660rx.h ä¸­ IMU660RX_SCL_PIN å®å®šä¹‰
+*                   SDA/DSI           æŸ¥çœ‹ zf_device_imu660rx.h ä¸­ IMU660RX_SDA_PIN å®å®šä¹‰
+*                   VCC               3.3Vç”µæº
+*                   GND               ç”µæºåœ°
+*                   å…¶ä½™å¼•è„šæ‚¬ç©º
+*                   ------------------------------------
+********************************************************************************************************************/
+
+#include "zf_common_debug.h"
+#include "zf_driver_delay.h"
+#include "zf_driver_spi.h"
+#include "zf_driver_gpio.h"
+#include "zf_driver_soft_iic.h"
+#include "zf_device_config.h"
+#include "zf_device_imu660ra.h"
+#include "zf_device_imu660rb.h"
+
+#include "zf_device_imu660rx.h"
+
+
+int16 imu660rx_gyro_x = 0, imu660rx_gyro_y = 0, imu660rx_gyro_z = 0;            // ä¸‰è½´é™€èºä»ªæ•°æ®   gyro (é™€èºä»ª)
+int16 imu660rx_acc_x = 0, imu660rx_acc_y = 0, imu660rx_acc_z = 0;               // ä¸‰è½´åŠ é€Ÿåº¦è®¡æ•°æ®  acc  (accelerometer åŠ é€Ÿåº¦è®¡)
+float imu660rx_transition_factor[2] = {4096, 16.4};
+
+
+uint8 imu660rx_self_check_id = 0;
+uint8  imu660rx_acc_address = 0, imu660rx_gyro_address = 0;
+
+#if IMU660RX_USE_SOFT_IIC
+static soft_iic_info_struct imu660rx_iic_struct;
+#define imu660rx_write_register(reg, data)        (soft_iic_write_8bit_register (&imu660rx_iic_struct, (reg), (data)))
+#define imu660rx_write_registers(reg, data, len)  (soft_iic_write_8bit_registers(&imu660rx_iic_struct, (reg), (data), (len)))
+#define imu660rx_read_registers(reg, data, len)   (soft_iic_read_8bit_registers (&imu660rx_iic_struct, (reg), (data), (len)))
+
+#else
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     IMU660RX å†™å¯„å­˜å™¨
+// å‚æ•°è¯´æ˜     reg             å¯„å­˜å™¨åœ°å€
+// å‚æ•°è¯´æ˜     data            æ•°æ®
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     imu660rx_write_register(IMU660RB_PWR_CONF, 0x00);                   // å…³é—­é«˜çº§çœç”µæ¨¡å¼
+// å¤‡æ³¨ä¿¡æ¯     å†…éƒ¨è°ƒç”¨
+//-------------------------------------------------------------------------------------------------------------------
+static void imu660rx_write_register(uint8 reg, uint8 data)
+{
+    IMU660RX_CS(0);
+    spi_write_8bit_register(IMU660RX_SPI, reg | IMU660RX_SPI_W, data);
+    IMU660RX_CS(1);
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     IMU660RX å†™æ•°æ®
+// å‚æ•°è¯´æ˜     reg             å¯„å­˜å™¨åœ°å€
+// å‚æ•°è¯´æ˜     data            æ•°æ®
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     imu660rx_write_registers(IMU660RA_INIT_DATA, imu660ra_config_file, sizeof(imu660ra_config_file));
+// å¤‡æ³¨ä¿¡æ¯     å†…éƒ¨è°ƒç”¨
+//-------------------------------------------------------------------------------------------------------------------
+static void imu660rx_write_registers(uint8 reg, const uint8 *data, uint32 len)
+{
+    IMU660RX_CS(0);
+    spi_write_8bit_registers(IMU660RX_SPI, reg | IMU660RX_SPI_W, data, len);
+    IMU660RX_CS(1);
+}
+
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     IMU660RX è¯»æ•°æ®
+// å‚æ•°è¯´æ˜     reg             å¯„å­˜å™¨åœ°å€
+// å‚æ•°è¯´æ˜     data            æ•°æ®ç¼“å†²åŒº
+// å‚æ•°è¯´æ˜     len             æ•°æ®é•¿åº¦
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     imu660rx_read_registers(IMU660RB_ACC_ADDRESS, dat, 6);
+// å¤‡æ³¨ä¿¡æ¯     å†…éƒ¨è°ƒç”¨
+//-------------------------------------------------------------------------------------------------------------------
+static void imu660rx_read_registers(uint8 reg, uint8 *data, uint32 len)
+{
+    uint8 temp_data[8];
+
+    IMU660RX_CS(0);
+    if (imu660rx_self_check_id == IMU660RX_CHIP_IDA)
+    {
+        spi_read_8bit_registers(IMU660RX_SPI, reg | IMU660RX_SPI_R, temp_data, len + 1);
+        IMU660RX_CS(1);
+        for(int i = 0; i < len; i ++)
+        {
+            *(data ++) = temp_data[i + 1];
+        }
+    }
+    else if (imu660rx_self_check_id == IMU660RX_CHIP_IDB)
+    {
+        spi_read_8bit_registers(IMU660RX_SPI, reg | IMU660RX_SPI_R, data, len);
+        IMU660RX_CS(1);
+    }
+
+}
+
+#endif
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     IMU660RX è¯»å¯„å­˜å™¨
+// å‚æ•°è¯´æ˜     reg             å¯„å­˜å™¨åœ°å€
+// å‚æ•°è¯´æ˜     bit             å¯„å­˜å™¨ä½æ•°
+// è¿”å›å‚æ•°     uint8           æ•°æ®
+// ä½¿ç”¨ç¤ºä¾‹     imu660rx_read_register(IMU660RA_CHIP_ID1,2);
+// å¤‡æ³¨ä¿¡æ¯     å†…éƒ¨è°ƒç”¨
+//-------------------------------------------------------------------------------------------------------------------
+static uint8 imu660rx_read_register(uint8 reg, uint8 bit)
+{
+    uint8 data[2];
+#if IMU660RX_USE_SOFT_IIC
+    return soft_iic_read_8bit_register (&imu660rx_iic_struct, (reg));
+#else
+    IMU660RX_CS(0);
+    spi_read_8bit_registers(IMU660RX_SPI, reg | IMU660RX_SPI_R, data, bit);
+    IMU660RX_CS(1);
+#endif
+
+    return data[bit - 1];
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     IMU660RX è‡ªæ£€
+// å‚æ•°è¯´æ˜     void
+// è¿”å›å‚æ•°     uint8           1-è‡ªæ£€å¤±è´¥ 0-è‡ªæ£€æˆåŠŸ
+// ä½¿ç”¨ç¤ºä¾‹     imu660rx_self_check();
+// å¤‡æ³¨ä¿¡æ¯     å†…éƒ¨è°ƒç”¨
+//-------------------------------------------------------------------------------------------------------------------
+static uint8 imu660rx_self_check (void)
+{
+    uint8 dat = 0, return_state = 0;
+    uint16 timeout_count = 0;
+    do
+    {
+        if(timeout_count ++ > IMU660RX_TIMEOUT_COUNT)
+        {
+            return_state =  1;
+            break;
+        }
+#if IMU660RX_USE_SOFT_IIC
+        imu660rx_iic_struct.addr = IMU660RA_DEV_ADDR;
+#endif
+        dat = imu660rx_read_register(IMU660RX_CHIP_IDA,2);
+        system_delay_ms(1);
+        if(0x24 == dat)                                             // è¯»å–è®¾å¤‡ID1æ˜¯å¦ç­‰äº0X24ï¼Œå¦‚æœä¸æ˜¯0X24åˆ™è®¤ä¸ºæ²¡æ£€æµ‹åˆ°è®¾å¤‡
+        {
+            imu660rx_self_check_id = IMU660RX_CHIP_IDA;             //è®°å½•è¯»å–åˆ°çš„è®¾å¤‡ID
+            break;
+        }
+#if IMU660RX_USE_SOFT_IIC
+        imu660rx_iic_struct.addr = IMU660RB_DEV_ADDR;
+#endif
+        dat = imu660rx_read_register(IMU660RX_CHIP_IDB,1);
+        system_delay_ms(1);
+        if(0x6B == dat)                                              // è¯»å–è®¾å¤‡ID2æ˜¯å¦ç­‰äº0X6Bï¼Œå¦‚æœä¸æ˜¯0X6Båˆ™è®¤ä¸ºæ²¡æ£€æµ‹åˆ°è®¾å¤‡
+        {
+            imu660rx_self_check_id = IMU660RX_CHIP_IDB;               //è®°å½•è¯»å–åˆ°çš„è®¾å¤‡ID
+            break;
+        }
+    }while(1);
+    return return_state;
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     è·å– IMU660RX åŠ é€Ÿåº¦è®¡æ•°æ®
+// å‚æ•°è¯´æ˜     void
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     imu660rx_get_acc();                                             // æ‰§è¡Œè¯¥å‡½æ•°åï¼Œç›´æ¥æŸ¥çœ‹å¯¹åº”çš„å˜é‡å³å¯
+// å¤‡æ³¨ä¿¡æ¯     ä½¿ç”¨ SPI çš„é‡‡é›†æ—¶é—´ä¸º69us
+//             ä½¿ç”¨ IIC çš„é‡‡é›†æ—¶é—´ä¸º126us        é‡‡é›†åŠ é€Ÿåº¦è®¡çš„æ—¶é—´ä¸é‡‡é›†é™€èºä»ªçš„æ—¶é—´ä¸€è‡´çš„åŸå› æ˜¯éƒ½åªæ˜¯è¯»å–å¯„å­˜å™¨æ•°æ®
+//-------------------------------------------------------------------------------------------------------------------
+void imu660rx_get_acc (void)
+{
+    uint8 dat[6];
+
+    imu660rx_read_registers(imu660rx_acc_address, dat, 6);
+    imu660rx_acc_x = (int16)(((uint16)dat[1]<<8 | dat[0]));
+    imu660rx_acc_y = (int16)(((uint16)dat[3]<<8 | dat[2]));
+    imu660rx_acc_z = (int16)(((uint16)dat[5]<<8 | dat[4]));
+}
+
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     è·å– IMU660RX é™€èºä»ªæ•°æ®
+// å‚æ•°è¯´æ˜     void
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     imu660rx_get_gyro();                                            // æ‰§è¡Œè¯¥å‡½æ•°åï¼Œç›´æ¥æŸ¥çœ‹å¯¹åº”çš„å˜é‡å³å¯
+// å¤‡æ³¨ä¿¡æ¯     ä½¿ç”¨ SPI çš„é‡‡é›†æ—¶é—´ä¸º69us
+//             ä½¿ç”¨ IIC çš„é‡‡é›†æ—¶é—´ä¸º126us
+//-------------------------------------------------------------------------------------------------------------------
+void imu660rx_get_gyro (void)
+{
+    uint8 dat[6];
+
+    imu660rx_read_registers(imu660rx_gyro_address, dat, 6);
+    imu660rx_gyro_x = (int16)(((uint16)dat[1]<<8 | dat[0]));
+    imu660rx_gyro_y = (int16)(((uint16)dat[3]<<8 | dat[2]));
+    imu660rx_gyro_z = (int16)(((uint16)dat[5]<<8 | dat[4]));
+}
+
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     åˆå§‹åŒ– IMU660RX
+// å‚æ•°è¯´æ˜     void
+// è¿”å›å‚æ•°     uint8           1-åˆå§‹åŒ–å¤±è´¥ 0-åˆå§‹åŒ–æˆåŠŸ
+// ä½¿ç”¨ç¤ºä¾‹     imu660rx_init();
+// å¤‡æ³¨ä¿¡æ¯
+//-------------------------------------------------------------------------------------------------------------------
+uint8 imu660rx_init (void)
+{
+    uint8 return_state = 0;
+    system_delay_ms(20);                                                        // ç­‰å¾…è®¾å¤‡ä¸Šç”µæˆåŠŸ
+
+#if IMU660RX_USE_SOFT_IIC
+    soft_iic_init(&imu660rx_iic_struct, IMU660RX_DEV_ADDR, IMU660RX_SOFT_IIC_DELAY, IMU660RX_SCL_PIN, IMU660RX_SDA_PIN);        // é…ç½® IMU660RX çš„ IIC ç«¯å£
+#else
+    spi_init(IMU660RX_SPI, SPI_MODE0, IMU660RX_SPI_SPEED, IMU660RX_SPC_PIN, IMU660RX_SDI_PIN, IMU660RX_SDO_PIN, SPI_CS_NULL);   // é…ç½® IMU660RX çš„ SPI ç«¯å£
+    gpio_init(IMU660RX_CS_PIN, GPO, GPIO_HIGH, GPO_PUSH_PULL);                  // é…ç½® IMU660RX çš„ CS ç«¯å£
+
+#endif
+
+    do{
+        if(imu660rx_self_check())                                               // IMU660RX è‡ªæ£€
+        {
+            // å¦‚æœç¨‹åºåœ¨è¾“å‡ºäº†æ–­è¨€ä¿¡æ¯ å¹¶ä¸”æç¤ºå‡ºé”™ä½ç½®åœ¨è¿™é‡Œ
+            // é‚£ä¹ˆå°±æ˜¯ IMU660RX è‡ªæ£€å‡ºé”™å¹¶è¶…æ—¶é€€å‡ºäº†
+            // æ£€æŸ¥ä¸€ä¸‹æ¥çº¿æœ‰æ²¡æœ‰é—®é¢˜ å¦‚æœæ²¡é—®é¢˜å¯èƒ½å°±æ˜¯åäº†
+            zf_log(0, "imu660rx self check error.");
+            return_state = 1;
+            break;
+        }
+
+        if (imu660rx_self_check_id == IMU660RX_CHIP_IDA)
+        {
+            imu660rx_acc_address = IMU660RA_ACC_ADDRESS;
+            imu660rx_gyro_address = IMU660RA_GYRO_ADDRESS;
+
+            imu660rx_write_register(IMU660RA_PWR_CONF, 0x00);                       // å…³é—­é«˜çº§çœç”µæ¨¡å¼
+            system_delay_ms(1);
+            imu660rx_write_register(IMU660RA_INIT_CTRL, 0x00);                      // å¼€å§‹å¯¹æ¨¡å—è¿›è¡Œåˆå§‹åŒ–é…ç½®
+            imu660rx_write_registers(IMU660RA_INIT_DATA, imu660ra_config_file, sizeof(imu660ra_config_file));   // è¾“å‡ºé…ç½®æ–‡ä»¶
+            imu660rx_write_register(IMU660RA_INIT_CTRL, 0x01);                      // åˆå§‹åŒ–é…ç½®ç»“æŸ
+            system_delay_ms(20);
+            if(1 != imu660rx_read_register(IMU660RA_INT_STA,2))                       // æ£€æŸ¥æ˜¯å¦é…ç½®å®Œæˆ
+            {
+                // å¦‚æœç¨‹åºåœ¨è¾“å‡ºäº†æ–­è¨€ä¿¡æ¯ å¹¶ä¸”æç¤ºå‡ºé”™ä½ç½®åœ¨è¿™é‡Œ
+                // é‚£ä¹ˆå°±æ˜¯ IMU660RA é…ç½®åˆå§‹åŒ–æ–‡ä»¶å‡ºé”™äº†
+                // æ£€æŸ¥ä¸€ä¸‹æ¥çº¿æœ‰æ²¡æœ‰é—®é¢˜ å¦‚æœæ²¡é—®é¢˜å¯èƒ½å°±æ˜¯åäº†
+                zf_log(0, "imu660ra init error.");
+                return_state = 1;
+                break;
+            }
+            imu660rx_write_register(IMU660RA_PWR_CTRL, 0x0E);                       // å¼€å¯æ€§èƒ½æ¨¡å¼  ä½¿èƒ½é™€èºä»ªã€åŠ é€Ÿåº¦ã€æ¸©åº¦ä¼ æ„Ÿå™¨
+            imu660rx_write_register(IMU660RA_ACC_CONF, 0xA7);                       // åŠ é€Ÿåº¦é‡‡é›†é…ç½® æ€§èƒ½æ¨¡å¼ æ­£å¸¸é‡‡é›† 50Hz  é‡‡æ ·é¢‘ç‡
+            imu660rx_write_register(IMU660RA_GYR_CONF, 0xA9);                       // é™€èºä»ªé‡‡é›†é…ç½® æ€§èƒ½æ¨¡å¼ æ­£å¸¸é‡‡é›† 200Hz é‡‡æ ·é¢‘ç‡
+
+            // IMU660RA_ACC_SAMPLE å¯„å­˜å™¨
+            // è®¾ç½®ä¸º 0x00 åŠ é€Ÿåº¦è®¡é‡ç¨‹ä¸º Â±2  g   è·å–åˆ°çš„åŠ é€Ÿåº¦è®¡æ•°æ®é™¤ä»¥ 16384  å¯ä»¥è½¬åŒ–ä¸ºå¸¦ç‰©ç†å•ä½çš„æ•°æ® (g ä»£è¡¨é‡åŠ›åŠ é€Ÿåº¦ ç‰©ç†å­¦åè¯ ä¸€èˆ¬æƒ…å†µä¸‹ g å– 9.8 m/s^2 ä¸ºæ ‡å‡†å€¼)
+            // è®¾ç½®ä¸º 0x01 åŠ é€Ÿåº¦è®¡é‡ç¨‹ä¸º Â±4  g   è·å–åˆ°çš„åŠ é€Ÿåº¦è®¡æ•°æ®é™¤ä»¥ 8192   å¯ä»¥è½¬åŒ–ä¸ºå¸¦ç‰©ç†å•ä½çš„æ•°æ® (g ä»£è¡¨é‡åŠ›åŠ é€Ÿåº¦ ç‰©ç†å­¦åè¯ ä¸€èˆ¬æƒ…å†µä¸‹ g å– 9.8 m/s^2 ä¸ºæ ‡å‡†å€¼)
+            // è®¾ç½®ä¸º 0x02 åŠ é€Ÿåº¦è®¡é‡ç¨‹ä¸º Â±8  g   è·å–åˆ°çš„åŠ é€Ÿåº¦è®¡æ•°æ®é™¤ä»¥ 4096   å¯ä»¥è½¬åŒ–ä¸ºå¸¦ç‰©ç†å•ä½çš„æ•°æ® (g ä»£è¡¨é‡åŠ›åŠ é€Ÿåº¦ ç‰©ç†å­¦åè¯ ä¸€èˆ¬æƒ…å†µä¸‹ g å– 9.8 m/s^2 ä¸ºæ ‡å‡†å€¼)
+            // è®¾ç½®ä¸º 0x03 åŠ é€Ÿåº¦è®¡é‡ç¨‹ä¸º Â±16 g   è·å–åˆ°çš„åŠ é€Ÿåº¦è®¡æ•°æ®é™¤ä»¥ 2048   å¯ä»¥è½¬åŒ–ä¸ºå¸¦ç‰©ç†å•ä½çš„æ•°æ® (g ä»£è¡¨é‡åŠ›åŠ é€Ÿåº¦ ç‰©ç†å­¦åè¯ ä¸€èˆ¬æƒ…å†µä¸‹ g å– 9.8 m/s^2 ä¸ºæ ‡å‡†å€¼)
+            switch(IMU660RA_ACC_SAMPLE_DEFAULT)
+            {
+                default:
+                {
+                    zf_log(0, "IMU660RA_ACC_SAMPLE_DEFAULT set error.");
+                    return_state = 1;
+                }break;
+                case IMU660RA_ACC_SAMPLE_SGN_2G:
+                {
+                    imu660rx_write_register(IMU660RA_ACC_RANGE, 0x00);
+                    imu660rx_transition_factor[0] = 16384;
+                }break;
+                case IMU660RA_ACC_SAMPLE_SGN_4G:
+                {
+                    imu660rx_write_register(IMU660RA_ACC_RANGE, 0x01);
+                    imu660rx_transition_factor[0] = 8192;
+                }break;
+                case IMU660RA_ACC_SAMPLE_SGN_8G:
+                {
+                    imu660rx_write_register(IMU660RA_ACC_RANGE, 0x02);
+                    imu660rx_transition_factor[0] = 4096;
+                }break;
+                case IMU660RA_ACC_SAMPLE_SGN_16G:
+                {
+                    imu660rx_write_register(IMU660RA_ACC_RANGE, 0x03);
+                    imu660rx_transition_factor[0] = 2048;
+                }break;
+            }
+            if(1 == return_state)
+            {
+                break;
+            }
+
+            // IMU660RA_GYR_RANGE å¯„å­˜å™¨
+            // è®¾ç½®ä¸º 0x04 é™€èºä»ªé‡ç¨‹ä¸º Â±125  dps    è·å–åˆ°çš„é™€èºä»ªæ•°æ®é™¤ä»¥ 262.4   å¯ä»¥è½¬åŒ–ä¸ºå¸¦ç‰©ç†å•ä½çš„æ•°æ® å•ä½ä¸º Â°/s
+            // è®¾ç½®ä¸º 0x03 é™€èºä»ªé‡ç¨‹ä¸º Â±250  dps    è·å–åˆ°çš„é™€èºä»ªæ•°æ®é™¤ä»¥ 131.2   å¯ä»¥è½¬åŒ–ä¸ºå¸¦ç‰©ç†å•ä½çš„æ•°æ® å•ä½ä¸º Â°/s
+            // è®¾ç½®ä¸º 0x02 é™€èºä»ªé‡ç¨‹ä¸º Â±500  dps    è·å–åˆ°çš„é™€èºä»ªæ•°æ®é™¤ä»¥ 65.6    å¯ä»¥è½¬åŒ–ä¸ºå¸¦ç‰©ç†å•ä½çš„æ•°æ® å•ä½ä¸º Â°/s
+            // è®¾ç½®ä¸º 0x01 é™€èºä»ªé‡ç¨‹ä¸º Â±1000 dps    è·å–åˆ°çš„é™€èºä»ªæ•°æ®é™¤ä»¥ 32.8    å¯ä»¥è½¬åŒ–ä¸ºå¸¦ç‰©ç†å•ä½çš„æ•°æ® å•ä½ä¸º Â°/s
+            // è®¾ç½®ä¸º 0x00 é™€èºä»ªé‡ç¨‹ä¸º Â±2000 dps    è·å–åˆ°çš„é™€èºä»ªæ•°æ®é™¤ä»¥ 16.4    å¯ä»¥è½¬åŒ–ä¸ºå¸¦ç‰©ç†å•ä½çš„æ•°æ® å•ä½ä¸º Â°/s
+            switch(IMU660RA_GYRO_SAMPLE_DEFAULT)
+            {
+                default:
+                {
+                    zf_log(0, "IMU660RA_GYRO_SAMPLE_DEFAULT set error.");
+                    return_state = 1;
+                }break;
+                case IMU660RA_GYRO_SAMPLE_SGN_125DPS:
+                {
+                    imu660rx_write_register(IMU660RA_GYR_RANGE, 0x04);
+                    imu660rx_transition_factor[1] = 262.4;
+                }break;
+                case IMU660RA_GYRO_SAMPLE_SGN_250DPS:
+                {
+                    imu660rx_write_register(IMU660RA_GYR_RANGE, 0x03);
+                    imu660rx_transition_factor[1] = 131.2;
+                }break;
+                case IMU660RA_GYRO_SAMPLE_SGN_500DPS:
+                {
+                    imu660rx_write_register(IMU660RA_GYR_RANGE, 0x02);
+                    imu660rx_transition_factor[1] = 65.6;
+                }break;
+                case IMU660RA_GYRO_SAMPLE_SGN_1000DPS:
+                {
+                    imu660rx_write_register(IMU660RA_GYR_RANGE, 0x01);
+                    imu660rx_transition_factor[1] = 32.8;
+                }break;
+                case IMU660RA_GYRO_SAMPLE_SGN_2000DPS:
+                {
+                    imu660rx_write_register(IMU660RA_GYR_RANGE, 0x00);
+                    imu660rx_transition_factor[1] = 16.4;
+                }break;
+            }
+            if(1 == return_state)
+            {
+                break;
+            }
+        }
+        else if (imu660rx_self_check_id == IMU660RX_CHIP_IDB)
+        {
+            imu660rx_acc_address = IMU660RB_OUTX_L_A;
+            imu660rx_gyro_address = IMU660RB_OUTX_L_G;
+
+            imu660rx_write_register(IMU660RB_FUNC_CFG_ACCESS, 0x00);       // å…³é—­HUBå¯„å­˜å™¨è®¿é—®
+            imu660rx_write_register(IMU660RB_CTRL3_C, 0x01);               // å¤ä½è®¾å¤‡
+            system_delay_ms(2);
+            imu660rx_write_register(IMU660RB_FUNC_CFG_ACCESS, 0x00);       // å…³é—­HUBå¯„å­˜å™¨è®¿é—®
+
+            imu660rx_write_register(IMU660RB_INT1_CTRL, 0x03);             // å¼€å¯é™€èºä»ª åŠ é€Ÿåº¦æ•°æ®å°±ç»ªä¸­æ–­
+
+            // IMU660RB_CTRL1_XL å¯„å­˜å™¨
+            // è®¾ç½®ä¸º 0x30 åŠ é€Ÿåº¦é‡ç¨‹ä¸º Â±2  G    è·å–åˆ°çš„åŠ é€Ÿåº¦è®¡æ•°æ®é™¤ä»¥ 16393  å¯ä»¥è½¬åŒ–ä¸ºå¸¦ç‰©ç†å•ä½çš„æ•°æ® å•ä½ g(m/s^2)
+            // è®¾ç½®ä¸º 0x38 åŠ é€Ÿåº¦é‡ç¨‹ä¸º Â±4  G    è·å–åˆ°çš„åŠ é€Ÿåº¦è®¡æ•°æ®é™¤ä»¥ 8197   å¯ä»¥è½¬åŒ–ä¸ºå¸¦ç‰©ç†å•ä½çš„æ•°æ® å•ä½ g(m/s^2)
+            // è®¾ç½®ä¸º 0x3C åŠ é€Ÿåº¦é‡ç¨‹ä¸º Â±8  G    è·å–åˆ°çš„åŠ é€Ÿåº¦è®¡æ•°æ®é™¤ä»¥ 4098   å¯ä»¥è½¬åŒ–ä¸ºå¸¦ç‰©ç†å•ä½çš„æ•°æ® å•ä½ g(m/s^2)
+            // è®¾ç½®ä¸º 0x34 åŠ é€Ÿåº¦é‡ç¨‹ä¸º Â±16 G    è·å–åˆ°çš„åŠ é€Ÿåº¦è®¡æ•°æ®é™¤ä»¥ 2049   å¯ä»¥è½¬åŒ–ä¸ºå¸¦ç‰©ç†å•ä½çš„æ•°æ® å•ä½ g(m/s^2)
+            switch(IMU660RB_ACC_SAMPLE_DEFAULT)
+            {
+                default:
+                {
+                    zf_log(0, "IMU660RB_ACC_SAMPLE_DEFAULT set error.");
+                    return_state = 1;
+                }break;
+                case IMU660RB_ACC_SAMPLE_SGN_2G:
+                {
+                    imu660rx_write_register(IMU660RB_CTRL1_XL, 0x30);
+                    imu660rx_transition_factor[0] = 16393;
+                }break;
+                case IMU660RB_ACC_SAMPLE_SGN_4G:
+                {
+                    imu660rx_write_register(IMU660RB_CTRL1_XL, 0x38);
+                    imu660rx_transition_factor[0] = 8197;
+                }break;
+                case IMU660RB_ACC_SAMPLE_SGN_8G:
+                {
+                    imu660rx_write_register(IMU660RB_CTRL1_XL, 0x3C);
+                    imu660rx_transition_factor[0] = 4098;
+                }break;
+                case IMU660RB_ACC_SAMPLE_SGN_16G:
+                {
+                    imu660rx_write_register(IMU660RB_CTRL1_XL, 0x34);
+                    imu660rx_transition_factor[0] = 2049;
+                }break;
+            }
+            if(1 == return_state)
+            {
+                break;
+            }
+
+            // IMU660RB_CTRL2_G å¯„å­˜å™¨
+            // è®¾ç½®ä¸º 0x52 é™€èºä»ªé‡ç¨‹ä¸º Â±125  dps    è·å–åˆ°çš„é™€èºä»ªæ•°æ®é™¤ä»¥ 228.6   å¯ä»¥è½¬åŒ–ä¸ºå¸¦ç‰©ç†å•ä½çš„æ•°æ® å•ä½ä¸º Â°/s
+            // è®¾ç½®ä¸º 0x50 é™€èºä»ªé‡ç¨‹ä¸º Â±250  dps    è·å–åˆ°çš„é™€èºä»ªæ•°æ®é™¤ä»¥ 114.3   å¯ä»¥è½¬åŒ–ä¸ºå¸¦ç‰©ç†å•ä½çš„æ•°æ® å•ä½ä¸º Â°/s
+            // è®¾ç½®ä¸º 0x54 é™€èºä»ªé‡ç¨‹ä¸º Â±500  dps    è·å–åˆ°çš„é™€èºä»ªæ•°æ®é™¤ä»¥ 57.1    å¯ä»¥è½¬åŒ–ä¸ºå¸¦ç‰©ç†å•ä½çš„æ•°æ® å•ä½ä¸º Â°/s
+            // è®¾ç½®ä¸º 0x58 é™€èºä»ªé‡ç¨‹ä¸º Â±1000 dps    è·å–åˆ°çš„é™€èºä»ªæ•°æ®é™¤ä»¥ 28.6    å¯ä»¥è½¬åŒ–ä¸ºå¸¦ç‰©ç†å•ä½çš„æ•°æ® å•ä½ä¸º Â°/s
+            // è®¾ç½®ä¸º 0x5C é™€èºä»ªé‡ç¨‹ä¸º Â±2000 dps    è·å–åˆ°çš„é™€èºä»ªæ•°æ®é™¤ä»¥ 14.3    å¯ä»¥è½¬åŒ–ä¸ºå¸¦ç‰©ç†å•ä½çš„æ•°æ® å•ä½ä¸º Â°/s
+            // è®¾ç½®ä¸º 0x51 é™€èºä»ªé‡ç¨‹ä¸º Â±4000 dps    è·å–åˆ°çš„é™€èºä»ªæ•°æ®é™¤ä»¥ 7.1     å¯ä»¥è½¬åŒ–ä¸ºå¸¦ç‰©ç†å•ä½çš„æ•°æ® å•ä½ä¸º Â°/s
+            switch(IMU660RB_GYRO_SAMPLE_DEFAULT)
+            {
+                default:
+                {
+                    zf_log(0, "IMU660RB_GYRO_SAMPLE_DEFAULT set error.");
+                    return_state = 1;
+                }break;
+                case IMU660RB_GYRO_SAMPLE_SGN_125DPS:
+                {
+                    imu660rx_write_register(IMU660RB_CTRL2_G, 0x52);
+                    imu660rx_transition_factor[1] = 228.6;
+                }break;
+                case IMU660RB_GYRO_SAMPLE_SGN_250DPS:
+                {
+                    imu660rx_write_register(IMU660RB_CTRL2_G, 0x50);
+                    imu660rx_transition_factor[1] = 114.3;
+                }break;
+                case IMU660RB_GYRO_SAMPLE_SGN_500DPS:
+                {
+                    imu660rx_write_register(IMU660RB_CTRL2_G, 0x54);
+                    imu660rx_transition_factor[1] = 57.1;
+                }break;
+                case IMU660RB_GYRO_SAMPLE_SGN_1000DPS:
+                {
+                    imu660rx_write_register(IMU660RB_CTRL2_G, 0x58);
+                    imu660rx_transition_factor[1] = 28.6;
+                }break;
+                case IMU660RB_GYRO_SAMPLE_SGN_2000DPS:
+                {
+                    imu660rx_write_register(IMU660RB_CTRL2_G, 0x5C);
+                    imu660rx_transition_factor[1] = 14.3;
+                }break;
+                case IMU660RB_GYRO_SAMPLE_SGN_4000DPS:
+                {
+                    imu660rx_write_register(IMU660RB_CTRL2_G, 0x51);
+                    imu660rx_transition_factor[1] = 7.1;
+                }break;
+            }
+            if(1 == return_state)
+            {
+                break;
+            }
+
+            imu660rx_write_register(IMU660RB_CTRL3_C, 0x44);                   // ä½¿èƒ½é™€èºä»ªæ•°å­—ä½é€šæ»¤æ³¢å™¨
+            imu660rx_write_register(IMU660RB_CTRL4_C, 0x02);                   // ä½¿èƒ½æ•°å­—ä½é€šæ»¤æ³¢å™¨
+            imu660rx_write_register(IMU660RB_CTRL5_C, 0x00);                   // åŠ é€Ÿåº¦è®¡ä¸é™€èºä»ªå››èˆäº”å…¥
+            imu660rx_write_register(IMU660RB_CTRL6_C, 0x00);                   // å¼€å¯åŠ é€Ÿåº¦è®¡é«˜æ€§èƒ½æ¨¡å¼ é™€èºä»ªä½é€šæ»¤æ³¢ 133hz
+            imu660rx_write_register(IMU660RB_CTRL7_G, 0x00);                   // å¼€å¯é™€èºä»ªé«˜æ€§èƒ½æ¨¡å¼ å…³é—­é«˜é€šæ»¤æ³¢
+            imu660rx_write_register(IMU660RB_CTRL9_XL, 0x01);                  // å…³é—­I3Cæ¥å£
+        }
+    }while(0);
+    return return_state;
+}
+
+

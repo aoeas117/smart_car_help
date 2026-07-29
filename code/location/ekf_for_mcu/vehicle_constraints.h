@@ -1,7 +1,8 @@
 /**********************************************************************************************************************
  * \file vehicle_constraints.h
- * \brief ����Լ���ں� (ZUPT / ZARU / ����)
- * \brief ͨ����ֹ�ж��������������ٶȺ�����ٶ�Լ��, ���ں���������Լ��.
+ * \brief 车辆运动学约束 (ZUPT / ZARU / 重力融合)
+ *
+ * 通过静止检测触发零速约束(ZUPT)和零角速率约束(ZARU), 辅助EKF估计.
  *********************************************************************************************************************/
 
 #ifndef EKF2_VEHICLE_CONSTRAINTS_H_
@@ -17,6 +18,7 @@ namespace ekf2
 static constexpr float ZUPT_NOISE_BASE = 0.01f;
 static constexpr float ZARU_NOISE      = 0.0005f;
 
+/** 零速约束: z=0, h=v, H=[I|0] (位置误差不参与) */
 inline bool fuseZeroVelocity(Ekf& ekf, float noise)
 {
     Vec3 z; z.setZero(); Vec3 h = ekf.nominal.v;
@@ -26,7 +28,7 @@ inline bool fuseZeroVelocity(Ekf& ekf, float noise)
     return ekf.fuseInnovation<3>(z, h, H, R, ekf.ctrl.gate_zupt);
 }
 
-/* ZARU: z=raw_gyro(静�?�时=真零�?), h=gb, H=[0|0|0|I|0] */
+/** 零角速率约束: z=raw_gyro(静止时=真零偏), h=gb, H=[0|0|0|I|0] */
 inline bool fuseZeroAngularRate(Ekf& ekf, float noise)
 {
     Vec3 z(ekf.gyro_rate_last[0], ekf.gyro_rate_last[1], ekf.gyro_rate_last[2]);
@@ -37,6 +39,7 @@ inline bool fuseZeroAngularRate(Ekf& ekf, float noise)
     return ekf.fuseInnovation<3>(z, h, H, R, ekf.ctrl.gate_zarut);
 }
 
+/** 综合应用车辆运动学约束 */
 inline void applyVehicleConstraints(Ekf& ekf, const Vec3& accel_body, float dt)
 {
     int level = ekf.still_det.update(ekf.gyro_norm_last, ekf.accel_norm_last, dt);

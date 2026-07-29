@@ -1,764 +1,764 @@
-/*********************************************************************************************************************
-* TC264 Opensourec Library ¼´£¨TC264 ¿ªÔ´¿â£©ÊÇÒ»¸ö»ùÓÚ¹Ù·½ SDK ½Ó¿ÚµÄµÚÈı·½¿ªÔ´¿â
-* Copyright (c) 2022 SEEKFREE Öğ·É¿Æ¼¼
-*
-* ±¾ÎÄ¼şÊÇ TC264 ¿ªÔ´¿âµÄÒ»²¿·Ö
-*
-* TC264 ¿ªÔ´¿â ÊÇÃâ·ÑÈí¼ş
-* Äú¿ÉÒÔ¸ù¾İ×ÔÓÉÈí¼ş»ù½ğ»á·¢²¼µÄ GPL£¨GNU General Public License£¬¼´ GNUÍ¨ÓÃ¹«¹²Ğí¿ÉÖ¤£©µÄÌõ¿î
-* ¼´ GPL µÄµÚ3°æ£¨¼´ GPL3.0£©»ò£¨ÄúÑ¡ÔñµÄ£©ÈÎºÎºóÀ´µÄ°æ±¾£¬ÖØĞÂ·¢²¼ºÍ/»òĞŞ¸ÄËü
-*
-* ±¾¿ªÔ´¿âµÄ·¢²¼ÊÇÏ£ÍûËüÄÜ·¢»Ó×÷ÓÃ£¬µ«²¢Î´¶ÔÆä×÷ÈÎºÎµÄ±£Ö¤
-* ÉõÖÁÃ»ÓĞÒşº¬µÄÊÊÏúĞÔ»òÊÊºÏÌØ¶¨ÓÃÍ¾µÄ±£Ö¤
-* ¸ü¶àÏ¸½ÚÇë²Î¼û GPL
-*
-* ÄúÓ¦¸ÃÔÚÊÕµ½±¾¿ªÔ´¿âµÄÍ¬Ê±ÊÕµ½Ò»·İ GPL µÄ¸±±¾
-* Èç¹ûÃ»ÓĞ£¬Çë²ÎÔÄ<https://www.gnu.org/licenses/>
-*
-* ¶îÍâ×¢Ã÷£º
-* ±¾¿ªÔ´¿âÊ¹ÓÃ GPL3.0 ¿ªÔ´Ğí¿ÉÖ¤Ğ­Òé ÒÔÉÏĞí¿ÉÉêÃ÷ÎªÒëÎÄ°æ±¾
-* Ğí¿ÉÉêÃ÷Ó¢ÎÄ°æÔÚ libraries/doc ÎÄ¼ş¼ĞÏÂµÄ GPL3_permission_statement.txt ÎÄ¼şÖĞ
-* Ğí¿ÉÖ¤¸±±¾ÔÚ libraries ÎÄ¼ş¼ĞÏÂ ¼´¸ÃÎÄ¼ş¼ĞÏÂµÄ LICENSE ÎÄ¼ş
-* »¶Ó­¸÷Î»Ê¹ÓÃ²¢´«²¥±¾³ÌĞò µ«ĞŞ¸ÄÄÚÈİÊ±±ØĞë±£ÁôÖğ·É¿Æ¼¼µÄ°æÈ¨ÉùÃ÷£¨¼´±¾ÉùÃ÷£©
-*
-* ÎÄ¼şÃû³Æ          zf_device_oled
-* ¹«Ë¾Ãû³Æ          ³É¶¼Öğ·É¿Æ¼¼ÓĞÏŞ¹«Ë¾
-* °æ±¾ĞÅÏ¢          ²é¿´ libraries/doc ÎÄ¼ş¼ĞÄÚ version ÎÄ¼ş °æ±¾ËµÃ÷
-* ¿ª·¢»·¾³          ADS v1.10.2
-* ÊÊÓÃÆ½Ì¨          TC264D
-* µêÆÌÁ´½Ó          https://seekfree.taobao.com/
-*
-* ĞŞ¸Ä¼ÇÂ¼
-* ÈÕÆÚ              ×÷Õß                ±¸×¢
-* 2022-09-15       pudding            first version
-* 2023-04-28       pudding            Ôö¼ÓÖĞÎÄ×¢ÊÍËµÃ÷
-********************************************************************************************************************/
-/*********************************************************************************************************************
-* ½ÓÏß¶¨Òå£º
-*                  ------------------------------------
-*                  Ä£¿é¹Ü½Å             µ¥Æ¬»ú¹Ü½Å
-*                  D0                 ²é¿´ zf_device_oled.h ÖĞ OLED_D0_PIN ºê¶¨Òå
-*                  D1                 ²é¿´ zf_device_oled.h ÖĞ OLED_D1_PIN ºê¶¨Òå
-*                  RES                ²é¿´ zf_device_oled.h ÖĞ OLED_RES_PIN ºê¶¨Òå
-*                  DC                 ²é¿´ zf_device_oled.h ÖĞ OLED_DC_PIN ºê¶¨Òå
-*                  CS                 ²é¿´ zf_device_oled.h ÖĞ OLED_CS_PIN ºê¶¨Òå
-*                  VCC                3.3VµçÔ´
-*                  GND                µçÔ´µØ
-*                  ------------------------------------
-********************************************************************************************************************/
-
-#include "zf_common_debug.h"
-#include "zf_common_font.h"
-#include "zf_common_function.h"
-#include "zf_driver_delay.h"
-#include "zf_driver_soft_spi.h"
-#include "zf_driver_spi.h"
-#include "zf_device_oled.h"
-
-#if OLED_USE_SOFT_SPI
-static soft_spi_info_struct             oled_spi;
-#define oled_spi_write_8bit(data)       (soft_spi_write_8bit(&oled_spi, (data)))
-#else
-#define oled_spi_write_8bit(data)       (spi_write_8bit(OLED_SPI, (data)))
-#endif
-
-static oled_dir_enum        oled_display_dir    = OLED_DEFAULT_DISPLAY_DIR;     // ÏÔÊ¾·½Ïò
-static oled_font_size_enum  oled_display_font   = OLED_DEFAULT_DISPLAY_FONT;    // ÏÔÊ¾×ÖÌåÀàĞÍ
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     Ğ´8Î»Êı¾İ
-// ²ÎÊıËµÃ÷     data            Êı¾İ
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     oled_write_data(color);
-// ±¸×¢ĞÅÏ¢     ÄÚ²¿µ÷ÓÃ ÓÃ»§ÎŞĞè¹ØĞÄ
-//-------------------------------------------------------------------------------------------------------------------
-static void oled_write_data (const uint8 data)
-{
-    OLED_DC(1);
-    oled_spi_write_8bit(data);
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     Ğ´ÃüÁî
-// ²ÎÊıËµÃ÷     cmd             ÃüÁî
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     oled_write_command(0xb0 + y);
-// ±¸×¢ĞÅÏ¢     ÄÚ²¿µ÷ÓÃ ÓÃ»§ÎŞĞè¹ØĞÄ
-//-------------------------------------------------------------------------------------------------------------------
-static void oled_write_command (const uint8 command)
-{
-    OLED_DC(0);
-    oled_spi_write_8bit(command);
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     OLEDÏÔÊ¾×ø±êÉèÖÃ
-// ²ÎÊıËµÃ÷     x               xÖá×ø±êÉèÖÃ0-127
-// ²ÎÊıËµÃ÷     y               yÖá×ø±êÉèÖÃ0-7
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     oled_set_coordinate(x, y);
-// ±¸×¢ĞÅÏ¢     ÄÚ²¿Ê¹ÓÃÓÃ»§ÎŞĞè¹ØĞÄ
-//-------------------------------------------------------------------------------------------------------------------
-static void oled_set_coordinate (uint8 x, uint8 y)
-{
-    // Èç¹û³ÌĞòÔÚÊä³öÁË¶ÏÑÔĞÅÏ¢ ²¢ÇÒÌáÊ¾³ö´íÎ»ÖÃÔÚÕâÀï
-    // ÄÇÃ´Ò»°ãÊÇÆÁÄ»ÏÔÊ¾µÄÊ±ºò³¬¹ıÆÁÄ»·Ö±æÂÊ·¶Î§ÁË
-    // ¼ì²éÒ»ÏÂÄãµÄÏÔÊ¾µ÷ÓÃµÄº¯Êı ×Ô¼º¼ÆËãÒ»ÏÂÄÄÀï³¬¹ıÁËÆÁÄ»ÏÔÊ¾·¶Î§
-    zf_assert(128 > x);
-    zf_assert(8 > y);
-
-    oled_write_command(0xb0 + y);
-    oled_write_command(((x & 0xf0) >> 4) | 0x10);
-    oled_write_command((x & 0x0f) | 0x00);
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     OLEDÏÔÊ¾DEBUGĞÅÏ¢³õÊ¼»¯
-// ²ÎÊıËµÃ÷     void
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     oled_debug_init();
-// ±¸×¢ĞÅÏ¢     ÄÚ²¿Ê¹ÓÃÓÃ»§ÎŞĞè¹ØĞÄ
-//-------------------------------------------------------------------------------------------------------------------
-static void oled_debug_init (void)
-{
-    debug_output_struct info;
-    debug_output_struct_init(&info);
-
-    info.type_index = 1;
-
-    info.display_x_max = OLED_X_MAX;
-    info.display_y_max = OLED_Y_MAX;
-    switch(oled_display_font)
-    {
-        case OLED_6X8_FONT:
-        {
-            info.font_x_size = 6;
-            info.font_y_size = 1;
-        }break;
-        case OLED_8X16_FONT:
-        {
-            info.font_x_size = 8;
-            info.font_y_size = 2;
-        }break;
-        case OLED_16X16_FONT:
-        {
-            // Ôİ²»Ö§³Ö
-        }break;
-    }
-    info.output_screen = oled_show_string;
-    info.output_screen_clear = oled_clear;
-
-    debug_output_init(&info);
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     OLED ÇåÆÁº¯Êı
-// ²ÎÊıËµÃ÷     void
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     oled_clear();
-// ±¸×¢ĞÅÏ¢
-//-------------------------------------------------------------------------------------------------------------------
-void oled_clear (void)
-{
-    uint8 y = 0, x = 0;
-
-    OLED_CS(0);
-    for(y = 0; 8 > y; y ++)
-    {
-        oled_write_command(0xb0 + y);
-        oled_write_command(0x01);
-        oled_write_command(0x10);
-        for(x = 0; OLED_X_MAX > x; x ++)
-        {
-            oled_write_data(0x00);
-        }
-    }
-    OLED_CS(1);
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     OLED ÆÁÄ»Ìî³äº¯Êı
-// ²ÎÊıËµÃ÷     color           Ìî³äÑÕÉ«Ñ¡×Å(0x00 or 0xff)
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     oled_full(0x00);
-// ±¸×¢ĞÅÏ¢
-//-------------------------------------------------------------------------------------------------------------------
-void oled_full (const uint8 color)
-{
-    uint8 y = 0, x = 0;
-
-    OLED_CS(0);
-    for(y = 0; 8 > y; y ++)
-    {
-        oled_write_command(0xb0 + y);
-        oled_write_command(0x01);
-        oled_write_command(0x10);
-        for(x = 0; OLED_X_MAX > x; x ++)
-        {
-            oled_write_data(color);
-        }
-    }
-    OLED_CS(1);
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     ÉèÖÃÏÔÊ¾·½Ïò
-// ²ÎÊıËµÃ÷     dir             ÏÔÊ¾·½Ïò  ²ÎÕÕ zf_device_oled.h ÄÚ oled_dir_enum Ã¶¾ÙÌå¶¨Òå
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     oled_set_dir(OLED_CROSSWISE);
-// ±¸×¢ĞÅÏ¢     Õâ¸öº¯ÊıÖ»ÓĞÔÚ³õÊ¼»¯ÆÁÄ»Ö®Ç°µ÷ÓÃ²ÅÉúĞ§
-//-------------------------------------------------------------------------------------------------------------------
-void oled_set_dir (oled_dir_enum dir)
-{
-    oled_display_dir = dir;
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     ÉèÖÃÏÔÊ¾×ÖÌå
-// ²ÎÊıËµÃ÷     dir             ÏÔÊ¾·½Ïò  ²ÎÕÕ zf_device_oled.h ÄÚ oled_font_size_enum Ã¶¾ÙÌå¶¨Òå
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     oled_set_font(OLED_8x16_FONT);
-// ±¸×¢ĞÅÏ¢     ×ÖÌå¿ÉÒÔËæÊ±×ÔÓÉÉèÖÃ ÉèÖÃºóÉúĞ§ ºóĞøÏÔÊ¾¾ÍÊÇĞÂµÄ×ÖÌå´óĞ¡
-//-------------------------------------------------------------------------------------------------------------------
-void oled_set_font (oled_font_size_enum font)
-{
-    oled_display_font = font;
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     »­µãº¯Êı
-// ²ÎÊıËµÃ÷     x               x Öá×ø±êÉèÖÃ 0-127
-// ²ÎÊıËµÃ÷     y               y Öá×ø±êÉèÖÃ 0-7
-// ²ÎÊıËµÃ÷     color           8 ¸öµãÊı¾İ
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     oled_draw_point(0, 0, 1);
-// ±¸×¢ĞÅÏ¢
-//-------------------------------------------------------------------------------------------------------------------
-void oled_draw_point (uint16 x, uint16 y, const uint8 color)
-{
-    // Èç¹û³ÌĞòÔÚÊä³öÁË¶ÏÑÔĞÅÏ¢ ²¢ÇÒÌáÊ¾³ö´íÎ»ÖÃÔÚÕâÀï
-    // ÄÇÃ´Ò»°ãÊÇÆÁÄ»ÏÔÊ¾µÄÊ±ºò³¬¹ıÆÁÄ»·Ö±æÂÊ·¶Î§ÁË
-    // ¼ì²éÒ»ÏÂÄãµÄÏÔÊ¾µ÷ÓÃµÄº¯Êı ×Ô¼º¼ÆËãÒ»ÏÂÄÄÀï³¬¹ıÁËÆÁÄ»ÏÔÊ¾·¶Î§
-    zf_assert(x < 128);
-    zf_assert(y < 8);
-
-    OLED_CS(0);
-    oled_set_coordinate((uint8)x, (uint8)y);
-    oled_write_command(0xb0 + y);
-    oled_write_command(((x & 0xf0) >> 4) | 0x10);
-    oled_write_command((x & 0x0f) | 0x00);
-    oled_write_data(color);
-    OLED_CS(1);
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     OLED ÏÔÊ¾×Ö·û´®
-// ²ÎÊıËµÃ÷     x               x Öá×ø±êÉèÖÃ 0-127
-// ²ÎÊıËµÃ÷     y               y Öá×ø±êÉèÖÃ 0-7
-// ²ÎÊıËµÃ÷     ch[]            ×Ö·û´®
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     oled_show_string(0, 0, "SEEKFREE");
-// ±¸×¢ĞÅÏ¢
-//-------------------------------------------------------------------------------------------------------------------
-void oled_show_string (uint16 x, uint16 y, const char ch[])
-{
-    // Èç¹û³ÌĞòÔÚÊä³öÁË¶ÏÑÔĞÅÏ¢ ²¢ÇÒÌáÊ¾³ö´íÎ»ÖÃÔÚÕâÀï
-    // ÄÇÃ´Ò»°ãÊÇÆÁÄ»ÏÔÊ¾µÄÊ±ºò³¬¹ıÆÁÄ»·Ö±æÂÊ·¶Î§ÁË
-    // ¼ì²éÒ»ÏÂÄãµÄÏÔÊ¾µ÷ÓÃµÄº¯Êı ×Ô¼º¼ÆËãÒ»ÏÂÄÄÀï³¬¹ıÁËÆÁÄ»ÏÔÊ¾·¶Î§
-    zf_assert(128 > x);
-    zf_assert(8 > y);
-
-    OLED_CS(0);
-    uint8 c = 0, i = 0, j = 0;
-    while ('\0' != ch[j])
-    {
-        switch(oled_display_font)
-        {
-            case OLED_6X8_FONT:
-            {
-                c = ch[j] - 32;
-                if(x > 126)
-                {
-                    x = 0;
-                    y ++;
-                }
-                oled_set_coordinate((uint8)x, (uint8)y);
-                for(i = 0; 6 > i; i ++)
-                {
-                    oled_write_data(ascii_font_6x8[c][i]);
-                }
-                x += 6;
-                j ++;
-            }break;
-            case OLED_8X16_FONT:
-            {
-                c = ch[j] - 32;
-                if(x > 120)
-                {
-                    x = 0;
-                    y ++;
-                }
-                oled_set_coordinate((uint8)x, (uint8)y);
-                for(i = 0; 8 > i; i ++)
-                {
-                    oled_write_data(ascii_font_8x16[c][i]);
-                }
-
-                oled_set_coordinate((uint8)x, (uint8)(y + 1));
-                for(i = 0; 8 > i; i ++)
-                {
-                    oled_write_data(ascii_font_8x16[c][i + 8]);
-                }
-                x += 8;
-                j ++;
-            }break;
-            case OLED_16X16_FONT:
-            {
-                // Ôİ²»Ö§³Ö
-            }break;
-        }
-    }
-    OLED_CS(1);
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     OLED ÏÔÊ¾32Î»ÓĞ·ûºÅ (È¥³ıÕûÊı²¿·ÖÎŞĞ§µÄ0)
-// ²ÎÊıËµÃ÷     x               xÖá×ø±êÉèÖÃ 0-127
-// ²ÎÊıËµÃ÷     y               yÖá×ø±êÉèÖÃ 0-7
-// ²ÎÊıËµÃ÷     dat             ĞèÒªÏÔÊ¾µÄ±äÁ¿ Êı¾İÀàĞÍ int32
-// ²ÎÊıËµÃ÷     num             ĞèÒªÏÔÊ¾µÄÎ»Êı ×î¸ß10Î»  ²»°üº¬Õı¸ººÅ
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     oled_show_int(0, 0, x, 3);                      // x ¿ÉÒÔÎª int32 int16 int8 ÀàĞÍ
-// ±¸×¢ĞÅÏ¢     ¸ºÊı»áÏÔÊ¾Ò»¸ö ¡®-¡¯ºÅ   ÕıÊıÏÔÊ¾Ò»¸ö¿Õ¸ñ
-//-------------------------------------------------------------------------------------------------------------------
-void oled_show_int (uint16 x, uint16 y, const int32 dat, uint8 num)
-{
-    // Èç¹û³ÌĞòÔÚÊä³öÁË¶ÏÑÔĞÅÏ¢ ²¢ÇÒÌáÊ¾³ö´íÎ»ÖÃÔÚÕâÀï
-    // ÄÇÃ´Ò»°ãÊÇÆÁÄ»ÏÔÊ¾µÄÊ±ºò³¬¹ıÆÁÄ»·Ö±æÂÊ·¶Î§ÁË
-    // ¼ì²éÒ»ÏÂÄãµÄÏÔÊ¾µ÷ÓÃµÄº¯Êı ×Ô¼º¼ÆËãÒ»ÏÂÄÄÀï³¬¹ıÁËÆÁÄ»ÏÔÊ¾·¶Î§
-    zf_assert(128 > x);
-    zf_assert(8 > y);
-
-    zf_assert(0 < num);
-    zf_assert(10 >= num);
-
-    int32 dat_temp = dat;
-    int32 offset = 1;
-    char data_buffer[12];
-
-    memset(data_buffer, 0, 12);
-    memset(data_buffer, ' ', num + 1);
-
-    // ÓÃÀ´¼ÆËãÓàÊıÏÔÊ¾ 123 ÏÔÊ¾ 2 Î»ÔòÓ¦¸ÃÏÔÊ¾ 23
-    if(10 > num)
-    {
-        for(; 0 < num; num --)
-        {
-            offset *= 10;
-        }
-        dat_temp %= offset;
-    }
-    func_int_to_str(data_buffer, dat_temp);
-    oled_show_string(x, y, (const char *)&data_buffer);
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     OLED ÏÔÊ¾32Î»ÎŞ·ûºÅ (È¥³ıÕûÊı²¿·ÖÎŞĞ§µÄ0)
-// ²ÎÊıËµÃ÷     x               x Öá×ø±êÉèÖÃ 0-127
-// ²ÎÊıËµÃ÷     y               y Öá×ø±êÉèÖÃ 0-7
-// ²ÎÊıËµÃ÷     dat             ĞèÒªÏÔÊ¾µÄ±äÁ¿ Êı¾İÀàĞÍ uint32
-// ²ÎÊıËµÃ÷     num             ĞèÒªÏÔÊ¾µÄÎ»Êı ×î¸ß10Î»  ²»°üº¬Õı¸ººÅ
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     oled_show_uint(0, 0, x, 3);                     // x ¿ÉÒÔÎª uint32 uint16 uint8 ÀàĞÍ
-// ±¸×¢ĞÅÏ¢
-//-------------------------------------------------------------------------------------------------------------------
-void oled_show_uint (uint16 x,uint16 y,const uint32 dat,uint8 num)
-{
-    // Èç¹û³ÌĞòÔÚÊä³öÁË¶ÏÑÔĞÅÏ¢ ²¢ÇÒÌáÊ¾³ö´íÎ»ÖÃÔÚÕâÀï
-    // ÄÇÃ´Ò»°ãÊÇÆÁÄ»ÏÔÊ¾µÄÊ±ºò³¬¹ıÆÁÄ»·Ö±æÂÊ·¶Î§ÁË
-    // ¼ì²éÒ»ÏÂÄãµÄÏÔÊ¾µ÷ÓÃµÄº¯Êı ×Ô¼º¼ÆËãÒ»ÏÂÄÄÀï³¬¹ıÁËÆÁÄ»ÏÔÊ¾·¶Î§
-    zf_assert(128 > x);
-    zf_assert(8 > y);
-
-    zf_assert(0 < num);
-    zf_assert(10 >= num);
-
-    uint32 dat_temp = dat;
-    int32 offset = 1;
-    char data_buffer[12];
-    memset(data_buffer, 0, 12);
-    memset(data_buffer, ' ', num);
-
-    // ÓÃÀ´¼ÆËãÓàÊıÏÔÊ¾ 123 ÏÔÊ¾ 2 Î»ÔòÓ¦¸ÃÏÔÊ¾ 23
-    if(10 > num)
-    {
-        for(; 0 < num; num --)
-        {
-            offset *= 10;
-        }
-        dat_temp %= offset;
-    }
-    func_uint_to_str(data_buffer, dat_temp);
-    oled_show_string(x, y, (const char *)&data_buffer);
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     OLED ÏÔÊ¾¸¡µãÊı (È¥³ıÕûÊı²¿·ÖÎŞĞ§µÄ0)
-// ²ÎÊıËµÃ÷     x               x Öá×ø±êÉèÖÃ 0-127
-// ²ÎÊıËµÃ÷     y               y Öá×ø±êÉèÖÃ 0-7
-// ²ÎÊıËµÃ÷     dat             ĞèÒªÏÔÊ¾µÄ±äÁ¿ Êı¾İÀàĞÍ double
-// ²ÎÊıËµÃ÷     num             ÕûÊıÎ»ÏÔÊ¾³¤¶È   ×î¸ß8Î»  
-// ²ÎÊıËµÃ÷     pointnum        Ğ¡ÊıÎ»ÏÔÊ¾³¤¶È   ×î¸ß6Î»
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     oled_show_float(0, 0, x, 2, 3);                 // ÏÔÊ¾¸¡µãÊı   ÕûÊıÏÔÊ¾2Î»   Ğ¡ÊıÏÔÊ¾ÈıÎ»
-// ±¸×¢ĞÅÏ¢     ÌØ±ğ×¢Òâµ±·¢ÏÖĞ¡Êı²¿·ÖÏÔÊ¾µÄÖµÓëÄãĞ´ÈëµÄÖµ²»Ò»ÑùµÄÊ±ºò£¬
-//              ¿ÉÄÜÊÇÓÉÓÚ¸¡µãÊı¾«¶È¶ªÊ§ÎÊÌâµ¼ÖÂµÄ£¬Õâ²¢²»ÊÇÏÔÊ¾º¯ÊıµÄÎÊÌâ£¬
-//              ÓĞ¹ØÎÊÌâµÄÏêÇé£¬Çë×ÔĞĞ°Ù¶ÈÑ§Ï°   ¸¡µãÊı¾«¶È¶ªÊ§ÎÊÌâ¡£
-//              ¸ºÊı»áÏÔÊ¾Ò»¸ö ¡®-¡¯ºÅ   ÕıÊıÏÔÊ¾Ò»¸ö¿Õ¸ñ
-//-------------------------------------------------------------------------------------------------------------------
-void oled_show_float (uint16 x,uint16 y,const double dat,uint8 num,uint8 pointnum)
-{
-    // Èç¹û³ÌĞòÔÚÊä³öÁË¶ÏÑÔĞÅÏ¢ ²¢ÇÒÌáÊ¾³ö´íÎ»ÖÃÔÚÕâÀï
-    // ÄÇÃ´Ò»°ãÊÇÆÁÄ»ÏÔÊ¾µÄÊ±ºò³¬¹ıÆÁÄ»·Ö±æÂÊ·¶Î§ÁË
-    // ¼ì²éÒ»ÏÂÄãµÄÏÔÊ¾µ÷ÓÃµÄº¯Êı ×Ô¼º¼ÆËãÒ»ÏÂÄÄÀï³¬¹ıÁËÆÁÄ»ÏÔÊ¾·¶Î§
-    zf_assert(128 > x);
-    zf_assert(8 > y);
-
-    zf_assert(0 < num);
-    zf_assert(8 >= num);
-    zf_assert(0 < pointnum);
-    zf_assert(6 >= pointnum);
-
-    double dat_temp = dat;
-    double offset = 1.0;
-    char data_buffer[17];
-    memset(data_buffer, 0, 17);
-    memset(data_buffer, ' ', num + pointnum + 2);
-
-    // ÓÃÀ´¼ÆËãÓàÊıÏÔÊ¾ 123 ÏÔÊ¾ 2 Î»ÔòÓ¦¸ÃÏÔÊ¾ 23
-    for(; 0 < num; num --)
-    {
-        offset *= 10;
-    }
-    dat_temp = dat_temp - ((int)dat_temp / (int)offset) * offset;
-    func_double_to_str(data_buffer, dat_temp, pointnum);
-    oled_show_string(x, y, data_buffer);
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     OLED ÏÔÊ¾¶şÖµÍ¼Ïñ Êı¾İÃ¿°Ë¸öµã×é³ÉÒ»¸ö×Ö½ÚÊı¾İ
-// ²ÎÊıËµÃ÷     x               x Öá×ø±êÉèÖÃ 0-127
-// ²ÎÊıËµÃ÷     y               y Öá×ø±êÉèÖÃ 0-7
-// ²ÎÊıËµÃ÷     *image          Í¼ÏñÊı×éÖ¸Õë
-// ²ÎÊıËµÃ÷     width           Í¼ÏñÊµ¼Ê¿í¶È
-// ²ÎÊıËµÃ÷     height          Í¼ÏñÊµ¼Ê¸ß¶È
-// ²ÎÊıËµÃ÷     dis_width       Í¼ÏñÏÔÊ¾¿í¶È ²ÎÊı·¶Î§ [0, 128]
-// ²ÎÊıËµÃ÷     dis_height      Í¼ÏñÏÔÊ¾¸ß¶È ²ÎÊı·¶Î§ [0, 64]
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     oled_show_binary_image(0, 0, ov7725_image_binary[0], OV7725_W, OV7725_H, OV7725_W, OV7725_H);
-// ±¸×¢ĞÅÏ¢     ÓÃÓÚÏÔÊ¾Ğ¡×ê·çµÄÎ´½âÑ¹µÄÑ¹Ëõ¶şÖµ»¯Í¼Ïñ
-//              Õâ¸öº¯Êı²»¿ÉÒÔÓÃÀ´Ö±½ÓÏÔÊ¾×Ü×ê·çµÄÎ´Ñ¹ËõµÄ¶şÖµ»¯Í¼Ïñ
-//              Õâ¸öº¯Êı²»¿ÉÒÔÓÃÀ´Ö±½ÓÏÔÊ¾×Ü×ê·çµÄÎ´Ñ¹ËõµÄ¶şÖµ»¯Í¼Ïñ
-//              Õâ¸öº¯Êı²»¿ÉÒÔÓÃÀ´Ö±½ÓÏÔÊ¾×Ü×ê·çµÄÎ´Ñ¹ËõµÄ¶şÖµ»¯Í¼Ïñ
-//-------------------------------------------------------------------------------------------------------------------
-void oled_show_binary_image (uint16 x, uint16 y, const uint8 *image, uint16 width, uint16 height, uint16 dis_width, uint16 dis_height)
-{
-    // Èç¹û³ÌĞòÔÚÊä³öÁË¶ÏÑÔĞÅÏ¢ ²¢ÇÒÌáÊ¾³ö´íÎ»ÖÃÔÚÕâÀï
-    // ÄÇÃ´Ò»°ãÊÇÆÁÄ»ÏÔÊ¾µÄÊ±ºò³¬¹ıÆÁÄ»·Ö±æÂÊ·¶Î§ÁË
-    // ¼ì²éÒ»ÏÂÄãµÄÏÔÊ¾µ÷ÓÃµÄº¯Êı ×Ô¼º¼ÆËãÒ»ÏÂÄÄÀï³¬¹ıÁËÆÁÄ»ÏÔÊ¾·¶Î§
-    zf_assert(128 > x);
-    zf_assert(8 > y);
-    zf_assert(NULL != image);
-
-    uint32 i = 0, j = 0, z = 0;
-    uint8 dat = 0;
-    uint32 width_index = 0, height_index = 0;
-
-    OLED_CS(0);
-    dis_height = dis_height - dis_height % 8;
-    dis_width = dis_width - dis_width % 8;
-    for(j = 0; j < dis_height; j += 8)
-    {
-        oled_set_coordinate(x + 0, (uint16)(y + j / 8));
-        height_index = j * height / dis_height;
-        for(i = 0; i < dis_width; i += 8)
-        {
-            width_index = i * width / dis_width / 8;
-            for(z = 0; 8 > z; z ++)
-            {
-                dat = 0;
-                if(*(image + height_index * width / 8 + width_index + width / 8 * 0) & (0x80 >> z))
-                {
-                    dat |= 0x01;
-                }
-                if(*(image + height_index * width / 8 + width_index + width / 8 * 1) & (0x80 >> z))
-                {
-                    dat |= 0x02;
-                }
-                if(*(image + height_index * width / 8 + width_index + width / 8 * 2) & (0x80 >> z))
-                {
-                    dat |= 0x04;
-                }
-                if(*(image + height_index * width / 8 + width_index + width / 8 * 3) & (0x80 >> z))
-                {
-                    dat |= 0x08;
-                }
-                if(*(image + height_index * width / 8 + width_index + width / 8 * 4) & (0x80 >> z))
-                {
-                    dat |= 0x10;
-                }
-                if(*(image + height_index * width / 8 + width_index + width / 8 * 5) & (0x80 >> z))
-                {
-                    dat |= 0x20;
-                }
-                if(*(image + height_index * width / 8 + width_index + width / 8 * 6) & (0x80 >> z))
-                {
-                    dat |= 0x40;
-                }
-                if(*(image + height_index * width / 8 + width_index + width / 8 * 7) & (0x80 >> z))
-                {
-                    dat |= 0x80;
-                }
-                oled_write_data(dat);
-            }
-        }
-    }
-    OLED_CS(1);
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     OLED ÏÔÊ¾ 8bit »Ò¶ÈÍ¼Ïñ ´ø¶şÖµ»¯ãĞÖµ
-// ²ÎÊıËµÃ÷     x               x Öá×ø±êÉèÖÃ 0-127
-// ²ÎÊıËµÃ÷     y               y Öá×ø±êÉèÖÃ 0-7
-// ²ÎÊıËµÃ÷     *image          Í¼ÏñÊı×éÖ¸Õë
-// ²ÎÊıËµÃ÷     width           Í¼ÏñÊµ¼Ê¿í¶È
-// ²ÎÊıËµÃ÷     height          Í¼ÏñÊµ¼Ê¸ß¶È
-// ²ÎÊıËµÃ÷     dis_width       Í¼ÏñÏÔÊ¾¿í¶È ²ÎÊı·¶Î§ [0, 128]
-// ²ÎÊıËµÃ÷     dis_height      Í¼ÏñÏÔÊ¾¸ß¶È ²ÎÊı·¶Î§ [0, 64]
-// ²ÎÊıËµÃ÷     threshold       ¶şÖµ»¯ÏÔÊ¾ãĞÖµ 0-²»¿ªÆô¶şÖµ»¯
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     oled_show_gray_image(0, 0, mt9v03x_image[0], width, height, 128, 64, x);
-// ±¸×¢ĞÅÏ¢     ÓÃÓÚÏÔÊ¾×Ü×ê·çµÄÍ¼Ïñ
-//              Èç¹ûÒªÏÔÊ¾¶şÖµ»¯Í¼Ïñ Ö±½ÓĞŞ¸Ä×îºóÒ»¸ö²ÎÊıÎªĞèÒªµÄ¶şÖµ»¯ãĞÖµ¼´¿É
-//              Èç¹ûÒªÏÔÊ¾¶şÖµ»¯Í¼Ïñ Ö±½ÓĞŞ¸Ä×îºóÒ»¸ö²ÎÊıÎªĞèÒªµÄ¶şÖµ»¯ãĞÖµ¼´¿É
-//              Èç¹ûÒªÏÔÊ¾¶şÖµ»¯Í¼Ïñ Ö±½ÓĞŞ¸Ä×îºóÒ»¸ö²ÎÊıÎªĞèÒªµÄ¶şÖµ»¯ãĞÖµ¼´¿É
-//-------------------------------------------------------------------------------------------------------------------
-void oled_show_gray_image (uint16 x, uint16 y, const uint8 *image, uint16 width, uint16 height, uint16 dis_width, uint16 dis_height, uint8 threshold)
-{
-    // Èç¹û³ÌĞòÔÚÊä³öÁË¶ÏÑÔĞÅÏ¢ ²¢ÇÒÌáÊ¾³ö´íÎ»ÖÃÔÚÕâÀï
-    // ÄÇÃ´Ò»°ãÊÇÆÁÄ»ÏÔÊ¾µÄÊ±ºò³¬¹ıÆÁÄ»·Ö±æÂÊ·¶Î§ÁË
-    // ¼ì²éÒ»ÏÂÄãµÄÏÔÊ¾µ÷ÓÃµÄº¯Êı ×Ô¼º¼ÆËãÒ»ÏÂÄÄÀï³¬¹ıÁËÆÁÄ»ÏÔÊ¾·¶Î§
-    zf_assert(128 > x);
-    zf_assert(8 > y);
-    zf_assert(NULL != image);
-
-    int16 i = 0, j = 0;
-    uint8 dat = 0;
-    uint32 width_index = 0, height_index = 0;
-
-    OLED_CS(0);
-    dis_height = dis_height - dis_height % 8;
-    for(j = 0; j < dis_height; j += 8)
-    {
-        oled_set_coordinate(x + 0, y + j / 8);
-        height_index = j * height / dis_height;
-        for(i = 0; i < dis_width; i ++)
-        {
-            width_index = i * width / dis_width;
-            dat = 0;
-            if(*(image + height_index * width + width_index + width * 0) > threshold)
-            {
-                dat |= 0x01;
-            }
-            if(*(image + height_index * width + width_index + width * 1) > threshold)
-            {
-                dat |= 0x02;
-            }
-            if(*(image + height_index * width + width_index + width * 2) > threshold)
-            {
-                dat |= 0x04;
-            }
-            if(*(image + height_index * width + width_index + width * 3) > threshold)
-            {
-                dat |= 0x08;
-            }
-            if(*(image + height_index * width + width_index + width * 4) > threshold)
-            {
-                dat |= 0x10;
-            }
-            if(*(image + height_index * width + width_index + width * 5) > threshold)
-            {
-                dat |= 0x20;
-            }
-            if(*(image + height_index * width + width_index + width * 6) > threshold)
-            {
-                dat |= 0x40;
-            }
-            if(*(image + height_index * width + width_index + width * 7) > threshold)
-            {
-                dat |= 0x80;
-            }
-            oled_write_data(dat);
-        }
-    }
-    OLED_CS(1);
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     OLED ÏÔÊ¾²¨ĞÎ
-// ²ÎÊıËµÃ÷     x               x Öá×ø±êÉèÖÃ 0-127
-// ²ÎÊıËµÃ÷     y               y Öá×ø±êÉèÖÃ 0-7
-// ²ÎÊıËµÃ÷     *wave           ²¨ĞÎÊı×éÖ¸Õë
-// ²ÎÊıËµÃ÷     width           ²¨ĞÎÊµ¼Ê¿í¶È
-// ²ÎÊıËµÃ÷     value_max       ²¨ĞÎÊµ¼Ê×î´óÖµ
-// ²ÎÊıËµÃ÷     dis_width       ²¨ĞÎÏÔÊ¾¿í¶È ²ÎÊı·¶Î§ [0, 128]
-// ²ÎÊıËµÃ÷     dis_value_max   ²¨ĞÎÏÔÊ¾×î´óÖµ ²ÎÊı·¶Î§ [0, 64]
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     oled_show_wave(0, 0, data, 128, 64, 128, 64);
-// ±¸×¢ĞÅÏ¢
-//-------------------------------------------------------------------------------------------------------------------
-void oled_show_wave (uint16 x, uint16 y, const uint16 *wave, uint16 width, uint16 value_max, uint16 dis_width, uint16 dis_value_max)
-{
-    // Èç¹û³ÌĞòÔÚÊä³öÁË¶ÏÑÔĞÅÏ¢ ²¢ÇÒÌáÊ¾³ö´íÎ»ÖÃÔÚÕâÀï
-    // ÄÇÃ´Ò»°ãÊÇÆÁÄ»ÏÔÊ¾µÄÊ±ºò³¬¹ıÆÁÄ»·Ö±æÂÊ·¶Î§ÁË
-    // ¼ì²éÒ»ÏÂÄãµÄÏÔÊ¾µ÷ÓÃµÄº¯Êı ×Ô¼º¼ÆËãÒ»ÏÂÄÄÀï³¬¹ıÁËÆÁÄ»ÏÔÊ¾·¶Î§
-    zf_assert(128 > x);
-    zf_assert(8 > y);
-    zf_assert(NULL != wave);
-
-    uint32 i = 0;
-    uint32 width_index = 0, value_max_index = 0;
-    uint8 dis_h = 0;
-
-    uint32 x_temp = 0;
-    uint32 y_temp = 0;
-
-    OLED_CS(0);
-    for(y_temp = 0; y_temp < dis_value_max; y_temp += 8)
-    {
-        oled_set_coordinate(x + 0, (uint16)(y + y_temp / 8));
-        for(x_temp = 0; x_temp < dis_width; x_temp ++)
-        {
-            oled_write_data(0x00); 
-        }
-    }
-    for(i = 0; i < dis_width; i ++)
-    {
-        width_index = i * width / dis_width;
-        value_max_index = *(wave + width_index) * (dis_value_max - 1) / value_max;
-
-        dis_h = (uint8)((dis_value_max - 1) - value_max_index);
-        oled_set_coordinate((uint16)(i + x), dis_h / 8 + y);
-        dis_h = (0x01 << dis_h % 8);
-        oled_write_data(dis_h);
-    }
-    OLED_CS(1);
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     ºº×ÖÏÔÊ¾
-// ²ÎÊıËµÃ÷     x               ºá×ø±ê 0-127
-// ²ÎÊıËµÃ÷     y               ×İ×ø±ê 0-7
-// ²ÎÊıËµÃ÷     size            È¡Ä£µÄÊ±ºòÉèÖÃµÄºº×Ö×ÖÌå´óĞ¡£¬Ò²¾ÍÊÇÒ»¸öºº×ÖÕ¼ÓÃµÄµãÕó³¤¿íÎª¶àÉÙ¸öµã£¬È¡Ä£µÄÊ±ºòĞèÒª³¤¿íÊÇÒ»ÑùµÄ¡£
-// ²ÎÊıËµÃ÷     *chinese_buffer ĞèÒªÏÔÊ¾µÄºº×ÖÊı×é
-// ²ÎÊıËµÃ÷     number          ĞèÒªÏÔÊ¾¶àÉÙÎ»
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     oled_show_chinese(0, 6, 16, (const uint8 *)oled_16x16_chinese, 4);
-// ±¸×¢ĞÅÏ¢     Ê¹ÓÃPCtoLCD2002Èí¼şÈ¡Ä£       ÒõÂë¡¢ÖğĞĞÊ½¡¢Ë³Ïò       16*16
-//-------------------------------------------------------------------------------------------------------------------
-void oled_show_chinese (uint16 x, uint16 y, uint8 size, const uint8 *chinese_buffer, uint8 number)
-{
-    // Èç¹û³ÌĞòÔÚÊä³öÁË¶ÏÑÔĞÅÏ¢ ²¢ÇÒÌáÊ¾³ö´íÎ»ÖÃÔÚÕâÀï
-    // ÄÇÃ´Ò»°ãÊÇÆÁÄ»ÏÔÊ¾µÄÊ±ºò³¬¹ıÆÁÄ»·Ö±æÂÊ·¶Î§ÁË
-    // ¼ì²éÒ»ÏÂÄãµÄÏÔÊ¾µ÷ÓÃµÄº¯Êı ×Ô¼º¼ÆËãÒ»ÏÂÄÄÀï³¬¹ıÁËÆÁÄ»ÏÔÊ¾·¶Î§
-    zf_assert(128 > x);
-    zf_assert(8 > y);
-    zf_assert(NULL != chinese_buffer);
-
-    int16 i = 0, j = 0, k = 0;
-
-    OLED_CS(0);
-    for(i = 0; i < number; i ++)
-    {
-        for(j = 0; j < (size / 8); j ++)
-        {
-            oled_set_coordinate(x + i * size, y + j);
-            for(k = 0; 16 > k; k ++)
-            {
-                oled_write_data(*chinese_buffer);
-                chinese_buffer ++;
-            }
-        }
-    }
-    OLED_CS(1);
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     OLED³õÊ¼»¯º¯Êı
-// ²ÎÊıËµÃ÷     void
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     oled_init();
-// ±¸×¢ĞÅÏ¢
-//-------------------------------------------------------------------------------------------------------------------
-void oled_init (void)
-{
-#if OLED_USE_SOFT_SPI
-    soft_spi_init(&oled_spi, 0, OLED_SOFT_SPI_DELAY, OLED_D0_PIN, OLED_D1_PIN, SOFT_SPI_PIN_NULL, SOFT_SPI_PIN_NULL);
-#else
-    spi_init(OLED_SPI, SPI_MODE0, OLED_SPI_SPEED, OLED_D0_PIN, OLED_D1_PIN, OLED_D1_PIN_IN, SPI_CS_NULL);
-#endif
-    gpio_init(OLED_RES_PIN, GPO, GPIO_HIGH, GPO_PUSH_PULL);
-    gpio_init(OLED_DC_PIN , GPO, GPIO_HIGH, GPO_PUSH_PULL);
-    gpio_init(OLED_CS_PIN , GPO, GPIO_HIGH, GPO_PUSH_PULL);
-
-    oled_set_dir(oled_display_dir);
-
-    OLED_CS(0);
-    OLED_RES(0);
-    system_delay_ms(50);
-    OLED_RES(1);
-
-    oled_write_command(0xae);                                                   // ¹Ø±ÕoledÃæ°å
-    oled_write_command(0x00);                                                   // ÉèÖÃµÍÁĞµØÖ·
-    oled_write_command(0x10);                                                   // ÉèÖÃ¸ßÁĞµØÖ·
-    oled_write_command(0x40);                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       // --set start line address  Set Mapping RAM Display Start Line (0x00~0x3F)
-    oled_write_command(0x81);                                                   // ÉèÖÃ¶Ô±È¶È¿ØÖÆ¼Ä´æÆ÷
-    oled_write_command(OLED_BRIGHTNESS);                                        // ÉèÖÃSEGÊä³öµçÁ÷ÁÁ¶È
-
-    if(OLED_PORTAIT == oled_display_dir)
-    {
-        oled_write_command(0xa1);                                               // ÉèÖÃ SEG/ÁĞ Ó³Éä     0xa0×óÓÒ·´ÖÃ 0xa1Õı³£
-        oled_write_command(0xc8);                                               // ÉèÖÃ COM/ĞĞÉ¨Ãè·½Ïò    0xc0ÉÏÏÂ·´ÖÃ 0xc8Õı³£
-    }
-    else
-    {
-        oled_write_command(0xa0);                                               // ÉèÖÃ SEG/ÁĞ Ó³Éä     0xa0×óÓÒ·´ÖÃ 0xa1Õı³£
-        oled_write_command(0xc0);                                               // ÉèÖÃ COM/ĞĞÉ¨Ãè·½Ïò    0xc0ÉÏÏÂ·´ÖÃ 0xc8Õı³£
-    }
-
-    oled_write_command(0xa6);                                                   // ÉèÖÃÕı³£ÏÔÊ¾
-    oled_write_command(0xa8);                                                   // ÉèÖÃ¸´ÓÃ±È(1 ~ 64)
-    oled_write_command(0x3f);                                                   // 1/64 Õ¼±È
-    oled_write_command(0xd3);                                                   // ÉèÖÃÏÔÊ¾Æ«ÒÆÒÆÎ»Ó³ÉäRAM¼ÆÊıÆ÷£¨0x00~0x3F£©
-    oled_write_command(0x00);                                                   // ²»Æ«ÒÆ
-    oled_write_command(0xd5);                                                   // ÉèÖÃÏÔÊ¾Ê±ÖÓ·ÖÆµ±È/Õñµ´Æ÷ÆµÂÊ
-    oled_write_command(0x80);                                                   // ÉèÖÃ·Ö¸î±ÈÂÊ£¬ÉèÖÃÊ±ÖÓÎª100Ö¡/Ãë
-    oled_write_command(0xd9);                                                   // Éè¶¨Ô¤³äÆÚ
-    oled_write_command(0xf1);                                                   // ÉèÖÃÔ¤³äÎª15¸öÊ±ÖÓ£¬·ÅµçÎª1¸öÊ±ÖÓ
-    oled_write_command(0xda);                                                   // ÉèÖÃcomÒı½ÅÓ²¼şÅäÖÃ
-    oled_write_command(0x12);
-    oled_write_command(0xdb);                                                   // ÉèÖÃ vcomh
-    oled_write_command(0x40);                                                   // ÉèÖÃVCOMÈ¡ÏûÑ¡Ôñ¼¶±ğ
-    oled_write_command(0x20);                                                   // ÉèÖÃÒ³ÃæÑ°Ö·Ä£Ê½(0x00/0x01/0x02)
-    oled_write_command(0x02);                                                   //
-    oled_write_command(0x8d);                                                   // ÉèÖÃ³äµç±ÃÆôÓÃ/½ûÓÃ
-    oled_write_command(0x14);                                                   // ÉèÖÃ(0 x10)½ûÓÃ
-    oled_write_command(0xa4);                                                   // ½ûÓÃÕû¸öÏÔÊ¾´ò¿ª(0xa4/0xa5)
-    oled_write_command(0xa6);                                                   // ½ûÓÃ·´ÏòÏÔÊ¾(0xa6/a7)
-    oled_write_command(0xaf);                                                   // ´ò¿ªoledÃæ°å
-    OLED_CS(1);
-
-    oled_clear();                                                               // ³õÊ¼ÇåÆÁ
-    oled_set_coordinate(0, 0);                                                  // OLEDÏÔÊ¾×ø±êÉèÖÃ
-    oled_debug_init();                                                          // OLEDÏÔÊ¾DEBUGĞÅÏ¢³õÊ¼»¯
-}
+/*********************************************************************************************************************
+* TC264 Opensourec Library å³ï¼ˆTC264 å¼€æºåº“ï¼‰æ˜¯ä¸€ä¸ªåŸºäºå®˜æ–¹ SDK æ¥å£çš„ç¬¬ä¸‰æ–¹å¼€æºåº“
+* Copyright (c) 2022 SEEKFREE é€é£ç§‘æŠ€
+*
+* æœ¬æ–‡ä»¶æ˜¯ TC264 å¼€æºåº“çš„ä¸€éƒ¨åˆ†
+*
+* TC264 å¼€æºåº“ æ˜¯å…è´¹è½¯ä»¶
+* æ‚¨å¯ä»¥æ ¹æ®è‡ªç”±è½¯ä»¶åŸºé‡‘ä¼šå‘å¸ƒçš„ GPLï¼ˆGNU General Public Licenseï¼Œå³ GNUé€šç”¨å…¬å…±è®¸å¯è¯ï¼‰çš„æ¡æ¬¾
+* å³ GPL çš„ç¬¬3ç‰ˆï¼ˆå³ GPL3.0ï¼‰æˆ–ï¼ˆæ‚¨é€‰æ‹©çš„ï¼‰ä»»ä½•åæ¥çš„ç‰ˆæœ¬ï¼Œé‡æ–°å‘å¸ƒå’Œ/æˆ–ä¿®æ”¹å®ƒ
+*
+* æœ¬å¼€æºåº“çš„å‘å¸ƒæ˜¯å¸Œæœ›å®ƒèƒ½å‘æŒ¥ä½œç”¨ï¼Œä½†å¹¶æœªå¯¹å…¶ä½œä»»ä½•çš„ä¿è¯
+* ç”šè‡³æ²¡æœ‰éšå«çš„é€‚é”€æ€§æˆ–é€‚åˆç‰¹å®šç”¨é€”çš„ä¿è¯
+* æ›´å¤šç»†èŠ‚è¯·å‚è§ GPL
+*
+* æ‚¨åº”è¯¥åœ¨æ”¶åˆ°æœ¬å¼€æºåº“çš„åŒæ—¶æ”¶åˆ°ä¸€ä»½ GPL çš„å‰¯æœ¬
+* å¦‚æœæ²¡æœ‰ï¼Œè¯·å‚é˜…<https://www.gnu.org/licenses/>
+*
+* é¢å¤–æ³¨æ˜ï¼š
+* æœ¬å¼€æºåº“ä½¿ç”¨ GPL3.0 å¼€æºè®¸å¯è¯åè®® ä»¥ä¸Šè®¸å¯ç”³æ˜ä¸ºè¯‘æ–‡ç‰ˆæœ¬
+* è®¸å¯ç”³æ˜è‹±æ–‡ç‰ˆåœ¨ libraries/doc æ–‡ä»¶å¤¹ä¸‹çš„ GPL3_permission_statement.txt æ–‡ä»¶ä¸­
+* è®¸å¯è¯å‰¯æœ¬åœ¨ libraries æ–‡ä»¶å¤¹ä¸‹ å³è¯¥æ–‡ä»¶å¤¹ä¸‹çš„ LICENSE æ–‡ä»¶
+* æ¬¢è¿å„ä½ä½¿ç”¨å¹¶ä¼ æ’­æœ¬ç¨‹åº ä½†ä¿®æ”¹å†…å®¹æ—¶å¿…é¡»ä¿ç•™é€é£ç§‘æŠ€çš„ç‰ˆæƒå£°æ˜ï¼ˆå³æœ¬å£°æ˜ï¼‰
+*
+* æ–‡ä»¶åç§°          zf_device_oled
+* å…¬å¸åç§°          æˆéƒ½é€é£ç§‘æŠ€æœ‰é™å…¬å¸
+* ç‰ˆæœ¬ä¿¡æ¯          æŸ¥çœ‹ libraries/doc æ–‡ä»¶å¤¹å†… version æ–‡ä»¶ ç‰ˆæœ¬è¯´æ˜
+* å¼€å‘ç¯å¢ƒ          ADS v1.10.2
+* é€‚ç”¨å¹³å°          TC264D
+* åº—é“ºé“¾æ¥          https://seekfree.taobao.com/
+*
+* ä¿®æ”¹è®°å½•
+* æ—¥æœŸ              ä½œè€…                å¤‡æ³¨
+* 2022-09-15       pudding            first version
+* 2023-04-28       pudding            å¢åŠ ä¸­æ–‡æ³¨é‡Šè¯´æ˜
+********************************************************************************************************************/
+/*********************************************************************************************************************
+* æ¥çº¿å®šä¹‰ï¼š
+*                  ------------------------------------
+*                  æ¨¡å—ç®¡è„š             å•ç‰‡æœºç®¡è„š
+*                  D0                 æŸ¥çœ‹ zf_device_oled.h ä¸­ OLED_D0_PIN å®å®šä¹‰
+*                  D1                 æŸ¥çœ‹ zf_device_oled.h ä¸­ OLED_D1_PIN å®å®šä¹‰
+*                  RES                æŸ¥çœ‹ zf_device_oled.h ä¸­ OLED_RES_PIN å®å®šä¹‰
+*                  DC                 æŸ¥çœ‹ zf_device_oled.h ä¸­ OLED_DC_PIN å®å®šä¹‰
+*                  CS                 æŸ¥çœ‹ zf_device_oled.h ä¸­ OLED_CS_PIN å®å®šä¹‰
+*                  VCC                3.3Vç”µæº
+*                  GND                ç”µæºåœ°
+*                  ------------------------------------
+********************************************************************************************************************/
+
+#include "zf_common_debug.h"
+#include "zf_common_font.h"
+#include "zf_common_function.h"
+#include "zf_driver_delay.h"
+#include "zf_driver_soft_spi.h"
+#include "zf_driver_spi.h"
+#include "zf_device_oled.h"
+
+#if OLED_USE_SOFT_SPI
+static soft_spi_info_struct             oled_spi;
+#define oled_spi_write_8bit(data)       (soft_spi_write_8bit(&oled_spi, (data)))
+#else
+#define oled_spi_write_8bit(data)       (spi_write_8bit(OLED_SPI, (data)))
+#endif
+
+static oled_dir_enum        oled_display_dir    = OLED_DEFAULT_DISPLAY_DIR;     // æ˜¾ç¤ºæ–¹å‘
+static oled_font_size_enum  oled_display_font   = OLED_DEFAULT_DISPLAY_FONT;    // æ˜¾ç¤ºå­—ä½“ç±»å‹
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     å†™8ä½æ•°æ®
+// å‚æ•°è¯´æ˜     data            æ•°æ®
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     oled_write_data(color);
+// å¤‡æ³¨ä¿¡æ¯     å†…éƒ¨è°ƒç”¨ ç”¨æˆ·æ— éœ€å…³å¿ƒ
+//-------------------------------------------------------------------------------------------------------------------
+static void oled_write_data (const uint8 data)
+{
+    OLED_DC(1);
+    oled_spi_write_8bit(data);
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     å†™å‘½ä»¤
+// å‚æ•°è¯´æ˜     cmd             å‘½ä»¤
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     oled_write_command(0xb0 + y);
+// å¤‡æ³¨ä¿¡æ¯     å†…éƒ¨è°ƒç”¨ ç”¨æˆ·æ— éœ€å…³å¿ƒ
+//-------------------------------------------------------------------------------------------------------------------
+static void oled_write_command (const uint8 command)
+{
+    OLED_DC(0);
+    oled_spi_write_8bit(command);
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     OLEDæ˜¾ç¤ºåæ ‡è®¾ç½®
+// å‚æ•°è¯´æ˜     x               xè½´åæ ‡è®¾ç½®0-127
+// å‚æ•°è¯´æ˜     y               yè½´åæ ‡è®¾ç½®0-7
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     oled_set_coordinate(x, y);
+// å¤‡æ³¨ä¿¡æ¯     å†…éƒ¨ä½¿ç”¨ç”¨æˆ·æ— éœ€å…³å¿ƒ
+//-------------------------------------------------------------------------------------------------------------------
+static void oled_set_coordinate (uint8 x, uint8 y)
+{
+    // å¦‚æœç¨‹åºåœ¨è¾“å‡ºäº†æ–­è¨€ä¿¡æ¯ å¹¶ä¸”æç¤ºå‡ºé”™ä½ç½®åœ¨è¿™é‡Œ
+    // é‚£ä¹ˆä¸€èˆ¬æ˜¯å±å¹•æ˜¾ç¤ºçš„æ—¶å€™è¶…è¿‡å±å¹•åˆ†è¾¨ç‡èŒƒå›´äº†
+    // æ£€æŸ¥ä¸€ä¸‹ä½ çš„æ˜¾ç¤ºè°ƒç”¨çš„å‡½æ•° è‡ªå·±è®¡ç®—ä¸€ä¸‹å“ªé‡Œè¶…è¿‡äº†å±å¹•æ˜¾ç¤ºèŒƒå›´
+    zf_assert(128 > x);
+    zf_assert(8 > y);
+
+    oled_write_command(0xb0 + y);
+    oled_write_command(((x & 0xf0) >> 4) | 0x10);
+    oled_write_command((x & 0x0f) | 0x00);
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     OLEDæ˜¾ç¤ºDEBUGä¿¡æ¯åˆå§‹åŒ–
+// å‚æ•°è¯´æ˜     void
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     oled_debug_init();
+// å¤‡æ³¨ä¿¡æ¯     å†…éƒ¨ä½¿ç”¨ç”¨æˆ·æ— éœ€å…³å¿ƒ
+//-------------------------------------------------------------------------------------------------------------------
+static void oled_debug_init (void)
+{
+    debug_output_struct info;
+    debug_output_struct_init(&info);
+
+    info.type_index = 1;
+
+    info.display_x_max = OLED_X_MAX;
+    info.display_y_max = OLED_Y_MAX;
+    switch(oled_display_font)
+    {
+        case OLED_6X8_FONT:
+        {
+            info.font_x_size = 6;
+            info.font_y_size = 1;
+        }break;
+        case OLED_8X16_FONT:
+        {
+            info.font_x_size = 8;
+            info.font_y_size = 2;
+        }break;
+        case OLED_16X16_FONT:
+        {
+            // æš‚ä¸æ”¯æŒ
+        }break;
+    }
+    info.output_screen = oled_show_string;
+    info.output_screen_clear = oled_clear;
+
+    debug_output_init(&info);
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     OLED æ¸…å±å‡½æ•°
+// å‚æ•°è¯´æ˜     void
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     oled_clear();
+// å¤‡æ³¨ä¿¡æ¯
+//-------------------------------------------------------------------------------------------------------------------
+void oled_clear (void)
+{
+    uint8 y = 0, x = 0;
+
+    OLED_CS(0);
+    for(y = 0; 8 > y; y ++)
+    {
+        oled_write_command(0xb0 + y);
+        oled_write_command(0x01);
+        oled_write_command(0x10);
+        for(x = 0; OLED_X_MAX > x; x ++)
+        {
+            oled_write_data(0x00);
+        }
+    }
+    OLED_CS(1);
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     OLED å±å¹•å¡«å……å‡½æ•°
+// å‚æ•°è¯´æ˜     color           å¡«å……é¢œè‰²é€‰ç€(0x00 or 0xff)
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     oled_full(0x00);
+// å¤‡æ³¨ä¿¡æ¯
+//-------------------------------------------------------------------------------------------------------------------
+void oled_full (const uint8 color)
+{
+    uint8 y = 0, x = 0;
+
+    OLED_CS(0);
+    for(y = 0; 8 > y; y ++)
+    {
+        oled_write_command(0xb0 + y);
+        oled_write_command(0x01);
+        oled_write_command(0x10);
+        for(x = 0; OLED_X_MAX > x; x ++)
+        {
+            oled_write_data(color);
+        }
+    }
+    OLED_CS(1);
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     è®¾ç½®æ˜¾ç¤ºæ–¹å‘
+// å‚æ•°è¯´æ˜     dir             æ˜¾ç¤ºæ–¹å‘  å‚ç…§ zf_device_oled.h å†… oled_dir_enum æšä¸¾ä½“å®šä¹‰
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     oled_set_dir(OLED_CROSSWISE);
+// å¤‡æ³¨ä¿¡æ¯     è¿™ä¸ªå‡½æ•°åªæœ‰åœ¨åˆå§‹åŒ–å±å¹•ä¹‹å‰è°ƒç”¨æ‰ç”Ÿæ•ˆ
+//-------------------------------------------------------------------------------------------------------------------
+void oled_set_dir (oled_dir_enum dir)
+{
+    oled_display_dir = dir;
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     è®¾ç½®æ˜¾ç¤ºå­—ä½“
+// å‚æ•°è¯´æ˜     dir             æ˜¾ç¤ºæ–¹å‘  å‚ç…§ zf_device_oled.h å†… oled_font_size_enum æšä¸¾ä½“å®šä¹‰
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     oled_set_font(OLED_8x16_FONT);
+// å¤‡æ³¨ä¿¡æ¯     å­—ä½“å¯ä»¥éšæ—¶è‡ªç”±è®¾ç½® è®¾ç½®åç”Ÿæ•ˆ åç»­æ˜¾ç¤ºå°±æ˜¯æ–°çš„å­—ä½“å¤§å°
+//-------------------------------------------------------------------------------------------------------------------
+void oled_set_font (oled_font_size_enum font)
+{
+    oled_display_font = font;
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     ç”»ç‚¹å‡½æ•°
+// å‚æ•°è¯´æ˜     x               x è½´åæ ‡è®¾ç½® 0-127
+// å‚æ•°è¯´æ˜     y               y è½´åæ ‡è®¾ç½® 0-7
+// å‚æ•°è¯´æ˜     color           8 ä¸ªç‚¹æ•°æ®
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     oled_draw_point(0, 0, 1);
+// å¤‡æ³¨ä¿¡æ¯
+//-------------------------------------------------------------------------------------------------------------------
+void oled_draw_point (uint16 x, uint16 y, const uint8 color)
+{
+    // å¦‚æœç¨‹åºåœ¨è¾“å‡ºäº†æ–­è¨€ä¿¡æ¯ å¹¶ä¸”æç¤ºå‡ºé”™ä½ç½®åœ¨è¿™é‡Œ
+    // é‚£ä¹ˆä¸€èˆ¬æ˜¯å±å¹•æ˜¾ç¤ºçš„æ—¶å€™è¶…è¿‡å±å¹•åˆ†è¾¨ç‡èŒƒå›´äº†
+    // æ£€æŸ¥ä¸€ä¸‹ä½ çš„æ˜¾ç¤ºè°ƒç”¨çš„å‡½æ•° è‡ªå·±è®¡ç®—ä¸€ä¸‹å“ªé‡Œè¶…è¿‡äº†å±å¹•æ˜¾ç¤ºèŒƒå›´
+    zf_assert(x < 128);
+    zf_assert(y < 8);
+
+    OLED_CS(0);
+    oled_set_coordinate((uint8)x, (uint8)y);
+    oled_write_command(0xb0 + y);
+    oled_write_command(((x & 0xf0) >> 4) | 0x10);
+    oled_write_command((x & 0x0f) | 0x00);
+    oled_write_data(color);
+    OLED_CS(1);
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     OLED æ˜¾ç¤ºå­—ç¬¦ä¸²
+// å‚æ•°è¯´æ˜     x               x è½´åæ ‡è®¾ç½® 0-127
+// å‚æ•°è¯´æ˜     y               y è½´åæ ‡è®¾ç½® 0-7
+// å‚æ•°è¯´æ˜     ch[]            å­—ç¬¦ä¸²
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     oled_show_string(0, 0, "SEEKFREE");
+// å¤‡æ³¨ä¿¡æ¯
+//-------------------------------------------------------------------------------------------------------------------
+void oled_show_string (uint16 x, uint16 y, const char ch[])
+{
+    // å¦‚æœç¨‹åºåœ¨è¾“å‡ºäº†æ–­è¨€ä¿¡æ¯ å¹¶ä¸”æç¤ºå‡ºé”™ä½ç½®åœ¨è¿™é‡Œ
+    // é‚£ä¹ˆä¸€èˆ¬æ˜¯å±å¹•æ˜¾ç¤ºçš„æ—¶å€™è¶…è¿‡å±å¹•åˆ†è¾¨ç‡èŒƒå›´äº†
+    // æ£€æŸ¥ä¸€ä¸‹ä½ çš„æ˜¾ç¤ºè°ƒç”¨çš„å‡½æ•° è‡ªå·±è®¡ç®—ä¸€ä¸‹å“ªé‡Œè¶…è¿‡äº†å±å¹•æ˜¾ç¤ºèŒƒå›´
+    zf_assert(128 > x);
+    zf_assert(8 > y);
+
+    OLED_CS(0);
+    uint8 c = 0, i = 0, j = 0;
+    while ('\0' != ch[j])
+    {
+        switch(oled_display_font)
+        {
+            case OLED_6X8_FONT:
+            {
+                c = ch[j] - 32;
+                if(x > 126)
+                {
+                    x = 0;
+                    y ++;
+                }
+                oled_set_coordinate((uint8)x, (uint8)y);
+                for(i = 0; 6 > i; i ++)
+                {
+                    oled_write_data(ascii_font_6x8[c][i]);
+                }
+                x += 6;
+                j ++;
+            }break;
+            case OLED_8X16_FONT:
+            {
+                c = ch[j] - 32;
+                if(x > 120)
+                {
+                    x = 0;
+                    y ++;
+                }
+                oled_set_coordinate((uint8)x, (uint8)y);
+                for(i = 0; 8 > i; i ++)
+                {
+                    oled_write_data(ascii_font_8x16[c][i]);
+                }
+
+                oled_set_coordinate((uint8)x, (uint8)(y + 1));
+                for(i = 0; 8 > i; i ++)
+                {
+                    oled_write_data(ascii_font_8x16[c][i + 8]);
+                }
+                x += 8;
+                j ++;
+            }break;
+            case OLED_16X16_FONT:
+            {
+                // æš‚ä¸æ”¯æŒ
+            }break;
+        }
+    }
+    OLED_CS(1);
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     OLED æ˜¾ç¤º32ä½æœ‰ç¬¦å· (å»é™¤æ•´æ•°éƒ¨åˆ†æ— æ•ˆçš„0)
+// å‚æ•°è¯´æ˜     x               xè½´åæ ‡è®¾ç½® 0-127
+// å‚æ•°è¯´æ˜     y               yè½´åæ ‡è®¾ç½® 0-7
+// å‚æ•°è¯´æ˜     dat             éœ€è¦æ˜¾ç¤ºçš„å˜é‡ æ•°æ®ç±»å‹ int32
+// å‚æ•°è¯´æ˜     num             éœ€è¦æ˜¾ç¤ºçš„ä½æ•° æœ€é«˜10ä½  ä¸åŒ…å«æ­£è´Ÿå·
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     oled_show_int(0, 0, x, 3);                      // x å¯ä»¥ä¸º int32 int16 int8 ç±»å‹
+// å¤‡æ³¨ä¿¡æ¯     è´Ÿæ•°ä¼šæ˜¾ç¤ºä¸€ä¸ª â€˜-â€™å·   æ­£æ•°æ˜¾ç¤ºä¸€ä¸ªç©ºæ ¼
+//-------------------------------------------------------------------------------------------------------------------
+void oled_show_int (uint16 x, uint16 y, const int32 dat, uint8 num)
+{
+    // å¦‚æœç¨‹åºåœ¨è¾“å‡ºäº†æ–­è¨€ä¿¡æ¯ å¹¶ä¸”æç¤ºå‡ºé”™ä½ç½®åœ¨è¿™é‡Œ
+    // é‚£ä¹ˆä¸€èˆ¬æ˜¯å±å¹•æ˜¾ç¤ºçš„æ—¶å€™è¶…è¿‡å±å¹•åˆ†è¾¨ç‡èŒƒå›´äº†
+    // æ£€æŸ¥ä¸€ä¸‹ä½ çš„æ˜¾ç¤ºè°ƒç”¨çš„å‡½æ•° è‡ªå·±è®¡ç®—ä¸€ä¸‹å“ªé‡Œè¶…è¿‡äº†å±å¹•æ˜¾ç¤ºèŒƒå›´
+    zf_assert(128 > x);
+    zf_assert(8 > y);
+
+    zf_assert(0 < num);
+    zf_assert(10 >= num);
+
+    int32 dat_temp = dat;
+    int32 offset = 1;
+    char data_buffer[12];
+
+    memset(data_buffer, 0, 12);
+    memset(data_buffer, ' ', num + 1);
+
+    // ç”¨æ¥è®¡ç®—ä½™æ•°æ˜¾ç¤º 123 æ˜¾ç¤º 2 ä½åˆ™åº”è¯¥æ˜¾ç¤º 23
+    if(10 > num)
+    {
+        for(; 0 < num; num --)
+        {
+            offset *= 10;
+        }
+        dat_temp %= offset;
+    }
+    func_int_to_str(data_buffer, dat_temp);
+    oled_show_string(x, y, (const char *)&data_buffer);
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     OLED æ˜¾ç¤º32ä½æ— ç¬¦å· (å»é™¤æ•´æ•°éƒ¨åˆ†æ— æ•ˆçš„0)
+// å‚æ•°è¯´æ˜     x               x è½´åæ ‡è®¾ç½® 0-127
+// å‚æ•°è¯´æ˜     y               y è½´åæ ‡è®¾ç½® 0-7
+// å‚æ•°è¯´æ˜     dat             éœ€è¦æ˜¾ç¤ºçš„å˜é‡ æ•°æ®ç±»å‹ uint32
+// å‚æ•°è¯´æ˜     num             éœ€è¦æ˜¾ç¤ºçš„ä½æ•° æœ€é«˜10ä½  ä¸åŒ…å«æ­£è´Ÿå·
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     oled_show_uint(0, 0, x, 3);                     // x å¯ä»¥ä¸º uint32 uint16 uint8 ç±»å‹
+// å¤‡æ³¨ä¿¡æ¯
+//-------------------------------------------------------------------------------------------------------------------
+void oled_show_uint (uint16 x,uint16 y,const uint32 dat,uint8 num)
+{
+    // å¦‚æœç¨‹åºåœ¨è¾“å‡ºäº†æ–­è¨€ä¿¡æ¯ å¹¶ä¸”æç¤ºå‡ºé”™ä½ç½®åœ¨è¿™é‡Œ
+    // é‚£ä¹ˆä¸€èˆ¬æ˜¯å±å¹•æ˜¾ç¤ºçš„æ—¶å€™è¶…è¿‡å±å¹•åˆ†è¾¨ç‡èŒƒå›´äº†
+    // æ£€æŸ¥ä¸€ä¸‹ä½ çš„æ˜¾ç¤ºè°ƒç”¨çš„å‡½æ•° è‡ªå·±è®¡ç®—ä¸€ä¸‹å“ªé‡Œè¶…è¿‡äº†å±å¹•æ˜¾ç¤ºèŒƒå›´
+    zf_assert(128 > x);
+    zf_assert(8 > y);
+
+    zf_assert(0 < num);
+    zf_assert(10 >= num);
+
+    uint32 dat_temp = dat;
+    int32 offset = 1;
+    char data_buffer[12];
+    memset(data_buffer, 0, 12);
+    memset(data_buffer, ' ', num);
+
+    // ç”¨æ¥è®¡ç®—ä½™æ•°æ˜¾ç¤º 123 æ˜¾ç¤º 2 ä½åˆ™åº”è¯¥æ˜¾ç¤º 23
+    if(10 > num)
+    {
+        for(; 0 < num; num --)
+        {
+            offset *= 10;
+        }
+        dat_temp %= offset;
+    }
+    func_uint_to_str(data_buffer, dat_temp);
+    oled_show_string(x, y, (const char *)&data_buffer);
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     OLED æ˜¾ç¤ºæµ®ç‚¹æ•° (å»é™¤æ•´æ•°éƒ¨åˆ†æ— æ•ˆçš„0)
+// å‚æ•°è¯´æ˜     x               x è½´åæ ‡è®¾ç½® 0-127
+// å‚æ•°è¯´æ˜     y               y è½´åæ ‡è®¾ç½® 0-7
+// å‚æ•°è¯´æ˜     dat             éœ€è¦æ˜¾ç¤ºçš„å˜é‡ æ•°æ®ç±»å‹ double
+// å‚æ•°è¯´æ˜     num             æ•´æ•°ä½æ˜¾ç¤ºé•¿åº¦   æœ€é«˜8ä½  
+// å‚æ•°è¯´æ˜     pointnum        å°æ•°ä½æ˜¾ç¤ºé•¿åº¦   æœ€é«˜6ä½
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     oled_show_float(0, 0, x, 2, 3);                 // æ˜¾ç¤ºæµ®ç‚¹æ•°   æ•´æ•°æ˜¾ç¤º2ä½   å°æ•°æ˜¾ç¤ºä¸‰ä½
+// å¤‡æ³¨ä¿¡æ¯     ç‰¹åˆ«æ³¨æ„å½“å‘ç°å°æ•°éƒ¨åˆ†æ˜¾ç¤ºçš„å€¼ä¸ä½ å†™å…¥çš„å€¼ä¸ä¸€æ ·çš„æ—¶å€™ï¼Œ
+//              å¯èƒ½æ˜¯ç”±äºæµ®ç‚¹æ•°ç²¾åº¦ä¸¢å¤±é—®é¢˜å¯¼è‡´çš„ï¼Œè¿™å¹¶ä¸æ˜¯æ˜¾ç¤ºå‡½æ•°çš„é—®é¢˜ï¼Œ
+//              æœ‰å…³é—®é¢˜çš„è¯¦æƒ…ï¼Œè¯·è‡ªè¡Œç™¾åº¦å­¦ä¹    æµ®ç‚¹æ•°ç²¾åº¦ä¸¢å¤±é—®é¢˜ã€‚
+//              è´Ÿæ•°ä¼šæ˜¾ç¤ºä¸€ä¸ª â€˜-â€™å·   æ­£æ•°æ˜¾ç¤ºä¸€ä¸ªç©ºæ ¼
+//-------------------------------------------------------------------------------------------------------------------
+void oled_show_float (uint16 x,uint16 y,const double dat,uint8 num,uint8 pointnum)
+{
+    // å¦‚æœç¨‹åºåœ¨è¾“å‡ºäº†æ–­è¨€ä¿¡æ¯ å¹¶ä¸”æç¤ºå‡ºé”™ä½ç½®åœ¨è¿™é‡Œ
+    // é‚£ä¹ˆä¸€èˆ¬æ˜¯å±å¹•æ˜¾ç¤ºçš„æ—¶å€™è¶…è¿‡å±å¹•åˆ†è¾¨ç‡èŒƒå›´äº†
+    // æ£€æŸ¥ä¸€ä¸‹ä½ çš„æ˜¾ç¤ºè°ƒç”¨çš„å‡½æ•° è‡ªå·±è®¡ç®—ä¸€ä¸‹å“ªé‡Œè¶…è¿‡äº†å±å¹•æ˜¾ç¤ºèŒƒå›´
+    zf_assert(128 > x);
+    zf_assert(8 > y);
+
+    zf_assert(0 < num);
+    zf_assert(8 >= num);
+    zf_assert(0 < pointnum);
+    zf_assert(6 >= pointnum);
+
+    double dat_temp = dat;
+    double offset = 1.0;
+    char data_buffer[17];
+    memset(data_buffer, 0, 17);
+    memset(data_buffer, ' ', num + pointnum + 2);
+
+    // ç”¨æ¥è®¡ç®—ä½™æ•°æ˜¾ç¤º 123 æ˜¾ç¤º 2 ä½åˆ™åº”è¯¥æ˜¾ç¤º 23
+    for(; 0 < num; num --)
+    {
+        offset *= 10;
+    }
+    dat_temp = dat_temp - ((int)dat_temp / (int)offset) * offset;
+    func_double_to_str(data_buffer, dat_temp, pointnum);
+    oled_show_string(x, y, data_buffer);
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     OLED æ˜¾ç¤ºäºŒå€¼å›¾åƒ æ•°æ®æ¯å…«ä¸ªç‚¹ç»„æˆä¸€ä¸ªå­—èŠ‚æ•°æ®
+// å‚æ•°è¯´æ˜     x               x è½´åæ ‡è®¾ç½® 0-127
+// å‚æ•°è¯´æ˜     y               y è½´åæ ‡è®¾ç½® 0-7
+// å‚æ•°è¯´æ˜     *image          å›¾åƒæ•°ç»„æŒ‡é’ˆ
+// å‚æ•°è¯´æ˜     width           å›¾åƒå®é™…å®½åº¦
+// å‚æ•°è¯´æ˜     height          å›¾åƒå®é™…é«˜åº¦
+// å‚æ•°è¯´æ˜     dis_width       å›¾åƒæ˜¾ç¤ºå®½åº¦ å‚æ•°èŒƒå›´ [0, 128]
+// å‚æ•°è¯´æ˜     dis_height      å›¾åƒæ˜¾ç¤ºé«˜åº¦ å‚æ•°èŒƒå›´ [0, 64]
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     oled_show_binary_image(0, 0, ov7725_image_binary[0], OV7725_W, OV7725_H, OV7725_W, OV7725_H);
+// å¤‡æ³¨ä¿¡æ¯     ç”¨äºæ˜¾ç¤ºå°é’»é£çš„æœªè§£å‹çš„å‹ç¼©äºŒå€¼åŒ–å›¾åƒ
+//              è¿™ä¸ªå‡½æ•°ä¸å¯ä»¥ç”¨æ¥ç›´æ¥æ˜¾ç¤ºæ€»é’»é£çš„æœªå‹ç¼©çš„äºŒå€¼åŒ–å›¾åƒ
+//              è¿™ä¸ªå‡½æ•°ä¸å¯ä»¥ç”¨æ¥ç›´æ¥æ˜¾ç¤ºæ€»é’»é£çš„æœªå‹ç¼©çš„äºŒå€¼åŒ–å›¾åƒ
+//              è¿™ä¸ªå‡½æ•°ä¸å¯ä»¥ç”¨æ¥ç›´æ¥æ˜¾ç¤ºæ€»é’»é£çš„æœªå‹ç¼©çš„äºŒå€¼åŒ–å›¾åƒ
+//-------------------------------------------------------------------------------------------------------------------
+void oled_show_binary_image (uint16 x, uint16 y, const uint8 *image, uint16 width, uint16 height, uint16 dis_width, uint16 dis_height)
+{
+    // å¦‚æœç¨‹åºåœ¨è¾“å‡ºäº†æ–­è¨€ä¿¡æ¯ å¹¶ä¸”æç¤ºå‡ºé”™ä½ç½®åœ¨è¿™é‡Œ
+    // é‚£ä¹ˆä¸€èˆ¬æ˜¯å±å¹•æ˜¾ç¤ºçš„æ—¶å€™è¶…è¿‡å±å¹•åˆ†è¾¨ç‡èŒƒå›´äº†
+    // æ£€æŸ¥ä¸€ä¸‹ä½ çš„æ˜¾ç¤ºè°ƒç”¨çš„å‡½æ•° è‡ªå·±è®¡ç®—ä¸€ä¸‹å“ªé‡Œè¶…è¿‡äº†å±å¹•æ˜¾ç¤ºèŒƒå›´
+    zf_assert(128 > x);
+    zf_assert(8 > y);
+    zf_assert(NULL != image);
+
+    uint32 i = 0, j = 0, z = 0;
+    uint8 dat = 0;
+    uint32 width_index = 0, height_index = 0;
+
+    OLED_CS(0);
+    dis_height = dis_height - dis_height % 8;
+    dis_width = dis_width - dis_width % 8;
+    for(j = 0; j < dis_height; j += 8)
+    {
+        oled_set_coordinate(x + 0, (uint16)(y + j / 8));
+        height_index = j * height / dis_height;
+        for(i = 0; i < dis_width; i += 8)
+        {
+            width_index = i * width / dis_width / 8;
+            for(z = 0; 8 > z; z ++)
+            {
+                dat = 0;
+                if(*(image + height_index * width / 8 + width_index + width / 8 * 0) & (0x80 >> z))
+                {
+                    dat |= 0x01;
+                }
+                if(*(image + height_index * width / 8 + width_index + width / 8 * 1) & (0x80 >> z))
+                {
+                    dat |= 0x02;
+                }
+                if(*(image + height_index * width / 8 + width_index + width / 8 * 2) & (0x80 >> z))
+                {
+                    dat |= 0x04;
+                }
+                if(*(image + height_index * width / 8 + width_index + width / 8 * 3) & (0x80 >> z))
+                {
+                    dat |= 0x08;
+                }
+                if(*(image + height_index * width / 8 + width_index + width / 8 * 4) & (0x80 >> z))
+                {
+                    dat |= 0x10;
+                }
+                if(*(image + height_index * width / 8 + width_index + width / 8 * 5) & (0x80 >> z))
+                {
+                    dat |= 0x20;
+                }
+                if(*(image + height_index * width / 8 + width_index + width / 8 * 6) & (0x80 >> z))
+                {
+                    dat |= 0x40;
+                }
+                if(*(image + height_index * width / 8 + width_index + width / 8 * 7) & (0x80 >> z))
+                {
+                    dat |= 0x80;
+                }
+                oled_write_data(dat);
+            }
+        }
+    }
+    OLED_CS(1);
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     OLED æ˜¾ç¤º 8bit ç°åº¦å›¾åƒ å¸¦äºŒå€¼åŒ–é˜ˆå€¼
+// å‚æ•°è¯´æ˜     x               x è½´åæ ‡è®¾ç½® 0-127
+// å‚æ•°è¯´æ˜     y               y è½´åæ ‡è®¾ç½® 0-7
+// å‚æ•°è¯´æ˜     *image          å›¾åƒæ•°ç»„æŒ‡é’ˆ
+// å‚æ•°è¯´æ˜     width           å›¾åƒå®é™…å®½åº¦
+// å‚æ•°è¯´æ˜     height          å›¾åƒå®é™…é«˜åº¦
+// å‚æ•°è¯´æ˜     dis_width       å›¾åƒæ˜¾ç¤ºå®½åº¦ å‚æ•°èŒƒå›´ [0, 128]
+// å‚æ•°è¯´æ˜     dis_height      å›¾åƒæ˜¾ç¤ºé«˜åº¦ å‚æ•°èŒƒå›´ [0, 64]
+// å‚æ•°è¯´æ˜     threshold       äºŒå€¼åŒ–æ˜¾ç¤ºé˜ˆå€¼ 0-ä¸å¼€å¯äºŒå€¼åŒ–
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     oled_show_gray_image(0, 0, mt9v03x_image[0], width, height, 128, 64, x);
+// å¤‡æ³¨ä¿¡æ¯     ç”¨äºæ˜¾ç¤ºæ€»é’»é£çš„å›¾åƒ
+//              å¦‚æœè¦æ˜¾ç¤ºäºŒå€¼åŒ–å›¾åƒ ç›´æ¥ä¿®æ”¹æœ€åä¸€ä¸ªå‚æ•°ä¸ºéœ€è¦çš„äºŒå€¼åŒ–é˜ˆå€¼å³å¯
+//              å¦‚æœè¦æ˜¾ç¤ºäºŒå€¼åŒ–å›¾åƒ ç›´æ¥ä¿®æ”¹æœ€åä¸€ä¸ªå‚æ•°ä¸ºéœ€è¦çš„äºŒå€¼åŒ–é˜ˆå€¼å³å¯
+//              å¦‚æœè¦æ˜¾ç¤ºäºŒå€¼åŒ–å›¾åƒ ç›´æ¥ä¿®æ”¹æœ€åä¸€ä¸ªå‚æ•°ä¸ºéœ€è¦çš„äºŒå€¼åŒ–é˜ˆå€¼å³å¯
+//-------------------------------------------------------------------------------------------------------------------
+void oled_show_gray_image (uint16 x, uint16 y, const uint8 *image, uint16 width, uint16 height, uint16 dis_width, uint16 dis_height, uint8 threshold)
+{
+    // å¦‚æœç¨‹åºåœ¨è¾“å‡ºäº†æ–­è¨€ä¿¡æ¯ å¹¶ä¸”æç¤ºå‡ºé”™ä½ç½®åœ¨è¿™é‡Œ
+    // é‚£ä¹ˆä¸€èˆ¬æ˜¯å±å¹•æ˜¾ç¤ºçš„æ—¶å€™è¶…è¿‡å±å¹•åˆ†è¾¨ç‡èŒƒå›´äº†
+    // æ£€æŸ¥ä¸€ä¸‹ä½ çš„æ˜¾ç¤ºè°ƒç”¨çš„å‡½æ•° è‡ªå·±è®¡ç®—ä¸€ä¸‹å“ªé‡Œè¶…è¿‡äº†å±å¹•æ˜¾ç¤ºèŒƒå›´
+    zf_assert(128 > x);
+    zf_assert(8 > y);
+    zf_assert(NULL != image);
+
+    int16 i = 0, j = 0;
+    uint8 dat = 0;
+    uint32 width_index = 0, height_index = 0;
+
+    OLED_CS(0);
+    dis_height = dis_height - dis_height % 8;
+    for(j = 0; j < dis_height; j += 8)
+    {
+        oled_set_coordinate(x + 0, y + j / 8);
+        height_index = j * height / dis_height;
+        for(i = 0; i < dis_width; i ++)
+        {
+            width_index = i * width / dis_width;
+            dat = 0;
+            if(*(image + height_index * width + width_index + width * 0) > threshold)
+            {
+                dat |= 0x01;
+            }
+            if(*(image + height_index * width + width_index + width * 1) > threshold)
+            {
+                dat |= 0x02;
+            }
+            if(*(image + height_index * width + width_index + width * 2) > threshold)
+            {
+                dat |= 0x04;
+            }
+            if(*(image + height_index * width + width_index + width * 3) > threshold)
+            {
+                dat |= 0x08;
+            }
+            if(*(image + height_index * width + width_index + width * 4) > threshold)
+            {
+                dat |= 0x10;
+            }
+            if(*(image + height_index * width + width_index + width * 5) > threshold)
+            {
+                dat |= 0x20;
+            }
+            if(*(image + height_index * width + width_index + width * 6) > threshold)
+            {
+                dat |= 0x40;
+            }
+            if(*(image + height_index * width + width_index + width * 7) > threshold)
+            {
+                dat |= 0x80;
+            }
+            oled_write_data(dat);
+        }
+    }
+    OLED_CS(1);
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     OLED æ˜¾ç¤ºæ³¢å½¢
+// å‚æ•°è¯´æ˜     x               x è½´åæ ‡è®¾ç½® 0-127
+// å‚æ•°è¯´æ˜     y               y è½´åæ ‡è®¾ç½® 0-7
+// å‚æ•°è¯´æ˜     *wave           æ³¢å½¢æ•°ç»„æŒ‡é’ˆ
+// å‚æ•°è¯´æ˜     width           æ³¢å½¢å®é™…å®½åº¦
+// å‚æ•°è¯´æ˜     value_max       æ³¢å½¢å®é™…æœ€å¤§å€¼
+// å‚æ•°è¯´æ˜     dis_width       æ³¢å½¢æ˜¾ç¤ºå®½åº¦ å‚æ•°èŒƒå›´ [0, 128]
+// å‚æ•°è¯´æ˜     dis_value_max   æ³¢å½¢æ˜¾ç¤ºæœ€å¤§å€¼ å‚æ•°èŒƒå›´ [0, 64]
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     oled_show_wave(0, 0, data, 128, 64, 128, 64);
+// å¤‡æ³¨ä¿¡æ¯
+//-------------------------------------------------------------------------------------------------------------------
+void oled_show_wave (uint16 x, uint16 y, const uint16 *wave, uint16 width, uint16 value_max, uint16 dis_width, uint16 dis_value_max)
+{
+    // å¦‚æœç¨‹åºåœ¨è¾“å‡ºäº†æ–­è¨€ä¿¡æ¯ å¹¶ä¸”æç¤ºå‡ºé”™ä½ç½®åœ¨è¿™é‡Œ
+    // é‚£ä¹ˆä¸€èˆ¬æ˜¯å±å¹•æ˜¾ç¤ºçš„æ—¶å€™è¶…è¿‡å±å¹•åˆ†è¾¨ç‡èŒƒå›´äº†
+    // æ£€æŸ¥ä¸€ä¸‹ä½ çš„æ˜¾ç¤ºè°ƒç”¨çš„å‡½æ•° è‡ªå·±è®¡ç®—ä¸€ä¸‹å“ªé‡Œè¶…è¿‡äº†å±å¹•æ˜¾ç¤ºèŒƒå›´
+    zf_assert(128 > x);
+    zf_assert(8 > y);
+    zf_assert(NULL != wave);
+
+    uint32 i = 0;
+    uint32 width_index = 0, value_max_index = 0;
+    uint8 dis_h = 0;
+
+    uint32 x_temp = 0;
+    uint32 y_temp = 0;
+
+    OLED_CS(0);
+    for(y_temp = 0; y_temp < dis_value_max; y_temp += 8)
+    {
+        oled_set_coordinate(x + 0, (uint16)(y + y_temp / 8));
+        for(x_temp = 0; x_temp < dis_width; x_temp ++)
+        {
+            oled_write_data(0x00); 
+        }
+    }
+    for(i = 0; i < dis_width; i ++)
+    {
+        width_index = i * width / dis_width;
+        value_max_index = *(wave + width_index) * (dis_value_max - 1) / value_max;
+
+        dis_h = (uint8)((dis_value_max - 1) - value_max_index);
+        oled_set_coordinate((uint16)(i + x), dis_h / 8 + y);
+        dis_h = (0x01 << dis_h % 8);
+        oled_write_data(dis_h);
+    }
+    OLED_CS(1);
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     æ±‰å­—æ˜¾ç¤º
+// å‚æ•°è¯´æ˜     x               æ¨ªåæ ‡ 0-127
+// å‚æ•°è¯´æ˜     y               çºµåæ ‡ 0-7
+// å‚æ•°è¯´æ˜     size            å–æ¨¡çš„æ—¶å€™è®¾ç½®çš„æ±‰å­—å­—ä½“å¤§å°ï¼Œä¹Ÿå°±æ˜¯ä¸€ä¸ªæ±‰å­—å ç”¨çš„ç‚¹é˜µé•¿å®½ä¸ºå¤šå°‘ä¸ªç‚¹ï¼Œå–æ¨¡çš„æ—¶å€™éœ€è¦é•¿å®½æ˜¯ä¸€æ ·çš„ã€‚
+// å‚æ•°è¯´æ˜     *chinese_buffer éœ€è¦æ˜¾ç¤ºçš„æ±‰å­—æ•°ç»„
+// å‚æ•°è¯´æ˜     number          éœ€è¦æ˜¾ç¤ºå¤šå°‘ä½
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     oled_show_chinese(0, 6, 16, (const uint8 *)oled_16x16_chinese, 4);
+// å¤‡æ³¨ä¿¡æ¯     ä½¿ç”¨PCtoLCD2002è½¯ä»¶å–æ¨¡       é˜´ç ã€é€è¡Œå¼ã€é¡ºå‘       16*16
+//-------------------------------------------------------------------------------------------------------------------
+void oled_show_chinese (uint16 x, uint16 y, uint8 size, const uint8 *chinese_buffer, uint8 number)
+{
+    // å¦‚æœç¨‹åºåœ¨è¾“å‡ºäº†æ–­è¨€ä¿¡æ¯ å¹¶ä¸”æç¤ºå‡ºé”™ä½ç½®åœ¨è¿™é‡Œ
+    // é‚£ä¹ˆä¸€èˆ¬æ˜¯å±å¹•æ˜¾ç¤ºçš„æ—¶å€™è¶…è¿‡å±å¹•åˆ†è¾¨ç‡èŒƒå›´äº†
+    // æ£€æŸ¥ä¸€ä¸‹ä½ çš„æ˜¾ç¤ºè°ƒç”¨çš„å‡½æ•° è‡ªå·±è®¡ç®—ä¸€ä¸‹å“ªé‡Œè¶…è¿‡äº†å±å¹•æ˜¾ç¤ºèŒƒå›´
+    zf_assert(128 > x);
+    zf_assert(8 > y);
+    zf_assert(NULL != chinese_buffer);
+
+    int16 i = 0, j = 0, k = 0;
+
+    OLED_CS(0);
+    for(i = 0; i < number; i ++)
+    {
+        for(j = 0; j < (size / 8); j ++)
+        {
+            oled_set_coordinate(x + i * size, y + j);
+            for(k = 0; 16 > k; k ++)
+            {
+                oled_write_data(*chinese_buffer);
+                chinese_buffer ++;
+            }
+        }
+    }
+    OLED_CS(1);
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     OLEDåˆå§‹åŒ–å‡½æ•°
+// å‚æ•°è¯´æ˜     void
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     oled_init();
+// å¤‡æ³¨ä¿¡æ¯
+//-------------------------------------------------------------------------------------------------------------------
+void oled_init (void)
+{
+#if OLED_USE_SOFT_SPI
+    soft_spi_init(&oled_spi, 0, OLED_SOFT_SPI_DELAY, OLED_D0_PIN, OLED_D1_PIN, SOFT_SPI_PIN_NULL, SOFT_SPI_PIN_NULL);
+#else
+    spi_init(OLED_SPI, SPI_MODE0, OLED_SPI_SPEED, OLED_D0_PIN, OLED_D1_PIN, OLED_D1_PIN_IN, SPI_CS_NULL);
+#endif
+    gpio_init(OLED_RES_PIN, GPO, GPIO_HIGH, GPO_PUSH_PULL);
+    gpio_init(OLED_DC_PIN , GPO, GPIO_HIGH, GPO_PUSH_PULL);
+    gpio_init(OLED_CS_PIN , GPO, GPIO_HIGH, GPO_PUSH_PULL);
+
+    oled_set_dir(oled_display_dir);
+
+    OLED_CS(0);
+    OLED_RES(0);
+    system_delay_ms(50);
+    OLED_RES(1);
+
+    oled_write_command(0xae);                                                   // å…³é—­oledé¢æ¿
+    oled_write_command(0x00);                                                   // è®¾ç½®ä½åˆ—åœ°å€
+    oled_write_command(0x10);                                                   // è®¾ç½®é«˜åˆ—åœ°å€
+    oled_write_command(0x40);                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       // --set start line address  Set Mapping RAM Display Start Line (0x00~0x3F)
+    oled_write_command(0x81);                                                   // è®¾ç½®å¯¹æ¯”åº¦æ§åˆ¶å¯„å­˜å™¨
+    oled_write_command(OLED_BRIGHTNESS);                                        // è®¾ç½®SEGè¾“å‡ºç”µæµäº®åº¦
+
+    if(OLED_PORTAIT == oled_display_dir)
+    {
+        oled_write_command(0xa1);                                               // è®¾ç½® SEG/åˆ— æ˜ å°„     0xa0å·¦å³åç½® 0xa1æ­£å¸¸
+        oled_write_command(0xc8);                                               // è®¾ç½® COM/è¡Œæ‰«ææ–¹å‘    0xc0ä¸Šä¸‹åç½® 0xc8æ­£å¸¸
+    }
+    else
+    {
+        oled_write_command(0xa0);                                               // è®¾ç½® SEG/åˆ— æ˜ å°„     0xa0å·¦å³åç½® 0xa1æ­£å¸¸
+        oled_write_command(0xc0);                                               // è®¾ç½® COM/è¡Œæ‰«ææ–¹å‘    0xc0ä¸Šä¸‹åç½® 0xc8æ­£å¸¸
+    }
+
+    oled_write_command(0xa6);                                                   // è®¾ç½®æ­£å¸¸æ˜¾ç¤º
+    oled_write_command(0xa8);                                                   // è®¾ç½®å¤ç”¨æ¯”(1 ~ 64)
+    oled_write_command(0x3f);                                                   // 1/64 å æ¯”
+    oled_write_command(0xd3);                                                   // è®¾ç½®æ˜¾ç¤ºåç§»ç§»ä½æ˜ å°„RAMè®¡æ•°å™¨ï¼ˆ0x00~0x3Fï¼‰
+    oled_write_command(0x00);                                                   // ä¸åç§»
+    oled_write_command(0xd5);                                                   // è®¾ç½®æ˜¾ç¤ºæ—¶é’Ÿåˆ†é¢‘æ¯”/æŒ¯è¡å™¨é¢‘ç‡
+    oled_write_command(0x80);                                                   // è®¾ç½®åˆ†å‰²æ¯”ç‡ï¼Œè®¾ç½®æ—¶é’Ÿä¸º100å¸§/ç§’
+    oled_write_command(0xd9);                                                   // è®¾å®šé¢„å……æœŸ
+    oled_write_command(0xf1);                                                   // è®¾ç½®é¢„å……ä¸º15ä¸ªæ—¶é’Ÿï¼Œæ”¾ç”µä¸º1ä¸ªæ—¶é’Ÿ
+    oled_write_command(0xda);                                                   // è®¾ç½®comå¼•è„šç¡¬ä»¶é…ç½®
+    oled_write_command(0x12);
+    oled_write_command(0xdb);                                                   // è®¾ç½® vcomh
+    oled_write_command(0x40);                                                   // è®¾ç½®VCOMå–æ¶ˆé€‰æ‹©çº§åˆ«
+    oled_write_command(0x20);                                                   // è®¾ç½®é¡µé¢å¯»å€æ¨¡å¼(0x00/0x01/0x02)
+    oled_write_command(0x02);                                                   //
+    oled_write_command(0x8d);                                                   // è®¾ç½®å……ç”µæ³µå¯ç”¨/ç¦ç”¨
+    oled_write_command(0x14);                                                   // è®¾ç½®(0 x10)ç¦ç”¨
+    oled_write_command(0xa4);                                                   // ç¦ç”¨æ•´ä¸ªæ˜¾ç¤ºæ‰“å¼€(0xa4/0xa5)
+    oled_write_command(0xa6);                                                   // ç¦ç”¨åå‘æ˜¾ç¤º(0xa6/a7)
+    oled_write_command(0xaf);                                                   // æ‰“å¼€oledé¢æ¿
+    OLED_CS(1);
+
+    oled_clear();                                                               // åˆå§‹æ¸…å±
+    oled_set_coordinate(0, 0);                                                  // OLEDæ˜¾ç¤ºåæ ‡è®¾ç½®
+    oled_debug_init();                                                          // OLEDæ˜¾ç¤ºDEBUGä¿¡æ¯åˆå§‹åŒ–
+}

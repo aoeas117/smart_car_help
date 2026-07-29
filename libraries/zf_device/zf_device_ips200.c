@@ -1,1286 +1,1286 @@
-/*********************************************************************************************************************
-* TC264 Opensourec Library ¼´£¨TC264 ¿ªÔ´¿â£©ÊÇÒ»¸ö»ùÓÚ¹Ù·½ SDK ½Ó¿ÚµÄµÚÈı·½¿ªÔ´¿â
-* Copyright (c) 2022 SEEKFREE Öğ·É¿Æ¼¼
-*
-* ±¾ÎÄ¼şÊÇ TC264 ¿ªÔ´¿âµÄÒ»²¿·Ö
-*
-* TC264 ¿ªÔ´¿â ÊÇÃâ·ÑÈí¼ş
-* Äú¿ÉÒÔ¸ù¾İ×ÔÓÉÈí¼ş»ù½ğ»á·¢²¼µÄ GPL£¨GNU General Public License£¬¼´ GNUÍ¨ÓÃ¹«¹²Ğí¿ÉÖ¤£©µÄÌõ¿î
-* ¼´ GPL µÄµÚ3°æ£¨¼´ GPL3.0£©»ò£¨ÄúÑ¡ÔñµÄ£©ÈÎºÎºóÀ´µÄ°æ±¾£¬ÖØĞÂ·¢²¼ºÍ/»òĞŞ¸ÄËü
-*
-* ±¾¿ªÔ´¿âµÄ·¢²¼ÊÇÏ£ÍûËüÄÜ·¢»Ó×÷ÓÃ£¬µ«²¢Î´¶ÔÆä×÷ÈÎºÎµÄ±£Ö¤
-* ÉõÖÁÃ»ÓĞÒşº¬µÄÊÊÏúĞÔ»òÊÊºÏÌØ¶¨ÓÃÍ¾µÄ±£Ö¤
-* ¸ü¶àÏ¸½ÚÇë²Î¼û GPL
-*
-* ÄúÓ¦¸ÃÔÚÊÕµ½±¾¿ªÔ´¿âµÄÍ¬Ê±ÊÕµ½Ò»·İ GPL µÄ¸±±¾
-* Èç¹ûÃ»ÓĞ£¬Çë²ÎÔÄ<https://www.gnu.org/licenses/>
-*
-* ¶îÍâ×¢Ã÷£º
-* ±¾¿ªÔ´¿âÊ¹ÓÃ GPL3.0 ¿ªÔ´Ğí¿ÉÖ¤Ğ­Òé ÒÔÉÏĞí¿ÉÉêÃ÷ÎªÒëÎÄ°æ±¾
-* Ğí¿ÉÉêÃ÷Ó¢ÎÄ°æÔÚ libraries/doc ÎÄ¼ş¼ĞÏÂµÄ GPL3_permission_statement.txt ÎÄ¼şÖĞ
-* Ğí¿ÉÖ¤¸±±¾ÔÚ libraries ÎÄ¼ş¼ĞÏÂ ¼´¸ÃÎÄ¼ş¼ĞÏÂµÄ LICENSE ÎÄ¼ş
-* »¶Ó­¸÷Î»Ê¹ÓÃ²¢´«²¥±¾³ÌĞò µ«ĞŞ¸ÄÄÚÈİÊ±±ØĞë±£ÁôÖğ·É¿Æ¼¼µÄ°æÈ¨ÉùÃ÷£¨¼´±¾ÉùÃ÷£©
-*
-* ÎÄ¼şÃû³Æ          zf_device_ips200
-* ¹«Ë¾Ãû³Æ          ³É¶¼Öğ·É¿Æ¼¼ÓĞÏŞ¹«Ë¾
-* °æ±¾ĞÅÏ¢          ²é¿´ libraries/doc ÎÄ¼ş¼ĞÄÚ version ÎÄ¼ş °æ±¾ËµÃ÷
-* ¿ª·¢»·¾³          ADS v1.10.2
-* ÊÊÓÃÆ½Ì¨          TC264D
-* µêÆÌÁ´½Ó          https://seekfree.taobao.com/
-*
-* ĞŞ¸Ä¼ÇÂ¼
-* ÈÕÆÚ              ×÷Õß                ±¸×¢
-* 2022-09-15       pudding            first version
-* 2023-04-28       pudding            Ôö¼ÓÖĞÎÄ×¢ÊÍËµÃ÷
-* 2023-10-07       pudding            SPI´®¿ÚÆÁ ĞŞ¸ÄÊı¾İ´«Êä·½Ê½£¬ĞÔÄÜÌáÉıÒ»±¶×óÓÒ
-********************************************************************************************************************/
-/********************************************************************************************************************
-* ½ÓÏß¶¨Òå£º
-*                  ------------------------------------
-*                  Ä£¿é¹Ü½Å             µ¥Æ¬»ú¹Ü½Å
-*                  // Ë«ÅÅÅÅÕë ²¢¿ÚÁ½´çÆÁ Ó²¼şÒı½Å
-*                  RD                 ²é¿´ zf_device_ips200.h ÖĞ IPS200_RD_PIN_PARALLEL8     ºê¶¨Òå
-*                  WR                 ²é¿´ zf_device_ips200.h ÖĞ IPS200_WR_PIN_PARALLEL8     ºê¶¨Òå
-*                  RS                 ²é¿´ zf_device_ips200.h ÖĞ IPS200_RS_PIN_PARALLEL8     ºê¶¨Òå
-*                  RST                ²é¿´ zf_device_ips200.h ÖĞ IPS200_RST_PIN_PARALLEL8    ºê¶¨Òå
-*                  CS                 ²é¿´ zf_device_ips200.h ÖĞ IPS200_CS_PIN_PARALLEL8     ºê¶¨Òå
-*                  BL                 ²é¿´ zf_device_ips200.h ÖĞ IPS200_BL_PIN_PARALLEL8     ºê¶¨Òå
-*                  D0-D7              ²é¿´ zf_device_ips200.h ÖĞ IPS200_Dx_PIN_PARALLEL8     ºê¶¨Òå
-*                  VCC                3.3VµçÔ´
-*                  GND                µçÔ´µØ
-*
-*                  // µ¥ÅÅÅÅÕë SPI Á½´çÆÁ Ó²¼şÒı½Å
-*                  SCL                ²é¿´ zf_device_ips200.h ÖĞ IPS200_SCL_PIN_SPI  ºê¶¨Òå
-*                  SDA                ²é¿´ zf_device_ips200.h ÖĞ IPS200_SDA_PIN_SPI  ºê¶¨Òå
-*                  RST                ²é¿´ zf_device_ips200.h ÖĞ IPS200_RST_PIN_SPI  ºê¶¨Òå
-*                  DC                 ²é¿´ zf_device_ips200.h ÖĞ IPS200_DC_PIN_SPI   ºê¶¨Òå
-*                  CS                 ²é¿´ zf_device_ips200.h ÖĞ IPS200_CS_PIN_SPI   ºê¶¨Òå
-*                  BLk                ²é¿´ zf_device_ips200.h ÖĞ IPS200_BLk_PIN_SPI  ºê¶¨Òå
-*                  VCC                3.3VµçÔ´
-*                  GND                µçÔ´µØ
-*                  ×î´ó·Ö±æÂÊ 320 * 240
-*                  ------------------------------------
-********************************************************************************************************************/
-
-#include "zf_common_debug.h"
-#include "zf_common_font.h"
-#include "zf_common_function.h"
-#include "zf_driver_delay.h"
-#include "zf_driver_gpio.h"
-#include "zf_driver_soft_spi.h"
-#include "zf_driver_spi.h"
-#include "zf_device_ips200.h"
-
-       uint16                   ips200_width_max    = 240;
-       uint16                   ips200_height_max   = 320;
-static uint16                   ips200_pencolor     = IPS200_DEFAULT_PENCOLOR;          // »­±ÊÑÕÉ«(×ÖÌåÉ«)
-static uint16                   ips200_bgcolor      = IPS200_DEFAULT_BGCOLOR;           // ±³¾°ÑÕÉ«
-static ips200_type_enum         ips200_display_type     = IPS200_TYPE_SPI;
-static ips200_dir_enum          ips200_display_dir  = IPS200_DEFAULT_DISPLAY_DIR;       // ÏÔÊ¾·½Ïò
-static ips200_font_size_enum    ips200_display_font = IPS200_DEFAULT_DISPLAY_FONT;      // ÏÔÊ¾×ÖÌåÀàĞÍ
-
-static gpio_pin_enum            ips_rst_pin         = IPS200_RST_PIN_SPI;               // ¶¨Òå¸´Î»ËùÓÃÒı½Å
-static gpio_pin_enum            ips_bl_pin          = IPS200_BLk_PIN_SPI;               // ¶¨Òå±³¹âËùÓÃÒı½Å
-static gpio_pin_enum            ips_cs_pin          = IPS200_CS_PIN_SPI;                // ¶¨ÒåÆ¬Ñ¡ËùÓÃÒı½Å
-
-#if IPS200_USE_SOFT_SPI
-static soft_spi_info_struct                 ips200_spi;
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     IPS200 Èí¼ş SPI Ğ´ 8bit Êı¾İ
-// ²ÎÊıËµÃ÷     data            Êı¾İ
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     ips200_write_8bit_data_spi(command);
-// ±¸×¢ĞÅÏ¢     ÄÚ²¿µ÷ÓÃ
-//-------------------------------------------------------------------------------------------------------------------
-#define ips200_write_8bit_data_spi(data)                (soft_spi_write_8bit(&ips200_spi, (data)))
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     IPS200 Èí¼ş SPI Ğ´ 8bit Êı¾İÊı×é
-// ²ÎÊıËµÃ÷     *data           Êı¾İ
-// ²ÎÊıËµÃ÷     len             Êı¾İ³¤¶È
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     ips200_write_8bit_data_spi_array(data, len);
-// ±¸×¢ĞÅÏ¢     ÄÚ²¿µ÷ÓÃ
-//-------------------------------------------------------------------------------------------------------------------
-#define ips200_write_8bit_data_spi_array(data, len)     (soft_spi_write_8bit_array(&ips200_spi, (data), (len)))
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     IPS200 Èí¼ş SPI Ğ´ 16bit Êı¾İ
-// ²ÎÊıËµÃ÷     data            Êı¾İ
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     ips200_write_16bit_data_spi(dat);
-// ±¸×¢ĞÅÏ¢     ÄÚ²¿µ÷ÓÃ
-//-------------------------------------------------------------------------------------------------------------------
-#define ips200_write_16bit_data_spi(data)               (soft_spi_write_16bit(&ips200_spi, (data)))
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     IPS200 Èí¼ş SPI Ğ´ 16bit Êı¾İÊı×é
-// ²ÎÊıËµÃ÷     *data           Êı¾İ
-// ²ÎÊıËµÃ÷     len             Êı¾İ³¤¶È
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     ips200_write_16bit_data_spi_array(data, len);
-// ±¸×¢ĞÅÏ¢     ÄÚ²¿µ÷ÓÃ
-//-------------------------------------------------------------------------------------------------------------------
-#define ips200_write_16bit_data_spi_array(data, len)    (soft_spi_write_16bit_array(&ips200_spi, (data), (len)))
-#else
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     IPS200 SPI Ğ´ 8bit Êı¾İ
-// ²ÎÊıËµÃ÷     data            Êı¾İ
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     ips200_write_8bit_data_spi(command);
-// ±¸×¢ĞÅÏ¢     ÄÚ²¿µ÷ÓÃ
-//-------------------------------------------------------------------------------------------------------------------
-#define ips200_write_8bit_data_spi(data)                (spi_write_8bit(IPS200_SPI, (data)))
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     IPS200 SPI Ğ´ 8bit Êı¾İÊı×é
-// ²ÎÊıËµÃ÷     *data           Êı¾İ
-// ²ÎÊıËµÃ÷     len             Êı¾İ³¤¶È
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     ips200_write_8bit_data_spi_array(data, len);
-// ±¸×¢ĞÅÏ¢     ÄÚ²¿µ÷ÓÃ
-//-------------------------------------------------------------------------------------------------------------------
-#define ips200_write_8bit_data_spi_array(data, len)     (spi_write_8bit_array(IPS200_SPI, (data), (len)))
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     IPS200 SPI Ğ´ 16bit Êı¾İ
-// ²ÎÊıËµÃ÷     data            Êı¾İ
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     ips200_write_16bit_data_spi(dat);
-// ±¸×¢ĞÅÏ¢     ÄÚ²¿µ÷ÓÃ
-//-------------------------------------------------------------------------------------------------------------------
-#define ips200_write_16bit_data_spi(data)               (spi_write_16bit(IPS200_SPI, (data)))
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     IPS200 SPI Ğ´ 16bit Êı¾İÊı×é
-// ²ÎÊıËµÃ÷     *data           Êı¾İ
-// ²ÎÊıËµÃ÷     len             Êı¾İ³¤¶È
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     ips200_write_16bit_data_spi_array(data, len);
-// ±¸×¢ĞÅÏ¢     ÄÚ²¿µ÷ÓÃ
-//-------------------------------------------------------------------------------------------------------------------
-#define ips200_write_16bit_data_spi_array(data, len)    (spi_write_16bit_array(IPS200_SPI, (data), (len)))
-#endif
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     IPS200 ²¢ĞĞĞ´Êı¾İ
-// ²ÎÊıËµÃ÷     data           Êı¾İ
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     ips200_write_data(data);
-// ±¸×¢ĞÅÏ¢     ÄÚ²¿µ÷ÓÃ
-//-------------------------------------------------------------------------------------------------------------------
-static void ips200_write_data(uint8 dat)
-{
-    IPS200_DATAPORT1 = (dat << DATA_START_NUM1) | (IPS200_DATAPORT1 & ~((uint32)(0x0F << DATA_START_NUM1)) );
-    IPS200_DATAPORT2 = ((dat>>4) << DATA_START_NUM2) | (IPS200_DATAPORT2 & ~((uint32)(0x0F << DATA_START_NUM2)) );
-}
-
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     IPS200 Ğ´ÃüÁî
-// ²ÎÊıËµÃ÷     command         ÃüÁî
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     ips200_write_command(0x2a);
-// ±¸×¢ĞÅÏ¢     ÄÚ²¿µ÷ÓÃ ÓÃ»§ÎŞĞè¹ØĞÄ
-//-------------------------------------------------------------------------------------------------------------------
-static void ips200_write_command (const uint8 command)
-{
-    if(IPS200_TYPE_SPI == ips200_display_type)
-    {
-        IPS200_DC(0);
-        ips200_write_8bit_data_spi(command);
-        IPS200_DC(1);
-    }
-    else
-    {
-        IPS200_CS(0);
-        IPS200_RS(0);
-        IPS200_RD(1);
-        IPS200_WR(0);
-        ips200_write_data(command);
-        IPS200_WR(1);
-        IPS200_CS(1);
-        IPS200_RS(1);
-    }
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     IPS200 ÏòÒº¾§ÆÁĞ´ 8bit Êı¾İ
-// ²ÎÊıËµÃ÷     dat             Êı¾İ
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     ips200_write_8bit_data(0x0C);
-// ±¸×¢ĞÅÏ¢     ÄÚ²¿µ÷ÓÃ ÓÃ»§ÎŞĞè¹ØĞÄ
-//-------------------------------------------------------------------------------------------------------------------
-static void ips200_write_8bit_data (const uint8 dat)
-{
-    if(IPS200_TYPE_SPI == ips200_display_type)
-    {
-        ips200_write_8bit_data_spi(dat);
-    }
-    else
-    {
-        IPS200_CS(0);
-        IPS200_RD(1);
-        IPS200_WR(0);
-        ips200_write_data(dat);
-        IPS200_WR(1);
-        IPS200_CS(1);
-    }
-}
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     IPS200 ÏòÒº¾§ÆÁĞ´ 8bit Êı¾İ
-// ²ÎÊıËµÃ÷     dat             Êı¾İ
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     ips200_write_8bit_data(0x0C);
-// ±¸×¢ĞÅÏ¢     ÄÚ²¿µ÷ÓÃ ÓÃ»§ÎŞĞè¹ØĞÄ
-//-------------------------------------------------------------------------------------------------------------------
-static void ips200_write_8bit_data_array (const uint8 *dat, uint32 len)
-{
-    if(IPS200_TYPE_SPI == ips200_display_type)
-    {
-        ips200_write_8bit_data_spi_array(dat, len);
-    }
-    else
-    {
-        IPS200_CS(0);
-        IPS200_RD(1);
-        while(len --)
-        {
-            IPS200_WR(0);
-            ips200_write_data((uint8)*dat);
-            IPS200_WR(1);
-            dat ++;
-        }
-        IPS200_CS(1);
-    }
-}
-
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     IPS200 ÏòÒº¾§ÆÁĞ´ 16bit Êı¾İ
-// ²ÎÊıËµÃ÷     dat             Êı¾İ
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     ips200_write_16bit_data(x1);
-// ±¸×¢ĞÅÏ¢     ÄÚ²¿µ÷ÓÃ ÓÃ»§ÎŞĞè¹ØĞÄ
-//-------------------------------------------------------------------------------------------------------------------
-void ips200_write_16bit_data (const uint16 dat)
-{
-    if(IPS200_TYPE_SPI == ips200_display_type)
-    {
-        ips200_write_16bit_data_spi(dat);
-    }
-    else
-    {
-        IPS200_CS(0);
-        IPS200_RD(1);
-        IPS200_WR(0);
-        ips200_write_data((uint8)(dat >> 8));
-        IPS200_WR(1);
-        IPS200_WR(0);
-        ips200_write_data((uint8)(dat & 0x00FF));
-        IPS200_WR(1);
-        IPS200_CS(1);
-    }
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     IPS200 ÏòÒº¾§ÆÁĞ´ 16bit Êı¾İ
-// ²ÎÊıËµÃ÷     dat             Êı¾İ
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     ips200_write_16bit_data(x1);
-// ±¸×¢ĞÅÏ¢     ÄÚ²¿µ÷ÓÃ ÓÃ»§ÎŞĞè¹ØĞÄ
-//-------------------------------------------------------------------------------------------------------------------
-static void ips200_write_16bit_data_array (const uint16 *dat, uint32 len)
-{
-    if(IPS200_TYPE_SPI == ips200_display_type)
-    {
-        ips200_write_16bit_data_spi_array(dat, len);
-    }
-    else
-    {
-        IPS200_CS(0);
-        IPS200_RD(1);
-        while(len --)
-        {
-            IPS200_WR(0);
-            ips200_write_data((uint8)(*dat >> 8));
-            IPS200_WR(1);
-            IPS200_WR(0);
-            ips200_write_data((uint8)(*dat & 0xFF));
-            IPS200_WR(1);
-            dat ++;
-        }
-        IPS200_CS(1);
-    }
-}
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     ÉèÖÃÏÔÊ¾ÇøÓò
-// ²ÎÊıËµÃ÷     x1              ÆğÊ¼xÖá×ø±ê
-// ²ÎÊıËµÃ÷     y1              ÆğÊ¼yÖá×ø±ê
-// ²ÎÊıËµÃ÷     x2              ½áÊøxÖá×ø±ê
-// ²ÎÊıËµÃ÷     y2              ½áÊøyÖá×ø±ê
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     ips200_set_region(0, 0, ips200_width_max - 1, ips200_height_max - 1);
-// ±¸×¢ĞÅÏ¢     ÄÚ²¿µ÷ÓÃ ÓÃ»§ÎŞĞè¹ØĞÄ
-//-------------------------------------------------------------------------------------------------------------------
-static void ips200_set_region (uint16 x1, uint16 y1, uint16 x2, uint16 y2)
-{
-    // Èç¹û³ÌĞòÔÚÊä³öÁË¶ÏÑÔĞÅÏ¢ ²¢ÇÒÌáÊ¾³ö´íÎ»ÖÃÔÚÕâÀï
-    // ÄÇÃ´Ò»°ãÊÇÆÁÄ»ÏÔÊ¾µÄÊ±ºò³¬¹ıÆÁÄ»·Ö±æÂÊ·¶Î§ÁË
-    // ¼ì²éÒ»ÏÂÄãµÄÏÔÊ¾µ÷ÓÃµÄº¯Êı ×Ô¼º¼ÆËãÒ»ÏÂÄÄÀï³¬¹ıÁËÆÁÄ»ÏÔÊ¾·¶Î§
-    zf_assert(x1 < ips200_width_max);
-    zf_assert(y1 < ips200_height_max);
-    zf_assert(x2 < ips200_width_max);
-    zf_assert(y2 < ips200_height_max);
-
-    ips200_write_command(0x2a);
-    ips200_write_16bit_data(x1);
-    ips200_write_16bit_data(x2);
-    
-    ips200_write_command(0x2b);
-    ips200_write_16bit_data(y1);
-    ips200_write_16bit_data(y2);
-    
-    ips200_write_command(0x2c);
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     IPS200 ÏÔÊ¾DEBUGĞÅÏ¢³õÊ¼»¯
-// ²ÎÊıËµÃ÷     void
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     ips200_debug_init();
-// ±¸×¢ĞÅÏ¢     ÄÚ²¿Ê¹ÓÃ ÓÃ»§ÎŞĞè¹ØĞÄ
-//-------------------------------------------------------------------------------------------------------------------
-static void ips200_debug_init (void)
-{
-    debug_output_struct info;
-    debug_output_struct_init(&info);
-
-    info.type_index = 1;
-    info.display_x_max = ips200_width_max;
-    info.display_y_max = ips200_height_max;
-
-    switch(ips200_display_font)
-    {
-        case IPS200_6X8_FONT:
-        {
-            info.font_x_size = 6;
-            info.font_y_size = 8;
-        }break;
-        case IPS200_8X16_FONT:
-        {
-            info.font_x_size = 8;
-            info.font_y_size = 16;
-        }break;
-        case IPS200_16X16_FONT:
-        {
-            // Ôİ²»Ö§³Ö
-        }break;
-    }
-    info.output_screen = ips200_show_string;
-    info.output_screen_clear = ips200_clear;
-        
-    debug_output_init(&info);
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     IPS200 ÇåÆÁº¯Êı
-// ²ÎÊıËµÃ÷     void
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     ips200_clear();
-// ±¸×¢ĞÅÏ¢     ½«ÆÁÄ»Çå¿Õ³É±³¾°ÑÕÉ«
-//-------------------------------------------------------------------------------------------------------------------
-void ips200_clear (void)
-{
-    uint16 color_buffer[ips200_width_max];
-    uint16 i = 0, j = 0;
-
-    if(IPS200_TYPE_SPI == ips200_display_type)
-    {
-        IPS200_CS(0);
-    }
-    ips200_set_region(0, 0, ips200_width_max - 1, ips200_height_max - 1);
-    for(i = 0; i < ips200_width_max; i ++)
-    {
-        color_buffer[i] = ips200_bgcolor;
-    }
-    for (j = 0; j < ips200_height_max; j ++)
-    {
-        ips200_write_16bit_data_array(color_buffer, ips200_width_max);
-    }
-    if(IPS200_TYPE_SPI == ips200_display_type)
-    {
-        IPS200_CS(1);
-    }
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     IPS200 ÆÁÄ»Ìî³äº¯Êı
-// ²ÎÊıËµÃ÷     color           ÑÕÉ«¸ñÊ½ RGB565 »òÕß¿ÉÒÔÊ¹ÓÃ zf_common_font.h ÄÚ rgb565_color_enum Ã¶¾ÙÖµ»òÕß×ÔĞĞĞ´Èë
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     ips200_full(RGB565_BLACK);
-// ±¸×¢ĞÅÏ¢     ½«ÆÁÄ»Ìî³ä³ÉÖ¸¶¨ÑÕÉ«
-//-------------------------------------------------------------------------------------------------------------------
-void ips200_full (const uint16 color)
-{
-    uint16 color_buffer[ips200_width_max];
-    uint16 i = 0, j = 0;
-
-    if(IPS200_TYPE_SPI == ips200_display_type)
-    {
-        IPS200_CS(0);
-    }
-    ips200_set_region(0, 0, ips200_width_max - 1, ips200_height_max - 1);
-    for(i = 0; i < ips200_width_max; i ++)
-    {
-        color_buffer[i] = color;
-    }
-    for (j = 0; j < ips200_height_max; j ++)
-    {
-        ips200_write_16bit_data_array(color_buffer, ips200_width_max);
-    }
-    if(IPS200_TYPE_SPI == ips200_display_type)
-    {
-        IPS200_CS(1);
-    }
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     ÉèÖÃÏÔÊ¾·½Ïò
-// ²ÎÊıËµÃ÷     dir             ÏÔÊ¾·½Ïò  ²ÎÕÕ zf_device_ips200.h ÄÚ ips200_dir_enum Ã¶¾ÙÌå¶¨Òå
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     ips200_set_dir(IPS200_PORTAIT);
-// ±¸×¢ĞÅÏ¢     Õâ¸öº¯ÊıÖ»ÓĞÔÚ³õÊ¼»¯ÆÁÄ»Ö®Ç°µ÷ÓÃ²ÅÉúĞ§
-//-------------------------------------------------------------------------------------------------------------------
-void ips200_set_dir (ips200_dir_enum dir)
-{
-    ips200_display_dir = dir;
-    switch(ips200_display_dir)
-    {
-        case IPS200_PORTAIT:
-        case IPS200_PORTAIT_180:
-        {
-            ips200_width_max = 240;
-            ips200_height_max = 320;
-        }break;
-        case IPS200_CROSSWISE:
-        case IPS200_CROSSWISE_180:
-        {
-            ips200_width_max = 320;
-            ips200_height_max = 240;
-        }break;
-    }
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     ÉèÖÃÏÔÊ¾×ÖÌå
-// ²ÎÊıËµÃ÷     dir             ÏÔÊ¾·½Ïò  ²ÎÕÕ zf_device_ips200.h ÄÚ ips200_font_size_enum Ã¶¾ÙÌå¶¨Òå
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     ips200_set_font(IPS200_8x16_FONT);
-// ±¸×¢ĞÅÏ¢     ×ÖÌå¿ÉÒÔËæÊ±×ÔÓÉÉèÖÃ ÉèÖÃºóÉúĞ§ ºóĞøÏÔÊ¾¾ÍÊÇĞÂµÄ×ÖÌå´óĞ¡
-//-------------------------------------------------------------------------------------------------------------------
-void ips200_set_font (ips200_font_size_enum font)
-{
-    ips200_display_font = font;
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     ÉèÖÃÏÔÊ¾ÑÕÉ«
-// ²ÎÊıËµÃ÷     pen             ÑÕÉ«¸ñÊ½ RGB565 »òÕß¿ÉÒÔÊ¹ÓÃ zf_common_font.h ÄÚ rgb565_color_enum Ã¶¾ÙÖµ»òÕß×ÔĞĞĞ´Èë
-// ²ÎÊıËµÃ÷     bgcolor         ÑÕÉ«¸ñÊ½ RGB565 »òÕß¿ÉÒÔÊ¹ÓÃ zf_common_font.h ÄÚ rgb565_color_enum Ã¶¾ÙÖµ»òÕß×ÔĞĞĞ´Èë
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     ips200_set_color(RGB565_RED, RGB565_GRAY);
-// ±¸×¢ĞÅÏ¢     ×ÖÌåÑÕÉ«ºÍ±³¾°ÑÕÉ«Ò²¿ÉÒÔËæÊ±×ÔÓÉÉèÖÃ ÉèÖÃºóÉúĞ§
-//-------------------------------------------------------------------------------------------------------------------
-void ips200_set_color (const uint16 pen, const uint16 bgcolor)
-{
-    ips200_pencolor = pen;
-    ips200_bgcolor = bgcolor;
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     IPS200 »­µã
-// ²ÎÊıËµÃ÷     x               ×ø±êx·½ÏòµÄÆğµã [0, ips200_width_max-1]
-// ²ÎÊıËµÃ÷     y               ×ø±êy·½ÏòµÄÆğµã [0, ips200_height_max-1]
-// ²ÎÊıËµÃ÷     color           ÑÕÉ«¸ñÊ½ RGB565 »òÕß¿ÉÒÔÊ¹ÓÃ zf_common_font.h ÄÚ rgb565_color_enum Ã¶¾ÙÖµ»òÕß×ÔĞĞĞ´Èë
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     ips200_draw_point(0, 0, RGB565_RED);            //×ø±ê0,0»­Ò»¸öºìÉ«µÄµã
-// ±¸×¢ĞÅÏ¢     
-//-------------------------------------------------------------------------------------------------------------------
-void ips200_draw_point (uint16 x, uint16 y, const uint16 color)
-{
-    // Èç¹û³ÌĞòÔÚÊä³öÁË¶ÏÑÔĞÅÏ¢ ²¢ÇÒÌáÊ¾³ö´íÎ»ÖÃÔÚÕâÀï
-    // ÄÇÃ´Ò»°ãÊÇÆÁÄ»ÏÔÊ¾µÄÊ±ºò³¬¹ıÆÁÄ»·Ö±æÂÊ·¶Î§ÁË
-    zf_assert(x < ips200_width_max);
-    zf_assert(y < ips200_height_max);
-
-    if(IPS200_TYPE_SPI == ips200_display_type)
-    {
-        IPS200_CS(0);
-    }
-    ips200_set_region(x, y, x, y);
-    ips200_write_16bit_data(color);
-    if(IPS200_TYPE_SPI == ips200_display_type)
-    {
-        IPS200_CS(1);
-    }
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     IPS200 »­Ïß
-// ²ÎÊıËµÃ÷     x_start         ×ø±êx·½ÏòµÄÆğµã [0, ips200_width_max-1]
-// ²ÎÊıËµÃ÷     y_start         ×ø±êy·½ÏòµÄÆğµã [0, ips200_height_max-1]
-// ²ÎÊıËµÃ÷     x_end           ×ø±êx·½ÏòµÄÖÕµã [0, ips200_width_max-1]
-// ²ÎÊıËµÃ÷     y_end           ×ø±êy·½ÏòµÄÖÕµã [0, ips200_height_max-1]
-// ²ÎÊıËµÃ÷     color           ÑÕÉ«¸ñÊ½ RGB565 »òÕß¿ÉÒÔÊ¹ÓÃ zf_common_font.h ÄÚ rgb565_color_enum Ã¶¾ÙÖµ»òÕß×ÔĞĞĞ´Èë
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     ips200_draw_line(0, 0, 10, 10, RGB565_RED);     // ×ø±ê 0,0 µ½ 10,10 »­Ò»ÌõºìÉ«µÄÏß
-// ±¸×¢ĞÅÏ¢     
-//-------------------------------------------------------------------------------------------------------------------
-void ips200_draw_line (uint16 x_start, uint16 y_start, uint16 x_end, uint16 y_end, const uint16 color)
-{
-    // Èç¹û³ÌĞòÔÚÊä³öÁË¶ÏÑÔĞÅÏ¢ ²¢ÇÒÌáÊ¾³ö´íÎ»ÖÃÔÚÕâÀï
-    // ÄÇÃ´Ò»°ãÊÇÆÁÄ»ÏÔÊ¾µÄÊ±ºò³¬¹ıÆÁÄ»·Ö±æÂÊ·¶Î§ÁË
-    zf_assert(x_start < ips200_width_max);
-    zf_assert(y_start < ips200_height_max);
-    zf_assert(x_end < ips200_width_max);
-    zf_assert(y_end < ips200_height_max);
-
-    int16 x_dir = (x_start < x_end ? 1 : -1);
-    int16 y_dir = (y_start < y_end ? 1 : -1);
-    float temp_rate = 0;
-    float temp_b = 0;
-
-    do
-    {
-        if(x_start != x_end)
-        {
-            temp_rate = (float)(y_start - y_end) / (float)(x_start - x_end);
-            temp_b = (float)y_start - (float)x_start * temp_rate;
-        }
-        else
-        {
-            while(y_start != y_end)
-            {
-                ips200_draw_point(x_start, y_start, color);
-                y_start += y_dir;
-            }
-            ips200_draw_point(x_start, y_start, color);
-            break;
-        }
-        if(func_abs(y_start - y_end) > func_abs(x_start - x_end))
-        {
-            while(y_start != y_end)
-            {
-                ips200_draw_point(x_start, y_start, color);
-                y_start += y_dir;
-                x_start = (int16)(((float)y_start - temp_b) / temp_rate);
-            }
-            ips200_draw_point(x_start, y_start, color);
-        }
-        else
-        {
-            while(x_start != x_end)
-            {
-                ips200_draw_point(x_start, y_start, color);
-                x_start += x_dir;
-                y_start = (int16)((float)x_start * temp_rate + temp_b);
-            }
-            ips200_draw_point(x_start, y_start, color);
-        }
-    }while(0);
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     IPS200 ÏÔÊ¾×Ö·û
-// ²ÎÊıËµÃ÷     x               ×ø±êx·½ÏòµÄÆğµã ²ÎÊı·¶Î§ [0, ips200_width_max-1]
-// ²ÎÊıËµÃ÷     y               ×ø±êy·½ÏòµÄÆğµã ²ÎÊı·¶Î§ [0, ips200_height_max-1]
-// ²ÎÊıËµÃ÷     dat             ĞèÒªÏÔÊ¾µÄ×Ö·û
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     ips200_show_char(0, 0, 'x');                     // ×ø±ê0,0Ğ´Ò»¸ö×Ö·ûx
-// ±¸×¢ĞÅÏ¢     
-//-------------------------------------------------------------------------------------------------------------------
-void ips200_show_char (uint16 x, uint16 y, const char dat)
-{
-    // Èç¹û³ÌĞòÔÚÊä³öÁË¶ÏÑÔĞÅÏ¢ ²¢ÇÒÌáÊ¾³ö´íÎ»ÖÃÔÚÕâÀï
-    // ÄÇÃ´Ò»°ãÊÇÆÁÄ»ÏÔÊ¾µÄÊ±ºò³¬¹ıÆÁÄ»·Ö±æÂÊ·¶Î§ÁË
-    zf_assert(x < ips200_width_max);
-    zf_assert(y < ips200_height_max);
-
-    uint8 i = 0, j = 0;
-
-    if(IPS200_TYPE_SPI == ips200_display_type)
-    {
-        IPS200_CS(0);
-    }
-    switch(ips200_display_font)
-    {
-        case IPS200_6X8_FONT:
-        {
-            uint16 display_buffer[6*8];
-            ips200_set_region(x, y, x + 5, y + 7);
-            for(i = 0; 6 > i; i ++)
-            {
-                // ¼õ 32 ÒòÎªÊÇÈ¡Ä£ÊÇ´Ó¿Õ¸ñ¿ªÊ¼È¡µÃ ¿Õ¸ñÔÚ ascii ÖĞĞòºÅÊÇ 32
-                uint8 temp_top = ascii_font_6x8[dat - 32][i];
-                for(j = 0; 8 > j; j ++)
-                {
-                    if(temp_top & 0x01)
-                    {
-                        display_buffer[i + j * 6] = (ips200_pencolor);
-                    }
-                    else
-                    {
-                        display_buffer[i + j * 6] = (ips200_bgcolor);
-                    }
-                    temp_top >>= 1;
-                }
-            }
-            ips200_write_16bit_data_array(display_buffer, 6*8);
-        }break;
-        case IPS200_8X16_FONT:
-        {
-            uint16 display_buffer[8*16];
-            ips200_set_region(x, y, x + 7, y + 15);
-            for(i = 0; 8 > i; i ++)
-            {
-                uint8 temp_top = ascii_font_8x16[dat - 32][i];
-                uint8 temp_bottom = ascii_font_8x16[dat - 32][i + 8];
-                for(j = 0; 8 > j; j ++)
-                {
-                    if(temp_top & 0x01)
-                    {
-                        display_buffer[i + j * 8] = (ips200_pencolor);
-                    }
-                    else
-                    {
-                        display_buffer[i + j * 8] = (ips200_bgcolor);
-                    }
-                    temp_top >>= 1;
-                }
-                for(j = 0; 8 > j; j ++)
-                {
-                    if(temp_bottom & 0x01)
-                    {
-                        display_buffer[i + j * 8 + 4 * 16] = (ips200_pencolor);
-                    }
-                    else
-                    {
-                        display_buffer[i + j * 8 + 4 * 16] = (ips200_bgcolor);
-                    }
-                    temp_bottom >>= 1;
-                }
-            }
-            ips200_write_16bit_data_array(display_buffer, 8 * 16);
-        }break;
-        case IPS200_16X16_FONT:
-        {
-            // Ôİ²»Ö§³Ö
-        }break;
-    }
-    if(IPS200_TYPE_SPI == ips200_display_type)
-    {
-        IPS200_CS(1);
-    }
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     IPS200 ÏÔÊ¾×Ö·û´®
-// ²ÎÊıËµÃ÷     x               ×ø±êx·½ÏòµÄÆğµã ²ÎÊı·¶Î§ [0, ips200_width_max-1]
-// ²ÎÊıËµÃ÷     y               ×ø±êy·½ÏòµÄÆğµã ²ÎÊı·¶Î§ [0, ips200_height_max-1]
-// ²ÎÊıËµÃ÷     dat             ĞèÒªÏÔÊ¾µÄ×Ö·û´®
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     ips200_show_string(0, 0, "seekfree");
-// ±¸×¢ĞÅÏ¢     
-//-------------------------------------------------------------------------------------------------------------------
-void ips200_show_string (uint16 x, uint16 y, const char dat[])
-{
-    // Èç¹û³ÌĞòÔÚÊä³öÁË¶ÏÑÔĞÅÏ¢ ²¢ÇÒÌáÊ¾³ö´íÎ»ÖÃÔÚÕâÀï
-    // ÄÇÃ´Ò»°ãÊÇÆÁÄ»ÏÔÊ¾µÄÊ±ºò³¬¹ıÆÁÄ»·Ö±æÂÊ·¶Î§ÁË
-    zf_assert(x < ips200_width_max);
-    zf_assert(y < ips200_height_max);
-    
-    uint16 j = 0;
-    while('\0' != dat[j])
-    {
-        switch(ips200_display_font)
-        {
-            case IPS200_6X8_FONT:   ips200_show_char(x + 6 * j, y, dat[j]); break;
-            case IPS200_8X16_FONT:  ips200_show_char(x + 8 * j, y, dat[j]); break;
-            case IPS200_16X16_FONT: break;                                      // Ôİ²»Ö§³Ö
-        }
-        j ++;
-    }
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     IPS200 ÏÔÊ¾32Î»ÓĞ·ûºÅ (È¥³ıÕûÊı²¿·ÖÎŞĞ§µÄ0)
-// ²ÎÊıËµÃ÷     x               ×ø±êx·½ÏòµÄÆğµã ²ÎÊı·¶Î§ [0, ips200_width_max-1]
-// ²ÎÊıËµÃ÷     y               ×ø±êy·½ÏòµÄÆğµã ²ÎÊı·¶Î§ [0, ips200_height_max-1]
-// ²ÎÊıËµÃ÷     dat             ĞèÒªÏÔÊ¾µÄ±äÁ¿ Êı¾İÀàĞÍ int32
-// ²ÎÊıËµÃ÷     num             ĞèÒªÏÔÊ¾µÄÎ»Êı ×î¸ß10Î»  ²»°üº¬Õı¸ººÅ
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     ips200_show_int(0, 0, x, 3);                    // x ¿ÉÒÔÎª int32 int16 int8 ÀàĞÍ
-// ±¸×¢ĞÅÏ¢     ¸ºÊı»áÏÔÊ¾Ò»¸ö ¡®-¡¯ºÅ
-//-------------------------------------------------------------------------------------------------------------------
-void ips200_show_int (uint16 x, uint16 y, const int32 dat, uint8 num)
-{
-    // Èç¹û³ÌĞòÔÚÊä³öÁË¶ÏÑÔĞÅÏ¢ ²¢ÇÒÌáÊ¾³ö´íÎ»ÖÃÔÚÕâÀï
-    // ÄÇÃ´Ò»°ãÊÇÆÁÄ»ÏÔÊ¾µÄÊ±ºò³¬¹ıÆÁÄ»·Ö±æÂÊ·¶Î§ÁË
-    zf_assert(x < ips200_width_max);
-    zf_assert(y < ips200_height_max);
-    zf_assert(0 < num);
-    zf_assert(10 >= num);
-
-    int32 dat_temp = dat;
-    int32 offset = 1;
-    char data_buffer[12];
-
-    memset(data_buffer, 0, 12);
-    memset(data_buffer, ' ', num+1);
-
-    // ÓÃÀ´¼ÆËãÓàÊıÏÔÊ¾ 123 ÏÔÊ¾ 2 Î»ÔòÓ¦¸ÃÏÔÊ¾ 23
-    if(10 > num)
-    {
-        for(; 0 < num; num --)
-        {
-            offset *= 10;
-        }
-        dat_temp %= offset;
-    }
-    func_int_to_str(data_buffer, dat_temp);
-    ips200_show_string(x, y, (const char *)&data_buffer);
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     IPS200 ÏÔÊ¾32Î»ÎŞ·ûºÅ (È¥³ıÕûÊı²¿·ÖÎŞĞ§µÄ0)
-// ²ÎÊıËµÃ÷     x               ×ø±êx·½ÏòµÄÆğµã ²ÎÊı·¶Î§ [0, ips114_x_max-1]
-// ²ÎÊıËµÃ÷     y               ×ø±êy·½ÏòµÄÆğµã ²ÎÊı·¶Î§ [0, ips114_y_max-1]
-// ²ÎÊıËµÃ÷     dat             ĞèÒªÏÔÊ¾µÄ±äÁ¿ Êı¾İÀàĞÍ uint32
-// ²ÎÊıËµÃ÷     num             ĞèÒªÏÔÊ¾µÄÎ»Êı ×î¸ß10Î»  ²»°üº¬Õı¸ººÅ
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     ips200_show_uint(0, 0, x, 3);                   // x ¿ÉÒÔÎª uint32 uint16 uint8 ÀàĞÍ
-// ±¸×¢ĞÅÏ¢     
-//-------------------------------------------------------------------------------------------------------------------
-void ips200_show_uint (uint16 x, uint16 y, const uint32 dat, uint8 num)
-{
-    // Èç¹û³ÌĞòÔÚÊä³öÁË¶ÏÑÔĞÅÏ¢ ²¢ÇÒÌáÊ¾³ö´íÎ»ÖÃÔÚÕâÀï
-    // ÄÇÃ´Ò»°ãÊÇÆÁÄ»ÏÔÊ¾µÄÊ±ºò³¬¹ıÆÁÄ»·Ö±æÂÊ·¶Î§ÁË
-    zf_assert(x < ips200_width_max);
-    zf_assert(y < ips200_height_max);
-    zf_assert(0 < num);
-    zf_assert(10 >= num);
-
-    uint32 dat_temp = dat;
-    int32 offset = 1;
-    char data_buffer[12];
-    memset(data_buffer, 0, 12);
-    memset(data_buffer, ' ', num);
-
-    // ÓÃÀ´¼ÆËãÓàÊıÏÔÊ¾ 123 ÏÔÊ¾ 2 Î»ÔòÓ¦¸ÃÏÔÊ¾ 23
-    if(10 > num)
-    {
-        for(; 0 < num; num --)
-        {
-            offset *= 10;
-        }
-        dat_temp %= offset;
-    }
-    func_uint_to_str(data_buffer, dat_temp);
-    ips200_show_string(x, y, (const char *)&data_buffer);
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     IPS200 ÏÔÊ¾¸¡µãÊı(È¥³ıÕûÊı²¿·ÖÎŞĞ§µÄ0)
-// ²ÎÊıËµÃ÷     x               ×ø±êx·½ÏòµÄÆğµã ²ÎÊı·¶Î§ [0, ips200_width_max-1]
-// ²ÎÊıËµÃ÷     y               ×ø±êy·½ÏòµÄÆğµã ²ÎÊı·¶Î§ [0, ips200_height_max-1]
-// ²ÎÊıËµÃ÷     dat             ĞèÒªÏÔÊ¾µÄ±äÁ¿ Êı¾İÀàĞÍ double
-// ²ÎÊıËµÃ÷     num             ÕûÊıÎ»ÏÔÊ¾³¤¶È   ×î¸ß8Î»  
-// ²ÎÊıËµÃ÷     pointnum        Ğ¡ÊıÎ»ÏÔÊ¾³¤¶È   ×î¸ß6Î»
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     ips200_show_float(0, 0, x, 2, 3);               // ÏÔÊ¾¸¡µãÊı   ÕûÊıÏÔÊ¾2Î»   Ğ¡ÊıÏÔÊ¾ÈıÎ»
-// ±¸×¢ĞÅÏ¢     ÌØ±ğ×¢Òâµ±·¢ÏÖĞ¡Êı²¿·ÖÏÔÊ¾µÄÖµÓëÄãĞ´ÈëµÄÖµ²»Ò»ÑùµÄÊ±ºò£¬
-//              ¿ÉÄÜÊÇÓÉÓÚ¸¡µãÊı¾«¶È¶ªÊ§ÎÊÌâµ¼ÖÂµÄ£¬Õâ²¢²»ÊÇÏÔÊ¾º¯ÊıµÄÎÊÌâ£¬
-//              ÓĞ¹ØÎÊÌâµÄÏêÇé£¬Çë×ÔĞĞ°Ù¶ÈÑ§Ï°   ¸¡µãÊı¾«¶È¶ªÊ§ÎÊÌâ¡£
-//              ¸ºÊı»áÏÔÊ¾Ò»¸ö ¡®-¡¯ºÅ
-//-------------------------------------------------------------------------------------------------------------------
-void ips200_show_float (uint16 x, uint16 y, const double dat, uint8 num, uint8 pointnum)
-{
-    // Èç¹û³ÌĞòÔÚÊä³öÁË¶ÏÑÔĞÅÏ¢ ²¢ÇÒÌáÊ¾³ö´íÎ»ÖÃÔÚÕâÀï
-    // ÄÇÃ´Ò»°ãÊÇÆÁÄ»ÏÔÊ¾µÄÊ±ºò³¬¹ıÆÁÄ»·Ö±æÂÊ·¶Î§ÁË
-    zf_assert(x < ips200_width_max);
-    zf_assert(y < ips200_height_max);
-    zf_assert(0 < num);
-    zf_assert(8 >= num);
-    zf_assert(0 < pointnum);
-    zf_assert(6 >= pointnum);
-
-    double dat_temp = dat;
-    double offset = 1.0;
-    char data_buffer[17];
-    memset(data_buffer, 0, 17);
-    memset(data_buffer, ' ', num+pointnum+2);
-
-    // ÓÃÀ´¼ÆËãÓàÊıÏÔÊ¾ 123 ÏÔÊ¾ 2 Î»ÔòÓ¦¸ÃÏÔÊ¾ 23
-    for(; 0 < num; num --)
-    {
-        offset *= 10;
-    }
-    dat_temp = dat_temp - ((int)dat_temp / (int)offset) * offset;
-    func_double_to_str(data_buffer, dat_temp, pointnum);
-    ips200_show_string(x, y, data_buffer);
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     IPS200 ÏÔÊ¾¶şÖµÍ¼Ïñ Êı¾İÃ¿°Ë¸öµã×é³ÉÒ»¸ö×Ö½ÚÊı¾İ
-// ²ÎÊıËµÃ÷     x               ×ø±êx·½ÏòµÄÆğµã ²ÎÊı·¶Î§ [0, ips200_width_max-1]
-// ²ÎÊıËµÃ÷     y               ×ø±êy·½ÏòµÄÆğµã ²ÎÊı·¶Î§ [0, ips200_height_max-1]
-// ²ÎÊıËµÃ÷     *image          Í¼ÏñÊı×éÖ¸Õë
-// ²ÎÊıËµÃ÷     width           Í¼ÏñÊµ¼Ê¿í¶È
-// ²ÎÊıËµÃ÷     height          Í¼ÏñÊµ¼Ê¸ß¶È
-// ²ÎÊıËµÃ÷     dis_width       Í¼ÏñÏÔÊ¾¿í¶È ²ÎÊı·¶Î§ [0, ips200_width_max]
-// ²ÎÊıËµÃ÷     dis_height      Í¼ÏñÏÔÊ¾¸ß¶È ²ÎÊı·¶Î§ [0, ips200_height_max]
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     ips200_show_binary_image(0, 0, ov7725_image_binary[0], OV7725_W, OV7725_H, OV7725_W, OV7725_H);
-// ±¸×¢ĞÅÏ¢     ÓÃÓÚÏÔÊ¾Ğ¡×ê·çµÄÎ´½âÑ¹µÄÑ¹Ëõ¶şÖµ»¯Í¼Ïñ
-//              Õâ¸öº¯Êı²»¿ÉÒÔÓÃÀ´Ö±½ÓÏÔÊ¾×Ü×ê·çµÄÎ´Ñ¹ËõµÄ¶şÖµ»¯Í¼Ïñ
-//              Õâ¸öº¯Êı²»¿ÉÒÔÓÃÀ´Ö±½ÓÏÔÊ¾×Ü×ê·çµÄÎ´Ñ¹ËõµÄ¶şÖµ»¯Í¼Ïñ
-//              Õâ¸öº¯Êı²»¿ÉÒÔÓÃÀ´Ö±½ÓÏÔÊ¾×Ü×ê·çµÄÎ´Ñ¹ËõµÄ¶şÖµ»¯Í¼Ïñ
-//-------------------------------------------------------------------------------------------------------------------
-void ips200_show_binary_image (uint16 x, uint16 y, const uint8 *image, uint16 width, uint16 height, uint16 dis_width, uint16 dis_height)
-{
-    // Èç¹û³ÌĞòÔÚÊä³öÁË¶ÏÑÔĞÅÏ¢ ²¢ÇÒÌáÊ¾³ö´íÎ»ÖÃÔÚÕâÀï
-    // ÄÇÃ´Ò»°ãÊÇÆÁÄ»ÏÔÊ¾µÄÊ±ºò³¬¹ıÆÁÄ»·Ö±æÂÊ·¶Î§ÁË
-    zf_assert(x < ips200_width_max);
-    zf_assert(y < ips200_height_max);
-    zf_assert(NULL != image);
-
-    uint32 i = 0, j = 0;
-    uint8 temp = 0;
-    uint32 width_index = 0;
-    uint16 data_buffer[dis_width];
-    const uint8 *image_temp;
-
-    if(IPS200_TYPE_SPI == ips200_display_type)
-    {
-        IPS200_CS(0);
-    }
-    ips200_set_region(x, y, x + dis_width - 1, y + dis_height - 1);             // ÉèÖÃÏÔÊ¾ÇøÓò
-
-    for(j = 0; j < dis_height; j ++)
-    {
-        image_temp = image + j * height / dis_height * width / 8;               // Ö±½Ó¶Ô image ²Ù×÷»á Hardfault ÔİÊ±²»ÖªµÀÎªÊ²Ã´
-        for(i = 0; i < dis_width; i ++)
-        {
-            width_index = i * width / dis_width;
-            temp = *(image_temp + width_index / 8);                             // ¶ÁÈ¡ÏñËØµã
-            if(0x80 & (temp << (width_index % 8)))
-            {
-                data_buffer[i] = (RGB565_WHITE);
-            }
-            else
-            {
-                data_buffer[i] = (RGB565_BLACK);
-            }
-        }
-        ips200_write_16bit_data_array(data_buffer, dis_width);
-    }
-    if(IPS200_TYPE_SPI == ips200_display_type)
-    {
-        IPS200_CS(1);
-    }
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     IPS200 ÏÔÊ¾ 8bit »Ò¶ÈÍ¼Ïñ ´ø¶şÖµ»¯ãĞÖµ
-// ²ÎÊıËµÃ÷     x               ×ø±êx·½ÏòµÄÆğµã ²ÎÊı·¶Î§ [0, ips200_width_max-1]
-// ²ÎÊıËµÃ÷     y               ×ø±êy·½ÏòµÄÆğµã ²ÎÊı·¶Î§ [0, ips200_height_max-1]
-// ²ÎÊıËµÃ÷     *image          Í¼ÏñÊı×éÖ¸Õë
-// ²ÎÊıËµÃ÷     width           Í¼ÏñÊµ¼Ê¿í¶È
-// ²ÎÊıËµÃ÷     height          Í¼ÏñÊµ¼Ê¸ß¶È
-// ²ÎÊıËµÃ÷     dis_width       Í¼ÏñÏÔÊ¾¿í¶È ²ÎÊı·¶Î§ [0, ips200_width_max]
-// ²ÎÊıËµÃ÷     dis_height      Í¼ÏñÏÔÊ¾¸ß¶È ²ÎÊı·¶Î§ [0, ips200_height_max]
-// ²ÎÊıËµÃ÷     threshold       ¶şÖµ»¯ÏÔÊ¾ãĞÖµ 0-²»¿ªÆô¶şÖµ»¯
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     ips200_show_gray_image(0, 0, mt9v03x_image[0], MT9V03X_W, MT9V03X_H, MT9V03X_W, MT9V03X_H, 0);
-// ±¸×¢ĞÅÏ¢     ÓÃÓÚÏÔÊ¾×Ü×ê·çµÄÍ¼Ïñ
-//              Èç¹ûÒªÏÔÊ¾¶şÖµ»¯Í¼Ïñ Ö±½ÓĞŞ¸Ä×îºóÒ»¸ö²ÎÊıÎªĞèÒªµÄ¶şÖµ»¯ãĞÖµ¼´¿É
-//              Èç¹ûÒªÏÔÊ¾¶şÖµ»¯Í¼Ïñ Ö±½ÓĞŞ¸Ä×îºóÒ»¸ö²ÎÊıÎªĞèÒªµÄ¶şÖµ»¯ãĞÖµ¼´¿É
-//              Èç¹ûÒªÏÔÊ¾¶şÖµ»¯Í¼Ïñ Ö±½ÓĞŞ¸Ä×îºóÒ»¸ö²ÎÊıÎªĞèÒªµÄ¶şÖµ»¯ãĞÖµ¼´¿É
-//-------------------------------------------------------------------------------------------------------------------
-void ips200_show_gray_image (uint16 x, uint16 y, const uint8 *image, uint16 width, uint16 height, uint16 dis_width, uint16 dis_height, uint8 threshold)
-{
-    // Èç¹û³ÌĞòÔÚÊä³öÁË¶ÏÑÔĞÅÏ¢ ²¢ÇÒÌáÊ¾³ö´íÎ»ÖÃÔÚÕâÀï
-    // ÄÇÃ´Ò»°ãÊÇÆÁÄ»ÏÔÊ¾µÄÊ±ºò³¬¹ıÆÁÄ»·Ö±æÂÊ·¶Î§ÁË
-    zf_assert(x < ips200_width_max);
-    zf_assert(y < ips200_height_max);
-    zf_assert(NULL != image);
-
-    uint32 i = 0, j = 0;
-    uint16 color = 0,temp = 0;
-    uint16 data_buffer[dis_width];
-    const uint8 *image_temp;
-
-    if(IPS200_TYPE_SPI == ips200_display_type)
-    {
-        IPS200_CS(0);
-    }
-    ips200_set_region(x, y, x + dis_width - 1, y + dis_height - 1);             // ÉèÖÃÏÔÊ¾ÇøÓò
-
-    for(j = 0; j < dis_height; j ++)
-    {
-        image_temp = image + j * height / dis_height * width;                   // Ö±½Ó¶Ô image ²Ù×÷»á Hardfault ÔİÊ±²»ÖªµÀÎªÊ²Ã´
-        for(i = 0; i < dis_width; i ++)
-        {
-            temp = *(image_temp + i * width / dis_width);                       // ¶ÁÈ¡ÏñËØµã
-            if(threshold == 0)
-            {
-                color = (0x001f & ((temp) >> 3)) << 11;
-                color = color | (((0x003f) & ((temp) >> 2)) << 5);
-                color = color | (0x001f & ((temp) >> 3));
-                data_buffer[i] = (color);
-            }
-            else if(temp < threshold)
-            {
-                data_buffer[i] = (RGB565_BLACK);
-            }
-            else
-            {
-                data_buffer[i] = (RGB565_WHITE);
-            }
-        }
-        ips200_write_16bit_data_array(data_buffer, dis_width);
-    }
-    if(IPS200_TYPE_SPI == ips200_display_type)
-    {
-        IPS200_CS(1);
-    }
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     IPS200 ÏÔÊ¾ RGB565 ²ÊÉ«Í¼Ïñ
-// ²ÎÊıËµÃ÷     x               ×ø±êx·½ÏòµÄÆğµã ²ÎÊı·¶Î§ [0, ips200_width_max-1]
-// ²ÎÊıËµÃ÷     y               ×ø±êy·½ÏòµÄÆğµã ²ÎÊı·¶Î§ [0, ips200_height_max-1]
-// ²ÎÊıËµÃ÷     *image          Í¼ÏñÊı×éÖ¸Õë
-// ²ÎÊıËµÃ÷     width           Í¼ÏñÊµ¼Ê¿í¶È
-// ²ÎÊıËµÃ÷     height          Í¼ÏñÊµ¼Ê¸ß¶È
-// ²ÎÊıËµÃ÷     dis_width       Í¼ÏñÏÔÊ¾¿í¶È ²ÎÊı·¶Î§ [0, ips200_width_max]
-// ²ÎÊıËµÃ÷     dis_height      Í¼ÏñÏÔÊ¾¸ß¶È ²ÎÊı·¶Î§ [0, ips200_height_max]
-// ²ÎÊıËµÃ÷     color_mode      É«²ÊÄ£Ê½ 0-µÍÎ»ÔÚÇ° 1-¸ßÎ»ÔÚÇ°
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     ips200_show_rgb565_image(0, 0, scc8660_image[0], SCC8660_W, SCC8660_H, SCC8660_W, SCC8660_H, 1);
-// ±¸×¢ĞÅÏ¢     ÓÃÓÚÏÔÊ¾ÁèÍ«µÄ RGB565 µÄÍ¼Ïñ
-//              Èç¹ûÒªÏÔÊ¾µÍÎ»ÔÚÇ°µÄÆäËû RGB565 Í¼Ïñ ĞŞ¸Ä×îºóÒ»¸ö²ÎÊı¼´¿É
-//              Èç¹ûÒªÏÔÊ¾µÍÎ»ÔÚÇ°µÄÆäËû RGB565 Í¼Ïñ ĞŞ¸Ä×îºóÒ»¸ö²ÎÊı¼´¿É
-//              Èç¹ûÒªÏÔÊ¾µÍÎ»ÔÚÇ°µÄÆäËû RGB565 Í¼Ïñ ĞŞ¸Ä×îºóÒ»¸ö²ÎÊı¼´¿É
-//-------------------------------------------------------------------------------------------------------------------
-void ips200_show_rgb565_image (uint16 x, uint16 y, const uint16 *image, uint16 width, uint16 height, uint16 dis_width, uint16 dis_height, uint8 color_mode)
-{
-    // Èç¹û³ÌĞòÔÚÊä³öÁË¶ÏÑÔĞÅÏ¢ ²¢ÇÒÌáÊ¾³ö´íÎ»ÖÃÔÚÕâÀï
-    // ÄÇÃ´Ò»°ãÊÇÆÁÄ»ÏÔÊ¾µÄÊ±ºò³¬¹ıÆÁÄ»·Ö±æÂÊ·¶Î§ÁË
-    zf_assert(x < ips200_width_max);
-    zf_assert(y < ips200_height_max);
-    zf_assert(NULL != image);
-
-    uint32 i = 0, j = 0;
-    uint16 data_buffer[dis_width];
-    const uint16 *image_temp;
-
-    if(IPS200_TYPE_SPI == ips200_display_type)
-    {
-        IPS200_CS(0);
-    }
-    ips200_set_region(x, y, x + dis_width - 1, y + dis_height - 1);             // ÉèÖÃÏÔÊ¾ÇøÓò
-
-    for(j = 0; j < dis_height; j ++)
-    {
-        image_temp = image + j * height / dis_height * width;                   // Ö±½Ó¶Ô image ²Ù×÷»á Hardfault ÔİÊ±²»ÖªµÀÎªÊ²Ã´
-        for(i = 0; i < dis_width; i ++)
-        {
-            data_buffer[i] = *(image_temp + i * width / dis_width);             // ¶ÁÈ¡ÏñËØµã
-        }
-        if(color_mode)
-        {
-            ips200_write_8bit_data_array((uint8 *)data_buffer, dis_width * 2);
-        }
-        else
-        {
-            ips200_write_16bit_data_array(data_buffer, dis_width);
-        }
-    }
-    if(IPS200_TYPE_SPI == ips200_display_type)
-    {
-        IPS200_CS(1);
-    }
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     IPS200 ÏÔÊ¾²¨ĞÎ
-// ²ÎÊıËµÃ÷     x               ×ø±êx·½ÏòµÄÆğµã ²ÎÊı·¶Î§ [0, ips200_width_max-1]
-// ²ÎÊıËµÃ÷     y               ×ø±êy·½ÏòµÄÆğµã ²ÎÊı·¶Î§ [0, ips200_height_max-1]
-// ²ÎÊıËµÃ÷     *wave           ²¨ĞÎÊı×éÖ¸Õë
-// ²ÎÊıËµÃ÷     width           ²¨ĞÎÊµ¼Ê¿í¶È
-// ²ÎÊıËµÃ÷     value_max       ²¨ĞÎÊµ¼Ê×î´óÖµ
-// ²ÎÊıËµÃ÷     dis_width       ²¨ĞÎÏÔÊ¾¿í¶È ²ÎÊı·¶Î§ [0, ips200_width_max]
-// ²ÎÊıËµÃ÷     dis_value_max   ²¨ĞÎÏÔÊ¾×î´óÖµ ²ÎÊı·¶Î§ [0, ips200_height_max]
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     ips200_show_wave(0, 0, data, 128, 64, 64, 32);
-// ±¸×¢ĞÅÏ¢     
-//-------------------------------------------------------------------------------------------------------------------
-void ips200_show_wave (uint16 x, uint16 y, const uint16 *wave, uint16 width, uint16 value_max, uint16 dis_width, uint16 dis_value_max)
-{
-    // Èç¹û³ÌĞòÔÚÊä³öÁË¶ÏÑÔĞÅÏ¢ ²¢ÇÒÌáÊ¾³ö´íÎ»ÖÃÔÚÕâÀï
-    // ÄÇÃ´Ò»°ãÊÇÆÁÄ»ÏÔÊ¾µÄÊ±ºò³¬¹ıÆÁÄ»·Ö±æÂÊ·¶Î§ÁË
-    zf_assert(x < ips200_width_max);
-    zf_assert(y < ips200_height_max);
-    zf_assert(NULL != wave);
-
-    uint32 i = 0, j = 0;
-    uint32 width_index = 0, value_max_index = 0;
-    uint16 data_buffer[dis_width];
-
-    if(IPS200_TYPE_SPI == ips200_display_type)
-    {
-        IPS200_CS(0);
-    }
-    ips200_set_region(x, y, x + dis_width - 1, y + dis_value_max - 1);          // ÉèÖÃÏÔÊ¾ÇøÓò
-    for(j = 0; j < dis_value_max; j ++)
-    {
-        for(i = 0; i < dis_width; i ++)
-        {
-            data_buffer[i] = (ips200_bgcolor); 
-        }
-        ips200_write_16bit_data_array(data_buffer, dis_width);
-    }
-    if(IPS200_TYPE_SPI == ips200_display_type)
-    {
-        IPS200_CS(1);
-    }
-
-    for(i = 0; i < dis_width; i ++)
-    {
-        width_index = i * width / dis_width;
-        value_max_index = *(wave + width_index) * (dis_value_max - 1) / value_max;
-        ips200_draw_point((uint16)(i + x), (uint16)((dis_value_max - 1) - value_max_index + y), ips200_pencolor);
-    }
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     ºº×ÖÏÔÊ¾
-// ²ÎÊıËµÃ÷     x               ×ø±êx·½ÏòµÄÆğµã ²ÎÊı·¶Î§ [0, ips200_width_max-1]
-// ²ÎÊıËµÃ÷     y               ×ø±êy·½ÏòµÄÆğµã ²ÎÊı·¶Î§ [0, ips200_height_max-1]
-// ²ÎÊıËµÃ÷     size            È¡Ä£µÄÊ±ºòÉèÖÃµÄºº×Ö×ÖÌå´óĞ¡ Ò²¾ÍÊÇÒ»¸öºº×ÖÕ¼ÓÃµÄµãÕó³¤¿íÎª¶àÉÙ¸öµã È¡Ä£µÄÊ±ºòĞèÒª³¤¿íÊÇÒ»ÑùµÄ
-// ²ÎÊıËµÃ÷     *chinese_buffer ĞèÒªÏÔÊ¾µÄºº×ÖÊı×é
-// ²ÎÊıËµÃ÷     number          ĞèÒªÏÔÊ¾¶àÉÙÎ»
-// ²ÎÊıËµÃ÷     color           ÑÕÉ«¸ñÊ½ RGB565 »òÕß¿ÉÒÔÊ¹ÓÃ zf_common_font.h ÄÚ rgb565_color_enum Ã¶¾ÙÖµ»òÕß×ÔĞĞĞ´Èë
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     ips200_show_chinese(0, 0, 16, chinese_test[0], 4, RGB565_RED);//ÏÔÊ¾fontÎÄ¼şÀïÃæµÄ Ê¾Àı
-// ±¸×¢ĞÅÏ¢     Ê¹ÓÃPCtoLCD2002Èí¼şÈ¡Ä£           ÒõÂë¡¢ÖğĞĞÊ½¡¢Ë³Ïò   16*16
-//-------------------------------------------------------------------------------------------------------------------
-void ips200_show_chinese (uint16 x, uint16 y, uint8 size, const uint8 *chinese_buffer, uint8 number, const uint16 color)
-{
-    // Èç¹û³ÌĞòÔÚÊä³öÁË¶ÏÑÔĞÅÏ¢ ²¢ÇÒÌáÊ¾³ö´íÎ»ÖÃÔÚÕâÀï
-    // ÄÇÃ´Ò»°ãÊÇÆÁÄ»ÏÔÊ¾µÄÊ±ºò³¬¹ıÆÁÄ»·Ö±æÂÊ·¶Î§ÁË
-    zf_assert(x < ips200_width_max);
-    zf_assert(y < ips200_height_max);
-    zf_assert(NULL != chinese_buffer);
-
-    int i = 0, j = 0, k = 0; 
-    uint8 temp = 0, temp1 = 0, temp2 = 0;
-    const uint8 *p_data = chinese_buffer;
-    
-    temp2 = size / 8;
-    
-    if(IPS200_TYPE_SPI == ips200_display_type)
-    {
-        IPS200_CS(0);
-    }
-    ips200_set_region(x, y, number * size - 1 + x, y + size - 1);
-    
-    for(i = 0; i < size; i ++)
-    {
-        temp1 = number;
-        p_data = chinese_buffer + i * temp2;
-        while(temp1 --)
-        {
-            for(k = 0; k < temp2; k ++)
-            {
-                for(j = 8; 0 < j; j --)
-                {
-                    temp = (*p_data >> (j - 1)) & 0x01;
-                    if(temp)
-                    {
-                        ips200_write_16bit_data(color);
-                    }
-                    else
-                    {
-                        ips200_write_16bit_data(ips200_bgcolor);
-                    }
-                }
-                p_data ++;
-            }
-            p_data = p_data - temp2 + temp2 * size;
-        }   
-    }
-    if(IPS200_TYPE_SPI == ips200_display_type)
-    {
-        IPS200_CS(1);
-    }
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     2´ç IPSÒº¾§³õÊ¼»¯
-// ²ÎÊıËµÃ÷     type_select     Á½´çÆÁ½Ó¿ÚÀàĞÍ IPS200_TYPE_SPI Îª SPI ½Ó¿Ú´®¿ÚÁ½´çÆÁ IPS200_TYPE_PARALLEL8 Îª 8080 Ğ­Òé°ËÎ»²¢¿ÚÁ½´çÆÁ
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     ips200_init(IPS200_TYPE_PARALLEL8);
-// ±¸×¢ĞÅÏ¢     
-//-------------------------------------------------------------------------------------------------------------------
-void ips200_init (ips200_type_enum type_select)
-{
-    if(IPS200_TYPE_SPI == type_select)
-    {
-        ips200_display_type = IPS200_TYPE_SPI;
-        ips_rst_pin = IPS200_RST_PIN_SPI;
-        ips_bl_pin =  IPS200_BLk_PIN_SPI;
-        ips_cs_pin =  IPS200_CS_PIN_SPI;
-#if IPS200_USE_SOFT_SPI
-        soft_spi_init(&ips200_spi, 0, IPS200_SOFT_SPI_DELAY, IPS200_SCL_PIN, IPS200_SDA_PIN, SOFT_SPI_PIN_NULL, SOFT_SPI_PIN_NULL);
-#else
-        spi_init(IPS200_SPI, SPI_MODE0, IPS200_SPI_SPEED, IPS200_SCL_PIN_SPI, IPS200_SDA_PIN_SPI, IPS200_SDA_IN_PIN_SPI, SPI_CS_NULL);
-#endif
-
-        gpio_init(IPS200_DC_PIN_SPI, GPO, GPIO_LOW, GPO_PUSH_PULL);
-        gpio_init(ips_rst_pin, GPO, GPIO_LOW, GPO_PUSH_PULL);
-        gpio_init(ips_cs_pin, GPO, GPIO_HIGH, GPO_PUSH_PULL);
-        gpio_init(ips_bl_pin, GPO, GPIO_HIGH, GPO_PUSH_PULL);
-    }
-    else
-    {
-        ips200_display_type = IPS200_TYPE_PARALLEL8;
-        ips_rst_pin = IPS200_RST_PIN_PARALLEL8;
-        ips_bl_pin = IPS200_BL_PIN_PARALLEL8;
-        ips_cs_pin =  IPS200_CS_PIN_PARALLEL8;
-
-        gpio_init(ips_rst_pin, GPO, GPIO_LOW, GPO_PUSH_PULL);                   // RTS
-        gpio_init(ips_bl_pin, GPO, GPIO_LOW, GPO_PUSH_PULL);                    // BL
-        gpio_init(ips_cs_pin, GPO, GPIO_HIGH, GPO_PUSH_PULL);                   // LCD_CS
-
-        gpio_init(IPS200_RD_PIN_PARALLEL8, GPO, GPIO_LOW, GPO_PUSH_PULL);       // LCD_RD
-        gpio_init(IPS200_WR_PIN_PARALLEL8, GPO, GPIO_LOW, GPO_PUSH_PULL);       // LCD_WR
-        gpio_init(IPS200_RS_PIN_PARALLEL8, GPO, GPIO_HIGH, GPO_PUSH_PULL);      // LCD_RS
-
-        gpio_init(IPS200_D0_PIN_PARALLEL8, GPO, GPIO_HIGH, GPO_PUSH_PULL);      // LCD_D0
-        gpio_init(IPS200_D1_PIN_PARALLEL8, GPO, GPIO_HIGH, GPO_PUSH_PULL);      // LCD_D1
-
-        gpio_init(IPS200_D2_PIN_PARALLEL8, GPO, GPIO_HIGH, GPO_PUSH_PULL);      // LCD_D2
-        gpio_init(IPS200_D3_PIN_PARALLEL8, GPO, GPIO_HIGH, GPO_PUSH_PULL);      // LCD_D3
-
-        gpio_init(IPS200_D4_PIN_PARALLEL8, GPO, GPIO_HIGH, GPO_PUSH_PULL);      // LCD_D4
-        gpio_init(IPS200_D5_PIN_PARALLEL8, GPO, GPIO_HIGH, GPO_PUSH_PULL);      // LCD_D5
-        gpio_init(IPS200_D6_PIN_PARALLEL8, GPO, GPIO_HIGH, GPO_PUSH_PULL);      // LCD_D6
-        gpio_init(IPS200_D7_PIN_PARALLEL8, GPO, GPIO_HIGH, GPO_PUSH_PULL);      // LCD_D7
-    }
-
-    ips200_set_dir(ips200_display_dir);
-    ips200_set_color(ips200_pencolor, ips200_bgcolor);
-    
-    IPS200_BL(1);
-    IPS200_RST(0);  
-    system_delay_ms(5);
-    IPS200_RST(1);      
-    system_delay_ms(120);
-    
-    if(IPS200_TYPE_SPI == ips200_display_type)
-    {
-        IPS200_CS(0);
-    }
-    ips200_write_command(0x11);
-    system_delay_ms(120);
-
-    ips200_write_command(0x36);
-    switch(ips200_display_dir)
-    {
-        case IPS200_PORTAIT:        ips200_write_8bit_data(0x00);   break;
-        case IPS200_PORTAIT_180:    ips200_write_8bit_data(0xC0);   break;
-        case IPS200_CROSSWISE:      ips200_write_8bit_data(0x70);   break;
-        case IPS200_CROSSWISE_180:  ips200_write_8bit_data(0xA0);   break;
-    }
-
-    ips200_write_command(0x3A);
-    ips200_write_8bit_data(0x05);
-    
-    ips200_write_command(0xB2);
-    ips200_write_8bit_data(0x0C);
-    ips200_write_8bit_data(0x0C);
-    ips200_write_8bit_data(0x00);
-    ips200_write_8bit_data(0x33);
-    ips200_write_8bit_data(0x33);
-
-    ips200_write_command(0xB7);
-    ips200_write_8bit_data(0x35);
-
-    ips200_write_command(0xBB);
-    ips200_write_8bit_data(0x29);                                               // 32 Vcom=1.35V
-
-    ips200_write_command(0xC2);
-    ips200_write_8bit_data(0x01);
-
-    ips200_write_command(0xC3);
-    ips200_write_8bit_data(0x19);                                               // GVDD=4.8V 
-
-    ips200_write_command(0xC4);
-    ips200_write_8bit_data(0x20);                                               // VDV, 0x20:0v
-
-    ips200_write_command(0xC5);
-    ips200_write_8bit_data(0x1A);                                               // VCOM Offset Set
-
-    ips200_write_command(0xC6);
-    ips200_write_8bit_data(0x01F);                                              // 0x0F:60Hz
-
-    ips200_write_command(0xD0);
-    ips200_write_8bit_data(0xA4);
-    ips200_write_8bit_data(0xA1);
-                
-    ips200_write_command(0xE0);
-    ips200_write_8bit_data(0xD0);
-    ips200_write_8bit_data(0x08);
-    ips200_write_8bit_data(0x0E);
-    ips200_write_8bit_data(0x09);
-    ips200_write_8bit_data(0x09);
-    ips200_write_8bit_data(0x05);
-    ips200_write_8bit_data(0x31);
-    ips200_write_8bit_data(0x33);
-    ips200_write_8bit_data(0x48);
-    ips200_write_8bit_data(0x17);
-    ips200_write_8bit_data(0x14);
-    ips200_write_8bit_data(0x15);
-    ips200_write_8bit_data(0x31);
-    ips200_write_8bit_data(0x34);
-
-    ips200_write_command(0xE1);  
-    ips200_write_8bit_data(0xD0);
-    ips200_write_8bit_data(0x08);
-    ips200_write_8bit_data(0x0E);
-    ips200_write_8bit_data(0x09);
-    ips200_write_8bit_data(0x09);
-    ips200_write_8bit_data(0x15);
-    ips200_write_8bit_data(0x31);
-    ips200_write_8bit_data(0x33);
-    ips200_write_8bit_data(0x48);
-    ips200_write_8bit_data(0x17);
-    ips200_write_8bit_data(0x14);
-    ips200_write_8bit_data(0x15);
-    ips200_write_8bit_data(0x31);
-    ips200_write_8bit_data(0x34);
-
-    ips200_write_command(0x21);
-    
-    ips200_write_command(0x29);
-    if(IPS200_TYPE_SPI == ips200_display_type)
-    {
-        IPS200_CS(1);
-    }
-
-    ips200_clear();                                                             // ³õÊ¼»¯Îª°×ÆÁ
-    ips200_debug_init();
-}
-
+/*********************************************************************************************************************
+* TC264 Opensourec Library å³ï¼ˆTC264 å¼€æºåº“ï¼‰æ˜¯ä¸€ä¸ªåŸºäºå®˜æ–¹ SDK æ¥å£çš„ç¬¬ä¸‰æ–¹å¼€æºåº“
+* Copyright (c) 2022 SEEKFREE é€é£ç§‘æŠ€
+*
+* æœ¬æ–‡ä»¶æ˜¯ TC264 å¼€æºåº“çš„ä¸€éƒ¨åˆ†
+*
+* TC264 å¼€æºåº“ æ˜¯å…è´¹è½¯ä»¶
+* æ‚¨å¯ä»¥æ ¹æ®è‡ªç”±è½¯ä»¶åŸºé‡‘ä¼šå‘å¸ƒçš„ GPLï¼ˆGNU General Public Licenseï¼Œå³ GNUé€šç”¨å…¬å…±è®¸å¯è¯ï¼‰çš„æ¡æ¬¾
+* å³ GPL çš„ç¬¬3ç‰ˆï¼ˆå³ GPL3.0ï¼‰æˆ–ï¼ˆæ‚¨é€‰æ‹©çš„ï¼‰ä»»ä½•åæ¥çš„ç‰ˆæœ¬ï¼Œé‡æ–°å‘å¸ƒå’Œ/æˆ–ä¿®æ”¹å®ƒ
+*
+* æœ¬å¼€æºåº“çš„å‘å¸ƒæ˜¯å¸Œæœ›å®ƒèƒ½å‘æŒ¥ä½œç”¨ï¼Œä½†å¹¶æœªå¯¹å…¶ä½œä»»ä½•çš„ä¿è¯
+* ç”šè‡³æ²¡æœ‰éšå«çš„é€‚é”€æ€§æˆ–é€‚åˆç‰¹å®šç”¨é€”çš„ä¿è¯
+* æ›´å¤šç»†èŠ‚è¯·å‚è§ GPL
+*
+* æ‚¨åº”è¯¥åœ¨æ”¶åˆ°æœ¬å¼€æºåº“çš„åŒæ—¶æ”¶åˆ°ä¸€ä»½ GPL çš„å‰¯æœ¬
+* å¦‚æœæ²¡æœ‰ï¼Œè¯·å‚é˜…<https://www.gnu.org/licenses/>
+*
+* é¢å¤–æ³¨æ˜ï¼š
+* æœ¬å¼€æºåº“ä½¿ç”¨ GPL3.0 å¼€æºè®¸å¯è¯åè®® ä»¥ä¸Šè®¸å¯ç”³æ˜ä¸ºè¯‘æ–‡ç‰ˆæœ¬
+* è®¸å¯ç”³æ˜è‹±æ–‡ç‰ˆåœ¨ libraries/doc æ–‡ä»¶å¤¹ä¸‹çš„ GPL3_permission_statement.txt æ–‡ä»¶ä¸­
+* è®¸å¯è¯å‰¯æœ¬åœ¨ libraries æ–‡ä»¶å¤¹ä¸‹ å³è¯¥æ–‡ä»¶å¤¹ä¸‹çš„ LICENSE æ–‡ä»¶
+* æ¬¢è¿å„ä½ä½¿ç”¨å¹¶ä¼ æ’­æœ¬ç¨‹åº ä½†ä¿®æ”¹å†…å®¹æ—¶å¿…é¡»ä¿ç•™é€é£ç§‘æŠ€çš„ç‰ˆæƒå£°æ˜ï¼ˆå³æœ¬å£°æ˜ï¼‰
+*
+* æ–‡ä»¶åç§°          zf_device_ips200
+* å…¬å¸åç§°          æˆéƒ½é€é£ç§‘æŠ€æœ‰é™å…¬å¸
+* ç‰ˆæœ¬ä¿¡æ¯          æŸ¥çœ‹ libraries/doc æ–‡ä»¶å¤¹å†… version æ–‡ä»¶ ç‰ˆæœ¬è¯´æ˜
+* å¼€å‘ç¯å¢ƒ          ADS v1.10.2
+* é€‚ç”¨å¹³å°          TC264D
+* åº—é“ºé“¾æ¥          https://seekfree.taobao.com/
+*
+* ä¿®æ”¹è®°å½•
+* æ—¥æœŸ              ä½œè€…                å¤‡æ³¨
+* 2022-09-15       pudding            first version
+* 2023-04-28       pudding            å¢åŠ ä¸­æ–‡æ³¨é‡Šè¯´æ˜
+* 2023-10-07       pudding            SPIä¸²å£å± ä¿®æ”¹æ•°æ®ä¼ è¾“æ–¹å¼ï¼Œæ€§èƒ½æå‡ä¸€å€å·¦å³
+********************************************************************************************************************/
+/********************************************************************************************************************
+* æ¥çº¿å®šä¹‰ï¼š
+*                  ------------------------------------
+*                  æ¨¡å—ç®¡è„š             å•ç‰‡æœºç®¡è„š
+*                  // åŒæ’æ’é’ˆ å¹¶å£ä¸¤å¯¸å± ç¡¬ä»¶å¼•è„š
+*                  RD                 æŸ¥çœ‹ zf_device_ips200.h ä¸­ IPS200_RD_PIN_PARALLEL8     å®å®šä¹‰
+*                  WR                 æŸ¥çœ‹ zf_device_ips200.h ä¸­ IPS200_WR_PIN_PARALLEL8     å®å®šä¹‰
+*                  RS                 æŸ¥çœ‹ zf_device_ips200.h ä¸­ IPS200_RS_PIN_PARALLEL8     å®å®šä¹‰
+*                  RST                æŸ¥çœ‹ zf_device_ips200.h ä¸­ IPS200_RST_PIN_PARALLEL8    å®å®šä¹‰
+*                  CS                 æŸ¥çœ‹ zf_device_ips200.h ä¸­ IPS200_CS_PIN_PARALLEL8     å®å®šä¹‰
+*                  BL                 æŸ¥çœ‹ zf_device_ips200.h ä¸­ IPS200_BL_PIN_PARALLEL8     å®å®šä¹‰
+*                  D0-D7              æŸ¥çœ‹ zf_device_ips200.h ä¸­ IPS200_Dx_PIN_PARALLEL8     å®å®šä¹‰
+*                  VCC                3.3Vç”µæº
+*                  GND                ç”µæºåœ°
+*
+*                  // å•æ’æ’é’ˆ SPI ä¸¤å¯¸å± ç¡¬ä»¶å¼•è„š
+*                  SCL                æŸ¥çœ‹ zf_device_ips200.h ä¸­ IPS200_SCL_PIN_SPI  å®å®šä¹‰
+*                  SDA                æŸ¥çœ‹ zf_device_ips200.h ä¸­ IPS200_SDA_PIN_SPI  å®å®šä¹‰
+*                  RST                æŸ¥çœ‹ zf_device_ips200.h ä¸­ IPS200_RST_PIN_SPI  å®å®šä¹‰
+*                  DC                 æŸ¥çœ‹ zf_device_ips200.h ä¸­ IPS200_DC_PIN_SPI   å®å®šä¹‰
+*                  CS                 æŸ¥çœ‹ zf_device_ips200.h ä¸­ IPS200_CS_PIN_SPI   å®å®šä¹‰
+*                  BLk                æŸ¥çœ‹ zf_device_ips200.h ä¸­ IPS200_BLk_PIN_SPI  å®å®šä¹‰
+*                  VCC                3.3Vç”µæº
+*                  GND                ç”µæºåœ°
+*                  æœ€å¤§åˆ†è¾¨ç‡ 320 * 240
+*                  ------------------------------------
+********************************************************************************************************************/
+
+#include "zf_common_debug.h"
+#include "zf_common_font.h"
+#include "zf_common_function.h"
+#include "zf_driver_delay.h"
+#include "zf_driver_gpio.h"
+#include "zf_driver_soft_spi.h"
+#include "zf_driver_spi.h"
+#include "zf_device_ips200.h"
+
+       uint16                   ips200_width_max    = 240;
+       uint16                   ips200_height_max   = 320;
+static uint16                   ips200_pencolor     = IPS200_DEFAULT_PENCOLOR;          // ç”»ç¬”é¢œè‰²(å­—ä½“è‰²)
+static uint16                   ips200_bgcolor      = IPS200_DEFAULT_BGCOLOR;           // èƒŒæ™¯é¢œè‰²
+static ips200_type_enum         ips200_display_type     = IPS200_TYPE_SPI;
+static ips200_dir_enum          ips200_display_dir  = IPS200_DEFAULT_DISPLAY_DIR;       // æ˜¾ç¤ºæ–¹å‘
+static ips200_font_size_enum    ips200_display_font = IPS200_DEFAULT_DISPLAY_FONT;      // æ˜¾ç¤ºå­—ä½“ç±»å‹
+
+static gpio_pin_enum            ips_rst_pin         = IPS200_RST_PIN_SPI;               // å®šä¹‰å¤ä½æ‰€ç”¨å¼•è„š
+static gpio_pin_enum            ips_bl_pin          = IPS200_BLk_PIN_SPI;               // å®šä¹‰èƒŒå…‰æ‰€ç”¨å¼•è„š
+static gpio_pin_enum            ips_cs_pin          = IPS200_CS_PIN_SPI;                // å®šä¹‰ç‰‡é€‰æ‰€ç”¨å¼•è„š
+
+#if IPS200_USE_SOFT_SPI
+static soft_spi_info_struct                 ips200_spi;
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     IPS200 è½¯ä»¶ SPI å†™ 8bit æ•°æ®
+// å‚æ•°è¯´æ˜     data            æ•°æ®
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     ips200_write_8bit_data_spi(command);
+// å¤‡æ³¨ä¿¡æ¯     å†…éƒ¨è°ƒç”¨
+//-------------------------------------------------------------------------------------------------------------------
+#define ips200_write_8bit_data_spi(data)                (soft_spi_write_8bit(&ips200_spi, (data)))
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     IPS200 è½¯ä»¶ SPI å†™ 8bit æ•°æ®æ•°ç»„
+// å‚æ•°è¯´æ˜     *data           æ•°æ®
+// å‚æ•°è¯´æ˜     len             æ•°æ®é•¿åº¦
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     ips200_write_8bit_data_spi_array(data, len);
+// å¤‡æ³¨ä¿¡æ¯     å†…éƒ¨è°ƒç”¨
+//-------------------------------------------------------------------------------------------------------------------
+#define ips200_write_8bit_data_spi_array(data, len)     (soft_spi_write_8bit_array(&ips200_spi, (data), (len)))
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     IPS200 è½¯ä»¶ SPI å†™ 16bit æ•°æ®
+// å‚æ•°è¯´æ˜     data            æ•°æ®
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     ips200_write_16bit_data_spi(dat);
+// å¤‡æ³¨ä¿¡æ¯     å†…éƒ¨è°ƒç”¨
+//-------------------------------------------------------------------------------------------------------------------
+#define ips200_write_16bit_data_spi(data)               (soft_spi_write_16bit(&ips200_spi, (data)))
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     IPS200 è½¯ä»¶ SPI å†™ 16bit æ•°æ®æ•°ç»„
+// å‚æ•°è¯´æ˜     *data           æ•°æ®
+// å‚æ•°è¯´æ˜     len             æ•°æ®é•¿åº¦
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     ips200_write_16bit_data_spi_array(data, len);
+// å¤‡æ³¨ä¿¡æ¯     å†…éƒ¨è°ƒç”¨
+//-------------------------------------------------------------------------------------------------------------------
+#define ips200_write_16bit_data_spi_array(data, len)    (soft_spi_write_16bit_array(&ips200_spi, (data), (len)))
+#else
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     IPS200 SPI å†™ 8bit æ•°æ®
+// å‚æ•°è¯´æ˜     data            æ•°æ®
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     ips200_write_8bit_data_spi(command);
+// å¤‡æ³¨ä¿¡æ¯     å†…éƒ¨è°ƒç”¨
+//-------------------------------------------------------------------------------------------------------------------
+#define ips200_write_8bit_data_spi(data)                (spi_write_8bit(IPS200_SPI, (data)))
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     IPS200 SPI å†™ 8bit æ•°æ®æ•°ç»„
+// å‚æ•°è¯´æ˜     *data           æ•°æ®
+// å‚æ•°è¯´æ˜     len             æ•°æ®é•¿åº¦
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     ips200_write_8bit_data_spi_array(data, len);
+// å¤‡æ³¨ä¿¡æ¯     å†…éƒ¨è°ƒç”¨
+//-------------------------------------------------------------------------------------------------------------------
+#define ips200_write_8bit_data_spi_array(data, len)     (spi_write_8bit_array(IPS200_SPI, (data), (len)))
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     IPS200 SPI å†™ 16bit æ•°æ®
+// å‚æ•°è¯´æ˜     data            æ•°æ®
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     ips200_write_16bit_data_spi(dat);
+// å¤‡æ³¨ä¿¡æ¯     å†…éƒ¨è°ƒç”¨
+//-------------------------------------------------------------------------------------------------------------------
+#define ips200_write_16bit_data_spi(data)               (spi_write_16bit(IPS200_SPI, (data)))
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     IPS200 SPI å†™ 16bit æ•°æ®æ•°ç»„
+// å‚æ•°è¯´æ˜     *data           æ•°æ®
+// å‚æ•°è¯´æ˜     len             æ•°æ®é•¿åº¦
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     ips200_write_16bit_data_spi_array(data, len);
+// å¤‡æ³¨ä¿¡æ¯     å†…éƒ¨è°ƒç”¨
+//-------------------------------------------------------------------------------------------------------------------
+#define ips200_write_16bit_data_spi_array(data, len)    (spi_write_16bit_array(IPS200_SPI, (data), (len)))
+#endif
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     IPS200 å¹¶è¡Œå†™æ•°æ®
+// å‚æ•°è¯´æ˜     data           æ•°æ®
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     ips200_write_data(data);
+// å¤‡æ³¨ä¿¡æ¯     å†…éƒ¨è°ƒç”¨
+//-------------------------------------------------------------------------------------------------------------------
+static void ips200_write_data(uint8 dat)
+{
+    IPS200_DATAPORT1 = (dat << DATA_START_NUM1) | (IPS200_DATAPORT1 & ~((uint32)(0x0F << DATA_START_NUM1)) );
+    IPS200_DATAPORT2 = ((dat>>4) << DATA_START_NUM2) | (IPS200_DATAPORT2 & ~((uint32)(0x0F << DATA_START_NUM2)) );
+}
+
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     IPS200 å†™å‘½ä»¤
+// å‚æ•°è¯´æ˜     command         å‘½ä»¤
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     ips200_write_command(0x2a);
+// å¤‡æ³¨ä¿¡æ¯     å†…éƒ¨è°ƒç”¨ ç”¨æˆ·æ— éœ€å…³å¿ƒ
+//-------------------------------------------------------------------------------------------------------------------
+static void ips200_write_command (const uint8 command)
+{
+    if(IPS200_TYPE_SPI == ips200_display_type)
+    {
+        IPS200_DC(0);
+        ips200_write_8bit_data_spi(command);
+        IPS200_DC(1);
+    }
+    else
+    {
+        IPS200_CS(0);
+        IPS200_RS(0);
+        IPS200_RD(1);
+        IPS200_WR(0);
+        ips200_write_data(command);
+        IPS200_WR(1);
+        IPS200_CS(1);
+        IPS200_RS(1);
+    }
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     IPS200 å‘æ¶²æ™¶å±å†™ 8bit æ•°æ®
+// å‚æ•°è¯´æ˜     dat             æ•°æ®
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     ips200_write_8bit_data(0x0C);
+// å¤‡æ³¨ä¿¡æ¯     å†…éƒ¨è°ƒç”¨ ç”¨æˆ·æ— éœ€å…³å¿ƒ
+//-------------------------------------------------------------------------------------------------------------------
+static void ips200_write_8bit_data (const uint8 dat)
+{
+    if(IPS200_TYPE_SPI == ips200_display_type)
+    {
+        ips200_write_8bit_data_spi(dat);
+    }
+    else
+    {
+        IPS200_CS(0);
+        IPS200_RD(1);
+        IPS200_WR(0);
+        ips200_write_data(dat);
+        IPS200_WR(1);
+        IPS200_CS(1);
+    }
+}
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     IPS200 å‘æ¶²æ™¶å±å†™ 8bit æ•°æ®
+// å‚æ•°è¯´æ˜     dat             æ•°æ®
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     ips200_write_8bit_data(0x0C);
+// å¤‡æ³¨ä¿¡æ¯     å†…éƒ¨è°ƒç”¨ ç”¨æˆ·æ— éœ€å…³å¿ƒ
+//-------------------------------------------------------------------------------------------------------------------
+static void ips200_write_8bit_data_array (const uint8 *dat, uint32 len)
+{
+    if(IPS200_TYPE_SPI == ips200_display_type)
+    {
+        ips200_write_8bit_data_spi_array(dat, len);
+    }
+    else
+    {
+        IPS200_CS(0);
+        IPS200_RD(1);
+        while(len --)
+        {
+            IPS200_WR(0);
+            ips200_write_data((uint8)*dat);
+            IPS200_WR(1);
+            dat ++;
+        }
+        IPS200_CS(1);
+    }
+}
+
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     IPS200 å‘æ¶²æ™¶å±å†™ 16bit æ•°æ®
+// å‚æ•°è¯´æ˜     dat             æ•°æ®
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     ips200_write_16bit_data(x1);
+// å¤‡æ³¨ä¿¡æ¯     å†…éƒ¨è°ƒç”¨ ç”¨æˆ·æ— éœ€å…³å¿ƒ
+//-------------------------------------------------------------------------------------------------------------------
+void ips200_write_16bit_data (const uint16 dat)
+{
+    if(IPS200_TYPE_SPI == ips200_display_type)
+    {
+        ips200_write_16bit_data_spi(dat);
+    }
+    else
+    {
+        IPS200_CS(0);
+        IPS200_RD(1);
+        IPS200_WR(0);
+        ips200_write_data((uint8)(dat >> 8));
+        IPS200_WR(1);
+        IPS200_WR(0);
+        ips200_write_data((uint8)(dat & 0x00FF));
+        IPS200_WR(1);
+        IPS200_CS(1);
+    }
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     IPS200 å‘æ¶²æ™¶å±å†™ 16bit æ•°æ®
+// å‚æ•°è¯´æ˜     dat             æ•°æ®
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     ips200_write_16bit_data(x1);
+// å¤‡æ³¨ä¿¡æ¯     å†…éƒ¨è°ƒç”¨ ç”¨æˆ·æ— éœ€å…³å¿ƒ
+//-------------------------------------------------------------------------------------------------------------------
+static void ips200_write_16bit_data_array (const uint16 *dat, uint32 len)
+{
+    if(IPS200_TYPE_SPI == ips200_display_type)
+    {
+        ips200_write_16bit_data_spi_array(dat, len);
+    }
+    else
+    {
+        IPS200_CS(0);
+        IPS200_RD(1);
+        while(len --)
+        {
+            IPS200_WR(0);
+            ips200_write_data((uint8)(*dat >> 8));
+            IPS200_WR(1);
+            IPS200_WR(0);
+            ips200_write_data((uint8)(*dat & 0xFF));
+            IPS200_WR(1);
+            dat ++;
+        }
+        IPS200_CS(1);
+    }
+}
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     è®¾ç½®æ˜¾ç¤ºåŒºåŸŸ
+// å‚æ•°è¯´æ˜     x1              èµ·å§‹xè½´åæ ‡
+// å‚æ•°è¯´æ˜     y1              èµ·å§‹yè½´åæ ‡
+// å‚æ•°è¯´æ˜     x2              ç»“æŸxè½´åæ ‡
+// å‚æ•°è¯´æ˜     y2              ç»“æŸyè½´åæ ‡
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     ips200_set_region(0, 0, ips200_width_max - 1, ips200_height_max - 1);
+// å¤‡æ³¨ä¿¡æ¯     å†…éƒ¨è°ƒç”¨ ç”¨æˆ·æ— éœ€å…³å¿ƒ
+//-------------------------------------------------------------------------------------------------------------------
+static void ips200_set_region (uint16 x1, uint16 y1, uint16 x2, uint16 y2)
+{
+    // å¦‚æœç¨‹åºåœ¨è¾“å‡ºäº†æ–­è¨€ä¿¡æ¯ å¹¶ä¸”æç¤ºå‡ºé”™ä½ç½®åœ¨è¿™é‡Œ
+    // é‚£ä¹ˆä¸€èˆ¬æ˜¯å±å¹•æ˜¾ç¤ºçš„æ—¶å€™è¶…è¿‡å±å¹•åˆ†è¾¨ç‡èŒƒå›´äº†
+    // æ£€æŸ¥ä¸€ä¸‹ä½ çš„æ˜¾ç¤ºè°ƒç”¨çš„å‡½æ•° è‡ªå·±è®¡ç®—ä¸€ä¸‹å“ªé‡Œè¶…è¿‡äº†å±å¹•æ˜¾ç¤ºèŒƒå›´
+    zf_assert(x1 < ips200_width_max);
+    zf_assert(y1 < ips200_height_max);
+    zf_assert(x2 < ips200_width_max);
+    zf_assert(y2 < ips200_height_max);
+
+    ips200_write_command(0x2a);
+    ips200_write_16bit_data(x1);
+    ips200_write_16bit_data(x2);
+    
+    ips200_write_command(0x2b);
+    ips200_write_16bit_data(y1);
+    ips200_write_16bit_data(y2);
+    
+    ips200_write_command(0x2c);
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     IPS200 æ˜¾ç¤ºDEBUGä¿¡æ¯åˆå§‹åŒ–
+// å‚æ•°è¯´æ˜     void
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     ips200_debug_init();
+// å¤‡æ³¨ä¿¡æ¯     å†…éƒ¨ä½¿ç”¨ ç”¨æˆ·æ— éœ€å…³å¿ƒ
+//-------------------------------------------------------------------------------------------------------------------
+static void ips200_debug_init (void)
+{
+    debug_output_struct info;
+    debug_output_struct_init(&info);
+
+    info.type_index = 1;
+    info.display_x_max = ips200_width_max;
+    info.display_y_max = ips200_height_max;
+
+    switch(ips200_display_font)
+    {
+        case IPS200_6X8_FONT:
+        {
+            info.font_x_size = 6;
+            info.font_y_size = 8;
+        }break;
+        case IPS200_8X16_FONT:
+        {
+            info.font_x_size = 8;
+            info.font_y_size = 16;
+        }break;
+        case IPS200_16X16_FONT:
+        {
+            // æš‚ä¸æ”¯æŒ
+        }break;
+    }
+    info.output_screen = ips200_show_string;
+    info.output_screen_clear = ips200_clear;
+        
+    debug_output_init(&info);
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     IPS200 æ¸…å±å‡½æ•°
+// å‚æ•°è¯´æ˜     void
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     ips200_clear();
+// å¤‡æ³¨ä¿¡æ¯     å°†å±å¹•æ¸…ç©ºæˆèƒŒæ™¯é¢œè‰²
+//-------------------------------------------------------------------------------------------------------------------
+void ips200_clear (void)
+{
+    uint16 color_buffer[ips200_width_max];
+    uint16 i = 0, j = 0;
+
+    if(IPS200_TYPE_SPI == ips200_display_type)
+    {
+        IPS200_CS(0);
+    }
+    ips200_set_region(0, 0, ips200_width_max - 1, ips200_height_max - 1);
+    for(i = 0; i < ips200_width_max; i ++)
+    {
+        color_buffer[i] = ips200_bgcolor;
+    }
+    for (j = 0; j < ips200_height_max; j ++)
+    {
+        ips200_write_16bit_data_array(color_buffer, ips200_width_max);
+    }
+    if(IPS200_TYPE_SPI == ips200_display_type)
+    {
+        IPS200_CS(1);
+    }
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     IPS200 å±å¹•å¡«å……å‡½æ•°
+// å‚æ•°è¯´æ˜     color           é¢œè‰²æ ¼å¼ RGB565 æˆ–è€…å¯ä»¥ä½¿ç”¨ zf_common_font.h å†… rgb565_color_enum æšä¸¾å€¼æˆ–è€…è‡ªè¡Œå†™å…¥
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     ips200_full(RGB565_BLACK);
+// å¤‡æ³¨ä¿¡æ¯     å°†å±å¹•å¡«å……æˆæŒ‡å®šé¢œè‰²
+//-------------------------------------------------------------------------------------------------------------------
+void ips200_full (const uint16 color)
+{
+    uint16 color_buffer[ips200_width_max];
+    uint16 i = 0, j = 0;
+
+    if(IPS200_TYPE_SPI == ips200_display_type)
+    {
+        IPS200_CS(0);
+    }
+    ips200_set_region(0, 0, ips200_width_max - 1, ips200_height_max - 1);
+    for(i = 0; i < ips200_width_max; i ++)
+    {
+        color_buffer[i] = color;
+    }
+    for (j = 0; j < ips200_height_max; j ++)
+    {
+        ips200_write_16bit_data_array(color_buffer, ips200_width_max);
+    }
+    if(IPS200_TYPE_SPI == ips200_display_type)
+    {
+        IPS200_CS(1);
+    }
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     è®¾ç½®æ˜¾ç¤ºæ–¹å‘
+// å‚æ•°è¯´æ˜     dir             æ˜¾ç¤ºæ–¹å‘  å‚ç…§ zf_device_ips200.h å†… ips200_dir_enum æšä¸¾ä½“å®šä¹‰
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     ips200_set_dir(IPS200_PORTAIT);
+// å¤‡æ³¨ä¿¡æ¯     è¿™ä¸ªå‡½æ•°åªæœ‰åœ¨åˆå§‹åŒ–å±å¹•ä¹‹å‰è°ƒç”¨æ‰ç”Ÿæ•ˆ
+//-------------------------------------------------------------------------------------------------------------------
+void ips200_set_dir (ips200_dir_enum dir)
+{
+    ips200_display_dir = dir;
+    switch(ips200_display_dir)
+    {
+        case IPS200_PORTAIT:
+        case IPS200_PORTAIT_180:
+        {
+            ips200_width_max = 240;
+            ips200_height_max = 320;
+        }break;
+        case IPS200_CROSSWISE:
+        case IPS200_CROSSWISE_180:
+        {
+            ips200_width_max = 320;
+            ips200_height_max = 240;
+        }break;
+    }
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     è®¾ç½®æ˜¾ç¤ºå­—ä½“
+// å‚æ•°è¯´æ˜     dir             æ˜¾ç¤ºæ–¹å‘  å‚ç…§ zf_device_ips200.h å†… ips200_font_size_enum æšä¸¾ä½“å®šä¹‰
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     ips200_set_font(IPS200_8x16_FONT);
+// å¤‡æ³¨ä¿¡æ¯     å­—ä½“å¯ä»¥éšæ—¶è‡ªç”±è®¾ç½® è®¾ç½®åç”Ÿæ•ˆ åç»­æ˜¾ç¤ºå°±æ˜¯æ–°çš„å­—ä½“å¤§å°
+//-------------------------------------------------------------------------------------------------------------------
+void ips200_set_font (ips200_font_size_enum font)
+{
+    ips200_display_font = font;
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     è®¾ç½®æ˜¾ç¤ºé¢œè‰²
+// å‚æ•°è¯´æ˜     pen             é¢œè‰²æ ¼å¼ RGB565 æˆ–è€…å¯ä»¥ä½¿ç”¨ zf_common_font.h å†… rgb565_color_enum æšä¸¾å€¼æˆ–è€…è‡ªè¡Œå†™å…¥
+// å‚æ•°è¯´æ˜     bgcolor         é¢œè‰²æ ¼å¼ RGB565 æˆ–è€…å¯ä»¥ä½¿ç”¨ zf_common_font.h å†… rgb565_color_enum æšä¸¾å€¼æˆ–è€…è‡ªè¡Œå†™å…¥
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     ips200_set_color(RGB565_RED, RGB565_GRAY);
+// å¤‡æ³¨ä¿¡æ¯     å­—ä½“é¢œè‰²å’ŒèƒŒæ™¯é¢œè‰²ä¹Ÿå¯ä»¥éšæ—¶è‡ªç”±è®¾ç½® è®¾ç½®åç”Ÿæ•ˆ
+//-------------------------------------------------------------------------------------------------------------------
+void ips200_set_color (const uint16 pen, const uint16 bgcolor)
+{
+    ips200_pencolor = pen;
+    ips200_bgcolor = bgcolor;
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     IPS200 ç”»ç‚¹
+// å‚æ•°è¯´æ˜     x               åæ ‡xæ–¹å‘çš„èµ·ç‚¹ [0, ips200_width_max-1]
+// å‚æ•°è¯´æ˜     y               åæ ‡yæ–¹å‘çš„èµ·ç‚¹ [0, ips200_height_max-1]
+// å‚æ•°è¯´æ˜     color           é¢œè‰²æ ¼å¼ RGB565 æˆ–è€…å¯ä»¥ä½¿ç”¨ zf_common_font.h å†… rgb565_color_enum æšä¸¾å€¼æˆ–è€…è‡ªè¡Œå†™å…¥
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     ips200_draw_point(0, 0, RGB565_RED);            //åæ ‡0,0ç”»ä¸€ä¸ªçº¢è‰²çš„ç‚¹
+// å¤‡æ³¨ä¿¡æ¯     
+//-------------------------------------------------------------------------------------------------------------------
+void ips200_draw_point (uint16 x, uint16 y, const uint16 color)
+{
+    // å¦‚æœç¨‹åºåœ¨è¾“å‡ºäº†æ–­è¨€ä¿¡æ¯ å¹¶ä¸”æç¤ºå‡ºé”™ä½ç½®åœ¨è¿™é‡Œ
+    // é‚£ä¹ˆä¸€èˆ¬æ˜¯å±å¹•æ˜¾ç¤ºçš„æ—¶å€™è¶…è¿‡å±å¹•åˆ†è¾¨ç‡èŒƒå›´äº†
+    zf_assert(x < ips200_width_max);
+    zf_assert(y < ips200_height_max);
+
+    if(IPS200_TYPE_SPI == ips200_display_type)
+    {
+        IPS200_CS(0);
+    }
+    ips200_set_region(x, y, x, y);
+    ips200_write_16bit_data(color);
+    if(IPS200_TYPE_SPI == ips200_display_type)
+    {
+        IPS200_CS(1);
+    }
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     IPS200 ç”»çº¿
+// å‚æ•°è¯´æ˜     x_start         åæ ‡xæ–¹å‘çš„èµ·ç‚¹ [0, ips200_width_max-1]
+// å‚æ•°è¯´æ˜     y_start         åæ ‡yæ–¹å‘çš„èµ·ç‚¹ [0, ips200_height_max-1]
+// å‚æ•°è¯´æ˜     x_end           åæ ‡xæ–¹å‘çš„ç»ˆç‚¹ [0, ips200_width_max-1]
+// å‚æ•°è¯´æ˜     y_end           åæ ‡yæ–¹å‘çš„ç»ˆç‚¹ [0, ips200_height_max-1]
+// å‚æ•°è¯´æ˜     color           é¢œè‰²æ ¼å¼ RGB565 æˆ–è€…å¯ä»¥ä½¿ç”¨ zf_common_font.h å†… rgb565_color_enum æšä¸¾å€¼æˆ–è€…è‡ªè¡Œå†™å…¥
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     ips200_draw_line(0, 0, 10, 10, RGB565_RED);     // åæ ‡ 0,0 åˆ° 10,10 ç”»ä¸€æ¡çº¢è‰²çš„çº¿
+// å¤‡æ³¨ä¿¡æ¯     
+//-------------------------------------------------------------------------------------------------------------------
+void ips200_draw_line (uint16 x_start, uint16 y_start, uint16 x_end, uint16 y_end, const uint16 color)
+{
+    // å¦‚æœç¨‹åºåœ¨è¾“å‡ºäº†æ–­è¨€ä¿¡æ¯ å¹¶ä¸”æç¤ºå‡ºé”™ä½ç½®åœ¨è¿™é‡Œ
+    // é‚£ä¹ˆä¸€èˆ¬æ˜¯å±å¹•æ˜¾ç¤ºçš„æ—¶å€™è¶…è¿‡å±å¹•åˆ†è¾¨ç‡èŒƒå›´äº†
+    zf_assert(x_start < ips200_width_max);
+    zf_assert(y_start < ips200_height_max);
+    zf_assert(x_end < ips200_width_max);
+    zf_assert(y_end < ips200_height_max);
+
+    int16 x_dir = (x_start < x_end ? 1 : -1);
+    int16 y_dir = (y_start < y_end ? 1 : -1);
+    float temp_rate = 0;
+    float temp_b = 0;
+
+    do
+    {
+        if(x_start != x_end)
+        {
+            temp_rate = (float)(y_start - y_end) / (float)(x_start - x_end);
+            temp_b = (float)y_start - (float)x_start * temp_rate;
+        }
+        else
+        {
+            while(y_start != y_end)
+            {
+                ips200_draw_point(x_start, y_start, color);
+                y_start += y_dir;
+            }
+            ips200_draw_point(x_start, y_start, color);
+            break;
+        }
+        if(func_abs(y_start - y_end) > func_abs(x_start - x_end))
+        {
+            while(y_start != y_end)
+            {
+                ips200_draw_point(x_start, y_start, color);
+                y_start += y_dir;
+                x_start = (int16)(((float)y_start - temp_b) / temp_rate);
+            }
+            ips200_draw_point(x_start, y_start, color);
+        }
+        else
+        {
+            while(x_start != x_end)
+            {
+                ips200_draw_point(x_start, y_start, color);
+                x_start += x_dir;
+                y_start = (int16)((float)x_start * temp_rate + temp_b);
+            }
+            ips200_draw_point(x_start, y_start, color);
+        }
+    }while(0);
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     IPS200 æ˜¾ç¤ºå­—ç¬¦
+// å‚æ•°è¯´æ˜     x               åæ ‡xæ–¹å‘çš„èµ·ç‚¹ å‚æ•°èŒƒå›´ [0, ips200_width_max-1]
+// å‚æ•°è¯´æ˜     y               åæ ‡yæ–¹å‘çš„èµ·ç‚¹ å‚æ•°èŒƒå›´ [0, ips200_height_max-1]
+// å‚æ•°è¯´æ˜     dat             éœ€è¦æ˜¾ç¤ºçš„å­—ç¬¦
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     ips200_show_char(0, 0, 'x');                     // åæ ‡0,0å†™ä¸€ä¸ªå­—ç¬¦x
+// å¤‡æ³¨ä¿¡æ¯     
+//-------------------------------------------------------------------------------------------------------------------
+void ips200_show_char (uint16 x, uint16 y, const char dat)
+{
+    // å¦‚æœç¨‹åºåœ¨è¾“å‡ºäº†æ–­è¨€ä¿¡æ¯ å¹¶ä¸”æç¤ºå‡ºé”™ä½ç½®åœ¨è¿™é‡Œ
+    // é‚£ä¹ˆä¸€èˆ¬æ˜¯å±å¹•æ˜¾ç¤ºçš„æ—¶å€™è¶…è¿‡å±å¹•åˆ†è¾¨ç‡èŒƒå›´äº†
+    zf_assert(x < ips200_width_max);
+    zf_assert(y < ips200_height_max);
+
+    uint8 i = 0, j = 0;
+
+    if(IPS200_TYPE_SPI == ips200_display_type)
+    {
+        IPS200_CS(0);
+    }
+    switch(ips200_display_font)
+    {
+        case IPS200_6X8_FONT:
+        {
+            uint16 display_buffer[6*8];
+            ips200_set_region(x, y, x + 5, y + 7);
+            for(i = 0; 6 > i; i ++)
+            {
+                // å‡ 32 å› ä¸ºæ˜¯å–æ¨¡æ˜¯ä»ç©ºæ ¼å¼€å§‹å–å¾— ç©ºæ ¼åœ¨ ascii ä¸­åºå·æ˜¯ 32
+                uint8 temp_top = ascii_font_6x8[dat - 32][i];
+                for(j = 0; 8 > j; j ++)
+                {
+                    if(temp_top & 0x01)
+                    {
+                        display_buffer[i + j * 6] = (ips200_pencolor);
+                    }
+                    else
+                    {
+                        display_buffer[i + j * 6] = (ips200_bgcolor);
+                    }
+                    temp_top >>= 1;
+                }
+            }
+            ips200_write_16bit_data_array(display_buffer, 6*8);
+        }break;
+        case IPS200_8X16_FONT:
+        {
+            uint16 display_buffer[8*16];
+            ips200_set_region(x, y, x + 7, y + 15);
+            for(i = 0; 8 > i; i ++)
+            {
+                uint8 temp_top = ascii_font_8x16[dat - 32][i];
+                uint8 temp_bottom = ascii_font_8x16[dat - 32][i + 8];
+                for(j = 0; 8 > j; j ++)
+                {
+                    if(temp_top & 0x01)
+                    {
+                        display_buffer[i + j * 8] = (ips200_pencolor);
+                    }
+                    else
+                    {
+                        display_buffer[i + j * 8] = (ips200_bgcolor);
+                    }
+                    temp_top >>= 1;
+                }
+                for(j = 0; 8 > j; j ++)
+                {
+                    if(temp_bottom & 0x01)
+                    {
+                        display_buffer[i + j * 8 + 4 * 16] = (ips200_pencolor);
+                    }
+                    else
+                    {
+                        display_buffer[i + j * 8 + 4 * 16] = (ips200_bgcolor);
+                    }
+                    temp_bottom >>= 1;
+                }
+            }
+            ips200_write_16bit_data_array(display_buffer, 8 * 16);
+        }break;
+        case IPS200_16X16_FONT:
+        {
+            // æš‚ä¸æ”¯æŒ
+        }break;
+    }
+    if(IPS200_TYPE_SPI == ips200_display_type)
+    {
+        IPS200_CS(1);
+    }
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     IPS200 æ˜¾ç¤ºå­—ç¬¦ä¸²
+// å‚æ•°è¯´æ˜     x               åæ ‡xæ–¹å‘çš„èµ·ç‚¹ å‚æ•°èŒƒå›´ [0, ips200_width_max-1]
+// å‚æ•°è¯´æ˜     y               åæ ‡yæ–¹å‘çš„èµ·ç‚¹ å‚æ•°èŒƒå›´ [0, ips200_height_max-1]
+// å‚æ•°è¯´æ˜     dat             éœ€è¦æ˜¾ç¤ºçš„å­—ç¬¦ä¸²
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     ips200_show_string(0, 0, "seekfree");
+// å¤‡æ³¨ä¿¡æ¯     
+//-------------------------------------------------------------------------------------------------------------------
+void ips200_show_string (uint16 x, uint16 y, const char dat[])
+{
+    // å¦‚æœç¨‹åºåœ¨è¾“å‡ºäº†æ–­è¨€ä¿¡æ¯ å¹¶ä¸”æç¤ºå‡ºé”™ä½ç½®åœ¨è¿™é‡Œ
+    // é‚£ä¹ˆä¸€èˆ¬æ˜¯å±å¹•æ˜¾ç¤ºçš„æ—¶å€™è¶…è¿‡å±å¹•åˆ†è¾¨ç‡èŒƒå›´äº†
+    zf_assert(x < ips200_width_max);
+    zf_assert(y < ips200_height_max);
+    
+    uint16 j = 0;
+    while('\0' != dat[j])
+    {
+        switch(ips200_display_font)
+        {
+            case IPS200_6X8_FONT:   ips200_show_char(x + 6 * j, y, dat[j]); break;
+            case IPS200_8X16_FONT:  ips200_show_char(x + 8 * j, y, dat[j]); break;
+            case IPS200_16X16_FONT: break;                                      // æš‚ä¸æ”¯æŒ
+        }
+        j ++;
+    }
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     IPS200 æ˜¾ç¤º32ä½æœ‰ç¬¦å· (å»é™¤æ•´æ•°éƒ¨åˆ†æ— æ•ˆçš„0)
+// å‚æ•°è¯´æ˜     x               åæ ‡xæ–¹å‘çš„èµ·ç‚¹ å‚æ•°èŒƒå›´ [0, ips200_width_max-1]
+// å‚æ•°è¯´æ˜     y               åæ ‡yæ–¹å‘çš„èµ·ç‚¹ å‚æ•°èŒƒå›´ [0, ips200_height_max-1]
+// å‚æ•°è¯´æ˜     dat             éœ€è¦æ˜¾ç¤ºçš„å˜é‡ æ•°æ®ç±»å‹ int32
+// å‚æ•°è¯´æ˜     num             éœ€è¦æ˜¾ç¤ºçš„ä½æ•° æœ€é«˜10ä½  ä¸åŒ…å«æ­£è´Ÿå·
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     ips200_show_int(0, 0, x, 3);                    // x å¯ä»¥ä¸º int32 int16 int8 ç±»å‹
+// å¤‡æ³¨ä¿¡æ¯     è´Ÿæ•°ä¼šæ˜¾ç¤ºä¸€ä¸ª â€˜-â€™å·
+//-------------------------------------------------------------------------------------------------------------------
+void ips200_show_int (uint16 x, uint16 y, const int32 dat, uint8 num)
+{
+    // å¦‚æœç¨‹åºåœ¨è¾“å‡ºäº†æ–­è¨€ä¿¡æ¯ å¹¶ä¸”æç¤ºå‡ºé”™ä½ç½®åœ¨è¿™é‡Œ
+    // é‚£ä¹ˆä¸€èˆ¬æ˜¯å±å¹•æ˜¾ç¤ºçš„æ—¶å€™è¶…è¿‡å±å¹•åˆ†è¾¨ç‡èŒƒå›´äº†
+    zf_assert(x < ips200_width_max);
+    zf_assert(y < ips200_height_max);
+    zf_assert(0 < num);
+    zf_assert(10 >= num);
+
+    int32 dat_temp = dat;
+    int32 offset = 1;
+    char data_buffer[12];
+
+    memset(data_buffer, 0, 12);
+    memset(data_buffer, ' ', num+1);
+
+    // ç”¨æ¥è®¡ç®—ä½™æ•°æ˜¾ç¤º 123 æ˜¾ç¤º 2 ä½åˆ™åº”è¯¥æ˜¾ç¤º 23
+    if(10 > num)
+    {
+        for(; 0 < num; num --)
+        {
+            offset *= 10;
+        }
+        dat_temp %= offset;
+    }
+    func_int_to_str(data_buffer, dat_temp);
+    ips200_show_string(x, y, (const char *)&data_buffer);
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     IPS200 æ˜¾ç¤º32ä½æ— ç¬¦å· (å»é™¤æ•´æ•°éƒ¨åˆ†æ— æ•ˆçš„0)
+// å‚æ•°è¯´æ˜     x               åæ ‡xæ–¹å‘çš„èµ·ç‚¹ å‚æ•°èŒƒå›´ [0, ips114_x_max-1]
+// å‚æ•°è¯´æ˜     y               åæ ‡yæ–¹å‘çš„èµ·ç‚¹ å‚æ•°èŒƒå›´ [0, ips114_y_max-1]
+// å‚æ•°è¯´æ˜     dat             éœ€è¦æ˜¾ç¤ºçš„å˜é‡ æ•°æ®ç±»å‹ uint32
+// å‚æ•°è¯´æ˜     num             éœ€è¦æ˜¾ç¤ºçš„ä½æ•° æœ€é«˜10ä½  ä¸åŒ…å«æ­£è´Ÿå·
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     ips200_show_uint(0, 0, x, 3);                   // x å¯ä»¥ä¸º uint32 uint16 uint8 ç±»å‹
+// å¤‡æ³¨ä¿¡æ¯     
+//-------------------------------------------------------------------------------------------------------------------
+void ips200_show_uint (uint16 x, uint16 y, const uint32 dat, uint8 num)
+{
+    // å¦‚æœç¨‹åºåœ¨è¾“å‡ºäº†æ–­è¨€ä¿¡æ¯ å¹¶ä¸”æç¤ºå‡ºé”™ä½ç½®åœ¨è¿™é‡Œ
+    // é‚£ä¹ˆä¸€èˆ¬æ˜¯å±å¹•æ˜¾ç¤ºçš„æ—¶å€™è¶…è¿‡å±å¹•åˆ†è¾¨ç‡èŒƒå›´äº†
+    zf_assert(x < ips200_width_max);
+    zf_assert(y < ips200_height_max);
+    zf_assert(0 < num);
+    zf_assert(10 >= num);
+
+    uint32 dat_temp = dat;
+    int32 offset = 1;
+    char data_buffer[12];
+    memset(data_buffer, 0, 12);
+    memset(data_buffer, ' ', num);
+
+    // ç”¨æ¥è®¡ç®—ä½™æ•°æ˜¾ç¤º 123 æ˜¾ç¤º 2 ä½åˆ™åº”è¯¥æ˜¾ç¤º 23
+    if(10 > num)
+    {
+        for(; 0 < num; num --)
+        {
+            offset *= 10;
+        }
+        dat_temp %= offset;
+    }
+    func_uint_to_str(data_buffer, dat_temp);
+    ips200_show_string(x, y, (const char *)&data_buffer);
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     IPS200 æ˜¾ç¤ºæµ®ç‚¹æ•°(å»é™¤æ•´æ•°éƒ¨åˆ†æ— æ•ˆçš„0)
+// å‚æ•°è¯´æ˜     x               åæ ‡xæ–¹å‘çš„èµ·ç‚¹ å‚æ•°èŒƒå›´ [0, ips200_width_max-1]
+// å‚æ•°è¯´æ˜     y               åæ ‡yæ–¹å‘çš„èµ·ç‚¹ å‚æ•°èŒƒå›´ [0, ips200_height_max-1]
+// å‚æ•°è¯´æ˜     dat             éœ€è¦æ˜¾ç¤ºçš„å˜é‡ æ•°æ®ç±»å‹ double
+// å‚æ•°è¯´æ˜     num             æ•´æ•°ä½æ˜¾ç¤ºé•¿åº¦   æœ€é«˜8ä½  
+// å‚æ•°è¯´æ˜     pointnum        å°æ•°ä½æ˜¾ç¤ºé•¿åº¦   æœ€é«˜6ä½
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     ips200_show_float(0, 0, x, 2, 3);               // æ˜¾ç¤ºæµ®ç‚¹æ•°   æ•´æ•°æ˜¾ç¤º2ä½   å°æ•°æ˜¾ç¤ºä¸‰ä½
+// å¤‡æ³¨ä¿¡æ¯     ç‰¹åˆ«æ³¨æ„å½“å‘ç°å°æ•°éƒ¨åˆ†æ˜¾ç¤ºçš„å€¼ä¸ä½ å†™å…¥çš„å€¼ä¸ä¸€æ ·çš„æ—¶å€™ï¼Œ
+//              å¯èƒ½æ˜¯ç”±äºæµ®ç‚¹æ•°ç²¾åº¦ä¸¢å¤±é—®é¢˜å¯¼è‡´çš„ï¼Œè¿™å¹¶ä¸æ˜¯æ˜¾ç¤ºå‡½æ•°çš„é—®é¢˜ï¼Œ
+//              æœ‰å…³é—®é¢˜çš„è¯¦æƒ…ï¼Œè¯·è‡ªè¡Œç™¾åº¦å­¦ä¹    æµ®ç‚¹æ•°ç²¾åº¦ä¸¢å¤±é—®é¢˜ã€‚
+//              è´Ÿæ•°ä¼šæ˜¾ç¤ºä¸€ä¸ª â€˜-â€™å·
+//-------------------------------------------------------------------------------------------------------------------
+void ips200_show_float (uint16 x, uint16 y, const double dat, uint8 num, uint8 pointnum)
+{
+    // å¦‚æœç¨‹åºåœ¨è¾“å‡ºäº†æ–­è¨€ä¿¡æ¯ å¹¶ä¸”æç¤ºå‡ºé”™ä½ç½®åœ¨è¿™é‡Œ
+    // é‚£ä¹ˆä¸€èˆ¬æ˜¯å±å¹•æ˜¾ç¤ºçš„æ—¶å€™è¶…è¿‡å±å¹•åˆ†è¾¨ç‡èŒƒå›´äº†
+    zf_assert(x < ips200_width_max);
+    zf_assert(y < ips200_height_max);
+    zf_assert(0 < num);
+    zf_assert(8 >= num);
+    zf_assert(0 < pointnum);
+    zf_assert(6 >= pointnum);
+
+    double dat_temp = dat;
+    double offset = 1.0;
+    char data_buffer[17];
+    memset(data_buffer, 0, 17);
+    memset(data_buffer, ' ', num+pointnum+2);
+
+    // ç”¨æ¥è®¡ç®—ä½™æ•°æ˜¾ç¤º 123 æ˜¾ç¤º 2 ä½åˆ™åº”è¯¥æ˜¾ç¤º 23
+    for(; 0 < num; num --)
+    {
+        offset *= 10;
+    }
+    dat_temp = dat_temp - ((int)dat_temp / (int)offset) * offset;
+    func_double_to_str(data_buffer, dat_temp, pointnum);
+    ips200_show_string(x, y, data_buffer);
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     IPS200 æ˜¾ç¤ºäºŒå€¼å›¾åƒ æ•°æ®æ¯å…«ä¸ªç‚¹ç»„æˆä¸€ä¸ªå­—èŠ‚æ•°æ®
+// å‚æ•°è¯´æ˜     x               åæ ‡xæ–¹å‘çš„èµ·ç‚¹ å‚æ•°èŒƒå›´ [0, ips200_width_max-1]
+// å‚æ•°è¯´æ˜     y               åæ ‡yæ–¹å‘çš„èµ·ç‚¹ å‚æ•°èŒƒå›´ [0, ips200_height_max-1]
+// å‚æ•°è¯´æ˜     *image          å›¾åƒæ•°ç»„æŒ‡é’ˆ
+// å‚æ•°è¯´æ˜     width           å›¾åƒå®é™…å®½åº¦
+// å‚æ•°è¯´æ˜     height          å›¾åƒå®é™…é«˜åº¦
+// å‚æ•°è¯´æ˜     dis_width       å›¾åƒæ˜¾ç¤ºå®½åº¦ å‚æ•°èŒƒå›´ [0, ips200_width_max]
+// å‚æ•°è¯´æ˜     dis_height      å›¾åƒæ˜¾ç¤ºé«˜åº¦ å‚æ•°èŒƒå›´ [0, ips200_height_max]
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     ips200_show_binary_image(0, 0, ov7725_image_binary[0], OV7725_W, OV7725_H, OV7725_W, OV7725_H);
+// å¤‡æ³¨ä¿¡æ¯     ç”¨äºæ˜¾ç¤ºå°é’»é£çš„æœªè§£å‹çš„å‹ç¼©äºŒå€¼åŒ–å›¾åƒ
+//              è¿™ä¸ªå‡½æ•°ä¸å¯ä»¥ç”¨æ¥ç›´æ¥æ˜¾ç¤ºæ€»é’»é£çš„æœªå‹ç¼©çš„äºŒå€¼åŒ–å›¾åƒ
+//              è¿™ä¸ªå‡½æ•°ä¸å¯ä»¥ç”¨æ¥ç›´æ¥æ˜¾ç¤ºæ€»é’»é£çš„æœªå‹ç¼©çš„äºŒå€¼åŒ–å›¾åƒ
+//              è¿™ä¸ªå‡½æ•°ä¸å¯ä»¥ç”¨æ¥ç›´æ¥æ˜¾ç¤ºæ€»é’»é£çš„æœªå‹ç¼©çš„äºŒå€¼åŒ–å›¾åƒ
+//-------------------------------------------------------------------------------------------------------------------
+void ips200_show_binary_image (uint16 x, uint16 y, const uint8 *image, uint16 width, uint16 height, uint16 dis_width, uint16 dis_height)
+{
+    // å¦‚æœç¨‹åºåœ¨è¾“å‡ºäº†æ–­è¨€ä¿¡æ¯ å¹¶ä¸”æç¤ºå‡ºé”™ä½ç½®åœ¨è¿™é‡Œ
+    // é‚£ä¹ˆä¸€èˆ¬æ˜¯å±å¹•æ˜¾ç¤ºçš„æ—¶å€™è¶…è¿‡å±å¹•åˆ†è¾¨ç‡èŒƒå›´äº†
+    zf_assert(x < ips200_width_max);
+    zf_assert(y < ips200_height_max);
+    zf_assert(NULL != image);
+
+    uint32 i = 0, j = 0;
+    uint8 temp = 0;
+    uint32 width_index = 0;
+    uint16 data_buffer[dis_width];
+    const uint8 *image_temp;
+
+    if(IPS200_TYPE_SPI == ips200_display_type)
+    {
+        IPS200_CS(0);
+    }
+    ips200_set_region(x, y, x + dis_width - 1, y + dis_height - 1);             // è®¾ç½®æ˜¾ç¤ºåŒºåŸŸ
+
+    for(j = 0; j < dis_height; j ++)
+    {
+        image_temp = image + j * height / dis_height * width / 8;               // ç›´æ¥å¯¹ image æ“ä½œä¼š Hardfault æš‚æ—¶ä¸çŸ¥é“ä¸ºä»€ä¹ˆ
+        for(i = 0; i < dis_width; i ++)
+        {
+            width_index = i * width / dis_width;
+            temp = *(image_temp + width_index / 8);                             // è¯»å–åƒç´ ç‚¹
+            if(0x80 & (temp << (width_index % 8)))
+            {
+                data_buffer[i] = (RGB565_WHITE);
+            }
+            else
+            {
+                data_buffer[i] = (RGB565_BLACK);
+            }
+        }
+        ips200_write_16bit_data_array(data_buffer, dis_width);
+    }
+    if(IPS200_TYPE_SPI == ips200_display_type)
+    {
+        IPS200_CS(1);
+    }
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     IPS200 æ˜¾ç¤º 8bit ç°åº¦å›¾åƒ å¸¦äºŒå€¼åŒ–é˜ˆå€¼
+// å‚æ•°è¯´æ˜     x               åæ ‡xæ–¹å‘çš„èµ·ç‚¹ å‚æ•°èŒƒå›´ [0, ips200_width_max-1]
+// å‚æ•°è¯´æ˜     y               åæ ‡yæ–¹å‘çš„èµ·ç‚¹ å‚æ•°èŒƒå›´ [0, ips200_height_max-1]
+// å‚æ•°è¯´æ˜     *image          å›¾åƒæ•°ç»„æŒ‡é’ˆ
+// å‚æ•°è¯´æ˜     width           å›¾åƒå®é™…å®½åº¦
+// å‚æ•°è¯´æ˜     height          å›¾åƒå®é™…é«˜åº¦
+// å‚æ•°è¯´æ˜     dis_width       å›¾åƒæ˜¾ç¤ºå®½åº¦ å‚æ•°èŒƒå›´ [0, ips200_width_max]
+// å‚æ•°è¯´æ˜     dis_height      å›¾åƒæ˜¾ç¤ºé«˜åº¦ å‚æ•°èŒƒå›´ [0, ips200_height_max]
+// å‚æ•°è¯´æ˜     threshold       äºŒå€¼åŒ–æ˜¾ç¤ºé˜ˆå€¼ 0-ä¸å¼€å¯äºŒå€¼åŒ–
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     ips200_show_gray_image(0, 0, mt9v03x_image[0], MT9V03X_W, MT9V03X_H, MT9V03X_W, MT9V03X_H, 0);
+// å¤‡æ³¨ä¿¡æ¯     ç”¨äºæ˜¾ç¤ºæ€»é’»é£çš„å›¾åƒ
+//              å¦‚æœè¦æ˜¾ç¤ºäºŒå€¼åŒ–å›¾åƒ ç›´æ¥ä¿®æ”¹æœ€åä¸€ä¸ªå‚æ•°ä¸ºéœ€è¦çš„äºŒå€¼åŒ–é˜ˆå€¼å³å¯
+//              å¦‚æœè¦æ˜¾ç¤ºäºŒå€¼åŒ–å›¾åƒ ç›´æ¥ä¿®æ”¹æœ€åä¸€ä¸ªå‚æ•°ä¸ºéœ€è¦çš„äºŒå€¼åŒ–é˜ˆå€¼å³å¯
+//              å¦‚æœè¦æ˜¾ç¤ºäºŒå€¼åŒ–å›¾åƒ ç›´æ¥ä¿®æ”¹æœ€åä¸€ä¸ªå‚æ•°ä¸ºéœ€è¦çš„äºŒå€¼åŒ–é˜ˆå€¼å³å¯
+//-------------------------------------------------------------------------------------------------------------------
+void ips200_show_gray_image (uint16 x, uint16 y, const uint8 *image, uint16 width, uint16 height, uint16 dis_width, uint16 dis_height, uint8 threshold)
+{
+    // å¦‚æœç¨‹åºåœ¨è¾“å‡ºäº†æ–­è¨€ä¿¡æ¯ å¹¶ä¸”æç¤ºå‡ºé”™ä½ç½®åœ¨è¿™é‡Œ
+    // é‚£ä¹ˆä¸€èˆ¬æ˜¯å±å¹•æ˜¾ç¤ºçš„æ—¶å€™è¶…è¿‡å±å¹•åˆ†è¾¨ç‡èŒƒå›´äº†
+    zf_assert(x < ips200_width_max);
+    zf_assert(y < ips200_height_max);
+    zf_assert(NULL != image);
+
+    uint32 i = 0, j = 0;
+    uint16 color = 0,temp = 0;
+    uint16 data_buffer[dis_width];
+    const uint8 *image_temp;
+
+    if(IPS200_TYPE_SPI == ips200_display_type)
+    {
+        IPS200_CS(0);
+    }
+    ips200_set_region(x, y, x + dis_width - 1, y + dis_height - 1);             // è®¾ç½®æ˜¾ç¤ºåŒºåŸŸ
+
+    for(j = 0; j < dis_height; j ++)
+    {
+        image_temp = image + j * height / dis_height * width;                   // ç›´æ¥å¯¹ image æ“ä½œä¼š Hardfault æš‚æ—¶ä¸çŸ¥é“ä¸ºä»€ä¹ˆ
+        for(i = 0; i < dis_width; i ++)
+        {
+            temp = *(image_temp + i * width / dis_width);                       // è¯»å–åƒç´ ç‚¹
+            if(threshold == 0)
+            {
+                color = (0x001f & ((temp) >> 3)) << 11;
+                color = color | (((0x003f) & ((temp) >> 2)) << 5);
+                color = color | (0x001f & ((temp) >> 3));
+                data_buffer[i] = (color);
+            }
+            else if(temp < threshold)
+            {
+                data_buffer[i] = (RGB565_BLACK);
+            }
+            else
+            {
+                data_buffer[i] = (RGB565_WHITE);
+            }
+        }
+        ips200_write_16bit_data_array(data_buffer, dis_width);
+    }
+    if(IPS200_TYPE_SPI == ips200_display_type)
+    {
+        IPS200_CS(1);
+    }
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     IPS200 æ˜¾ç¤º RGB565 å½©è‰²å›¾åƒ
+// å‚æ•°è¯´æ˜     x               åæ ‡xæ–¹å‘çš„èµ·ç‚¹ å‚æ•°èŒƒå›´ [0, ips200_width_max-1]
+// å‚æ•°è¯´æ˜     y               åæ ‡yæ–¹å‘çš„èµ·ç‚¹ å‚æ•°èŒƒå›´ [0, ips200_height_max-1]
+// å‚æ•°è¯´æ˜     *image          å›¾åƒæ•°ç»„æŒ‡é’ˆ
+// å‚æ•°è¯´æ˜     width           å›¾åƒå®é™…å®½åº¦
+// å‚æ•°è¯´æ˜     height          å›¾åƒå®é™…é«˜åº¦
+// å‚æ•°è¯´æ˜     dis_width       å›¾åƒæ˜¾ç¤ºå®½åº¦ å‚æ•°èŒƒå›´ [0, ips200_width_max]
+// å‚æ•°è¯´æ˜     dis_height      å›¾åƒæ˜¾ç¤ºé«˜åº¦ å‚æ•°èŒƒå›´ [0, ips200_height_max]
+// å‚æ•°è¯´æ˜     color_mode      è‰²å½©æ¨¡å¼ 0-ä½ä½åœ¨å‰ 1-é«˜ä½åœ¨å‰
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     ips200_show_rgb565_image(0, 0, scc8660_image[0], SCC8660_W, SCC8660_H, SCC8660_W, SCC8660_H, 1);
+// å¤‡æ³¨ä¿¡æ¯     ç”¨äºæ˜¾ç¤ºå‡Œç³çš„ RGB565 çš„å›¾åƒ
+//              å¦‚æœè¦æ˜¾ç¤ºä½ä½åœ¨å‰çš„å…¶ä»– RGB565 å›¾åƒ ä¿®æ”¹æœ€åä¸€ä¸ªå‚æ•°å³å¯
+//              å¦‚æœè¦æ˜¾ç¤ºä½ä½åœ¨å‰çš„å…¶ä»– RGB565 å›¾åƒ ä¿®æ”¹æœ€åä¸€ä¸ªå‚æ•°å³å¯
+//              å¦‚æœè¦æ˜¾ç¤ºä½ä½åœ¨å‰çš„å…¶ä»– RGB565 å›¾åƒ ä¿®æ”¹æœ€åä¸€ä¸ªå‚æ•°å³å¯
+//-------------------------------------------------------------------------------------------------------------------
+void ips200_show_rgb565_image (uint16 x, uint16 y, const uint16 *image, uint16 width, uint16 height, uint16 dis_width, uint16 dis_height, uint8 color_mode)
+{
+    // å¦‚æœç¨‹åºåœ¨è¾“å‡ºäº†æ–­è¨€ä¿¡æ¯ å¹¶ä¸”æç¤ºå‡ºé”™ä½ç½®åœ¨è¿™é‡Œ
+    // é‚£ä¹ˆä¸€èˆ¬æ˜¯å±å¹•æ˜¾ç¤ºçš„æ—¶å€™è¶…è¿‡å±å¹•åˆ†è¾¨ç‡èŒƒå›´äº†
+    zf_assert(x < ips200_width_max);
+    zf_assert(y < ips200_height_max);
+    zf_assert(NULL != image);
+
+    uint32 i = 0, j = 0;
+    uint16 data_buffer[dis_width];
+    const uint16 *image_temp;
+
+    if(IPS200_TYPE_SPI == ips200_display_type)
+    {
+        IPS200_CS(0);
+    }
+    ips200_set_region(x, y, x + dis_width - 1, y + dis_height - 1);             // è®¾ç½®æ˜¾ç¤ºåŒºåŸŸ
+
+    for(j = 0; j < dis_height; j ++)
+    {
+        image_temp = image + j * height / dis_height * width;                   // ç›´æ¥å¯¹ image æ“ä½œä¼š Hardfault æš‚æ—¶ä¸çŸ¥é“ä¸ºä»€ä¹ˆ
+        for(i = 0; i < dis_width; i ++)
+        {
+            data_buffer[i] = *(image_temp + i * width / dis_width);             // è¯»å–åƒç´ ç‚¹
+        }
+        if(color_mode)
+        {
+            ips200_write_8bit_data_array((uint8 *)data_buffer, dis_width * 2);
+        }
+        else
+        {
+            ips200_write_16bit_data_array(data_buffer, dis_width);
+        }
+    }
+    if(IPS200_TYPE_SPI == ips200_display_type)
+    {
+        IPS200_CS(1);
+    }
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     IPS200 æ˜¾ç¤ºæ³¢å½¢
+// å‚æ•°è¯´æ˜     x               åæ ‡xæ–¹å‘çš„èµ·ç‚¹ å‚æ•°èŒƒå›´ [0, ips200_width_max-1]
+// å‚æ•°è¯´æ˜     y               åæ ‡yæ–¹å‘çš„èµ·ç‚¹ å‚æ•°èŒƒå›´ [0, ips200_height_max-1]
+// å‚æ•°è¯´æ˜     *wave           æ³¢å½¢æ•°ç»„æŒ‡é’ˆ
+// å‚æ•°è¯´æ˜     width           æ³¢å½¢å®é™…å®½åº¦
+// å‚æ•°è¯´æ˜     value_max       æ³¢å½¢å®é™…æœ€å¤§å€¼
+// å‚æ•°è¯´æ˜     dis_width       æ³¢å½¢æ˜¾ç¤ºå®½åº¦ å‚æ•°èŒƒå›´ [0, ips200_width_max]
+// å‚æ•°è¯´æ˜     dis_value_max   æ³¢å½¢æ˜¾ç¤ºæœ€å¤§å€¼ å‚æ•°èŒƒå›´ [0, ips200_height_max]
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     ips200_show_wave(0, 0, data, 128, 64, 64, 32);
+// å¤‡æ³¨ä¿¡æ¯     
+//-------------------------------------------------------------------------------------------------------------------
+void ips200_show_wave (uint16 x, uint16 y, const uint16 *wave, uint16 width, uint16 value_max, uint16 dis_width, uint16 dis_value_max)
+{
+    // å¦‚æœç¨‹åºåœ¨è¾“å‡ºäº†æ–­è¨€ä¿¡æ¯ å¹¶ä¸”æç¤ºå‡ºé”™ä½ç½®åœ¨è¿™é‡Œ
+    // é‚£ä¹ˆä¸€èˆ¬æ˜¯å±å¹•æ˜¾ç¤ºçš„æ—¶å€™è¶…è¿‡å±å¹•åˆ†è¾¨ç‡èŒƒå›´äº†
+    zf_assert(x < ips200_width_max);
+    zf_assert(y < ips200_height_max);
+    zf_assert(NULL != wave);
+
+    uint32 i = 0, j = 0;
+    uint32 width_index = 0, value_max_index = 0;
+    uint16 data_buffer[dis_width];
+
+    if(IPS200_TYPE_SPI == ips200_display_type)
+    {
+        IPS200_CS(0);
+    }
+    ips200_set_region(x, y, x + dis_width - 1, y + dis_value_max - 1);          // è®¾ç½®æ˜¾ç¤ºåŒºåŸŸ
+    for(j = 0; j < dis_value_max; j ++)
+    {
+        for(i = 0; i < dis_width; i ++)
+        {
+            data_buffer[i] = (ips200_bgcolor); 
+        }
+        ips200_write_16bit_data_array(data_buffer, dis_width);
+    }
+    if(IPS200_TYPE_SPI == ips200_display_type)
+    {
+        IPS200_CS(1);
+    }
+
+    for(i = 0; i < dis_width; i ++)
+    {
+        width_index = i * width / dis_width;
+        value_max_index = *(wave + width_index) * (dis_value_max - 1) / value_max;
+        ips200_draw_point((uint16)(i + x), (uint16)((dis_value_max - 1) - value_max_index + y), ips200_pencolor);
+    }
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     æ±‰å­—æ˜¾ç¤º
+// å‚æ•°è¯´æ˜     x               åæ ‡xæ–¹å‘çš„èµ·ç‚¹ å‚æ•°èŒƒå›´ [0, ips200_width_max-1]
+// å‚æ•°è¯´æ˜     y               åæ ‡yæ–¹å‘çš„èµ·ç‚¹ å‚æ•°èŒƒå›´ [0, ips200_height_max-1]
+// å‚æ•°è¯´æ˜     size            å–æ¨¡çš„æ—¶å€™è®¾ç½®çš„æ±‰å­—å­—ä½“å¤§å° ä¹Ÿå°±æ˜¯ä¸€ä¸ªæ±‰å­—å ç”¨çš„ç‚¹é˜µé•¿å®½ä¸ºå¤šå°‘ä¸ªç‚¹ å–æ¨¡çš„æ—¶å€™éœ€è¦é•¿å®½æ˜¯ä¸€æ ·çš„
+// å‚æ•°è¯´æ˜     *chinese_buffer éœ€è¦æ˜¾ç¤ºçš„æ±‰å­—æ•°ç»„
+// å‚æ•°è¯´æ˜     number          éœ€è¦æ˜¾ç¤ºå¤šå°‘ä½
+// å‚æ•°è¯´æ˜     color           é¢œè‰²æ ¼å¼ RGB565 æˆ–è€…å¯ä»¥ä½¿ç”¨ zf_common_font.h å†… rgb565_color_enum æšä¸¾å€¼æˆ–è€…è‡ªè¡Œå†™å…¥
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     ips200_show_chinese(0, 0, 16, chinese_test[0], 4, RGB565_RED);//æ˜¾ç¤ºfontæ–‡ä»¶é‡Œé¢çš„ ç¤ºä¾‹
+// å¤‡æ³¨ä¿¡æ¯     ä½¿ç”¨PCtoLCD2002è½¯ä»¶å–æ¨¡           é˜´ç ã€é€è¡Œå¼ã€é¡ºå‘   16*16
+//-------------------------------------------------------------------------------------------------------------------
+void ips200_show_chinese (uint16 x, uint16 y, uint8 size, const uint8 *chinese_buffer, uint8 number, const uint16 color)
+{
+    // å¦‚æœç¨‹åºåœ¨è¾“å‡ºäº†æ–­è¨€ä¿¡æ¯ å¹¶ä¸”æç¤ºå‡ºé”™ä½ç½®åœ¨è¿™é‡Œ
+    // é‚£ä¹ˆä¸€èˆ¬æ˜¯å±å¹•æ˜¾ç¤ºçš„æ—¶å€™è¶…è¿‡å±å¹•åˆ†è¾¨ç‡èŒƒå›´äº†
+    zf_assert(x < ips200_width_max);
+    zf_assert(y < ips200_height_max);
+    zf_assert(NULL != chinese_buffer);
+
+    int i = 0, j = 0, k = 0; 
+    uint8 temp = 0, temp1 = 0, temp2 = 0;
+    const uint8 *p_data = chinese_buffer;
+    
+    temp2 = size / 8;
+    
+    if(IPS200_TYPE_SPI == ips200_display_type)
+    {
+        IPS200_CS(0);
+    }
+    ips200_set_region(x, y, number * size - 1 + x, y + size - 1);
+    
+    for(i = 0; i < size; i ++)
+    {
+        temp1 = number;
+        p_data = chinese_buffer + i * temp2;
+        while(temp1 --)
+        {
+            for(k = 0; k < temp2; k ++)
+            {
+                for(j = 8; 0 < j; j --)
+                {
+                    temp = (*p_data >> (j - 1)) & 0x01;
+                    if(temp)
+                    {
+                        ips200_write_16bit_data(color);
+                    }
+                    else
+                    {
+                        ips200_write_16bit_data(ips200_bgcolor);
+                    }
+                }
+                p_data ++;
+            }
+            p_data = p_data - temp2 + temp2 * size;
+        }   
+    }
+    if(IPS200_TYPE_SPI == ips200_display_type)
+    {
+        IPS200_CS(1);
+    }
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     2å¯¸ IPSæ¶²æ™¶åˆå§‹åŒ–
+// å‚æ•°è¯´æ˜     type_select     ä¸¤å¯¸å±æ¥å£ç±»å‹ IPS200_TYPE_SPI ä¸º SPI æ¥å£ä¸²å£ä¸¤å¯¸å± IPS200_TYPE_PARALLEL8 ä¸º 8080 åè®®å…«ä½å¹¶å£ä¸¤å¯¸å±
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     ips200_init(IPS200_TYPE_PARALLEL8);
+// å¤‡æ³¨ä¿¡æ¯     
+//-------------------------------------------------------------------------------------------------------------------
+void ips200_init (ips200_type_enum type_select)
+{
+    if(IPS200_TYPE_SPI == type_select)
+    {
+        ips200_display_type = IPS200_TYPE_SPI;
+        ips_rst_pin = IPS200_RST_PIN_SPI;
+        ips_bl_pin =  IPS200_BLk_PIN_SPI;
+        ips_cs_pin =  IPS200_CS_PIN_SPI;
+#if IPS200_USE_SOFT_SPI
+        soft_spi_init(&ips200_spi, 0, IPS200_SOFT_SPI_DELAY, IPS200_SCL_PIN, IPS200_SDA_PIN, SOFT_SPI_PIN_NULL, SOFT_SPI_PIN_NULL);
+#else
+        spi_init(IPS200_SPI, SPI_MODE0, IPS200_SPI_SPEED, IPS200_SCL_PIN_SPI, IPS200_SDA_PIN_SPI, IPS200_SDA_IN_PIN_SPI, SPI_CS_NULL);
+#endif
+
+        gpio_init(IPS200_DC_PIN_SPI, GPO, GPIO_LOW, GPO_PUSH_PULL);
+        gpio_init(ips_rst_pin, GPO, GPIO_LOW, GPO_PUSH_PULL);
+        gpio_init(ips_cs_pin, GPO, GPIO_HIGH, GPO_PUSH_PULL);
+        gpio_init(ips_bl_pin, GPO, GPIO_HIGH, GPO_PUSH_PULL);
+    }
+    else
+    {
+        ips200_display_type = IPS200_TYPE_PARALLEL8;
+        ips_rst_pin = IPS200_RST_PIN_PARALLEL8;
+        ips_bl_pin = IPS200_BL_PIN_PARALLEL8;
+        ips_cs_pin =  IPS200_CS_PIN_PARALLEL8;
+
+        gpio_init(ips_rst_pin, GPO, GPIO_LOW, GPO_PUSH_PULL);                   // RTS
+        gpio_init(ips_bl_pin, GPO, GPIO_LOW, GPO_PUSH_PULL);                    // BL
+        gpio_init(ips_cs_pin, GPO, GPIO_HIGH, GPO_PUSH_PULL);                   // LCD_CS
+
+        gpio_init(IPS200_RD_PIN_PARALLEL8, GPO, GPIO_LOW, GPO_PUSH_PULL);       // LCD_RD
+        gpio_init(IPS200_WR_PIN_PARALLEL8, GPO, GPIO_LOW, GPO_PUSH_PULL);       // LCD_WR
+        gpio_init(IPS200_RS_PIN_PARALLEL8, GPO, GPIO_HIGH, GPO_PUSH_PULL);      // LCD_RS
+
+        gpio_init(IPS200_D0_PIN_PARALLEL8, GPO, GPIO_HIGH, GPO_PUSH_PULL);      // LCD_D0
+        gpio_init(IPS200_D1_PIN_PARALLEL8, GPO, GPIO_HIGH, GPO_PUSH_PULL);      // LCD_D1
+
+        gpio_init(IPS200_D2_PIN_PARALLEL8, GPO, GPIO_HIGH, GPO_PUSH_PULL);      // LCD_D2
+        gpio_init(IPS200_D3_PIN_PARALLEL8, GPO, GPIO_HIGH, GPO_PUSH_PULL);      // LCD_D3
+
+        gpio_init(IPS200_D4_PIN_PARALLEL8, GPO, GPIO_HIGH, GPO_PUSH_PULL);      // LCD_D4
+        gpio_init(IPS200_D5_PIN_PARALLEL8, GPO, GPIO_HIGH, GPO_PUSH_PULL);      // LCD_D5
+        gpio_init(IPS200_D6_PIN_PARALLEL8, GPO, GPIO_HIGH, GPO_PUSH_PULL);      // LCD_D6
+        gpio_init(IPS200_D7_PIN_PARALLEL8, GPO, GPIO_HIGH, GPO_PUSH_PULL);      // LCD_D7
+    }
+
+    ips200_set_dir(ips200_display_dir);
+    ips200_set_color(ips200_pencolor, ips200_bgcolor);
+    
+    IPS200_BL(1);
+    IPS200_RST(0);  
+    system_delay_ms(5);
+    IPS200_RST(1);      
+    system_delay_ms(120);
+    
+    if(IPS200_TYPE_SPI == ips200_display_type)
+    {
+        IPS200_CS(0);
+    }
+    ips200_write_command(0x11);
+    system_delay_ms(120);
+
+    ips200_write_command(0x36);
+    switch(ips200_display_dir)
+    {
+        case IPS200_PORTAIT:        ips200_write_8bit_data(0x00);   break;
+        case IPS200_PORTAIT_180:    ips200_write_8bit_data(0xC0);   break;
+        case IPS200_CROSSWISE:      ips200_write_8bit_data(0x70);   break;
+        case IPS200_CROSSWISE_180:  ips200_write_8bit_data(0xA0);   break;
+    }
+
+    ips200_write_command(0x3A);
+    ips200_write_8bit_data(0x05);
+    
+    ips200_write_command(0xB2);
+    ips200_write_8bit_data(0x0C);
+    ips200_write_8bit_data(0x0C);
+    ips200_write_8bit_data(0x00);
+    ips200_write_8bit_data(0x33);
+    ips200_write_8bit_data(0x33);
+
+    ips200_write_command(0xB7);
+    ips200_write_8bit_data(0x35);
+
+    ips200_write_command(0xBB);
+    ips200_write_8bit_data(0x29);                                               // 32 Vcom=1.35V
+
+    ips200_write_command(0xC2);
+    ips200_write_8bit_data(0x01);
+
+    ips200_write_command(0xC3);
+    ips200_write_8bit_data(0x19);                                               // GVDD=4.8V 
+
+    ips200_write_command(0xC4);
+    ips200_write_8bit_data(0x20);                                               // VDV, 0x20:0v
+
+    ips200_write_command(0xC5);
+    ips200_write_8bit_data(0x1A);                                               // VCOM Offset Set
+
+    ips200_write_command(0xC6);
+    ips200_write_8bit_data(0x01F);                                              // 0x0F:60Hz
+
+    ips200_write_command(0xD0);
+    ips200_write_8bit_data(0xA4);
+    ips200_write_8bit_data(0xA1);
+                
+    ips200_write_command(0xE0);
+    ips200_write_8bit_data(0xD0);
+    ips200_write_8bit_data(0x08);
+    ips200_write_8bit_data(0x0E);
+    ips200_write_8bit_data(0x09);
+    ips200_write_8bit_data(0x09);
+    ips200_write_8bit_data(0x05);
+    ips200_write_8bit_data(0x31);
+    ips200_write_8bit_data(0x33);
+    ips200_write_8bit_data(0x48);
+    ips200_write_8bit_data(0x17);
+    ips200_write_8bit_data(0x14);
+    ips200_write_8bit_data(0x15);
+    ips200_write_8bit_data(0x31);
+    ips200_write_8bit_data(0x34);
+
+    ips200_write_command(0xE1);  
+    ips200_write_8bit_data(0xD0);
+    ips200_write_8bit_data(0x08);
+    ips200_write_8bit_data(0x0E);
+    ips200_write_8bit_data(0x09);
+    ips200_write_8bit_data(0x09);
+    ips200_write_8bit_data(0x15);
+    ips200_write_8bit_data(0x31);
+    ips200_write_8bit_data(0x33);
+    ips200_write_8bit_data(0x48);
+    ips200_write_8bit_data(0x17);
+    ips200_write_8bit_data(0x14);
+    ips200_write_8bit_data(0x15);
+    ips200_write_8bit_data(0x31);
+    ips200_write_8bit_data(0x34);
+
+    ips200_write_command(0x21);
+    
+    ips200_write_command(0x29);
+    if(IPS200_TYPE_SPI == ips200_display_type)
+    {
+        IPS200_CS(1);
+    }
+
+    ips200_clear();                                                             // åˆå§‹åŒ–ä¸ºç™½å±
+    ips200_debug_init();
+}
+

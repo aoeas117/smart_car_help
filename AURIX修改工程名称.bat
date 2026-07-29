@@ -1,42 +1,42 @@
-@echo off
-setlocal enabledelayedexpansion
-set "sourceFile=.project"
-set "target_line="
-for /f "tokens=1* delims=:" %%a in ('findstr /n "^" "%sourceFile%"') do (
-    if %%a equ 3 set "target_line=%%b"
-)
-for /f "tokens=3 delims=<>" %%c in ("%target_line%") do set "old_str=%%c"
-echo µ±Ç°¹¤³ÌÃû³Æ: %old_str%
-set /p "userInput=ÇëÊäÈëÐÂµÄ¹¤³ÌÃû³Æ: "
-set "tempFile=temp.txt"
-set "oldString=%old_str%"
-set "newString=%userInput%"
-if exist "%tempFile%" del /Q "%tempFile%"
-for /f "delims=" %%i in ('type "%sourceFile%"') do (
-    set "line=%%i"
-    set "modified=!line!"
-    if defined modified (
-        set "modified=!modified:%oldString%=%newString%!"
-        echo !modified!>>"%tempFile%"
-    ) else (
-        echo %%i>>"%tempFile%"
-    )
-)
-move /y "%tempFile%" "%sourceFile%" >nul 2>&1
-
-set "sourceFile=.cproject"
-if exist "%tempFile%" del /Q "%tempFile%"
-for /f "delims=" %%i in ('type "%sourceFile%"') do (
-    set "line=%%i"
-    set "modified=!line!"
-    if defined modified (
-        set "modified=!modified:%oldString%=%newString%!"
-        echo !modified!>>"%tempFile%"
-    ) else (
-        echo %%i>>"%tempFile%"
-    )
-)
-move /y "%tempFile%" "%sourceFile%" >nul 2>&1
-call É¾³ýÁÙÊ±ÎÄ¼þ.bat
-endlocal
-
+@echo off
+setlocal enabledelayedexpansion
+set "sourceFile=.project"
+set "target_line="
+for /f "tokens=1* delims=:" %%a in ('findstr /n "^" "%sourceFile%"') do (
+    if %%a equ 3 set "target_line=%%b"
+)
+for /f "tokens=3 delims=<>" %%c in ("%target_line%") do set "old_str=%%c"
+echo å½“å‰å·¥ç¨‹åç§°: %old_str%
+set /p "userInput=è¯·è¾“å…¥æ–°çš„å·¥ç¨‹åç§°: "
+set "tempFile=temp.txt"
+set "oldString=%old_str%"
+set "newString=%userInput%"
+if exist "%tempFile%" del /Q "%tempFile%"
+for /f "delims=" %%i in ('type "%sourceFile%"') do (
+    set "line=%%i"
+    set "modified=!line!"
+    if defined modified (
+        set "modified=!modified:%oldString%=%newString%!"
+        echo !modified!>>"%tempFile%"
+    ) else (
+        echo %%i>>"%tempFile%"
+    )
+)
+move /y "%tempFile%" "%sourceFile%" >nul 2>&1
+
+set "sourceFile=.cproject"
+if exist "%tempFile%" del /Q "%tempFile%"
+for /f "delims=" %%i in ('type "%sourceFile%"') do (
+    set "line=%%i"
+    set "modified=!line!"
+    if defined modified (
+        set "modified=!modified:%oldString%=%newString%!"
+        echo !modified!>>"%tempFile%"
+    ) else (
+        echo %%i>>"%tempFile%"
+    )
+)
+move /y "%tempFile%" "%sourceFile%" >nul 2>&1
+call åˆ é™¤ä¸´æ—¶æ–‡ä»¶.bat
+endlocal
+

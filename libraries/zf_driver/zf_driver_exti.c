@@ -1,212 +1,212 @@
-/*********************************************************************************************************************
-* TC264 Opensourec Library ¼´£¨TC264 ¿ªÔ´¿â£©ÊÇÒ»¸ö»ùÓÚ¹Ù·½ SDK ½Ó¿ÚµÄµÚÈı·½¿ªÔ´¿â
-* Copyright (c) 2022 SEEKFREE Öğ·É¿Æ¼¼
-*
-* ±¾ÎÄ¼şÊÇ TC264 ¿ªÔ´¿âµÄÒ»²¿·Ö
-*
-* TC264 ¿ªÔ´¿â ÊÇÃâ·ÑÈí¼ş
-* Äú¿ÉÒÔ¸ù¾İ×ÔÓÉÈí¼ş»ù½ğ»á·¢²¼µÄ GPL£¨GNU General Public License£¬¼´ GNUÍ¨ÓÃ¹«¹²Ğí¿ÉÖ¤£©µÄÌõ¿î
-* ¼´ GPL µÄµÚ3°æ£¨¼´ GPL3.0£©»ò£¨ÄúÑ¡ÔñµÄ£©ÈÎºÎºóÀ´µÄ°æ±¾£¬ÖØĞÂ·¢²¼ºÍ/»òĞŞ¸ÄËü
-*
-* ±¾¿ªÔ´¿âµÄ·¢²¼ÊÇÏ£ÍûËüÄÜ·¢»Ó×÷ÓÃ£¬µ«²¢Î´¶ÔÆä×÷ÈÎºÎµÄ±£Ö¤
-* ÉõÖÁÃ»ÓĞÒşº¬µÄÊÊÏúĞÔ»òÊÊºÏÌØ¶¨ÓÃÍ¾µÄ±£Ö¤
-* ¸ü¶àÏ¸½ÚÇë²Î¼û GPL
-*
-* ÄúÓ¦¸ÃÔÚÊÕµ½±¾¿ªÔ´¿âµÄÍ¬Ê±ÊÕµ½Ò»·İ GPL µÄ¸±±¾
-* Èç¹ûÃ»ÓĞ£¬Çë²ÎÔÄ<https://www.gnu.org/licenses/>
-*
-* ¶îÍâ×¢Ã÷£º
-* ±¾¿ªÔ´¿âÊ¹ÓÃ GPL3.0 ¿ªÔ´Ğí¿ÉÖ¤Ğ­Òé ÒÔÉÏĞí¿ÉÉêÃ÷ÎªÒëÎÄ°æ±¾
-* Ğí¿ÉÉêÃ÷Ó¢ÎÄ°æÔÚ libraries/doc ÎÄ¼ş¼ĞÏÂµÄ GPL3_permission_statement.txt ÎÄ¼şÖĞ
-* Ğí¿ÉÖ¤¸±±¾ÔÚ libraries ÎÄ¼ş¼ĞÏÂ ¼´¸ÃÎÄ¼ş¼ĞÏÂµÄ LICENSE ÎÄ¼ş
-* »¶Ó­¸÷Î»Ê¹ÓÃ²¢´«²¥±¾³ÌĞò µ«ĞŞ¸ÄÄÚÈİÊ±±ØĞë±£ÁôÖğ·É¿Æ¼¼µÄ°æÈ¨ÉùÃ÷£¨¼´±¾ÉùÃ÷£©
-*
-* ÎÄ¼şÃû³Æ          zf_driver_exti
-* ¹«Ë¾Ãû³Æ          ³É¶¼Öğ·É¿Æ¼¼ÓĞÏŞ¹«Ë¾
-* °æ±¾ĞÅÏ¢          ²é¿´ libraries/doc ÎÄ¼ş¼ĞÄÚ version ÎÄ¼ş °æ±¾ËµÃ÷
-* ¿ª·¢»·¾³          ADS v1.10.2
-* ÊÊÓÃÆ½Ì¨          TC264D
-* µêÆÌÁ´½Ó          https://seekfree.taobao.com/
-*
-* ĞŞ¸Ä¼ÇÂ¼
-* ÈÕÆÚ              ×÷Õß                ±¸×¢
-* 2022-09-15       pudding             first version
-********************************************************************************************************************/
-
-#include "Src/Std/IfxSrc.h"
-#include "SysSe/Bsp/Bsp.h"
-#include "isr_config.h"
-#include "zf_common_debug.h"
-#include "zf_driver_exti.h"
-
-//-------------------------------------------------------------------------------------------------------------------
-//  º¯Êı¼ò½é     »ñÈ¡¶Ë¿Ú²ÎÊı
-//  ·µ»Ø²ÎÊı     IfxScu_Req_In
-//  Ê¹ÓÃÊ¾Àı     get_exit_pin(ERU_CH0_REQ4_P10_7);
-//  ±¸×¢ĞÅÏ¢     ÄÚ²¿µ÷ÓÃ
-//-------------------------------------------------------------------------------------------------------------------
-static IfxScu_Req_In* get_exit_pin (exti_pin_enum exti_pin)
-{
-    IfxScu_Req_In* get_exit_pin_config;
-
-    switch(exti_pin)
-    {
-        case ERU_CH0_REQ0_P15_4:   get_exit_pin_config =  &IfxScu_REQ0_P15_4_IN;   break;
-        case ERU_CH1_REQ10_P14_3:  get_exit_pin_config =  &IfxScu_REQ10_P14_3_IN;  break;
-        case ERU_CH2_REQ7_P00_4:   get_exit_pin_config =  &IfxScu_REQ7_P00_4_IN;   break;
-        case ERU_CH2_REQ14_P02_1:  get_exit_pin_config =  &IfxScu_REQ14_P02_1_IN;  break;
-        case ERU_CH2_REQ2_P10_2:   get_exit_pin_config =  &IfxScu_REQ2_P10_2_IN;   break;
-        case ERU_CH3_REQ6_P02_0:   get_exit_pin_config =  &IfxScu_REQ6_P02_0_IN;   break;
-        case ERU_CH3_REQ3_P10_3:   get_exit_pin_config =  &IfxScu_REQ3_P10_3_IN;   break;
-        case ERU_CH3_REQ15_P14_1:  get_exit_pin_config =  &IfxScu_REQ15_P14_1_IN;  break;
-        case ERU_CH4_REQ13_P15_5:  get_exit_pin_config =  &IfxScu_REQ13_P15_5_IN;  break;
-        case ERU_CH4_REQ8_P33_7:   get_exit_pin_config =  &IfxScu_REQ8_P33_7_IN;   break;
-        case ERU_CH5_REQ1_P15_8:   get_exit_pin_config =  &IfxScu_REQ1_P15_8_IN;   break;
-        case ERU_CH6_REQ12_P11_10: get_exit_pin_config =  &IfxScu_REQ12_P11_10_IN; break;
-        case ERU_CH6_REQ9_P20_0:   get_exit_pin_config =  &IfxScu_REQ9_P20_0_IN;   break;
-        case ERU_CH7_REQ16_P15_1:  get_exit_pin_config =  &IfxScu_REQ16_P15_1_IN;  break;
-        case ERU_CH7_REQ11_P20_9:  get_exit_pin_config =  &IfxScu_REQ11_P20_9_IN;  break;
-        default: zf_assert(FALSE); get_exit_pin_config =  NULL;
-    }
-
-    return get_exit_pin_config;
-}
-
-
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     EXTI ÖĞ¶ÏÊ¹ÄÜ
-// ²ÎÊıËµÃ÷     pin             Ñ¡Ôñ EXTI Òı½Å (¿ÉÑ¡Ôñ·¶Î§ÓÉ zf_driver_exti.h ÄÚ exti_pin_enum Ã¶¾ÙÖµÈ·¶¨)
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     exti_enable(ERU_CH0_REQ4_P10_7);
-// ±¸×¢ĞÅÏ¢
-//-------------------------------------------------------------------------------------------------------------------
-void exti_enable (exti_pin_enum eru_pin)
-{
-    IfxScuEru_OutputChannel    outputChannel = (IfxScuEru_OutputChannel)(eru_pin/3);
-
-    volatile Ifx_SRC_SRCR *src = &MODULE_SRC.SCU.SCU.ERU[(int)outputChannel % 4];
-    IfxSrc_enable(src);
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// º¯Êı¼ò½é     EXTI ÖĞ¶ÏÊ§ÄÜ
-// ²ÎÊıËµÃ÷     pin             Ñ¡Ôñ EXTI Òı½Å (¿ÉÑ¡Ôñ·¶Î§ÓÉ zf_driver_exti.h ÄÚ exti_pin_enum Ã¶¾ÙÖµÈ·¶¨)
-// ·µ»Ø²ÎÊı     void
-// Ê¹ÓÃÊ¾Àı     exti_disable(A0);
-// ±¸×¢ĞÅÏ¢
-//-------------------------------------------------------------------------------------------------------------------
-void exti_disable (exti_pin_enum eru_pin)
-{
-    IfxScuEru_OutputChannel    outputChannel = (IfxScuEru_OutputChannel)(eru_pin/3);
-
-    volatile Ifx_SRC_SRCR *src = &MODULE_SRC.SCU.SCU.ERU[(int)outputChannel % 4];
-    IfxSrc_disable(src);
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-//  º¯Êı¼ò½é      EXTI Ê§ÄÜ
-//  ·µ»Ø²ÎÊı      void
-//  Ê¹ÓÃÊ¾Àı      exti_disable(ERU_CH0_REQ0_P15_4);
-//-------------------------------------------------------------------------------------------------------------------
-void exti_all_close (void)
-{
-    volatile Ifx_SRC_SRCR *src;
-    int8 channel;
-    for(channel = 0; channel < 4; channel ++)
-    {
-        src = &MODULE_SRC.SCU.SCU.ERU[channel];
-        IfxSrc_deinit(src);
-    }
-}
-//-------------------------------------------------------------------------------------------------------------------
-//  º¯Êı¼ò½é      EXTI ÖĞ¶Ï³õÊ¼»¯
-//  ²ÎÊıËµÃ÷      eru_pin         ÉèÖÃeruÍ¨µÀ¼°Òı½Å
-//  ²ÎÊıËµÃ÷      trigger         ÉèÖÃ´¥·¢·½Ê½
-//  ·µ»Ø²ÎÊı      void
-//  Ê¹ÓÃÊ¾Àı      exti_init(ERU_CH0_REQ0_P15_4, EXTI_TRIGGER_RISING);   // eruÍ¨µÀ0 Ê¹ÓÃP15_4Òı½Å£¬ÉÏÉıÑØ´¥·¢ÖĞ¶Ï
-//  ±¸×¢ĞÅÏ¢
-//-------------------------------------------------------------------------------------------------------------------
-void exti_init (exti_pin_enum exti_pin, exti_trigger_enum trigger)
-{
-    boolean interrupt_state = disableInterrupts();
-
-    IfxScu_Req_In *reqPin;
-
-    reqPin = get_exit_pin(exti_pin);
-
-    IfxScuEru_initReqPin(reqPin, IfxPort_InputMode_pullUp);
-
-    IfxScuEru_InputChannel inputChannel = (IfxScuEru_InputChannel)reqPin->channelId;
-
-    IfxScuEru_InputNodePointer triggerSelect = (IfxScuEru_InputNodePointer)(exti_pin/3);
-    IfxScuEru_OutputChannel    outputChannel = (IfxScuEru_OutputChannel)(exti_pin/3);
-
-    switch(trigger)
-    {
-        case EXTI_TRIGGER_RISING:
-        {
-            IfxScuEru_disableFallingEdgeDetection(inputChannel);
-            IfxScuEru_enableRisingEdgeDetection(inputChannel);
-        }break;
-
-        case EXTI_TRIGGER_FALLING:
-        {
-            IfxScuEru_enableFallingEdgeDetection(inputChannel);
-            IfxScuEru_disableRisingEdgeDetection(inputChannel);
-        }break;
-
-        case EXTI_TRIGGER_BOTH:
-        {
-            IfxScuEru_enableFallingEdgeDetection(inputChannel);
-            IfxScuEru_enableRisingEdgeDetection(inputChannel);
-        }break;
-
-        default: zf_assert(FALSE);
-    }
-
-    IfxScuEru_enableTriggerPulse(inputChannel);
-    IfxScuEru_connectTrigger(inputChannel, triggerSelect);
-
-    IfxScuEru_setFlagPatternDetection(outputChannel, inputChannel, TRUE);
-    IfxScuEru_enablePatternDetectionTrigger(outputChannel);
-    IfxScuEru_setInterruptGatingPattern(outputChannel, IfxScuEru_InterruptGatingPattern_alwaysActive);
-
-
-    volatile Ifx_SRC_SRCR *src = &MODULE_SRC.SCU.SCU.ERU[(int)outputChannel % 4];
-    IfxSrc_Tos exit_service;
-    uint8 exit_priority;
-    switch((exti_pin/3)%4)
-    {
-        case 0:
-        {
-            exit_service  = EXTI_CH0_CH4_INT_SERVICE;
-            exit_priority = EXTI_CH0_CH4_INT_PRIO;
-        }break;
-
-        case 1:
-        {
-            exit_service  = EXTI_CH1_CH5_INT_SERVICE;
-            exit_priority = EXTI_CH1_CH5_INT_PRIO;
-        }break;
-
-        case 2:
-        {
-            exit_service  = EXTI_CH2_CH6_INT_SERVICE;
-            exit_priority = EXTI_CH2_CH6_INT_PRIO;
-        }break;
-
-        case 3:
-        {
-            exit_service  = EXTI_CH3_CH7_INT_SERVICE;
-            exit_priority = EXTI_CH3_CH7_INT_PRIO;
-        }break;
-
-    }
-#pragma warning 507
-    IfxSrc_init(src, exit_service, exit_priority);
-#pragma warning default
-    IfxSrc_enable(src);
-
-    restoreInterrupts(interrupt_state);
-}
+/*********************************************************************************************************************
+* TC264 Opensourec Library å³ï¼ˆTC264 å¼€æºåº“ï¼‰æ˜¯ä¸€ä¸ªåŸºäºå®˜æ–¹ SDK æ¥å£çš„ç¬¬ä¸‰æ–¹å¼€æºåº“
+* Copyright (c) 2022 SEEKFREE é€é£ç§‘æŠ€
+*
+* æœ¬æ–‡ä»¶æ˜¯ TC264 å¼€æºåº“çš„ä¸€éƒ¨åˆ†
+*
+* TC264 å¼€æºåº“ æ˜¯å…è´¹è½¯ä»¶
+* æ‚¨å¯ä»¥æ ¹æ®è‡ªç”±è½¯ä»¶åŸºé‡‘ä¼šå‘å¸ƒçš„ GPLï¼ˆGNU General Public Licenseï¼Œå³ GNUé€šç”¨å…¬å…±è®¸å¯è¯ï¼‰çš„æ¡æ¬¾
+* å³ GPL çš„ç¬¬3ç‰ˆï¼ˆå³ GPL3.0ï¼‰æˆ–ï¼ˆæ‚¨é€‰æ‹©çš„ï¼‰ä»»ä½•åæ¥çš„ç‰ˆæœ¬ï¼Œé‡æ–°å‘å¸ƒå’Œ/æˆ–ä¿®æ”¹å®ƒ
+*
+* æœ¬å¼€æºåº“çš„å‘å¸ƒæ˜¯å¸Œæœ›å®ƒèƒ½å‘æŒ¥ä½œç”¨ï¼Œä½†å¹¶æœªå¯¹å…¶ä½œä»»ä½•çš„ä¿è¯
+* ç”šè‡³æ²¡æœ‰éšå«çš„é€‚é”€æ€§æˆ–é€‚åˆç‰¹å®šç”¨é€”çš„ä¿è¯
+* æ›´å¤šç»†èŠ‚è¯·å‚è§ GPL
+*
+* æ‚¨åº”è¯¥åœ¨æ”¶åˆ°æœ¬å¼€æºåº“çš„åŒæ—¶æ”¶åˆ°ä¸€ä»½ GPL çš„å‰¯æœ¬
+* å¦‚æœæ²¡æœ‰ï¼Œè¯·å‚é˜…<https://www.gnu.org/licenses/>
+*
+* é¢å¤–æ³¨æ˜ï¼š
+* æœ¬å¼€æºåº“ä½¿ç”¨ GPL3.0 å¼€æºè®¸å¯è¯åè®® ä»¥ä¸Šè®¸å¯ç”³æ˜ä¸ºè¯‘æ–‡ç‰ˆæœ¬
+* è®¸å¯ç”³æ˜è‹±æ–‡ç‰ˆåœ¨ libraries/doc æ–‡ä»¶å¤¹ä¸‹çš„ GPL3_permission_statement.txt æ–‡ä»¶ä¸­
+* è®¸å¯è¯å‰¯æœ¬åœ¨ libraries æ–‡ä»¶å¤¹ä¸‹ å³è¯¥æ–‡ä»¶å¤¹ä¸‹çš„ LICENSE æ–‡ä»¶
+* æ¬¢è¿å„ä½ä½¿ç”¨å¹¶ä¼ æ’­æœ¬ç¨‹åº ä½†ä¿®æ”¹å†…å®¹æ—¶å¿…é¡»ä¿ç•™é€é£ç§‘æŠ€çš„ç‰ˆæƒå£°æ˜ï¼ˆå³æœ¬å£°æ˜ï¼‰
+*
+* æ–‡ä»¶åç§°          zf_driver_exti
+* å…¬å¸åç§°          æˆéƒ½é€é£ç§‘æŠ€æœ‰é™å…¬å¸
+* ç‰ˆæœ¬ä¿¡æ¯          æŸ¥çœ‹ libraries/doc æ–‡ä»¶å¤¹å†… version æ–‡ä»¶ ç‰ˆæœ¬è¯´æ˜
+* å¼€å‘ç¯å¢ƒ          ADS v1.10.2
+* é€‚ç”¨å¹³å°          TC264D
+* åº—é“ºé“¾æ¥          https://seekfree.taobao.com/
+*
+* ä¿®æ”¹è®°å½•
+* æ—¥æœŸ              ä½œè€…                å¤‡æ³¨
+* 2022-09-15       pudding             first version
+********************************************************************************************************************/
+
+#include "Src/Std/IfxSrc.h"
+#include "SysSe/Bsp/Bsp.h"
+#include "isr_config.h"
+#include "zf_common_debug.h"
+#include "zf_driver_exti.h"
+
+//-------------------------------------------------------------------------------------------------------------------
+//  å‡½æ•°ç®€ä»‹     è·å–ç«¯å£å‚æ•°
+//  è¿”å›å‚æ•°     IfxScu_Req_In
+//  ä½¿ç”¨ç¤ºä¾‹     get_exit_pin(ERU_CH0_REQ4_P10_7);
+//  å¤‡æ³¨ä¿¡æ¯     å†…éƒ¨è°ƒç”¨
+//-------------------------------------------------------------------------------------------------------------------
+static IfxScu_Req_In* get_exit_pin (exti_pin_enum exti_pin)
+{
+    IfxScu_Req_In* get_exit_pin_config;
+
+    switch(exti_pin)
+    {
+        case ERU_CH0_REQ0_P15_4:   get_exit_pin_config =  &IfxScu_REQ0_P15_4_IN;   break;
+        case ERU_CH1_REQ10_P14_3:  get_exit_pin_config =  &IfxScu_REQ10_P14_3_IN;  break;
+        case ERU_CH2_REQ7_P00_4:   get_exit_pin_config =  &IfxScu_REQ7_P00_4_IN;   break;
+        case ERU_CH2_REQ14_P02_1:  get_exit_pin_config =  &IfxScu_REQ14_P02_1_IN;  break;
+        case ERU_CH2_REQ2_P10_2:   get_exit_pin_config =  &IfxScu_REQ2_P10_2_IN;   break;
+        case ERU_CH3_REQ6_P02_0:   get_exit_pin_config =  &IfxScu_REQ6_P02_0_IN;   break;
+        case ERU_CH3_REQ3_P10_3:   get_exit_pin_config =  &IfxScu_REQ3_P10_3_IN;   break;
+        case ERU_CH3_REQ15_P14_1:  get_exit_pin_config =  &IfxScu_REQ15_P14_1_IN;  break;
+        case ERU_CH4_REQ13_P15_5:  get_exit_pin_config =  &IfxScu_REQ13_P15_5_IN;  break;
+        case ERU_CH4_REQ8_P33_7:   get_exit_pin_config =  &IfxScu_REQ8_P33_7_IN;   break;
+        case ERU_CH5_REQ1_P15_8:   get_exit_pin_config =  &IfxScu_REQ1_P15_8_IN;   break;
+        case ERU_CH6_REQ12_P11_10: get_exit_pin_config =  &IfxScu_REQ12_P11_10_IN; break;
+        case ERU_CH6_REQ9_P20_0:   get_exit_pin_config =  &IfxScu_REQ9_P20_0_IN;   break;
+        case ERU_CH7_REQ16_P15_1:  get_exit_pin_config =  &IfxScu_REQ16_P15_1_IN;  break;
+        case ERU_CH7_REQ11_P20_9:  get_exit_pin_config =  &IfxScu_REQ11_P20_9_IN;  break;
+        default: zf_assert(FALSE); get_exit_pin_config =  NULL;
+    }
+
+    return get_exit_pin_config;
+}
+
+
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     EXTI ä¸­æ–­ä½¿èƒ½
+// å‚æ•°è¯´æ˜     pin             é€‰æ‹© EXTI å¼•è„š (å¯é€‰æ‹©èŒƒå›´ç”± zf_driver_exti.h å†… exti_pin_enum æšä¸¾å€¼ç¡®å®š)
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     exti_enable(ERU_CH0_REQ4_P10_7);
+// å¤‡æ³¨ä¿¡æ¯
+//-------------------------------------------------------------------------------------------------------------------
+void exti_enable (exti_pin_enum eru_pin)
+{
+    IfxScuEru_OutputChannel    outputChannel = (IfxScuEru_OutputChannel)(eru_pin/3);
+
+    volatile Ifx_SRC_SRCR *src = &MODULE_SRC.SCU.SCU.ERU[(int)outputChannel % 4];
+    IfxSrc_enable(src);
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+// å‡½æ•°ç®€ä»‹     EXTI ä¸­æ–­å¤±èƒ½
+// å‚æ•°è¯´æ˜     pin             é€‰æ‹© EXTI å¼•è„š (å¯é€‰æ‹©èŒƒå›´ç”± zf_driver_exti.h å†… exti_pin_enum æšä¸¾å€¼ç¡®å®š)
+// è¿”å›å‚æ•°     void
+// ä½¿ç”¨ç¤ºä¾‹     exti_disable(A0);
+// å¤‡æ³¨ä¿¡æ¯
+//-------------------------------------------------------------------------------------------------------------------
+void exti_disable (exti_pin_enum eru_pin)
+{
+    IfxScuEru_OutputChannel    outputChannel = (IfxScuEru_OutputChannel)(eru_pin/3);
+
+    volatile Ifx_SRC_SRCR *src = &MODULE_SRC.SCU.SCU.ERU[(int)outputChannel % 4];
+    IfxSrc_disable(src);
+}
+
+//-------------------------------------------------------------------------------------------------------------------
+//  å‡½æ•°ç®€ä»‹      EXTI å¤±èƒ½
+//  è¿”å›å‚æ•°      void
+//  ä½¿ç”¨ç¤ºä¾‹      exti_disable(ERU_CH0_REQ0_P15_4);
+//-------------------------------------------------------------------------------------------------------------------
+void exti_all_close (void)
+{
+    volatile Ifx_SRC_SRCR *src;
+    int8 channel;
+    for(channel = 0; channel < 4; channel ++)
+    {
+        src = &MODULE_SRC.SCU.SCU.ERU[channel];
+        IfxSrc_deinit(src);
+    }
+}
+//-------------------------------------------------------------------------------------------------------------------
+//  å‡½æ•°ç®€ä»‹      EXTI ä¸­æ–­åˆå§‹åŒ–
+//  å‚æ•°è¯´æ˜      eru_pin         è®¾ç½®erué€šé“åŠå¼•è„š
+//  å‚æ•°è¯´æ˜      trigger         è®¾ç½®è§¦å‘æ–¹å¼
+//  è¿”å›å‚æ•°      void
+//  ä½¿ç”¨ç¤ºä¾‹      exti_init(ERU_CH0_REQ0_P15_4, EXTI_TRIGGER_RISING);   // erué€šé“0 ä½¿ç”¨P15_4å¼•è„šï¼Œä¸Šå‡æ²¿è§¦å‘ä¸­æ–­
+//  å¤‡æ³¨ä¿¡æ¯
+//-------------------------------------------------------------------------------------------------------------------
+void exti_init (exti_pin_enum exti_pin, exti_trigger_enum trigger)
+{
+    boolean interrupt_state = disableInterrupts();
+
+    IfxScu_Req_In *reqPin;
+
+    reqPin = get_exit_pin(exti_pin);
+
+    IfxScuEru_initReqPin(reqPin, IfxPort_InputMode_pullUp);
+
+    IfxScuEru_InputChannel inputChannel = (IfxScuEru_InputChannel)reqPin->channelId;
+
+    IfxScuEru_InputNodePointer triggerSelect = (IfxScuEru_InputNodePointer)(exti_pin/3);
+    IfxScuEru_OutputChannel    outputChannel = (IfxScuEru_OutputChannel)(exti_pin/3);
+
+    switch(trigger)
+    {
+        case EXTI_TRIGGER_RISING:
+        {
+            IfxScuEru_disableFallingEdgeDetection(inputChannel);
+            IfxScuEru_enableRisingEdgeDetection(inputChannel);
+        }break;
+
+        case EXTI_TRIGGER_FALLING:
+        {
+            IfxScuEru_enableFallingEdgeDetection(inputChannel);
+            IfxScuEru_disableRisingEdgeDetection(inputChannel);
+        }break;
+
+        case EXTI_TRIGGER_BOTH:
+        {
+            IfxScuEru_enableFallingEdgeDetection(inputChannel);
+            IfxScuEru_enableRisingEdgeDetection(inputChannel);
+        }break;
+
+        default: zf_assert(FALSE);
+    }
+
+    IfxScuEru_enableTriggerPulse(inputChannel);
+    IfxScuEru_connectTrigger(inputChannel, triggerSelect);
+
+    IfxScuEru_setFlagPatternDetection(outputChannel, inputChannel, TRUE);
+    IfxScuEru_enablePatternDetectionTrigger(outputChannel);
+    IfxScuEru_setInterruptGatingPattern(outputChannel, IfxScuEru_InterruptGatingPattern_alwaysActive);
+
+
+    volatile Ifx_SRC_SRCR *src = &MODULE_SRC.SCU.SCU.ERU[(int)outputChannel % 4];
+    IfxSrc_Tos exit_service;
+    uint8 exit_priority;
+    switch((exti_pin/3)%4)
+    {
+        case 0:
+        {
+            exit_service  = EXTI_CH0_CH4_INT_SERVICE;
+            exit_priority = EXTI_CH0_CH4_INT_PRIO;
+        }break;
+
+        case 1:
+        {
+            exit_service  = EXTI_CH1_CH5_INT_SERVICE;
+            exit_priority = EXTI_CH1_CH5_INT_PRIO;
+        }break;
+
+        case 2:
+        {
+            exit_service  = EXTI_CH2_CH6_INT_SERVICE;
+            exit_priority = EXTI_CH2_CH6_INT_PRIO;
+        }break;
+
+        case 3:
+        {
+            exit_service  = EXTI_CH3_CH7_INT_SERVICE;
+            exit_priority = EXTI_CH3_CH7_INT_PRIO;
+        }break;
+
+    }
+#pragma warning 507
+    IfxSrc_init(src, exit_service, exit_priority);
+#pragma warning default
+    IfxSrc_enable(src);
+
+    restoreInterrupts(interrupt_state);
+}

@@ -1,37 +1,37 @@
-#ifndef _FUZZY_PID_H
-#define _FUZZY_PID_H
-
-#include "control_pid.h"
-
-// Ä£ºı¿ØÖÆ
-typedef struct{
-    float error_now;   // Îó²î
-    float error_pre;   // ÉÏÒ»´ÎÎó²î
-    float error_det;   // Î¢·ÖÏî
-
-    float error_now_max;
-    float error_now_min;
-    float error_det_max;
-    float error_det_min;
-
-    float error_now_mapped; // Ä£ºı»¯Îó²î
-    float error_det_mapped; // Ä£ºı»¯Îó²îÎ¢·Ö
-
-    float kp_min,kp_max;    // ±ÈÀıÏî·¶Î§
-    float ki_min,ki_max;    // »ı·ÖÏî·¶Î§
-    float kd_min,kd_max;    // Î¢·ÖÏî·¶Î§
-
-    float *kp,*ki,*kd;    // ĞŞ¸ÄÏµÊıµØÖ·
-
-    float now_gardmembership[2];           // Á¥Êô¶È
-    unsigned int now_gard_index[2];        // Ë÷Òı
-    float det_gardmembership[2];           // Á¥Êô¶È
-    unsigned int det_gard_index[2];        // Ë÷Òı
-}Fuzzy_t;
-
-void fuzzification(Fuzzy_t* fuzzy,float error);
-void defuzzification(Fuzzy_t* fuzzy);
-void Fuzzy_init(Fuzzy_t* fuzzy, PID_t* pid,float now_max, float now_min, float det_max, float det_min,
-                float kp_max, float kp_min, float ki_max, float ki_min, float kd_max, float kd_min);
-
-#endif
+#ifndef _FUZZY_PID_H
+#define _FUZZY_PID_H
+
+#include "control_pid.h"
+
+// æ¨¡ç³Šæ§åˆ¶
+typedef struct{
+    float error_now;   // è¯¯å·®
+    float error_pre;   // ä¸Šä¸€æ¬¡è¯¯å·®
+    float error_det;   // å¾®åˆ†é¡¹
+
+    float error_now_max;
+    float error_now_min;
+    float error_det_max;
+    float error_det_min;
+
+    float error_now_mapped; // æ¨¡ç³ŠåŒ–è¯¯å·®
+    float error_det_mapped; // æ¨¡ç³ŠåŒ–è¯¯å·®å¾®åˆ†
+
+    float kp_min,kp_max;    // æ¯”ä¾‹é¡¹èŒƒå›´
+    float ki_min,ki_max;    // ç§¯åˆ†é¡¹èŒƒå›´
+    float kd_min,kd_max;    // å¾®åˆ†é¡¹èŒƒå›´
+
+    float *kp,*ki,*kd;    // ä¿®æ”¹ç³»æ•°åœ°å€
+
+    float now_gardmembership[2];           // éš¶å±åº¦
+    unsigned int now_gard_index[2];        // ç´¢å¼•
+    float det_gardmembership[2];           // éš¶å±åº¦
+    unsigned int det_gard_index[2];        // ç´¢å¼•
+}Fuzzy_t;
+
+void fuzzification(Fuzzy_t* fuzzy,float error);
+void defuzzification(Fuzzy_t* fuzzy);
+void Fuzzy_init(Fuzzy_t* fuzzy, PID_t* pid,float now_max, float now_min, float det_max, float det_min,
+                float kp_max, float kp_min, float ki_max, float ki_min, float kd_max, float kd_min);
+
+#endif

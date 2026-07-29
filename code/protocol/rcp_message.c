@@ -1,128 +1,128 @@
-#include "rcp_message.h"
-
-/*
-@brief ´´½¨Ò»¸öÏûÏ¢¶ÓÁĞ
-@param ÎŞ
-@retval Receive_Message*:ÏûÏ¢¶ÓÁĞÖ¸Õë
-*/
-Receive_Message* rcp_MessageQueue_Create(void)
-{
-	Receive_Message* Message = (Receive_Message*)rcp_malloc(sizeof(Receive_Message));
-	Message->data = NULL;
-	Message->length = 0;
-	Message->prev = NULL;
-	Message->next = NULL;
-	return Message;
-}
-
-
-
-/*
-@brief ÅĞ¶ÏÏûÏ¢¶ÓÁĞÊÇ·ñÎª¿Õ
-@param front:¶ÓÁĞÊ×²¿Ö¸Õë
-@retval unsigned char:ÅĞ¶Ï½á¹û£¨0£º¿Õ 1£º·Ç¿Õ£©
-*/
-unsigned char rcp_MessageQueue_isEmpty(Receive_Message* front)
-{
-	Receive_Message* rear = rcp_get_MessageQueueRear(front);
-	if (rear->data == NULL)
-		return 0;
-	else
-		return 1;
-
-}
-
-
-/*
-@brief »ñÈ¡ÏûÏ¢¶ÓÁĞÎ²²¿Ö¸Õë
-@param front:ÏûÏ¢¶ÓÁĞÊ×²¿Ö¸Õë
-@retval Receive_Message*:ÏûÏ¢¶ÓÁĞÎ²²¿Ö¸Õë
-*/
-Receive_Message* rcp_get_MessageQueueRear(Receive_Message* front)
-{
-	Receive_Message* rear = front;
-	while (rear->next != NULL)
-		rear = rear->next;
-
-	return rear;
-}
-
-
-/*
-@brief ÏòÏûÏ¢¶ÓÁĞĞ´ÈëÏûÏ¢
-@param front:ÏûÏ¢¶ÓÁĞÊ×²¿Ö¸ÕëµÄµØÖ·
-@param Data:ÏûÏ¢Êı¾İµØÖ·
-@param length:ÏûÏ¢³¤¶È
-@retval ÎŞ
-*/
-void rcp_Write_Message(Receive_Message** front,unsigned char* Data,unsigned short length)
-{
-	Receive_Message* Message = (Receive_Message*)rcp_malloc(sizeof(Receive_Message));
-	Message->data = NULL;
-	Message->length = 0;
-	Message->prev = NULL;
-	Message->next = *front;
-
-	Receive_Message* load_message = *front;
-	load_message->prev = Message;
-	load_message->length = length;
-	load_message->data = (unsigned char*)rcp_malloc(sizeof(unsigned char) * length);
-
-	memcpy(load_message->data, Data, length);
-
-	*front = Message;
-}
-
-
-
-/*
-@brief ´ÓÏûÏ¢¶ÓÁĞ¶Á³öÏûÏ¢
-@param front:ÏûÏ¢¶ÓÁĞÊ×²¿Ö¸Õë
-@retval Receive_Message*:ÏûÏ¢Ö¸Õë
-*/
-Receive_Message* rcp_Read_Message(Receive_Message* front)
-{
-	if (!rcp_MessageQueue_isEmpty(front))return NULL;
-	Receive_Message* rear = rcp_get_MessageQueueRear(front);
-	
-	Receive_Message* prev_message = rear->prev;
-	prev_message->next = NULL;
-
-	return rear;
-}
-
-/*
-@brief ÊÍ·ÅÒ»ÌõÏûÏ¢µÄ¿Õ¼ä
-@param Message:ÏûÏ¢Ö¸Õë
-@retval ÎŞ
-*/
-void rcp_delete_Message(Receive_Message* Message)
-{
-	if (Message == NULL) return;
-	rcp_free(Message->data);
-	rcp_free(Message);
-}
-
-/***************************************************/
-
-/*
-@brief ½ÓÊÕÒ»ÌõÏûÏ¢
-@param Data : ÏûÏ¢Êı¾İµØÖ·
-@param length : ÏûÏ¢³¤¶È
-@retval ÎŞ
-*/
-void rcp_Receive_Message(unsigned char* Data, unsigned short length)
-{
-	rcp_Write_Message(&rcp_administrator->ReceiveMessage, Data, length);
-}
-
-
-/*
-@brief È¡³öÒ»ÌõÏûÏ¢
-@param ÎŞ
-@retval Receive_Message*:ÏûÏ¢Ö¸Õë
-*/
-Receive_Message* rcp_take_Message(void)
-{
-	return rcp_Read_Message(rcp_administrator->ReceiveMessage);
-}
+#include "rcp_message.h"
+
+/*
+@brief åˆ›å»ºä¸€ä¸ªæ¶ˆæ¯é˜Ÿåˆ—
+@param æ— 
+@retval Receive_Message*:æ¶ˆæ¯é˜Ÿåˆ—æŒ‡é’ˆ
+*/
+Receive_Message* rcp_MessageQueue_Create(void)
+{
+	Receive_Message* Message = (Receive_Message*)rcp_malloc(sizeof(Receive_Message));
+	Message->data = NULL;
+	Message->length = 0;
+	Message->prev = NULL;
+	Message->next = NULL;
+	return Message;
+}
+
+
+
+/*
+@brief åˆ¤æ–­æ¶ˆæ¯é˜Ÿåˆ—æ˜¯å¦ä¸ºç©º
+@param front:é˜Ÿåˆ—é¦–éƒ¨æŒ‡é’ˆ
+@retval unsigned char:åˆ¤æ–­ç»“æœï¼ˆ0ï¼šç©º 1ï¼šéç©ºï¼‰
+*/
+unsigned char rcp_MessageQueue_isEmpty(Receive_Message* front)
+{
+	Receive_Message* rear = rcp_get_MessageQueueRear(front);
+	if (rear->data == NULL)
+		return 0;
+	else
+		return 1;
+
+}
+
+
+/*
+@brief è·å–æ¶ˆæ¯é˜Ÿåˆ—å°¾éƒ¨æŒ‡é’ˆ
+@param front:æ¶ˆæ¯é˜Ÿåˆ—é¦–éƒ¨æŒ‡é’ˆ
+@retval Receive_Message*:æ¶ˆæ¯é˜Ÿåˆ—å°¾éƒ¨æŒ‡é’ˆ
+*/
+Receive_Message* rcp_get_MessageQueueRear(Receive_Message* front)
+{
+	Receive_Message* rear = front;
+	while (rear->next != NULL)
+		rear = rear->next;
+
+	return rear;
+}
+
+
+/*
+@brief å‘æ¶ˆæ¯é˜Ÿåˆ—å†™å…¥æ¶ˆæ¯
+@param front:æ¶ˆæ¯é˜Ÿåˆ—é¦–éƒ¨æŒ‡é’ˆçš„åœ°å€
+@param Data:æ¶ˆæ¯æ•°æ®åœ°å€
+@param length:æ¶ˆæ¯é•¿åº¦
+@retval æ— 
+*/
+void rcp_Write_Message(Receive_Message** front,unsigned char* Data,unsigned short length)
+{
+	Receive_Message* Message = (Receive_Message*)rcp_malloc(sizeof(Receive_Message));
+	Message->data = NULL;
+	Message->length = 0;
+	Message->prev = NULL;
+	Message->next = *front;
+
+	Receive_Message* load_message = *front;
+	load_message->prev = Message;
+	load_message->length = length;
+	load_message->data = (unsigned char*)rcp_malloc(sizeof(unsigned char) * length);
+
+	memcpy(load_message->data, Data, length);
+
+	*front = Message;
+}
+
+
+
+/*
+@brief ä»æ¶ˆæ¯é˜Ÿåˆ—è¯»å‡ºæ¶ˆæ¯
+@param front:æ¶ˆæ¯é˜Ÿåˆ—é¦–éƒ¨æŒ‡é’ˆ
+@retval Receive_Message*:æ¶ˆæ¯æŒ‡é’ˆ
+*/
+Receive_Message* rcp_Read_Message(Receive_Message* front)
+{
+	if (!rcp_MessageQueue_isEmpty(front))return NULL;
+	Receive_Message* rear = rcp_get_MessageQueueRear(front);
+	
+	Receive_Message* prev_message = rear->prev;
+	prev_message->next = NULL;
+
+	return rear;
+}
+
+/*
+@brief é‡Šæ”¾ä¸€æ¡æ¶ˆæ¯çš„ç©ºé—´
+@param Message:æ¶ˆæ¯æŒ‡é’ˆ
+@retval æ— 
+*/
+void rcp_delete_Message(Receive_Message* Message)
+{
+	if (Message == NULL) return;
+	rcp_free(Message->data);
+	rcp_free(Message);
+}
+
+/***************************************************/
+
+/*
+@brief æ¥æ”¶ä¸€æ¡æ¶ˆæ¯
+@param Data : æ¶ˆæ¯æ•°æ®åœ°å€
+@param length : æ¶ˆæ¯é•¿åº¦
+@retval æ— 
+*/
+void rcp_Receive_Message(unsigned char* Data, unsigned short length)
+{
+	rcp_Write_Message(&rcp_administrator->ReceiveMessage, Data, length);
+}
+
+
+/*
+@brief å–å‡ºä¸€æ¡æ¶ˆæ¯
+@param æ— 
+@retval Receive_Message*:æ¶ˆæ¯æŒ‡é’ˆ
+*/
+Receive_Message* rcp_take_Message(void)
+{
+	return rcp_Read_Message(rcp_administrator->ReceiveMessage);
+}

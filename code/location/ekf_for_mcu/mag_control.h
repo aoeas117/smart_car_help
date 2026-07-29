@@ -1,28 +1,28 @@
-/**********************************************************************************************************************
- * \file mag_control.h
- * \brief ´ÅÁ¦¼ÆÇã½Ç¼ì²é -- ¶Ô±È PX4 `mag_control.cpp`¡£
- *
- * \copyright BSD 3-Clause
- *********************************************************************************************************************/
-
-#ifndef EKF2_MAG_CONTROL_H_
-#define EKF2_MAG_CONTROL_H_
-
-#include "estimator_interface.h"
-#include "matrix_for_mcu.hpp"
-
-namespace ekf2
-{
-
-/** Çã½Ç¼ì²é -- Çã½Ç¹ý´óÊ±ÔÝÍ£´ÅÁ¦¼ÆÈÚºÏ¡£
- *  PX4 ÔÚ |roll| > 70deg »ò |pitch| > 70deg Ê±ÔÝÍ£´ÅÁ¦¼ÆÈÚºÏ¡£ */
-inline bool magInclinationOk(float roll_rad, float pitch_rad)
-{
-    const float max_tilt = 1.22173f;   // 70deg -> rad
-    return (roll_rad < max_tilt && roll_rad > -max_tilt
-         && pitch_rad < max_tilt && pitch_rad > -max_tilt);
-}
-
-} // namespace ekf2
-
-#endif /* EKF2_MAG_CONTROL_H_ */
+/**********************************************************************************************************************
+ * \file mag_control.h
+ * \brief ç£åŠ›è®¡å€¾è§’æ£€æŸ¥ -- å¯¹æ¯” PX4 `mag_control.cpp`ã€‚
+ *
+ * \copyright BSD 3-Clause
+ *********************************************************************************************************************/
+
+#ifndef EKF2_MAG_CONTROL_H_
+#define EKF2_MAG_CONTROL_H_
+
+#include "estimator_interface.h"
+#include "matrix_for_mcu.hpp"
+
+namespace ekf2
+{
+
+/** å€¾è§’æ£€æŸ¥ -- å€¾è§’è¿‡å¤§æ—¶æš‚åœç£åŠ›è®¡èžåˆã€‚
+ *  PX4 åœ¨ |roll| > 70deg æˆ– |pitch| > 70deg æ—¶æš‚åœç£åŠ›è®¡èžåˆã€‚ */
+inline bool magInclinationOk(float roll_rad, float pitch_rad)
+{
+    const float max_tilt = 1.22173f;   // 70deg -> rad
+    return (roll_rad < max_tilt && roll_rad > -max_tilt
+         && pitch_rad < max_tilt && pitch_rad > -max_tilt);
+}
+
+} // namespace ekf2
+
+#endif /* EKF2_MAG_CONTROL_H_ */

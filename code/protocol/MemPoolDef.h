@@ -1,41 +1,41 @@
-/*ÄÚ´æ³Øºê¶¨Òå*/
-#ifndef __MEMPOOLDEF_H
-#define __MEMPOOLDEF_H
-#include <malloc.h>
-
-/**
-  *ÃèÊö£ºÄÚ´æ³Ø·ÖÅäÄ£Ê½Ñ¡Ôñ
-  *1£º¹Ì¶¨MemPool´óĞ¡£¬ÓÉMemPoolµÄ¹ÜÀíÏµÍ³ÎªArea×Ô¶¯·ÖÅäBlock
-  *2£º¹Ì¶¨MemPool´óĞ¡£¬²¢ÇÒ¸ø³ö¸÷¸öAreaµÄÆÚÍûBlockÊıÁ¿£¬MemPoolµÄ¹ÜÀíÏµÍ³»á¾¡Á¿ÎªArea·ÖÅäµ½ÆÚÍûBlockÊıÁ¿
-  *3£ºÓÉArea¾ö¶¨MemPoolµÄ´óĞ¡£¬ĞèÒªÊÖ¶¯Ô¤¹ÀËùÉèÖÃArea²»³¬¹ıMemPool¿ÉÉêÇëµ½µÄÏµÍ³ÄÚ´æ
-  */
-#define __MEMPOOL_MODE 3	//Ä¿Ç°Ö»ÊµÏÖÁËÄ£Ê½ 3
-
-/*MPÄÚ´æĞÅÏ¢ÖĞµÄµØÖ·ĞÅÏ¢ÏÔÊ¾¿ª¹Ø*/
-#define __MP_SHOW_ADDR 0 //0£º¹Ø£¬1£º¿ª
-
-/*ÇøĞÅÏ¢ÖĞµÄµØÖ·ĞÅÏ¢ÏÔÊ¾¿ª¹Ø*/
-#define __AREA_SHOW_ADDR 1 //0£º¹Ø£¬1£º¿ª
-
-typedef enum
-{
-	MP_OK = 0,
-	MP_ERR = 1,
-}MP_STATE;
-
-#ifdef NULL
-#define MP_NULL NULL
-#else
-#define MP_NULL 0
-#endif
-
-#if _WIN64
-/* 64Î»ÏµÍ³ */
-typedef unsigned long long MP_uintx_t;
-#else
-/* 32Î»ÏµÍ³ */
-typedef unsigned int MP_uintx_t;
-#endif
-
-#endif // !__MEMPOOLDEF_H
-
+/*å†…å­˜æ± å®å®šä¹‰*/
+#ifndef __MEMPOOLDEF_H
+#define __MEMPOOLDEF_H
+#include <malloc.h>
+
+/**
+  *æè¿°ï¼šå†…å­˜æ± åˆ†é…æ¨¡å¼é€‰æ‹©
+  *1ï¼šå›ºå®šMemPoolå¤§å°ï¼Œç”±MemPoolçš„ç®¡ç†ç³»ç»Ÿä¸ºAreaè‡ªåŠ¨åˆ†é…Block
+  *2ï¼šå›ºå®šMemPoolå¤§å°ï¼Œå¹¶ä¸”ç»™å‡ºå„ä¸ªAreaçš„æœŸæœ›Blockæ•°é‡ï¼ŒMemPoolçš„ç®¡ç†ç³»ç»Ÿä¼šå°½é‡ä¸ºAreaåˆ†é…åˆ°æœŸæœ›Blockæ•°é‡
+  *3ï¼šç”±Areaå†³å®šMemPoolçš„å¤§å°ï¼Œéœ€è¦æ‰‹åŠ¨é¢„ä¼°æ‰€è®¾ç½®Areaä¸è¶…è¿‡MemPoolå¯ç”³è¯·åˆ°çš„ç³»ç»Ÿå†…å­˜
+  */
+#define __MEMPOOL_MODE 3	//ç›®å‰åªå®ç°äº†æ¨¡å¼ 3
+
+/*MPå†…å­˜ä¿¡æ¯ä¸­çš„åœ°å€ä¿¡æ¯æ˜¾ç¤ºå¼€å…³*/
+#define __MP_SHOW_ADDR 0 //0ï¼šå…³ï¼Œ1ï¼šå¼€
+
+/*åŒºä¿¡æ¯ä¸­çš„åœ°å€ä¿¡æ¯æ˜¾ç¤ºå¼€å…³*/
+#define __AREA_SHOW_ADDR 1 //0ï¼šå…³ï¼Œ1ï¼šå¼€
+
+typedef enum
+{
+	MP_OK = 0,
+	MP_ERR = 1,
+}MP_STATE;
+
+#ifdef NULL
+#define MP_NULL NULL
+#else
+#define MP_NULL 0
+#endif
+
+#if _WIN64
+/* 64ä½ç³»ç»Ÿ */
+typedef unsigned long long MP_uintx_t;
+#else
+/* 32ä½ç³»ç»Ÿ */
+typedef unsigned int MP_uintx_t;
+#endif
+
+#endif // !__MEMPOOLDEF_H
+

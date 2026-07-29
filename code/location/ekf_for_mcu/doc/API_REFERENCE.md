@@ -1,668 +1,668 @@
-# INS Ä£¿é API ²Î¿¼ÊÖ²á
-
-> ÒÑÊµÏÖÄ£¿é£º`ins_types.hpp` . `ins_calib.hpp` . `ins_control.hpp`
-
----
-
-## Ä¿Â¼
-
-- [ins_types.hpp -- ÀàĞÍÓë³£Á¿](#1-instypeshpp)
-- [ins_calib.hpp -- ÔÚÏß±ê¶¨](#2-inscalibhpp)
-- [ins_control.hpp -- ÂË²¨½¡¿µ¼à¿Ø](#3-inscontrolhpp)
-- [¿ìËÙ¼¯³ÉÊ¾Àı](#4-¿ìËÙ¼¯³ÉÊ¾Àı)
-
----
-
-## 1. ins_types.hpp
-
-### 1.1 ÃüÃû¿Õ¼ä
-
-ËùÓĞÀàĞÍÔÚ `namespace ins` ÖĞ¡£
-
-### 1.2 »ù´¡ÀàĞÍ
-
-| ÀàĞÍ | ¶¨Òå | ËµÃ÷ |
-|------|------|------|
-| `us_t` | `uint32_t` | Î¢ÃëÊ±¼ä´Á£¬~71·ÖÖÓ»ØÈÆ£¨ÂË²¨Æ÷ÓÃ²îÖµ°²È«´¦Àí£© |
-| `Quality` | `enum : uint8_t` | `FAULT=0, STALE=1, VALID=2, EXCELLENT=3` |
-
-### 1.3 ÎïÀí³£Á¿
-
-```cpp
-GRAVITY_MSS    = 9.80665f         // ±ê×¼ÖØÁ¦¼ÓËÙ¶È [m/s^2]
-WGS84_A        = 6378137.0f       // ÍÖÇò°ë³¤Öá [m]
-WGS84_F        = 1/298.257223563  // ±âÂÊ
-WGS84_E2       = 2f - f^2         // µÚÒ»Æ«ĞÄÂÊ^2
-EARTH_ROT_RATE = 7.2921159e-5f   // µØÇò×Ô×ª½ÇËÙÂÊ [rad/s]
-```
-
-**WGS84 ¸¨Öúº¯Êı**:
-
-```cpp
-float latRadToMeridianRadius(float lat_rad);     // ×ÓÎçÈ¦ÇúÂÊ°ë¾¶ [m]
-float latRadToTransverseRadius(float lat_rad);   // Ã®ÓÏÈ¦ÇúÂÊ°ë¾¶ [m]
-```
-
-### 1.4 ×´Ì¬ÏòÁ¿Ë÷Òı
-
-#### `Core16` -- 16Ì¬ºËĞÄ£¨Ä¬ÈÏ£©
-
-| Ã¶¾Ù | Öµ | ÎïÀíÁ¿ | µ¥Î» |
-|------|----|--------|------|
-| `QW, QX, QY, QZ` | 0-3 | ×ËÌ¬ËÄÔªÊı (Hamilton: w,x,y,z) | -- |
-| `VN, VE, VD` | 4-6 | NED ËÙ¶È | m/s |
-| `PN, PE, PD` | 7-9 | NED Î»ÖÃ£¨Ïà¶ÔÔ­µã£© | m |
-| `GBX, GBY, GBZ` | 10-12 | ÍÓÂİÁãÆ«£¨½ÇÔöÁ¿Æ«²î£© | rad/s |
-| `ABX, ABY, ABZ` | 13-15 | ¼Ó¼ÆÁãÆ«£¨ËÙÔöÁ¿Æ«²î£© | m/s^2 |
-| `CORE_SIZE` | 16 | -- | -- |
-
-#### `MagExt` -- ´ÅÁ¦¼ÆÀ©Õ¹£¨+6Ì¬£¬Ë÷Òı 16-21£©
-
-| Ã¶¾Ù | Öµ | ÎïÀíÁ¿ | µ¥Î» |
-|------|----|--------|------|
-| `MAG_IX, MAG_IY, MAG_IZ` | 16-18 | µØ´Å NED ³¡Ê¸Á¿ | ¦ÌT |
-| `MAG_BX, MAG_BY, MAG_BZ` | 19-21 | »úÌå´Å³¡£¨Ó²ÌúÆ«ÖÃ£© | ¦ÌT |
-
-#### `WindExt` -- ·çËÙÀ©Õ¹£¨+2Ì¬£¬Ë÷Òı 22-23£©
-
-| Ã¶¾Ù | Öµ | ÎïÀíÁ¿ | µ¥Î» |
-|------|----|--------|------|
-| `WIND_NE, WIND_JE` | 22-23 | ¶«±±·çËÙ | m/s |
-| `FULL_SIZE` | 24 | ÍêÕû×´Ì¬Î¬¶È | -- |
-
-### 1.5 ´«¸ĞÆ÷ÏûÏ¢ÀàĞÍ
-
-ËùÓĞ´«¸ĞÆ÷ÏûÏ¢×ñÑ­Í³Ò»Ä£Ê½£º**Ê±¼ä´Á + Êı¾İ + ÖÊÁ¿±ê¼Ç**¡£
-
-#### `ImuSample` -- IMU Êı¾İ
-
-```cpp
-struct ImuData {
-    float delta_angle[3];      // ½Ç¶ÈÔöÁ¿ [rad]   (»úÌå×ø±êÏµ)
-    float delta_velocity[3];   // ËÙ¶ÈÔöÁ¿ [m/s]   (»úÌå×ø±êÏµ)
-    float dt_angle;            // ½Ç¶È»ı·ÖÊ±¼ä [s]
-    float dt_velocity;         // ËÙ¶È»ı·ÖÊ±¼ä [s]
-};
-struct ImuSample { us_t timestamp; ImuData data; Quality quality; };
-```
-
-> **ÖØÒª**£ºÊ¹ÓÃ**ÔöÁ¿**¶ø·ÇË²Ê±ËÙÂÊ -- Ö§³ÖÉÏÓÎµÄÔ²×¶/»®½°²¹³¥¡£
-
-#### `MagSample` -- ´ÅÁ¦¼Æ
-
-```cpp
-struct MagData { float field_ga[3]; };   // »úÌå´Å³¡ [¦ÌT]
-struct MagSample { us_t timestamp; MagData data; Quality quality; };
-```
-
-#### `BaroSample` -- ÆøÑ¹¼Æ
-
-```cpp
-struct BaroData {
-    float pressure_pa;         // ¾ø¶ÔÆøÑ¹ [Pa]
-    float temperature_c;       // ÎÂ¶È [degC]
-};
-struct BaroSample { us_t timestamp; BaroData data; Quality quality; };
-```
-
-#### `GpsSample` -- GNSS
-
-```cpp
-struct GpsData {
-    double lat, lon;           // ¾­Î³¶È [deg]
-    float  alt_msl;            // º£°Î (MSL) [m]
-    float  vel_ned[3];         // NED ËÙ¶È [m/s]
-    float  hacc;               // Ë®Æ½¾«¶È (1sig) [m]
-    float  vacc;               // ´¹Ö±¾«¶È (1sig) [m]
-    float  sacc;               // ËÙ¶È¾«¶È (1sig) [m/s]
-    uint8_t fix_type;          // 0=none 2=2D 3=3D 4=RTK-float 5=RTK-fixed
-    uint8_t num_sats;          // ÎÀĞÇÊı
-    float  pdop;               // Î»ÖÃ DOP
-};
-```
-
-#### `HeadingSample` -- Íâ²¿º½Ïò
-
-```cpp
-struct HeadingData { float heading_rad; float accuracy_rad; };
-```
-
-#### `FlowSample` -- ¹âÁ÷
-
-```cpp
-struct FlowData {
-    float flow_xy[2];          // ÏñËØÁ÷ËÙ [rad/s]
-    float gyro_xy[2];          // Í¬²½ÍÓÂİËÙÂÊ [rad/s]
-    float range_m;             // ¶ÔµØ¾àÀë [m]
-    float dt;                  // »ı·ÖÊ±¼ä [s]
-};
-```
-
-### 1.6 EKF ²ÎÊıÅäÖÃ
-
-#### `ImuNoiseParams` -- IMU ÔëÉùÄ£ĞÍ
-
-| ×Ö¶Î | µ¥Î» | ËµÃ÷ |
-|------|------|------|
-| `gyro_noise` | rad/s | ½ÇËÙÂÊ°×ÔëÉù (VRW) |
-| `accel_noise` | m/s^2 | ¼ÓËÙ¶È°×ÔëÉù (ARW) |
-| `gyro_bias_p_noise` | rad/s/sqrts | ÍÓÂİÁãÆ«Ëæ»úÓÎ×ß |
-| `accel_bias_p_noise` | m/s^2/sqrts | ¼Ó¼ÆÁãÆ«Ëæ»úÓÎ×ß |
-
-#### `SensorNoiseParams` -- Á¿²âÔëÉù
-
-| ×Ö¶Î | µ¥Î» | ËµÃ÷ |
-|------|------|------|
-| `mag_xy` / `mag_z` | ¦ÌT | ´ÅÁ¦¼ÆÔëÉù |
-| `baro` | m | ÆøÑ¹¼Æ¸ß¶ÈÔëÉù |
-| `gps_pos_xy` / `gps_pos_z` | m | GPS Î»ÖÃÔëÉù |
-| `gps_vel` | m/s | GPS ËÙ¶ÈÔëÉù |
-| `heading` | rad | Íâ²¿º½ÏòÔëÉù |
-
-#### `AlignNoiseParams` -- ³õÊ¼¶Ô×¼²»È·¶¨ĞÔ
-
-| ×Ö¶Î | µ¥Î» | ËµÃ÷ |
-|------|------|------|
-| `tilt` | rad | ÇãĞ±½Ç³õÊ¼²»È·¶¨ĞÔ |
-| `heading` | rad | º½Ïò³õÊ¼²»È·¶¨ĞÔ |
-| `vel` | m/s | ËÙ¶È³õÊ¼²»È·¶¨ĞÔ |
-| `pos` | m | Î»ÖÃ³õÊ¼²»È·¶¨ĞÔ |
-
-#### `GateParams` -- ´´ĞÂÃÅ¿Ø
-
-| ×Ö¶Î | Ä¬ÈÏÖµ | ËµÃ÷ |
-|------|--------|------|
-| `primary` | 5.0 | 3D Á¿²âÃÅ¿Ø (~=99.9% chi^2) |
-| `baro` | 4.0 | 1D ÆøÑ¹¼ÆÃÅ¿Ø |
-| `heading` | 4.0 | 1D º½ÏòÃÅ¿Ø |
-| `max_consecutive_fails` | 5 | Á¬Ğø³¬ÏŞºó¾Ü¾ø |
-
-#### `EkfParams` -- Ö÷²ÎÊı¼¯
-
-```cpp
-struct EkfParams {
-    ImuNoiseParams    imu;
-    SensorNoiseParams sensor;
-    AlignNoiseParams  align;
-    GateParams        gates;
-
-    float mag_declination_rad;   // ´ÅÆ«½Ç [rad]
-    float mag_inclination_rad;   // ´ÅÇã½Ç [rad]
-    float mag_strength_ut;       // ×Ü´Å³¡Ç¿¶È [¦ÌT]
-    float gps_delay_ms;          // GPS ÑÓ³Ù [ms]
-
-    uint32_t fusion_mask;        // Î»ÑÚÂë: GPS_POS=1, GPS_VEL=2, MAG=4, BARO=8, ...
-    float origin_lat, origin_lon, origin_alt;  // NED Ô­µã
-
-    float still_threshold_rad;   // ¾²Ö¹¼ì²âãĞÖµ [rad/s]
-    float still_time_s;          // ¶Ô×¼ËùĞè¾²Ö¹Ê±¼ä
-    float min_vel_for_heading;   // GPS º½Ïò³õÊ¼»¯×îĞ¡ËÙ¶È
-
-    float max_covariance_diag;   // Ğ­·½²î¶Ô½ÇÏßÖØÖÃãĞÖµ
-    float max_innovation;        // ´´ĞÂÓ²ÏŞ·ù
-};
-```
-
-#### `FusionMask` -- ÈÚºÏÊ¹ÄÜÎ»
-
-```cpp
-enum FusionMask : uint32_t {
-    FUSE_GPS_POS  = 1u << 0,    // GPS Î»ÖÃ
-    FUSE_GPS_VEL  = 1u << 1,    // GPS ËÙ¶È
-    FUSE_MAG      = 1u << 2,    // ´ÅÁ¦¼Æ
-    FUSE_BARO     = 1u << 3,    // ÆøÑ¹¼Æ
-    FUSE_HEADING  = 1u << 4,    // Íâ²¿º½Ïò
-    FUSE_FLOW     = 1u << 5,    // ¹âÁ÷
-    FUSE_GPS_YAW  = 1u << 6,    // Ë«ÌìÏß GPS º½Ïò
-};
-```
-
-#### Ä¬ÈÏ²ÎÊı¹¤³§
-
-```cpp
-EkfParams defaultEkfParams();   // ICM-20602 ¼¶±ğ MEMS£¬±£ÊØÄ¬ÈÏÖµ
-```
-
-### 1.7 Êä³ö½á¹¹ `NavOutput`
-
-```cpp
-struct NavOutput {
-    us_t    timestamp;
-    float   quat[4];              // ×ËÌ¬ (w,x,y,z)
-    float   euler[3];             // ×ËÌ¬ (roll,pitch,yaw) [rad]
-    float   vn, ve, vd;           // NED ËÙ¶È [m/s]
-    float   pn, pe, pd;           // NED Î»ÖÃ [m]
-    float   gyro_bias[3];         // ÍÓÂİÁãÆ« [rad/s]
-    float   accel_bias[3];        // ¼Ó¼ÆÁãÆ« [m/s^2]
-    float   tilt_accuracy;        // ÇãĞ±¾«¶È [rad]
-    float   heading_accuracy;     // º½Ïò¾«¶È [rad]
-    float   vel_accuracy;         // ËÙ¶È¾«¶È [m/s]
-    float   pos_accuracy;         // Î»ÖÃ¾«¶È [m]
-    uint8_t filter_mode;          // FilterMode Ã¶¾Ù
-    uint8_t gps_fix_type;         // ×îºóÒ»´Î GPS ¶¨Î»ÀàĞÍ
-    uint8_t sensor_health;        // ½¡¿µ´«¸ĞÆ÷Î»ÑÚÂë
-};
-```
-
-### 1.8 ÂË²¨Æ÷Ä£Ê½
-
-```cpp
-enum FilterMode : uint8_t {
-    MODE_INIT          = 0,   // ³õÊ¼»¯
-    MODE_TILT_ALIGN    = 1,   // ¼Ó¼ÆÈ¡Ë®Æ½×ËÌ¬
-    MODE_HEADING_ALIGN = 2,   // GPSËÙ¶È/´ÅÁ¦¼ÆÈ¡º½Ïò
-    MODE_NAVIGATION    = 3,   // È«×´Ì¬µ¼º½
-    MODE_FAULT         = 4    // ´«¸ĞÆ÷¹ÊÕÏ½µ¼¶
-};
-```
-
----
-
-## 2. ins_calib.hpp
-
-### 2.1 `GyroCalib` -- ÍÓÂİÁãÆ«±ê¶¨
-
-```
-¹¤×÷Ô­Àí: ¾²Ö¹¼ì²â -> ´°¿ÚÀÛ¼Ó -> ¾ùÖµ = ÁãÆ«
-```
-
-#### ÅäÖÃ×Ö¶Î
-
-| ×Ö¶Î | ÀàĞÍ | Ä¬ÈÏÖµ | ËµÃ÷ |
-|------|------|--------|------|
-| `still_threshold` | float | 0.05 | ¾²Ö¹½ÇËÙÂÊãĞÖµ [rad/s] |
-| `still_required` | uint16_t | 50 | Á¬Ğø¾²Ö¹Ñù±¾Êı£¨´¥·¢²É¼¯£© |
-| `window_size` | uint16_t | 200 | ±ê¶¨ÀÛ¼Ó´°¿ÚÑù±¾Êı |
-
-#### ÔËĞĞÊ±×´Ì¬
-
-| ×Ö¶Î | ÀàĞÍ | ËµÃ÷ |
-|------|------|------|
-| `accum[3]` | float | ÀÛ¼ÓµÄ½Ç¶ÈÔöÁ¿ [rad] |
-| `bias[3]` | float | **µ±Ç°ÁãÆ«¹À¼Æ** [rad/s] |
-| `total_dt` | float | ÀÛ¼Ó×ÜÊ±¼ä [s] |
-| `calibrated` | bool | ±ê¶¨Íê³É±êÖ¾ |
-
-#### API
-
-```cpp
-// Ã¿Ö¡µ÷ÓÃ£¬´«Èë IMU ½ÇÔöÁ¿
-// da:      ½Ç¶ÈÔöÁ¿ [rad] (»úÌå×ø±êÏµ)
-// dt:      »ı·ÖÊ±¼ä [s]
-// gyro_norm: Ë²Ê±½ÇËÙÂÊÄ£³¤ [rad/s] (¿ÉÔ¤¼ÆËã´«Èë)
-// ·µ»Ø:    true ±íÊ¾±ê¶¨¸Õ¸ÕÍê³É
-bool update(const float da[3], float dt, float gyro_norm);
-
-bool isStill() const;     // µ±Ç°ÊÇ·ñ¾²Ö¹
-void reset();             // ÖØÖÃÈ«²¿×´Ì¬
-void resetKeepBias();     // ±£ÁôÁãÆ«£¬½öÖØÖÃÀÛ¼ÓÆ÷
-```
-
-#### ±ê¶¨Íê³Éºóµ÷ÓÃ·½¶¯×÷
-
-```cpp
-// ½«ÁãÆ«Ğ´Èë×´Ì¬ÏòÁ¿
-x[GBX] = calib.gyro.bias[0];
-x[GBY] = calib.gyro.bias[1];
-x[GBZ] = calib.gyro.bias[2];
-// ÖØÖÃÏàÓ¦Ğ­·½²î¿éÎª bias_noise^2.I3
-```
-
-### 2.2 `AccelCalib` -- ¼Ó¼ÆÁãÆ«±ê¶¨
-
-```
-¹¤×÷Ô­Àí: ¼ÓËÙ¶ÈÄ£Öµ~=g ¼ì²â -> ´°¿ÚÀÛ¼Ó -> ¾ùÖµ -> ¼õÈ¥ÖØÁ¦Í¶Ó° = ÁãÆ«
-```
-
-#### ÅäÖÃ×Ö¶Î
-
-| ×Ö¶Î | ÀàĞÍ | Ä¬ÈÏÖµ | ËµÃ÷ |
-|------|------|--------|------|
-| `still_threshold` | float | 0.1 | ¼ÓËÙ¶ÈÓë g µÄÔÊĞíÆ«²î [m/s^2] |
-| `still_required` | uint16_t | 50 | Á¬Ğø"¾²Ö¹"Ñù±¾Êı |
-| `window_size` | uint16_t | 200 | ±ê¶¨´°¿ÚÑù±¾Êı |
-
-#### ÔËĞĞÊ±×´Ì¬
-
-| ×Ö¶Î | ÀàĞÍ | ËµÃ÷ |
-|------|------|------|
-| `bias[3]` | float | **µ±Ç°ÁãÆ«¹À¼Æ** [m/s^2] |
-| `calibrated` | bool | ±ê¶¨Íê³É±êÖ¾ |
-
-#### API
-
-```cpp
-// Ã¿Ö¡µ÷ÓÃ
-// dv:        ËÙ¶ÈÔöÁ¿ [m/s] (»úÌå×ø±êÏµ)
-// dt:        »ı·ÖÊ±¼ä [s]
-// accel_norm: Ë²Ê±±ÈÁ¦Ä£³¤ [m/s^2] (Ó¦½Ó½ü 9.81)
-// ·µ»Ø:      true ±íÊ¾±ê¶¨´°¿ÚÂú
-bool update(const float dv[3], float dt, float accel_norm);
-
-// ±ê¶¨´°¿ÚÂúºóµ÷ÓÃ -- ÓÃÒÑÖªµÄÖØÁ¦·½ÏòÈ¥³ıÖØÁ¦·ÖÁ¿
-// gravity_body: ÖØÁ¦ÔÚ»úÌåÏµÍ¶Ó° [m/s^2] (ÇãĞ±¶Ô×¼ºó¿ÉÖª)
-void finish(const float gravity_body[3]);
-
-bool isStill() const;
-void reset();
-```
-
-### 2.3 `MagCalib` -- ´ÅÁ¦¼Æ±ê¶¨
-
-```
-¹¤×÷Ô­Àí: ÔËĞĞ min/max ÇòĞÄ¹À¼Æ (Ó²Ìú) + ºãµÈÈíÌú
-```
-
-#### ÅäÖÃ×Ö¶Î
-
-| ×Ö¶Î | ÀàĞÍ | Ä¬ÈÏÖµ | ËµÃ÷ |
-|------|------|--------|------|
-| `field_strength_ut` | float | 50.0 | µ±µØµØ´Å×ÜÇ¿¶È [¦ÌT] |
-| `strength_tolerance` | float | 0.3 | Ğ£ÕıºóÇ¿¶ÈÔÊĞíÆ«²î±ÈÀı |
-| `min_samples` | uint16_t | 100 | ×îÉÙ²ÉÑùÊı |
-| `inlier_fraction` | float | 0.9 | ÄÚµã±ÈÀı£¨Ô¤Áô£¬µ±Ç°Î´ÓÃ£© |
-
-#### ÔËĞĞÊ±×´Ì¬
-
-| ×Ö¶Î | ÀàĞÍ | ËµÃ÷ |
-|------|------|------|
-| `hard_iron[3]` | float | **Ó²ÌúÆ«ÖÃ** [¦ÌT] -- ÍÖÇòÖĞĞÄ |
-| `soft_iron[9]` | float | **ÈíÌú¾ØÕó** 3x3 ĞĞÓÅÏÈ -- ºãµÈ=ÎŞĞ£Õı |
-| `field_min[3]/max[3]` | float | ÔËĞĞ¼«Öµ |
-| `calibrated` | bool | ±ê¶¨Íê³É±êÖ¾ |
-
-#### API
-
-```cpp
-// Ã¿Ö¡Î¹ÈëÔ­Ê¼´ÅÁ¦¼ÆÊı¾İ
-void update(const float mag_raw[3]);
-
-// ¶¨ÆÚµ÷ÓÃ£¨ÈçÃ¿ÃëÒ»´Î£©£¬´Ó min/max ¼ÆËãÓ²ÌúÆ«ÖÃ
-// Ğ£Õıºó³¡Ç¿ĞèÔÚÔ¤ÆÚÖµµÄ ¡Àtolerance ÄÚ
-// ·µ»Ø: true ±íÊ¾±ê¶¨ÓĞĞ§
-bool compute();
-
-// Ô­µØĞ£Õı´ÅÁ¦¼ÆÊı¾İ: mag = soft_iron . (mag - hard_iron)
-void correct(float mag[3]) const;
-
-void reset();
-```
-
-### 2.4 `CalibrationManager` -- ±ê¶¨¹ÜÀíÆ÷
-
-```cpp
-class CalibrationManager {
-public:
-    GyroCalib  gyro;
-    AccelCalib accel;
-    MagCalib   mag;
-
-    void   resetAll();
-    bool   imuCalibrated()   const;   // gyro && accel
-    bool   allCalibrated()   const;   // gyro && accel && mag
-
-    // µ¥Èë¿Ú´¦Àí IMU Ñù±¾
-    // ·µ»ØÎ»ÑÚÂë: bit0=gyroÍê³É, bit1=accelÍê³É
-    uint8_t processImu(const float da[3], const float dv[3], float dt);
-};
-```
-
----
-
-## 3. ins_control.hpp
-
-### 3.1 `InnovationGate` -- chi^2 ´´ĞÂÃÅ¿Ø
-
-```
-eps = y^T . S^-^1 . y  ?  chi^2(M)
-
-ÅĞ¾ö: eps <= gate^2 -> ½ÓÊÜ;  eps > gate^2 -> ¾Ü¾ø
-Á¬Ğø max_consecutive_fails ´Î³¬ÏŞ -> ´«¸ĞÆ÷±ê¼ÇÒì³£
-```
-
-#### ÅäÖÃ
-
-| ×Ö¶Î | ÀàĞÍ | Ä¬ÈÏ | ËµÃ÷ |
-|------|------|------|------|
-| `gate_sq` | float | 25.0 | ÃÅ¿ØãĞÖµÆ½·½ (5.0^2) |
-| `max_consecutive_fails` | uint8_t | 5 | Á¬Ğø³¬ÏŞ´ÎÊı |
-
-#### ÔËĞĞÊ±
-
-| ×Ö¶Î | ÀàĞÍ | ËµÃ÷ |
-|------|------|------|
-| `fail_count` | uint8_t | µ±Ç°Á¬ĞøÊ§°Ü¼ÆÊı |
-
-#### `GateResult`
-
-| ×Ö¶Î | ÀàĞÍ | ËµÃ÷ |
-|------|------|------|
-| `passed` | bool | ÊÇ·ñÍ¨¹ı |
-| `test_ratio` | float | eps / gate^2 (<=1=Í¨¹ı) |
-| `innovation_norm` | float | |y| (Õï¶ÏÓÃ) |
-| `consecutive_fails` | uint8_t | Á¬ĞøÊ§°Ü´ÎÊı |
-
-#### API -- Á½ÖÖ¼ÆËã·½Ê½
-
-```cpp
-// === ¶Ô½Ç½üËÆ (ÍÆ¼ö AURIX) ===
-// O(M) ¸´ÔÓ¶È£¬Ê¡È¥ 3x3 ÇóÄæ£¬±£ÊØ£¨ÂÔ¶à¾Ü¾ø£©
-GateResult checkDiagonal(
-    const float y[],         // ´´ĞÂÏòÁ¿ y = z - h [M]
-    const float S_diag[],    // S µÄ¶Ô½ÇÔªËØ [M]
-    uint8_t M                // Á¿²âÎ¬¶È
-);
-
-// === È«¶ş´ÎĞÍ (¾«¶È¸ü¸ß) ===
-// Ê¹ÓÃ S^-^1.y£¬ÔÚ EKF update ÖĞÒÑ¼ÆËã£¬Áã¶îÍâ¿ªÏú
-GateResult checkFull(
-    const float y[],
-    const float S_inv_y[],   // S^-^1 . y [M]
-    uint8_t M
-);
-
-// Ó²ÏŞ·ù¼ì²é -- ´´ĞÂ·ùÖµ¹ı´óÖ±½Ó¾Ü¾ø
-bool hardClamp(float innovation_norm, float max_innovation) const;
-
-void reset();   // ÇåÁãÊ§°Ü¼ÆÊı
-```
-
-### 3.2 `CovarianceMonitor` -- Ğ­·½²î¼à¿Ø
-
-#### ÅäÖÃ
-
-| ×Ö¶Î | ÀàĞÍ | Ä¬ÈÏ | ËµÃ÷ |
-|------|------|------|------|
-| `max_diag` | float | 1e6 | µ¥¶Ô½ÇÔªÉÏÏŞ |
-| `max_trace` | float | 1e8 | ×Ü¼£ÉÏÏŞ |
-| `sym_tolerance` | float | 1e-4 | ¶Ô³ÆĞÔÈİ²î |
-
-#### API
-
-```cpp
-// ¼ì²éµ¥¸ö¶Ô½ÇÔªËØÊÇ·ñ³¬ÏŞ
-bool checkDiag(float P_ii) const;
-
-// Ç¿ÖÆ P = (P + P^T)/2
-static void forceSymmetry(float P[], uint8_t N);
-
-// ½«¶Ô½Ç¸ºÖµÇ¯ÖÆµ½ min_val
-static void clampNegativeDiag(float P_diag[], uint8_t N, float min_val = 1e-10f);
-```
-
-### 3.3 `SensorHealth` -- ´«¸ĞÆ÷½¡¿µ×·×Ù
-
-#### Ã¿´«¸ĞÆ÷×´Ì¬ `SensorStatus`
-
-| ×Ö¶Î | ÀàĞÍ | ËµÃ÷ |
-|------|------|------|
-| `present` | bool | Æô¶¯Ê±ÒÑ¼ì²âµ½ |
-| `healthy` | bool | µ±Ç°Í¨¹ıÖÊÁ¿¼ì²é |
-| `timeout_count` | uint8_t | Á¬Ğø³¬Ê±¼ÆÊı |
-| `fault_count` | uint8_t | Á¬ĞøÃÅ¿ØÊ§°Ü |
-| `last_timestamp` | us_t | ÉÏ´ÎÓĞĞ§Êı¾İÊ±¼ä |
-
-#### Ê±¼ä´°¿ÚÅäÖÃ
-
-| ×Ö¶Î | Ä¬ÈÏÖµ | ËµÃ÷ |
-|------|--------|------|
-| `gps_timeout_us` | 200000 | GPS ³¬Ê± (200ms) |
-| `mag_timeout_us` | 100000 | ´ÅÁ¦¼Æ³¬Ê± (100ms) |
-| `baro_timeout_us` | 100000 | ÆøÑ¹¼Æ³¬Ê± (100ms) |
-
-#### API
-
-```cpp
-// Î¹ÈëÒ»´ÎÓĞĞ§Êı¾İ -- Çå³ı³¬Ê±¼ÆÊı
-bool feed(SensorStatus& s, us_t timestamp);   // ·µ»Ø: ÊÇ·ñ¸Õ´Ó³¬Ê±»Ö¸´
-
-// Ã¿Ö¡µ÷ÓÃ -- ¼ì²éËùÓĞ´«¸ĞÆ÷ÊÇ·ñ³¬Ê±
-void checkTimeouts(us_t now_us);
-
-// ¼ÇÂ¼/Çå³ıÃÅ¿ØÊ§°Ü
-void recordFault(SensorStatus& s);
-void clearFault(SensorStatus& s);
-```
-
-### 3.4 `FilterModeCtrl` -- Ä£Ê½×´Ì¬»ú
-
-```
-INIT ©¤©¤(×Ô¶¯)©¤©¤-> TILT_ALIGN ©¤©¤(¾²Ö¹¹»¾Ã)©¤©¤-> HEADING_ALIGN
-                                                  ©¦
-                                    ©¤©¤(º½Ïò¾ÍĞ÷)©¤©¤-> NAVIGATION
-                                                        ©¦
-                                        ©¤©¤(¹ÊÕÏ¼ì²â)©¤©¤-> FAULT ©¤©¤(»Ö¸´)©¤©¤-> HEADING_ALIGN
-```
-
-#### ÅäÖÃ
-
-| ×Ö¶Î | ÀàĞÍ | Ä¬ÈÏ | ËµÃ÷ |
-|------|------|------|------|
-| `still_threshold_rad` | float | 0.05 | ¾²Ö¹½ÇËÙÂÊãĞÖµ |
-| `still_duration_s` | float | 0.5 | Ğè±£³Ö¾²Ö¹µÄÊ±¼ä |
-| `min_vel_for_heading` | float | 2.0 | GPS º½Ïò³õÊ¼»¯×îµÍËÙ¶È |
-| `heading_from_mag` | bool | true | true=´ÅÁ¦¼Æº½Ïò, false=GPSËÙ¶Èº½Ïò |
-
-#### ÔËĞĞÊ±
-
-| ×Ö¶Î | ÀàĞÍ | ËµÃ÷ |
-|------|------|------|
-| `mode` | FilterMode | µ±Ç°×´Ì¬ |
-| `still_timer` | float | ¾²Ö¹³ÖĞøÊ±¼äÀÛ¼Æ |
-
-#### API
-
-```cpp
-// Ã¿Ö¡µ÷ÓÃ -- ÍÆ½ø×´Ì¬»ú
-void update(float dt, float gyro_norm, float gps_speed, bool mag_healthy);
-
-void setFault();      // Ç¿ÖÆ½øÈë¹ÊÕÏÄ£Ê½
-void recover();       // ³¢ÊÔ»Ö¸´µ½ HEADING_ALIGN
-
-bool inNav() const;       // ÊÇ·ñ´¦ÓÚÈ«µ¼º½Ä£Ê½
-bool isAligning() const;  // ÊÇ·ñÕıÔÚ¶Ô×¼ (TILT »ò HEADING)
-```
-
-### 3.5 `ControlBlock` -- Í³Ò»¿ØÖÆ¿é
-
-```cpp
-struct ControlBlock {
-    InnovationGate    gate_pos;        // GPS Î»ÖÃÃÅ¿Ø
-    InnovationGate    gate_vel;        // GPS ËÙ¶ÈÃÅ¿Ø
-    InnovationGate    gate_mag;        // ´ÅÁ¦¼ÆÃÅ¿Ø
-    InnovationGate    gate_baro;       // ÆøÑ¹¼ÆÃÅ¿Ø
-    InnovationGate    gate_heading;    // Íâ²¿º½ÏòÃÅ¿Ø
-
-    CovarianceMonitor cov;             // Ğ­·½²î¼à¿Ø
-    SensorHealth      sensor;          // ´«¸ĞÆ÷½¡¿µ
-    FilterModeCtrl    mode_ctrl;       // Ä£Ê½×´Ì¬»ú
-};
-```
-
----
-
-## 4. ¿ìËÙ¼¯³ÉÊ¾Àı
-
-```cpp
-#include "ins_types.hpp"
-#include "ins_calib.hpp"
-#include "ins_control.hpp"
-
-using namespace ins;
-
-// ===== È«¾Ö¶ÔÏó =====
-EkfParams           params = defaultEkfParams();
-CalibrationManager  calib;
-ControlBlock        ctrl;
-
-// ===== ĞŞ¸Ä²ÎÊı£¨¿ÉÑ¡£© =====
-void customizeParams() {
-    params.imu.gyro_noise = 0.005f;      // ¸üºÃµÄÍÓÂİ
-    params.sensor.gps_pos_xy = 1.0f;     // GPS ¾«¶È½Ï¸ß
-    params.mag_declination_rad = -0.12f; // µ±µØ´ÅÆ«½Ç
-    params.gps_delay_ms = 100.0f;        // GPS ÑÓ³Ù
-
-    // ²»ĞèÒªÆøÑ¹¼Æ
-    params.fusion_mask &= ~FUSE_BARO;
-}
-
-// ===== ´«¸ĞÆ÷»Øµ÷ =====
-void onImu(const float da[3], const float dv[3], float dt) {
-    // 1. ±ê¶¨
-    uint8_t calib_result = calib.processImu(da, dv, dt);
-    if (calib_result & 0x01) {
-        // ÍÓÂİ±ê¶¨Íê³É -> Ğ´Èë×´Ì¬ÁãÆ«
-        x[GBX]=calib.gyro.bias[0]; x[GBY]=calib.gyro.bias[1]; x[GBZ]=calib.gyro.bias[2];
-    }
-
-    // 2. ÍÆ½øÄ£Ê½×´Ì¬»ú
-    float gyro_norm = sqrtf(da[0]*da[0] + da[1]*da[1] + da[2]*da[2]) / dt;
-    float gps_speed = lastGpsVel.norm();
-    ctrl.mode_ctrl.update(dt, gyro_norm, gps_speed, calib.mag.calibrated);
-}
-
-void onGps(const GpsSample& gps) {
-    ctrl.sensor.feed(ctrl.sensor.gps, gps.timestamp);
-    // ... EKF ÈÚºÏÔÚ ins_ekf.hpp
-}
-
-void onMag(const MagSample& mag) {
-    ctrl.sensor.feed(ctrl.sensor.mag, mag.timestamp);
-    calib.mag.update(mag.data.field_ga);
-    // ¶¨ÆÚµ÷ÓÃ calib.mag.compute()
-}
-
-// ===== ÂË²¨Ö÷Ñ­»· =====
-void ekfLoop() {
-    us_t now = getCurrentTimeUs();
-    ctrl.sensor.checkTimeouts(now);
-
-    // EKF Ô¤²â²½ (ÔÚ ins_ekf.hpp)
-    // EKF ¸üĞÂ²½£º
-    if ((params.fusion_mask & FUSE_GPS_POS) && ctrl.sensor.gps.healthy) {
-        // y = z_gps_pos - h_pos(x)
-        // S = HPH^T + R
-        GateResult gr = ctrl.gate_pos.checkDiagonal(y, S_diag, 3);
-        if (gr.passed) {
-            // K = PH^TS^-^1,  x += Ky,  P = JosephForm
-            ctrl.sensor.clearFault(ctrl.sensor.gps);
-        } else {
-            ctrl.sensor.recordFault(ctrl.sensor.gps);
-        }
-    }
-}
-
-// ===== »ñÈ¡µ¼º½Êä³ö =====
-NavOutput getOutput() {
-    NavOutput out{};
-    out.filter_mode = ctrl.mode_ctrl.mode;
-    out.tilt_accuracy    = sqrtf(P_diag[0] + P_diag[1]);  // ×ËÌ¬¾«¶È
-    out.heading_accuracy = sqrtf(P_diag[2]);
-    out.vel_accuracy     = sqrtf(P_diag[VN] + P_diag[VE] + P_diag[VD]);
-    out.pos_accuracy     = sqrtf(P_diag[PN] + P_diag[PE] + P_diag[PD]);
-    out.sensor_health    = (ctrl.sensor.gps.healthy  ? 0x01 : 0)
-                         | (ctrl.sensor.mag.healthy  ? 0x02 : 0)
-                         | (ctrl.sensor.baro.healthy ? 0x04 : 0);
-    return out;
-}
-```
+# INS æ¨¡å— API å‚è€ƒæ‰‹å†Œ
+
+> å·²å®ç°æ¨¡å—ï¼š`ins_types.hpp` . `ins_calib.hpp` . `ins_control.hpp`
+
+---
+
+## ç›®å½•
+
+- [ins_types.hpp -- ç±»å‹ä¸å¸¸é‡](#1-instypeshpp)
+- [ins_calib.hpp -- åœ¨çº¿æ ‡å®š](#2-inscalibhpp)
+- [ins_control.hpp -- æ»¤æ³¢å¥åº·ç›‘æ§](#3-inscontrolhpp)
+- [å¿«é€Ÿé›†æˆç¤ºä¾‹](#4-å¿«é€Ÿé›†æˆç¤ºä¾‹)
+
+---
+
+## 1. ins_types.hpp
+
+### 1.1 å‘½åç©ºé—´
+
+æ‰€æœ‰ç±»å‹åœ¨ `namespace ins` ä¸­ã€‚
+
+### 1.2 åŸºç¡€ç±»å‹
+
+| ç±»å‹ | å®šä¹‰ | è¯´æ˜ |
+|------|------|------|
+| `us_t` | `uint32_t` | å¾®ç§’æ—¶é—´æˆ³ï¼Œ~71åˆ†é’Ÿå›ç»•ï¼ˆæ»¤æ³¢å™¨ç”¨å·®å€¼å®‰å…¨å¤„ç†ï¼‰ |
+| `Quality` | `enum : uint8_t` | `FAULT=0, STALE=1, VALID=2, EXCELLENT=3` |
+
+### 1.3 ç‰©ç†å¸¸é‡
+
+```cpp
+GRAVITY_MSS    = 9.80665f         // æ ‡å‡†é‡åŠ›åŠ é€Ÿåº¦ [m/s^2]
+WGS84_A        = 6378137.0f       // æ¤­çƒåŠé•¿è½´ [m]
+WGS84_F        = 1/298.257223563  // æ‰ç‡
+WGS84_E2       = 2f - f^2         // ç¬¬ä¸€åå¿ƒç‡^2
+EARTH_ROT_RATE = 7.2921159e-5f   // åœ°çƒè‡ªè½¬è§’é€Ÿç‡ [rad/s]
+```
+
+**WGS84 è¾…åŠ©å‡½æ•°**:
+
+```cpp
+float latRadToMeridianRadius(float lat_rad);     // å­åˆåœˆæ›²ç‡åŠå¾„ [m]
+float latRadToTransverseRadius(float lat_rad);   // å¯é…‰åœˆæ›²ç‡åŠå¾„ [m]
+```
+
+### 1.4 çŠ¶æ€å‘é‡ç´¢å¼•
+
+#### `Core16` -- 16æ€æ ¸å¿ƒï¼ˆé»˜è®¤ï¼‰
+
+| æšä¸¾ | å€¼ | ç‰©ç†é‡ | å•ä½ |
+|------|----|--------|------|
+| `QW, QX, QY, QZ` | 0-3 | å§¿æ€å››å…ƒæ•° (Hamilton: w,x,y,z) | -- |
+| `VN, VE, VD` | 4-6 | NED é€Ÿåº¦ | m/s |
+| `PN, PE, PD` | 7-9 | NED ä½ç½®ï¼ˆç›¸å¯¹åŸç‚¹ï¼‰ | m |
+| `GBX, GBY, GBZ` | 10-12 | é™€èºé›¶åï¼ˆè§’å¢é‡åå·®ï¼‰ | rad/s |
+| `ABX, ABY, ABZ` | 13-15 | åŠ è®¡é›¶åï¼ˆé€Ÿå¢é‡åå·®ï¼‰ | m/s^2 |
+| `CORE_SIZE` | 16 | -- | -- |
+
+#### `MagExt` -- ç£åŠ›è®¡æ‰©å±•ï¼ˆ+6æ€ï¼Œç´¢å¼• 16-21ï¼‰
+
+| æšä¸¾ | å€¼ | ç‰©ç†é‡ | å•ä½ |
+|------|----|--------|------|
+| `MAG_IX, MAG_IY, MAG_IZ` | 16-18 | åœ°ç£ NED åœºçŸ¢é‡ | Î¼T |
+| `MAG_BX, MAG_BY, MAG_BZ` | 19-21 | æœºä½“ç£åœºï¼ˆç¡¬é“åç½®ï¼‰ | Î¼T |
+
+#### `WindExt` -- é£é€Ÿæ‰©å±•ï¼ˆ+2æ€ï¼Œç´¢å¼• 22-23ï¼‰
+
+| æšä¸¾ | å€¼ | ç‰©ç†é‡ | å•ä½ |
+|------|----|--------|------|
+| `WIND_NE, WIND_JE` | 22-23 | ä¸œåŒ—é£é€Ÿ | m/s |
+| `FULL_SIZE` | 24 | å®Œæ•´çŠ¶æ€ç»´åº¦ | -- |
+
+### 1.5 ä¼ æ„Ÿå™¨æ¶ˆæ¯ç±»å‹
+
+æ‰€æœ‰ä¼ æ„Ÿå™¨æ¶ˆæ¯éµå¾ªç»Ÿä¸€æ¨¡å¼ï¼š**æ—¶é—´æˆ³ + æ•°æ® + è´¨é‡æ ‡è®°**ã€‚
+
+#### `ImuSample` -- IMU æ•°æ®
+
+```cpp
+struct ImuData {
+    float delta_angle[3];      // è§’åº¦å¢é‡ [rad]   (æœºä½“åæ ‡ç³»)
+    float delta_velocity[3];   // é€Ÿåº¦å¢é‡ [m/s]   (æœºä½“åæ ‡ç³»)
+    float dt_angle;            // è§’åº¦ç§¯åˆ†æ—¶é—´ [s]
+    float dt_velocity;         // é€Ÿåº¦ç§¯åˆ†æ—¶é—´ [s]
+};
+struct ImuSample { us_t timestamp; ImuData data; Quality quality; };
+```
+
+> **é‡è¦**ï¼šä½¿ç”¨**å¢é‡**è€Œéç¬æ—¶é€Ÿç‡ -- æ”¯æŒä¸Šæ¸¸çš„åœ†é”¥/åˆ’æ¡¨è¡¥å¿ã€‚
+
+#### `MagSample` -- ç£åŠ›è®¡
+
+```cpp
+struct MagData { float field_ga[3]; };   // æœºä½“ç£åœº [Î¼T]
+struct MagSample { us_t timestamp; MagData data; Quality quality; };
+```
+
+#### `BaroSample` -- æ°”å‹è®¡
+
+```cpp
+struct BaroData {
+    float pressure_pa;         // ç»å¯¹æ°”å‹ [Pa]
+    float temperature_c;       // æ¸©åº¦ [degC]
+};
+struct BaroSample { us_t timestamp; BaroData data; Quality quality; };
+```
+
+#### `GpsSample` -- GNSS
+
+```cpp
+struct GpsData {
+    double lat, lon;           // ç»çº¬åº¦ [deg]
+    float  alt_msl;            // æµ·æ‹” (MSL) [m]
+    float  vel_ned[3];         // NED é€Ÿåº¦ [m/s]
+    float  hacc;               // æ°´å¹³ç²¾åº¦ (1sig) [m]
+    float  vacc;               // å‚ç›´ç²¾åº¦ (1sig) [m]
+    float  sacc;               // é€Ÿåº¦ç²¾åº¦ (1sig) [m/s]
+    uint8_t fix_type;          // 0=none 2=2D 3=3D 4=RTK-float 5=RTK-fixed
+    uint8_t num_sats;          // å«æ˜Ÿæ•°
+    float  pdop;               // ä½ç½® DOP
+};
+```
+
+#### `HeadingSample` -- å¤–éƒ¨èˆªå‘
+
+```cpp
+struct HeadingData { float heading_rad; float accuracy_rad; };
+```
+
+#### `FlowSample` -- å…‰æµ
+
+```cpp
+struct FlowData {
+    float flow_xy[2];          // åƒç´ æµé€Ÿ [rad/s]
+    float gyro_xy[2];          // åŒæ­¥é™€èºé€Ÿç‡ [rad/s]
+    float range_m;             // å¯¹åœ°è·ç¦» [m]
+    float dt;                  // ç§¯åˆ†æ—¶é—´ [s]
+};
+```
+
+### 1.6 EKF å‚æ•°é…ç½®
+
+#### `ImuNoiseParams` -- IMU å™ªå£°æ¨¡å‹
+
+| å­—æ®µ | å•ä½ | è¯´æ˜ |
+|------|------|------|
+| `gyro_noise` | rad/s | è§’é€Ÿç‡ç™½å™ªå£° (VRW) |
+| `accel_noise` | m/s^2 | åŠ é€Ÿåº¦ç™½å™ªå£° (ARW) |
+| `gyro_bias_p_noise` | rad/s/sqrts | é™€èºé›¶åéšæœºæ¸¸èµ° |
+| `accel_bias_p_noise` | m/s^2/sqrts | åŠ è®¡é›¶åéšæœºæ¸¸èµ° |
+
+#### `SensorNoiseParams` -- é‡æµ‹å™ªå£°
+
+| å­—æ®µ | å•ä½ | è¯´æ˜ |
+|------|------|------|
+| `mag_xy` / `mag_z` | Î¼T | ç£åŠ›è®¡å™ªå£° |
+| `baro` | m | æ°”å‹è®¡é«˜åº¦å™ªå£° |
+| `gps_pos_xy` / `gps_pos_z` | m | GPS ä½ç½®å™ªå£° |
+| `gps_vel` | m/s | GPS é€Ÿåº¦å™ªå£° |
+| `heading` | rad | å¤–éƒ¨èˆªå‘å™ªå£° |
+
+#### `AlignNoiseParams` -- åˆå§‹å¯¹å‡†ä¸ç¡®å®šæ€§
+
+| å­—æ®µ | å•ä½ | è¯´æ˜ |
+|------|------|------|
+| `tilt` | rad | å€¾æ–œè§’åˆå§‹ä¸ç¡®å®šæ€§ |
+| `heading` | rad | èˆªå‘åˆå§‹ä¸ç¡®å®šæ€§ |
+| `vel` | m/s | é€Ÿåº¦åˆå§‹ä¸ç¡®å®šæ€§ |
+| `pos` | m | ä½ç½®åˆå§‹ä¸ç¡®å®šæ€§ |
+
+#### `GateParams` -- åˆ›æ–°é—¨æ§
+
+| å­—æ®µ | é»˜è®¤å€¼ | è¯´æ˜ |
+|------|--------|------|
+| `primary` | 5.0 | 3D é‡æµ‹é—¨æ§ (~=99.9% chi^2) |
+| `baro` | 4.0 | 1D æ°”å‹è®¡é—¨æ§ |
+| `heading` | 4.0 | 1D èˆªå‘é—¨æ§ |
+| `max_consecutive_fails` | 5 | è¿ç»­è¶…é™åæ‹’ç» |
+
+#### `EkfParams` -- ä¸»å‚æ•°é›†
+
+```cpp
+struct EkfParams {
+    ImuNoiseParams    imu;
+    SensorNoiseParams sensor;
+    AlignNoiseParams  align;
+    GateParams        gates;
+
+    float mag_declination_rad;   // ç£åè§’ [rad]
+    float mag_inclination_rad;   // ç£å€¾è§’ [rad]
+    float mag_strength_ut;       // æ€»ç£åœºå¼ºåº¦ [Î¼T]
+    float gps_delay_ms;          // GPS å»¶è¿Ÿ [ms]
+
+    uint32_t fusion_mask;        // ä½æ©ç : GPS_POS=1, GPS_VEL=2, MAG=4, BARO=8, ...
+    float origin_lat, origin_lon, origin_alt;  // NED åŸç‚¹
+
+    float still_threshold_rad;   // é™æ­¢æ£€æµ‹é˜ˆå€¼ [rad/s]
+    float still_time_s;          // å¯¹å‡†æ‰€éœ€é™æ­¢æ—¶é—´
+    float min_vel_for_heading;   // GPS èˆªå‘åˆå§‹åŒ–æœ€å°é€Ÿåº¦
+
+    float max_covariance_diag;   // åæ–¹å·®å¯¹è§’çº¿é‡ç½®é˜ˆå€¼
+    float max_innovation;        // åˆ›æ–°ç¡¬é™å¹…
+};
+```
+
+#### `FusionMask` -- èåˆä½¿èƒ½ä½
+
+```cpp
+enum FusionMask : uint32_t {
+    FUSE_GPS_POS  = 1u << 0,    // GPS ä½ç½®
+    FUSE_GPS_VEL  = 1u << 1,    // GPS é€Ÿåº¦
+    FUSE_MAG      = 1u << 2,    // ç£åŠ›è®¡
+    FUSE_BARO     = 1u << 3,    // æ°”å‹è®¡
+    FUSE_HEADING  = 1u << 4,    // å¤–éƒ¨èˆªå‘
+    FUSE_FLOW     = 1u << 5,    // å…‰æµ
+    FUSE_GPS_YAW  = 1u << 6,    // åŒå¤©çº¿ GPS èˆªå‘
+};
+```
+
+#### é»˜è®¤å‚æ•°å·¥å‚
+
+```cpp
+EkfParams defaultEkfParams();   // ICM-20602 çº§åˆ« MEMSï¼Œä¿å®ˆé»˜è®¤å€¼
+```
+
+### 1.7 è¾“å‡ºç»“æ„ `NavOutput`
+
+```cpp
+struct NavOutput {
+    us_t    timestamp;
+    float   quat[4];              // å§¿æ€ (w,x,y,z)
+    float   euler[3];             // å§¿æ€ (roll,pitch,yaw) [rad]
+    float   vn, ve, vd;           // NED é€Ÿåº¦ [m/s]
+    float   pn, pe, pd;           // NED ä½ç½® [m]
+    float   gyro_bias[3];         // é™€èºé›¶å [rad/s]
+    float   accel_bias[3];        // åŠ è®¡é›¶å [m/s^2]
+    float   tilt_accuracy;        // å€¾æ–œç²¾åº¦ [rad]
+    float   heading_accuracy;     // èˆªå‘ç²¾åº¦ [rad]
+    float   vel_accuracy;         // é€Ÿåº¦ç²¾åº¦ [m/s]
+    float   pos_accuracy;         // ä½ç½®ç²¾åº¦ [m]
+    uint8_t filter_mode;          // FilterMode æšä¸¾
+    uint8_t gps_fix_type;         // æœ€åä¸€æ¬¡ GPS å®šä½ç±»å‹
+    uint8_t sensor_health;        // å¥åº·ä¼ æ„Ÿå™¨ä½æ©ç 
+};
+```
+
+### 1.8 æ»¤æ³¢å™¨æ¨¡å¼
+
+```cpp
+enum FilterMode : uint8_t {
+    MODE_INIT          = 0,   // åˆå§‹åŒ–
+    MODE_TILT_ALIGN    = 1,   // åŠ è®¡å–æ°´å¹³å§¿æ€
+    MODE_HEADING_ALIGN = 2,   // GPSé€Ÿåº¦/ç£åŠ›è®¡å–èˆªå‘
+    MODE_NAVIGATION    = 3,   // å…¨çŠ¶æ€å¯¼èˆª
+    MODE_FAULT         = 4    // ä¼ æ„Ÿå™¨æ•…éšœé™çº§
+};
+```
+
+---
+
+## 2. ins_calib.hpp
+
+### 2.1 `GyroCalib` -- é™€èºé›¶åæ ‡å®š
+
+```
+å·¥ä½œåŸç†: é™æ­¢æ£€æµ‹ -> çª—å£ç´¯åŠ  -> å‡å€¼ = é›¶å
+```
+
+#### é…ç½®å­—æ®µ
+
+| å­—æ®µ | ç±»å‹ | é»˜è®¤å€¼ | è¯´æ˜ |
+|------|------|--------|------|
+| `still_threshold` | float | 0.05 | é™æ­¢è§’é€Ÿç‡é˜ˆå€¼ [rad/s] |
+| `still_required` | uint16_t | 50 | è¿ç»­é™æ­¢æ ·æœ¬æ•°ï¼ˆè§¦å‘é‡‡é›†ï¼‰ |
+| `window_size` | uint16_t | 200 | æ ‡å®šç´¯åŠ çª—å£æ ·æœ¬æ•° |
+
+#### è¿è¡Œæ—¶çŠ¶æ€
+
+| å­—æ®µ | ç±»å‹ | è¯´æ˜ |
+|------|------|------|
+| `accum[3]` | float | ç´¯åŠ çš„è§’åº¦å¢é‡ [rad] |
+| `bias[3]` | float | **å½“å‰é›¶åä¼°è®¡** [rad/s] |
+| `total_dt` | float | ç´¯åŠ æ€»æ—¶é—´ [s] |
+| `calibrated` | bool | æ ‡å®šå®Œæˆæ ‡å¿— |
+
+#### API
+
+```cpp
+// æ¯å¸§è°ƒç”¨ï¼Œä¼ å…¥ IMU è§’å¢é‡
+// da:      è§’åº¦å¢é‡ [rad] (æœºä½“åæ ‡ç³»)
+// dt:      ç§¯åˆ†æ—¶é—´ [s]
+// gyro_norm: ç¬æ—¶è§’é€Ÿç‡æ¨¡é•¿ [rad/s] (å¯é¢„è®¡ç®—ä¼ å…¥)
+// è¿”å›:    true è¡¨ç¤ºæ ‡å®šåˆšåˆšå®Œæˆ
+bool update(const float da[3], float dt, float gyro_norm);
+
+bool isStill() const;     // å½“å‰æ˜¯å¦é™æ­¢
+void reset();             // é‡ç½®å…¨éƒ¨çŠ¶æ€
+void resetKeepBias();     // ä¿ç•™é›¶åï¼Œä»…é‡ç½®ç´¯åŠ å™¨
+```
+
+#### æ ‡å®šå®Œæˆåè°ƒç”¨æ–¹åŠ¨ä½œ
+
+```cpp
+// å°†é›¶åå†™å…¥çŠ¶æ€å‘é‡
+x[GBX] = calib.gyro.bias[0];
+x[GBY] = calib.gyro.bias[1];
+x[GBZ] = calib.gyro.bias[2];
+// é‡ç½®ç›¸åº”åæ–¹å·®å—ä¸º bias_noise^2.I3
+```
+
+### 2.2 `AccelCalib` -- åŠ è®¡é›¶åæ ‡å®š
+
+```
+å·¥ä½œåŸç†: åŠ é€Ÿåº¦æ¨¡å€¼~=g æ£€æµ‹ -> çª—å£ç´¯åŠ  -> å‡å€¼ -> å‡å»é‡åŠ›æŠ•å½± = é›¶å
+```
+
+#### é…ç½®å­—æ®µ
+
+| å­—æ®µ | ç±»å‹ | é»˜è®¤å€¼ | è¯´æ˜ |
+|------|------|--------|------|
+| `still_threshold` | float | 0.1 | åŠ é€Ÿåº¦ä¸ g çš„å…è®¸åå·® [m/s^2] |
+| `still_required` | uint16_t | 50 | è¿ç»­"é™æ­¢"æ ·æœ¬æ•° |
+| `window_size` | uint16_t | 200 | æ ‡å®šçª—å£æ ·æœ¬æ•° |
+
+#### è¿è¡Œæ—¶çŠ¶æ€
+
+| å­—æ®µ | ç±»å‹ | è¯´æ˜ |
+|------|------|------|
+| `bias[3]` | float | **å½“å‰é›¶åä¼°è®¡** [m/s^2] |
+| `calibrated` | bool | æ ‡å®šå®Œæˆæ ‡å¿— |
+
+#### API
+
+```cpp
+// æ¯å¸§è°ƒç”¨
+// dv:        é€Ÿåº¦å¢é‡ [m/s] (æœºä½“åæ ‡ç³»)
+// dt:        ç§¯åˆ†æ—¶é—´ [s]
+// accel_norm: ç¬æ—¶æ¯”åŠ›æ¨¡é•¿ [m/s^2] (åº”æ¥è¿‘ 9.81)
+// è¿”å›:      true è¡¨ç¤ºæ ‡å®šçª—å£æ»¡
+bool update(const float dv[3], float dt, float accel_norm);
+
+// æ ‡å®šçª—å£æ»¡åè°ƒç”¨ -- ç”¨å·²çŸ¥çš„é‡åŠ›æ–¹å‘å»é™¤é‡åŠ›åˆ†é‡
+// gravity_body: é‡åŠ›åœ¨æœºä½“ç³»æŠ•å½± [m/s^2] (å€¾æ–œå¯¹å‡†åå¯çŸ¥)
+void finish(const float gravity_body[3]);
+
+bool isStill() const;
+void reset();
+```
+
+### 2.3 `MagCalib` -- ç£åŠ›è®¡æ ‡å®š
+
+```
+å·¥ä½œåŸç†: è¿è¡Œ min/max çƒå¿ƒä¼°è®¡ (ç¡¬é“) + æ’ç­‰è½¯é“
+```
+
+#### é…ç½®å­—æ®µ
+
+| å­—æ®µ | ç±»å‹ | é»˜è®¤å€¼ | è¯´æ˜ |
+|------|------|--------|------|
+| `field_strength_ut` | float | 50.0 | å½“åœ°åœ°ç£æ€»å¼ºåº¦ [Î¼T] |
+| `strength_tolerance` | float | 0.3 | æ ¡æ­£åå¼ºåº¦å…è®¸åå·®æ¯”ä¾‹ |
+| `min_samples` | uint16_t | 100 | æœ€å°‘é‡‡æ ·æ•° |
+| `inlier_fraction` | float | 0.9 | å†…ç‚¹æ¯”ä¾‹ï¼ˆé¢„ç•™ï¼Œå½“å‰æœªç”¨ï¼‰ |
+
+#### è¿è¡Œæ—¶çŠ¶æ€
+
+| å­—æ®µ | ç±»å‹ | è¯´æ˜ |
+|------|------|------|
+| `hard_iron[3]` | float | **ç¡¬é“åç½®** [Î¼T] -- æ¤­çƒä¸­å¿ƒ |
+| `soft_iron[9]` | float | **è½¯é“çŸ©é˜µ** 3x3 è¡Œä¼˜å…ˆ -- æ’ç­‰=æ— æ ¡æ­£ |
+| `field_min[3]/max[3]` | float | è¿è¡Œæå€¼ |
+| `calibrated` | bool | æ ‡å®šå®Œæˆæ ‡å¿— |
+
+#### API
+
+```cpp
+// æ¯å¸§å–‚å…¥åŸå§‹ç£åŠ›è®¡æ•°æ®
+void update(const float mag_raw[3]);
+
+// å®šæœŸè°ƒç”¨ï¼ˆå¦‚æ¯ç§’ä¸€æ¬¡ï¼‰ï¼Œä» min/max è®¡ç®—ç¡¬é“åç½®
+// æ ¡æ­£ååœºå¼ºéœ€åœ¨é¢„æœŸå€¼çš„ Â±tolerance å†…
+// è¿”å›: true è¡¨ç¤ºæ ‡å®šæœ‰æ•ˆ
+bool compute();
+
+// åŸåœ°æ ¡æ­£ç£åŠ›è®¡æ•°æ®: mag = soft_iron . (mag - hard_iron)
+void correct(float mag[3]) const;
+
+void reset();
+```
+
+### 2.4 `CalibrationManager` -- æ ‡å®šç®¡ç†å™¨
+
+```cpp
+class CalibrationManager {
+public:
+    GyroCalib  gyro;
+    AccelCalib accel;
+    MagCalib   mag;
+
+    void   resetAll();
+    bool   imuCalibrated()   const;   // gyro && accel
+    bool   allCalibrated()   const;   // gyro && accel && mag
+
+    // å•å…¥å£å¤„ç† IMU æ ·æœ¬
+    // è¿”å›ä½æ©ç : bit0=gyroå®Œæˆ, bit1=accelå®Œæˆ
+    uint8_t processImu(const float da[3], const float dv[3], float dt);
+};
+```
+
+---
+
+## 3. ins_control.hpp
+
+### 3.1 `InnovationGate` -- chi^2 åˆ›æ–°é—¨æ§
+
+```
+eps = y^T . S^-^1 . y  ?  chi^2(M)
+
+åˆ¤å†³: eps <= gate^2 -> æ¥å—;  eps > gate^2 -> æ‹’ç»
+è¿ç»­ max_consecutive_fails æ¬¡è¶…é™ -> ä¼ æ„Ÿå™¨æ ‡è®°å¼‚å¸¸
+```
+
+#### é…ç½®
+
+| å­—æ®µ | ç±»å‹ | é»˜è®¤ | è¯´æ˜ |
+|------|------|------|------|
+| `gate_sq` | float | 25.0 | é—¨æ§é˜ˆå€¼å¹³æ–¹ (5.0^2) |
+| `max_consecutive_fails` | uint8_t | 5 | è¿ç»­è¶…é™æ¬¡æ•° |
+
+#### è¿è¡Œæ—¶
+
+| å­—æ®µ | ç±»å‹ | è¯´æ˜ |
+|------|------|------|
+| `fail_count` | uint8_t | å½“å‰è¿ç»­å¤±è´¥è®¡æ•° |
+
+#### `GateResult`
+
+| å­—æ®µ | ç±»å‹ | è¯´æ˜ |
+|------|------|------|
+| `passed` | bool | æ˜¯å¦é€šè¿‡ |
+| `test_ratio` | float | eps / gate^2 (<=1=é€šè¿‡) |
+| `innovation_norm` | float | |y| (è¯Šæ–­ç”¨) |
+| `consecutive_fails` | uint8_t | è¿ç»­å¤±è´¥æ¬¡æ•° |
+
+#### API -- ä¸¤ç§è®¡ç®—æ–¹å¼
+
+```cpp
+// === å¯¹è§’è¿‘ä¼¼ (æ¨è AURIX) ===
+// O(M) å¤æ‚åº¦ï¼Œçœå» 3x3 æ±‚é€†ï¼Œä¿å®ˆï¼ˆç•¥å¤šæ‹’ç»ï¼‰
+GateResult checkDiagonal(
+    const float y[],         // åˆ›æ–°å‘é‡ y = z - h [M]
+    const float S_diag[],    // S çš„å¯¹è§’å…ƒç´  [M]
+    uint8_t M                // é‡æµ‹ç»´åº¦
+);
+
+// === å…¨äºŒæ¬¡å‹ (ç²¾åº¦æ›´é«˜) ===
+// ä½¿ç”¨ S^-^1.yï¼Œåœ¨ EKF update ä¸­å·²è®¡ç®—ï¼Œé›¶é¢å¤–å¼€é”€
+GateResult checkFull(
+    const float y[],
+    const float S_inv_y[],   // S^-^1 . y [M]
+    uint8_t M
+);
+
+// ç¡¬é™å¹…æ£€æŸ¥ -- åˆ›æ–°å¹…å€¼è¿‡å¤§ç›´æ¥æ‹’ç»
+bool hardClamp(float innovation_norm, float max_innovation) const;
+
+void reset();   // æ¸…é›¶å¤±è´¥è®¡æ•°
+```
+
+### 3.2 `CovarianceMonitor` -- åæ–¹å·®ç›‘æ§
+
+#### é…ç½®
+
+| å­—æ®µ | ç±»å‹ | é»˜è®¤ | è¯´æ˜ |
+|------|------|------|------|
+| `max_diag` | float | 1e6 | å•å¯¹è§’å…ƒä¸Šé™ |
+| `max_trace` | float | 1e8 | æ€»è¿¹ä¸Šé™ |
+| `sym_tolerance` | float | 1e-4 | å¯¹ç§°æ€§å®¹å·® |
+
+#### API
+
+```cpp
+// æ£€æŸ¥å•ä¸ªå¯¹è§’å…ƒç´ æ˜¯å¦è¶…é™
+bool checkDiag(float P_ii) const;
+
+// å¼ºåˆ¶ P = (P + P^T)/2
+static void forceSymmetry(float P[], uint8_t N);
+
+// å°†å¯¹è§’è´Ÿå€¼é’³åˆ¶åˆ° min_val
+static void clampNegativeDiag(float P_diag[], uint8_t N, float min_val = 1e-10f);
+```
+
+### 3.3 `SensorHealth` -- ä¼ æ„Ÿå™¨å¥åº·è¿½è¸ª
+
+#### æ¯ä¼ æ„Ÿå™¨çŠ¶æ€ `SensorStatus`
+
+| å­—æ®µ | ç±»å‹ | è¯´æ˜ |
+|------|------|------|
+| `present` | bool | å¯åŠ¨æ—¶å·²æ£€æµ‹åˆ° |
+| `healthy` | bool | å½“å‰é€šè¿‡è´¨é‡æ£€æŸ¥ |
+| `timeout_count` | uint8_t | è¿ç»­è¶…æ—¶è®¡æ•° |
+| `fault_count` | uint8_t | è¿ç»­é—¨æ§å¤±è´¥ |
+| `last_timestamp` | us_t | ä¸Šæ¬¡æœ‰æ•ˆæ•°æ®æ—¶é—´ |
+
+#### æ—¶é—´çª—å£é…ç½®
+
+| å­—æ®µ | é»˜è®¤å€¼ | è¯´æ˜ |
+|------|--------|------|
+| `gps_timeout_us` | 200000 | GPS è¶…æ—¶ (200ms) |
+| `mag_timeout_us` | 100000 | ç£åŠ›è®¡è¶…æ—¶ (100ms) |
+| `baro_timeout_us` | 100000 | æ°”å‹è®¡è¶…æ—¶ (100ms) |
+
+#### API
+
+```cpp
+// å–‚å…¥ä¸€æ¬¡æœ‰æ•ˆæ•°æ® -- æ¸…é™¤è¶…æ—¶è®¡æ•°
+bool feed(SensorStatus& s, us_t timestamp);   // è¿”å›: æ˜¯å¦åˆšä»è¶…æ—¶æ¢å¤
+
+// æ¯å¸§è°ƒç”¨ -- æ£€æŸ¥æ‰€æœ‰ä¼ æ„Ÿå™¨æ˜¯å¦è¶…æ—¶
+void checkTimeouts(us_t now_us);
+
+// è®°å½•/æ¸…é™¤é—¨æ§å¤±è´¥
+void recordFault(SensorStatus& s);
+void clearFault(SensorStatus& s);
+```
+
+### 3.4 `FilterModeCtrl` -- æ¨¡å¼çŠ¶æ€æœº
+
+```
+INIT â”€â”€(è‡ªåŠ¨)â”€â”€-> TILT_ALIGN â”€â”€(é™æ­¢å¤Ÿä¹…)â”€â”€-> HEADING_ALIGN
+                                                  â”‚
+                                    â”€â”€(èˆªå‘å°±ç»ª)â”€â”€-> NAVIGATION
+                                                        â”‚
+                                        â”€â”€(æ•…éšœæ£€æµ‹)â”€â”€-> FAULT â”€â”€(æ¢å¤)â”€â”€-> HEADING_ALIGN
+```
+
+#### é…ç½®
+
+| å­—æ®µ | ç±»å‹ | é»˜è®¤ | è¯´æ˜ |
+|------|------|------|------|
+| `still_threshold_rad` | float | 0.05 | é™æ­¢è§’é€Ÿç‡é˜ˆå€¼ |
+| `still_duration_s` | float | 0.5 | éœ€ä¿æŒé™æ­¢çš„æ—¶é—´ |
+| `min_vel_for_heading` | float | 2.0 | GPS èˆªå‘åˆå§‹åŒ–æœ€ä½é€Ÿåº¦ |
+| `heading_from_mag` | bool | true | true=ç£åŠ›è®¡èˆªå‘, false=GPSé€Ÿåº¦èˆªå‘ |
+
+#### è¿è¡Œæ—¶
+
+| å­—æ®µ | ç±»å‹ | è¯´æ˜ |
+|------|------|------|
+| `mode` | FilterMode | å½“å‰çŠ¶æ€ |
+| `still_timer` | float | é™æ­¢æŒç»­æ—¶é—´ç´¯è®¡ |
+
+#### API
+
+```cpp
+// æ¯å¸§è°ƒç”¨ -- æ¨è¿›çŠ¶æ€æœº
+void update(float dt, float gyro_norm, float gps_speed, bool mag_healthy);
+
+void setFault();      // å¼ºåˆ¶è¿›å…¥æ•…éšœæ¨¡å¼
+void recover();       // å°è¯•æ¢å¤åˆ° HEADING_ALIGN
+
+bool inNav() const;       // æ˜¯å¦å¤„äºå…¨å¯¼èˆªæ¨¡å¼
+bool isAligning() const;  // æ˜¯å¦æ­£åœ¨å¯¹å‡† (TILT æˆ– HEADING)
+```
+
+### 3.5 `ControlBlock` -- ç»Ÿä¸€æ§åˆ¶å—
+
+```cpp
+struct ControlBlock {
+    InnovationGate    gate_pos;        // GPS ä½ç½®é—¨æ§
+    InnovationGate    gate_vel;        // GPS é€Ÿåº¦é—¨æ§
+    InnovationGate    gate_mag;        // ç£åŠ›è®¡é—¨æ§
+    InnovationGate    gate_baro;       // æ°”å‹è®¡é—¨æ§
+    InnovationGate    gate_heading;    // å¤–éƒ¨èˆªå‘é—¨æ§
+
+    CovarianceMonitor cov;             // åæ–¹å·®ç›‘æ§
+    SensorHealth      sensor;          // ä¼ æ„Ÿå™¨å¥åº·
+    FilterModeCtrl    mode_ctrl;       // æ¨¡å¼çŠ¶æ€æœº
+};
+```
+
+---
+
+## 4. å¿«é€Ÿé›†æˆç¤ºä¾‹
+
+```cpp
+#include "ins_types.hpp"
+#include "ins_calib.hpp"
+#include "ins_control.hpp"
+
+using namespace ins;
+
+// ===== å…¨å±€å¯¹è±¡ =====
+EkfParams           params = defaultEkfParams();
+CalibrationManager  calib;
+ControlBlock        ctrl;
+
+// ===== ä¿®æ”¹å‚æ•°ï¼ˆå¯é€‰ï¼‰ =====
+void customizeParams() {
+    params.imu.gyro_noise = 0.005f;      // æ›´å¥½çš„é™€èº
+    params.sensor.gps_pos_xy = 1.0f;     // GPS ç²¾åº¦è¾ƒé«˜
+    params.mag_declination_rad = -0.12f; // å½“åœ°ç£åè§’
+    params.gps_delay_ms = 100.0f;        // GPS å»¶è¿Ÿ
+
+    // ä¸éœ€è¦æ°”å‹è®¡
+    params.fusion_mask &= ~FUSE_BARO;
+}
+
+// ===== ä¼ æ„Ÿå™¨å›è°ƒ =====
+void onImu(const float da[3], const float dv[3], float dt) {
+    // 1. æ ‡å®š
+    uint8_t calib_result = calib.processImu(da, dv, dt);
+    if (calib_result & 0x01) {
+        // é™€èºæ ‡å®šå®Œæˆ -> å†™å…¥çŠ¶æ€é›¶å
+        x[GBX]=calib.gyro.bias[0]; x[GBY]=calib.gyro.bias[1]; x[GBZ]=calib.gyro.bias[2];
+    }
+
+    // 2. æ¨è¿›æ¨¡å¼çŠ¶æ€æœº
+    float gyro_norm = sqrtf(da[0]*da[0] + da[1]*da[1] + da[2]*da[2]) / dt;
+    float gps_speed = lastGpsVel.norm();
+    ctrl.mode_ctrl.update(dt, gyro_norm, gps_speed, calib.mag.calibrated);
+}
+
+void onGps(const GpsSample& gps) {
+    ctrl.sensor.feed(ctrl.sensor.gps, gps.timestamp);
+    // ... EKF èåˆåœ¨ ins_ekf.hpp
+}
+
+void onMag(const MagSample& mag) {
+    ctrl.sensor.feed(ctrl.sensor.mag, mag.timestamp);
+    calib.mag.update(mag.data.field_ga);
+    // å®šæœŸè°ƒç”¨ calib.mag.compute()
+}
+
+// ===== æ»¤æ³¢ä¸»å¾ªç¯ =====
+void ekfLoop() {
+    us_t now = getCurrentTimeUs();
+    ctrl.sensor.checkTimeouts(now);
+
+    // EKF é¢„æµ‹æ­¥ (åœ¨ ins_ekf.hpp)
+    // EKF æ›´æ–°æ­¥ï¼š
+    if ((params.fusion_mask & FUSE_GPS_POS) && ctrl.sensor.gps.healthy) {
+        // y = z_gps_pos - h_pos(x)
+        // S = HPH^T + R
+        GateResult gr = ctrl.gate_pos.checkDiagonal(y, S_diag, 3);
+        if (gr.passed) {
+            // K = PH^TS^-^1,  x += Ky,  P = JosephForm
+            ctrl.sensor.clearFault(ctrl.sensor.gps);
+        } else {
+            ctrl.sensor.recordFault(ctrl.sensor.gps);
+        }
+    }
+}
+
+// ===== è·å–å¯¼èˆªè¾“å‡º =====
+NavOutput getOutput() {
+    NavOutput out{};
+    out.filter_mode = ctrl.mode_ctrl.mode;
+    out.tilt_accuracy    = sqrtf(P_diag[0] + P_diag[1]);  // å§¿æ€ç²¾åº¦
+    out.heading_accuracy = sqrtf(P_diag[2]);
+    out.vel_accuracy     = sqrtf(P_diag[VN] + P_diag[VE] + P_diag[VD]);
+    out.pos_accuracy     = sqrtf(P_diag[PN] + P_diag[PE] + P_diag[PD]);
+    out.sensor_health    = (ctrl.sensor.gps.healthy  ? 0x01 : 0)
+                         | (ctrl.sensor.mag.healthy  ? 0x02 : 0)
+                         | (ctrl.sensor.baro.healthy ? 0x04 : 0);
+    return out;
+}
+```
