@@ -1,0 +1,92 @@
+1. 双核 + GPS
+
+   [-] 串口出现 "[INS] GPS origin: lat=... lon=..." 和
+       "[INS] GPS calib: ... mask=0x13"   -> 证明 UART3 + ISR 绑定生效
+        => 暂时不方便验证，但认为是正确的
+        
+   [X] sensor_get_overrun() 恒为 0        -> 证明 CPU1 跟得上 1kHz
+        => sensor_get_overrun()在快速递增，大概率经常超时
+        ```
+            uint32 time_start = system_getval_us();
+            sensor_solution();
+            uint32 time_end = system_getval_us();
+            printf("over time counts:[%d]\r\n,times:[%d]us",
+            sensor_get_overrun(),
+            time_end - time_start);
+            
+            printf:
+            ,times:[49]usover time counts:[18697]
+            ,times:[50]usover time counts:[18699]
+            ,times:[4995]usover time counts:[18707]
+            ,times:[49]usover time counts:[18709]
+            ,times:[50]usover time counts:[18711]
+            ,times:[6084]usover time counts:[18720]
+            ,times:[4105]usover time counts:[18727]
+            ,times:[52]usover time counts:[18729]
+            ,times:[938]usover time counts:[18732]
+            ,times:[5195]usover time counts:[18740]
+            ,times:[51]usover time counts:[18742]
+            ,times:[938]usover time counts:[18746]
+            ,times:[47]usover time counts:[18748]
+            ,times:[4110]usover time counts:[18755]
+            ,times:[939]usover time counts:[18758]
+        ```
+        (最高用时6ms，多一点，如果将predict()放在中断处理，solution其他部分会稳定在6ms以内)
+        
+   [V] 对准报告里的 gyro_bias / accel_bias 数量级合理
+        => 
+        ```
+        [INS] GPS timeout — proceeding IMU-only
+        [EKF] ? -> INIT
+        [INS] IMU alignment: keep vehicle STILL for 5s...
+        [EKF] TILT_ALIGN: gyro=0.0096(limit=0.020) accel=9.80 still_timer=0.0/5.0s samples=1
+        [EKF] INIT -> TILT_ALIGN | waiting stillness 5.0s, gyro<0.020 rad/s
+        [EKF] TILT_ALIGN: gyro=0.0085(limit=0.020) accel=9.83 still_timer=1.0/5.0s samples=2879
+        [EKF] TILT_ALIGN: gyro=0.0084(limit=0.020) accel=9.84 still_timer=2.0/5.0s samples=5774
+        [EKF] TILT_ALIGN: gyro=0.0088(limit=0.020) accel=9.82 still_timer=3.0/5.0s samples=8668
+        [EKF] TILT_ALIGN: gyro=0.0095(limit=0.020) accel=9.83 still_timer=4.0/5.0s samples=11561
+        [EKF] TILT_ALIGN: gyro=0.0094(limit=0.020) accel=9.82 still_timer=5.0/5.0s samples=14447
+        [EKF] TILT_ALIGN -> NAV | mounting=(roll -176.19, pitch -71.44) deg, vehicle=(0,0) deg, gyro_bias=(0.00069,-0.00795,0.00466) rad/s
+        
+        ==================================================
+                INS ALIGNMENT COMPLETE
+        --------------------------------------------------
+          Gyro bias  :  +0.00069  -0.00795  +0.00466 rad/s
+          Accel bias :  +0.00000  +0.00000  +0.00000 m/s^2
+          Attitude   : R=  +0.00  P=  +0.00  Y=  +0.00 deg
+          Samples    : 14447  (~14.4 s)
+        ==================================================
+        ```
+        (基本正常)
+        
+2. 失控保护 (第 10 项)
+   [V] 不连遥控上电, 确认电机无输出
+   [V] 连上遥控 + 油门归零, 确认能正常驱动
+   [V] 行驶中拔掉遥控模块, 确认立即停
+   [V] 插回但油门不归零, 确认仍停住; 油门归零后恢复
+   [V] RCP "estop" -> 停; "arm" -> 恢复
+    (失控保护各项均正常）
+         
+3. 阶段 0 (第 31~35 项) —— 自动驾驶的硬前提
+   [V] 抬起车轮, 给一个 +ω 和一个 -ω, 确认舵机往 *相反* 两侧打
+       (第 32 项。改之前两个方向都往同一侧打, 这是最容易一眼看出的验证)
+   [V] 抬轮确认舵角大小合理: 给 (v=0.5, ω=0.5) 时
+       δ = atan(0.5 x 0.30 / 0.5) = atan(0.30) ≈ 16.7°
+   [V] APP_MODE_CLOSE_REMOTE 下推油门, 后轮转起来 (第 31 项)
+   [V] APP_MODE_STATE_REMOTE 下给 (v, ω), 用 remote_print_diag() 比对
+    => 仅做了空载下测试，目测正常
+       实测轮速/舵角是否符合逆解: v_l = v - 0.1ω, v_r = v + 0.1ω
+   [-] 串口的 GPS 标定行显示 mask=0x1B (不再是 0x13), 证明轮速融合已开启
+       (第 35 项)
+       =>目前掩码为8，室内环境gps不工作，正常
+   [V] 静止时 ins_mw_print() 的 vn/ve/vd 不再随时间发散
+       (轮速融合 + ZUPT 共同约束的效果)
+4. 阶段 1 及以后 (尚未实现, 见会话中的方案设计)
+   [ ] EKF 位姿跨核发布 + NED->ENU 坐标转换
+   [ ] Pure Pursuit 四处改进 (线段插值前视点 / v_cmd 代替实测速度 /
+       曲率预减速 / 投影过线判据)
+   [ ] 路径录制 + 回放
+   [ ] 倒车支持 (waypoint 方向位 + 反向 Pure Pursuit) + 两段圆弧生成
+   [ ] 任务状态机 + ABORT 条件
+   [ ] 终端相对观测 (摄像头 / ToF) —— cm 级入库的唯一出路
+ 

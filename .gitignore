@@ -1,7 +1,48 @@
-/.ads
-/.settings
-/Configurations
-/TriCore Debug(TASKING)
+# =============================================================================
+# .gitignore — AURIX Development Studio (ADS) + TASKING compiler
+# =============================================================================
 
-.cproject
-/prject
+# ---------------------------------------------------------------------------
+# Build output — the entire Debug/Release configuration tree
+# ---------------------------------------------------------------------------
+TriCore Debug (TASKING)/
+TriCore Release (TASKING)/
+
+# ---------------------------------------------------------------------------
+# IDE metadata (Eclipse / ADS)
+# ---------------------------------------------------------------------------
+.settings/
+*.launch
+
+/Debug/
+
+# ---------------------------------------------------------------------------
+# ADS package manager cache (auto-generated, not source)
+# ---------------------------------------------------------------------------
+.ads/backup-libraries.json
+.ads/clean-libraries.json
+.ads/install-libraries.json
+.ads/rollback-libraries.json
+
+# ---------------------------------------------------------------------------
+# Compiled object / intermediate / output files (belt-and-suspenders)
+# ---------------------------------------------------------------------------
+*.o
+*.obj
+*.src
+*.d
+*.elf
+*.hex
+*.map
+*.mdf
+*.opt
+
+# ---------------------------------------------------------------------------
+# OS junk
+# ---------------------------------------------------------------------------
+__pycache__/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
