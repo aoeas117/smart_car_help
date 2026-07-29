@@ -100,6 +100,12 @@ typedef struct {
     float               cmd_wheel_speed;     /* target forward speed [m/s]    */
     float               cmd_steer_deg;       /* target steer angle  [deg]     */
 
+    /* ---- 导航位姿 (AUTO 模式用, 由外部每周期喂入) ----
+     *  来自 EKF (CPU1 发布), 不是轮式里程计 —— 差速算出的航向量化误差高达
+     *  0.2 rad/s, 几秒就飘, 不能用来跟踪路径。见 chassis_set_nav_pose()。 */
+    float               nav_x, nav_y, nav_theta;
+    bool                nav_valid;
+
     /* ---- Internal timing ---- */
     float               last_steer_angle;       /* for rate limiting */
     uint32_t            last_control_us;        /* timestamp of last control call [us] */
@@ -164,6 +170,17 @@ void chassis_set_wheel_targets(chassis_t* ch, float speed_ms, float steer_deg);
  * @brief  VELOCITY mode: (v, ω) velocity command (inverse kinematics).
  */
 void chassis_set_velocity(chassis_t* ch, float v_ms, float omega_rads);
+
+/**
+ * @brief  喂入导航位姿 (AUTO 模式的位置来源)。
+ *
+ * 必须在每个控制周期调用 chassis_control() *之前* 更新, 由 CPU0 从
+ * nav_pose_get() 取得。坐标系: 平面 ENU (x=东, y=北, theta 数学角 CCW 正)。
+ *
+ * valid=false 时 AUTO 模式会输出零速度并保持不动 —— 宁可停住, 也不拿
+ * 无效位姿去跟踪路径。
+ */
+void chassis_set_nav_pose(chassis_t* ch, float x, float y, float theta, bool valid);
 
 /**
  * @brief  AUTO mode: load waypoints and begin tracking.

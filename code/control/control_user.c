@@ -9,11 +9,11 @@
  *                               → chassis_control()
  *   CPU0  主循环         自由跑 control_loop_telemetry()  RCP + 遥测
  *
- *   CPU1  CCU60_CH1 ISR  1kHz   sensor_tick_isr()   仅 g_sensor_tick++
+ *   CPU1  CCU60_CH1 ISR  500Hz  sensor_tick_isr()   仅 g_sensor_tick++
  *   CPU1  主循环         消费节拍 sensor_solution()
- *                               1kHz  ins_mw_predict()
- *                               200Hz ins_mw_vehicle_fuse()
- *                                40Hz ins_mw_odom_fuse()
+ *                               500Hz ins_mw_predict()
+ *                               100Hz ins_mw_vehicle_fuse()
+ *                                50Hz ins_mw_odom_fuse()
  *                                20Hz ins_mw_gps_fuse()
  *
  * \copyright BSD 3-Clause
@@ -22,6 +22,7 @@
 #include "control_user.h"
 
 #include "zf_driver_delay.h"
+#include "zf_driver_timer.h"    /* system_getval_us — 仅用于耗时统计 */
 
 #include <string.h>
 #include <stdio.h>
@@ -65,16 +66,39 @@ static volatile uint32_t g_rc_last_rx_tick = 0;
 #pragma section all restore
 
 /* ---- CPU1 独占 (默认段 = dsram1) ----
- *  g_sensor_tick:  CPU1 的 1kHz ISR 写, CPU1 主循环读 → 必须 volatile,
+ *  g_sensor_tick:  CPU1 的 500Hz ISR 写, CPU1 主循环读 → 必须 volatile,
  *                  否则编译器会把它缓存进寄存器, 主循环永远看不到变化。 */
 static volatile uint32_t g_sensor_tick    = 0;   /* ISR 递增的节拍         */
 static uint32_t          g_sensor_served  = 0;   /* 主循环已处理到的节拍   */
-static uint32_t          g_sensor_overrun = 0;   /* 累计丢失的节拍数       */
+static volatile uint32_t g_sensor_overrun = 0;   /* 累计丢失的节拍数       */
+static volatile uint32_t g_sensor_max_us  = 0;   /* 单次解算耗时峰值 [us]  */
 
-/* ---- 唯一的跨核数据: 轮速 (CPU0 写 / CPU1 读) ----
+/* =========================================================================
+ *  跨核数据 (只有这两组, 见 user/isr.c 顶部的核独占资源清单)
+ * ========================================================================= */
+
+/* ---- (1) 轮速: CPU0 写 / CPU1 读 ----
  *  单个 32-bit 自然对齐访问在 TriCore 上是原子的, 读到的一定是某一拍的
  *  完整值 (可能旧一拍), 对 1D 速度融合足够, 无需加锁。 */
 static volatile float    g_wheel_speed_pub = 0.0f;
+
+/* ---- (2) 导航位姿: CPU1 写 / CPU0 读 ----
+ *
+ *  和轮速不同, 位姿是 3 个 *必须互相一致* 的浮点: 把旧的 x 和新的 theta
+ *  混在一起会让路径跟踪瞬间打错方向。所以用 seqlock:
+ *      写前 seq++ (变奇数) → 写数据 → 写后 seq++ (变偶数)
+ *      读方读到奇数或前后 seq 不等就重试
+ *
+ *  正确性依赖两点, 都成立:
+ *    - volatile 阻止编译器把 seq 的读写与数据的读写互相重排
+ *    - TriCore 是顺序执行核, 不会乱序提交访存; CPU0 经 SRI 读 CPU1 的
+ *      DSPR 也保持这个顺序
+ *  读方带重试上限, 保证 250Hz 中断不会被卡住 (超限就当位姿无效 → 停车)。 */
+static volatile uint32_t g_nav_seq   = 0;
+static volatile float    g_nav_x     = 0.0f;   /* ENU 东向 [m] */
+static volatile float    g_nav_y     = 0.0f;   /* ENU 北向 [m] */
+static volatile float    g_nav_theta = 0.0f;   /* 数学角, CCW 正 [rad] */
+static volatile bool     g_nav_valid = false;
 
 /* =========================================================================
  * 2. control_init  —  BLOCKING
@@ -209,7 +233,7 @@ void sensor_init(void)
 }
 
 /* -------------------------------------------------------------------------
- *  sensor_tick_isr  —  CCU60_CH1, 1ms, 由 CPU1 执行
+ *  sensor_tick_isr  —  CCU60_CH1, 2ms (500Hz), 由 CPU1 执行
  *
  *  只递增节拍。不能在这里读 IMU / 动 EKF: 它会抢占正在做融合的主循环,
  *  在协方差更新中途插入一次预测。对准阶段 (sensor_init 阻塞轮询 IMU) 本
@@ -221,14 +245,14 @@ void sensor_tick_isr(void)
 }
 
 /* -------------------------------------------------------------------------
- *  sensor_solution  —  CPU1 主循环, 消费 1kHz 节拍
+ *  sensor_solution  —  CPU1 主循环, 消费 500Hz 节拍
  *
- *  每个节拍处理一次, 分频派发各路融合。1kHz 基准下:
- *      ÷5  → 200Hz  车辆运动约束 (静止检测 + 重力 + ZUPT + ZARU)
- *      ÷25 →  40Hz  轮速前向速度融合
- *      ÷50 →  20Hz  GPS 位置 + 速度 + 航向融合
+ *  每个节拍处理一次, 分频派发各路融合。500Hz 基准下 (= INS_IMU_ODR_HZ):
+ *      ÷5  → 100Hz  车辆运动约束 (静止检测 + 重力 + ZUPT + ZARU)
+ *      ÷10 →  50Hz  轮速前向速度融合
+ *      ÷25 →  20Hz  GPS 位置 + 速度 + 航向融合
  *
- *  刻意 *不* 做补帧: IMU 每 1ms 只有一个新样本, 落后时连续多次
+ *  刻意 *不* 做补帧: IMU 每个 ODR 周期只有一个新样本, 落后时连续多次
  *  ins_mw_predict() 会把同一个样本重复积分, 姿态直接飘掉。所以落后就
  *  丢弃并记账到 g_sensor_overrun, 由 sensor_get_overrun() 观测。
  * ------------------------------------------------------------------------- */
@@ -247,28 +271,125 @@ void sensor_solution(void)
     }
     g_sensor_served = tick;
 
-    /* ---- 1 kHz: IMU 读取 → EKF 预测 ---- */
-    ins_mw_predict();
+    {
+        uint32_t t0 = system_getval_us();
+        uint32_t dur;
 
-    /* ---- 200 Hz: 静止检测 + 重力 + ZUPT + ZARU ---- */
-    if ((tick % 5u) == 0u) {
-        ins_mw_vehicle_fuse();
-    }
+        /* ---- 500 Hz: IMU 读取 → EKF 预测 ---- */
+        ins_mw_predict();
 
-    /* ---- 40 Hz: 轮速融合 (轮速由 CPU0 的控制中断发布) ---- */
-    if ((tick % 25u) == 0u) {
-        ins_mw_odom_fuse(g_wheel_speed_pub);
-    }
+        /* ---- 100 Hz: 静止检测 + 重力 + ZUPT + ZARU ---- */
+        if ((tick % 5u) == 0u) {
+            ins_mw_vehicle_fuse();
+        }
 
-    /* ---- 20 Hz: GPS 位置 + 速度 + 航向融合 ---- */
-    if ((tick % 50u) == 0u) {
-        ins_mw_gps_fuse();
+        /* ---- 50 Hz: 轮速融合 (轮速由 CPU0 的 250Hz 控制中断发布) ---- */
+        if ((tick % 10u) == 0u) {
+            ins_mw_odom_fuse(g_wheel_speed_pub);
+        }
+
+        /* ---- 20 Hz: GPS 位置 + 速度 + 航向融合 (与 NAV-PVT 输出率一致) ---- */
+        if ((tick % 25u) == 0u) {
+            ins_mw_gps_fuse();
+        }
+
+        /* ---- 100 Hz: 发布位姿给 CPU0 的路径跟踪 ----
+         * 和 vehicle_fuse 同拍: 那一拍刚做完姿态约束, 位姿是最新的。
+         * 100Hz 对 250Hz 的控制环足够 (每个控制周期最多用到旧 1 拍 = 10ms,
+         * 2 m/s 下对应 2 cm 位置滞后)。 */
+        if ((tick % 5u) == 0u) {
+            nav_pose_publish();
+        }
+
+        /* ---- 耗时峰值统计 ----
+         * 只记录不打印。printf 是全阻塞的 (见 ins_c_api.cpp 中限频那段的说明),
+         * 在这里打一条就等于丢 2~3 个节拍, 测量会污染被测对象。
+         * 由 CPU0 通过 sensor_get_stats() 低频取走并输出。
+         *
+         * system_getval_us() 的回绕点不在 2^32 上 (见 kconfig 里
+         * RC_LINK_TIMEOUT_TICKS 的注释), 跨回绕会得到巨大的假差值 ——
+         * 这里加 100ms 上限把这种样本丢掉, 只影响极偶然的一次统计。 */
+        dur = system_getval_us() - t0;
+        if (dur < 100000u && dur > g_sensor_max_us) {
+            g_sensor_max_us = dur;
+        }
     }
+}
+
+/* -------------------------------------------------------------------------
+ *  nav_pose_publish  —  CPU1 侧: EKF 的 NED 输出 → 平面 ENU 位姿
+ *
+ *  坐标系转换 (这是路径跟踪最容易搞错的一步, 写死在这里, 别在别处再转一次):
+ *
+ *    EKF 输出       NED: pn=北, pe=东, pd=下
+ *                   yaw: 北为 0, 顺时针为正 (航海约定)
+ *    路径/自行车模型 平面直角: x=东, y=北, theta 为数学角 (CCW 为正)
+ *                   bicycle_forward() 用的就是 Δx=Δs·cosθ, Δy=Δs·sinθ
+ *
+ *    x     = pe
+ *    y     = pn
+ *    theta = π/2 − yaw
+ *
+ *  验算:
+ *    yaw=0   (朝北) → theta=π/2 → 方向 (cos90°,sin90°)=(0,1)=+y=北  ✓
+ *    yaw=π/2 (朝东) → theta=0   → 方向 (1,0)=+x=东                  ✓
+ *    yaw 增大 (顺时针) → theta 减小 ✓ (数学系里顺时针就是负向)
+ * ------------------------------------------------------------------------- */
+static void nav_pose_publish(void)
+{
+    ins_mw_output_t nav;
+    float theta;
+
+    ins_mw_get_output(&nav);
+
+    /* 归一化到 [-π, π], 避免下游做角度差时跨越 ±π 出错 */
+    theta = 1.5707963f - nav.euler[2];
+    while (theta >  3.14159265f) theta -= 6.28318531f;
+    while (theta < -3.14159265f) theta += 6.28318531f;
+
+    g_nav_seq++;                    /* 奇数: 写入中 */
+    g_nav_x     = nav.pe;
+    g_nav_y     = nav.pn;
+    g_nav_theta = theta;
+    g_nav_valid = nav.ready;
+    g_nav_seq++;                    /* 偶数: 稳定 */
+}
+
+bool nav_pose_get(float* x, float* y, float* theta)
+{
+    uint32_t s1, s2;
+    float    lx, ly, lt;
+    bool     lv;
+    int      retry = 0;
+
+    do {
+        s1 = g_nav_seq;
+        if (s1 & 1u) { continue; }      /* 写入中, 重试 */
+        lx = g_nav_x;  ly = g_nav_y;  lt = g_nav_theta;  lv = g_nav_valid;
+        s2 = g_nav_seq;
+        if (s1 == s2) {                 /* 读到了一致的一组 */
+            if (x)     *x     = lx;
+            if (y)     *y     = ly;
+            if (theta) *theta = lt;
+            return lv;
+        }
+    } while (++retry < 8);
+
+    return false;   /* 重试超限: 当作位姿无效, 上层会停车而不是用脏数据 */
 }
 
 uint32_t sensor_get_overrun(void)
 {
     return g_sensor_overrun;
+}
+
+void sensor_get_stats(uint32_t* overrun, uint32_t* max_us)
+{
+    if (overrun) *overrun = g_sensor_overrun;
+    if (max_us) {
+        *max_us = g_sensor_max_us;
+        g_sensor_max_us = 0;    /* 读后清零: 每次取到的是上一个观测窗口的峰值 */
+    }
 }
 
 /* =========================================================================
@@ -289,11 +410,20 @@ void control_isr_ctrl(void)
     /* ---- 4b. 传感器测量: 编码器 → 里程计 ---- */
     chassis_measure(&g_chassis);
 
-    /* ---- 4c. 发布轮速给 CPU1 的 EKF 轮速融合 (唯一跨核数据) ---- */
+    /* ---- 4c. 发布轮速给 CPU1 的 EKF 轮速融合 (跨核 CPU0→CPU1) ---- */
     {
         bicycle_wheel_odom_t wheel_odom;
         chassis_get_wheel_odom(&g_chassis, &wheel_odom);
         g_wheel_speed_pub = wheel_odom.speed_ms;
+    }
+
+    /* ---- 4d. 取 CPU1 的导航位姿喂给底盘 (跨核 CPU1→CPU0) ----
+     *  必须在 chassis_control() 之前, AUTO 模式的 path_update() 要用。
+     *  取不到就以 valid=false 喂入, AUTO 模式会输出零速度。 */
+    {
+        float nx = 0.0f, ny = 0.0f, nth = 0.0f;
+        bool  ok = nav_pose_get(&nx, &ny, &nth);
+        chassis_set_nav_pose(&g_chassis, nx, ny, nth, ok);
     }
 
     /* ---- 4d. 失控保护: 链路超时判定 ---- */
@@ -366,6 +496,27 @@ void control_loop_telemetry(void)
 
      g_telemetry_seq++;
 
+    /* ---- 定位解算性能监视 (~1Hz, 在 CPU0 上打印) ----
+     *
+     *  刻意放在 CPU0: printf 是全阻塞的, 在 CPU1 里打一条就丢 2~3 个节拍,
+     *  测出来的是被测量本身破坏过的数。这里只是跨核读两个 32 位计数器。
+     *
+     *  判读:
+     *    max=xxx us   应远小于节拍周期 2000us (500Hz)。938us 左右属正常
+     *                 (那是 vehicle_fuse 的 3 次 15 维 Joseph 更新)
+     *    overrun      应保持不变。持续增长说明 CPU1 跟不上节拍
+     *
+     *  本函数在 CPU0 主循环里自由跑, 节拍由 250Hz 的 g_ctrl_tick 提供。 */
+    {
+        static uint32_t last_report_tick = 0;
+        if ((uint32_t)(g_ctrl_tick - last_report_tick) >= CONTROL_CTRL_RATE_HZ) {
+            uint32_t ovr, max_us;
+            last_report_tick = g_ctrl_tick;
+            sensor_get_stats(&ovr, &max_us);
+            printf("[INS] max=%luus overrun=%lu\r\n",
+                   (unsigned long)max_us, (unsigned long)ovr);
+        }
+    }
 }
 
 /* =========================================================================

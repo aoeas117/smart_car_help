@@ -4,11 +4,11 @@
  *
  * 与 Core-1 的分工:
  *   Core-0:  时钟/debug 初始化 → 底盘/遥控初始化 → 250Hz 控制中断 + 遥测循环
- *   Core-1:  传感器采集 + EKF 解算 (1kHz 节拍中断 + 主循环解算)
+ *   Core-1:  传感器采集 + EKF 解算 (500Hz 节拍中断 + 主循环解算)
  *
  * ISR 调度 (归核配置见 isr_config.h, 原理说明见 isr.c 顶部):
  *   CCU60_CH0  4ms  250Hz → control_isr_ctrl()   由 CPU0 执行
- *   CCU60_CH1  1ms  1kHz  → sensor_tick_isr()    由 CPU1 执行
+ *   CCU60_CH1  2ms  500Hz → sensor_tick_isr()    由 CPU1 执行
  *
  * \copyright BSD 3-Clause
  *********************************************************************************************************************/
@@ -41,7 +41,9 @@ int core0_main(void)
      * CH1 中断会在 CPU1 还在做 EKF 对准时就开始触发, 但它只做
      * g_sensor_tick++ (见 control_user.c), 对对准过程无影响。 */
     pit_ms_init(CCU60_CH0,4);       // 4ms  250Hz → control_isr_ctrl()  @CPU0
-    pit_ms_init(CCU60_CH1,1);       // 1ms  1kHz  → sensor_tick_isr()   @CPU1
+    pit_ms_init(CCU60_CH1,2);       // 2ms  500Hz → sensor_tick_isr()   @CPU1
+                                    //   周期必须 = 1000 / INS_IMU_ODR_HZ,
+                                    //   否则会漏采样(混叠)或重复读同一样本
 
     // 等待cpu就绪
     cpu_wait_event_ready();

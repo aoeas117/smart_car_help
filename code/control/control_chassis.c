@@ -215,6 +215,15 @@ void chassis_set_velocity(chassis_t* ch, float v_ms, float omega_rads)
     ch->cmd_omega = omega_rads;
 }
 
+void chassis_set_nav_pose(chassis_t* ch, float x, float y, float theta, bool valid)
+{
+    if (!ch) return;
+    ch->nav_x     = x;
+    ch->nav_y     = y;
+    ch->nav_theta = theta;
+    ch->nav_valid = valid;
+}
+
 bool chassis_load_path(chassis_t* ch, const waypoint_t* points,
                        uint16_t count, bool cyclic)
 {
@@ -333,9 +342,21 @@ void chassis_control(chassis_t* ch)
         break;
 
     case CHASSIS_MODE_AUTO:
-        {
+        if (!ch->nav_valid) {
+            /* 没有有效位姿就不跟踪 —— 宁可停住也不拿脏数据去打方向。
+             * 常见原因: EKF 还没对准完, 或 seqlock 读重试超限。 */
+            v_cmd     = 0.0f;
+            omega_cmd = 0.0f;
+        } else {
+            /* 位姿用 EKF 的 (陀螺积分 + 各路融合), 不是 bicycle_get_odom()。
+             * 轮式里程计的航向来自左右轮速差: 轮速量化 0.04 m/s ÷ 轮距 0.2 m
+             * = 角速度量化 0.2 rad/s, 几秒就飘到没法看。 */
             bicycle_odom_t odom;
-            bicycle_get_odom(&ch->bike, &odom);
+            bicycle_get_odom(&ch->bike, &odom);   /* 取 v/omega/distance */
+            odom.x     = ch->nav_x;
+            odom.y     = ch->nav_y;
+            odom.theta = ch->nav_theta;
+
             path_update(&ch->path, &odom, ch->state.v, dt);
             path_get_command(&ch->path, &v_cmd, &omega_cmd);
             ch->state.path_progress = path_get_progress(&ch->path);

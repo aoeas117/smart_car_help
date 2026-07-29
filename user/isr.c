@@ -38,7 +38,7 @@
  *  当前分配 (与 cpu0_main.c / cpu1_main.c 的分工一致)
  * ---------------------------------------------------------------------
  *  CCU60_CH0   4ms / 250Hz   → CPU0   底盘: 编码器测量 + PID + PWM 输出
- *  CCU60_CH1   1ms / 1kHz    → CPU1   传感器节拍 (仅计数)
+ *  CCU60_CH1   2ms / 500Hz   → CPU1   传感器节拍 (仅计数)
  *  UART3 (GPS)               → CPU1   UBX 帧解析, 与 EKF 同核
  *  UART0/1/2, EXTI, DMA      → CPU0   调试/摄像头/遥控/ToF
  *
@@ -62,13 +62,13 @@ IFX_INTERRUPT(cc60_pit_ch0_isr, 0, CCU6_0_CH0_ISR_PRIORITY)
     control_isr_ctrl();
 }
 
-/* CPU1 — 1kHz 传感器节拍。
+/* CPU1 — 500Hz 传感器节拍 (周期 = 1000/INS_IMU_ODR_HZ ms)。
  *
  * 这里 *只* 递增节拍计数, 不做任何 IMU 读取和 EKF 运算。原因:
  *   EKF 的预测和各路融合都在 CPU1 主循环 sensor_solution() 里执行,
  *   如果本 ISR 也去动 EKF, 它会抢占正在做融合的主循环, 在 P 矩阵
  *   更新中途插入一次预测 → 协方差被写坏。
- * 节拍计数 + 主循环消费, 既保证了 1kHz 的时基, 又保证 EKF 全程
+ * 节拍计数 + 主循环消费, 既保证了 500Hz 的时基, 又保证 EKF 全程
  * 只有一个执行流在访问。 */
 IFX_INTERRUPT(cc60_pit_ch1_isr, 0, CCU6_0_CH1_ISR_PRIORITY)
 {

@@ -146,10 +146,29 @@
 #define PATH_MAX_OMEGA_RADS      (3.0f)       /* Max angular rate            */
 #define PATH_GOAL_TOLERANCE_M    (0.2f)       /* Waypoint arrival radius     */
 
+/* 侧向加速度上限 → 弯道限速 v = sqrt(a_lat / |κ|)。
+ * 这是比"角速度超过阈值才减速"更早、更物理的减速依据: 前视点本身就在前方
+ * Ld 处, 由它算出的曲率天然是预览量。
+ * 取值按轮胎附着: 0.3~0.5 g 是室内地面的保守值。 */
+#define PATH_MAX_LAT_ACCEL_MS2   (3.0f)
+
+/* 终点减速: v ≤ sqrt(2·decel·剩余距离), 保证能停在终点而不是冲过去 */
+#define PATH_STOP_SPEED_MS       (0.05f)      /* 低于此速视为已停          */
+
+/* 倒车时的前视距离缩放。倒车轨迹半径小, 前视距离必须跟着缩短,
+ * 否则前视点越过库位, 轨迹会被"抹平"而入不进去。 */
+#define PATH_REVERSE_LD_SCALE    (0.5f)
+
+/* 单个控制周期内最多推进几个航点 —— 防死循环的硬上界。
+ * 循环路径下若车辆偏离到所有航点都判"已通过", 没有这个上界会无限绕,
+ * 而 path_update() 跑在 250Hz 控制中断里。
+ * 物理上限: 2 m/s × 4ms = 8mm, 点距 5cm 时一帧连一个都跨不过, 16 极宽松。 */
+#define PATH_MAX_ADVANCE_PER_TICK (16)
+
 /* =========================================================================
  * 9. Control Loop Rates
  * ========================================================================= */
-#define CONTROL_ISR_RATE_HZ      (1000)       /* IMU + encoder read          */
+#define CONTROL_ISR_RATE_HZ      (500)        /* IMU 节拍 = INS_IMU_ODR_HZ   */
 #define CONTROL_LOOP_RATE_HZ     (200)        /* Chassis control + RC        */
 #define CONTROL_TELEM_RATE_HZ    (10)         /* GPS + telemetry             */
 #define CONTROL_ODOM_EKF_RATE_HZ (40)         /* Wheel odom → EKF feed      */

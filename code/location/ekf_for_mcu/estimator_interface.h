@@ -83,6 +83,19 @@ static_assert(N_ERR == ErrState::ERR_SIZE, "N_ERR must equal ERR_SIZE");
 static constexpr float IMU_DT_MIN_SEC = 0.001f;
 static constexpr float IMU_DT_MAX_SEC = 0.100f;
 
+/* IMU 输出数据率 —— 本工程唯一真源。
+ *
+ *  这个值必须和三处保持一致, 改动时一起改:
+ *    1. ins_middleware.c 里 icm42688_config_t.odr  (硬件 ODR 寄存器)
+ *    2. cpu0_main.c 里 pit_ms_init(CCU60_CH1, N)   (节拍周期 = 1000/ODR ms)
+ *    3. control_kconfig.h 的 CONTROL_ISR_RATE_HZ   (仅文档用)
+ *
+ *  为什么要有这个常量: 静止对准的样本数门限 min_count = still_time_s × ODR
+ *  原来在 ekf.h 和 ins_c_api.cpp 里各硬编码了一次 "× 1000.0f"。降 ODR 时
+ *  若漏改, 5 秒静止在 500Hz 下只有 2500 个样本, 而门限仍是 5000 ——
+ *  bias_capture.ready() 永远为假, 对准卡死直到超时。 */
+static constexpr float IMU_ODR_HZ = 500.0f;
+
 /* =========================================================================
  * 6.  Sensor data types
  * ========================================================================= */
@@ -128,7 +141,7 @@ struct EkfParams {
     double origin_lat, origin_lon; float origin_alt;
     /* 对准参数: 修改时自动联动 Ekf::reset / ins_apply_params 同步 */
     float still_threshold_rad;   /* [rad/s] 静止判定阈值, → ctrl.mode_ctrl */
-    float still_time_s;           /* [s] 静止时长, → still_duration_s + min_count(×1kHz) */
+    float still_time_s;           /* [s] 静止时长, → still_duration_s + min_count(×IMU_ODR_HZ) */
     float min_vel_for_heading;
 };
 
@@ -140,7 +153,7 @@ enum FusionMask : uint32_t {
 /* =========================================================================
  *  ICM-42688-P tuned defaults (all paths use these as baseline).
  *
- *  Derived from datasheet (1 kHz ODR, 200 Hz LPF, ENBW≈314 Hz):
+ *  Derived from datasheet (200 Hz LPF, ENBW≈314 Hz; σ 只取决于 LPF, 与 ODR 无关):
  *    Gyro  ARW 2.8 mdps/√Hz  → σ_gyro  ≈ 8.7e-4 rad/s  → ×1.7 → 1.5e-3
  *    Accel VRW 70 µg/√Hz     → σ_accel ≈ 1.2e-2 m/s²  → ×3.0 → 3.5e-2
  *    Gyro  bias instability ~2 °/h → σ_gb ≈ 1.0e-5     → ×3.0 → 3.0e-5
@@ -201,16 +214,18 @@ struct StillnessDetector {
  * 10. IMU bias capture
  *
  *  同步约束 (单源派生, Ekf::reset + ins_apply_params 共同维护):
- *    min_count = still_time_s × ODR_Hz       (ODR 固定 1 kHz)
+ *    min_count = still_time_s × IMU_ODR_HZ   (见本文件第 5 节的 IMU_ODR_HZ)
  *    ctrl.mode_ctrl.still_duration_s = still_time_s
  *    ctrl.mode_ctrl.still_threshold_rad = still_threshold_rad
  *
  *  修改 still_time_s → 自动联动 min_count + still_duration_s.
+ *  修改 IMU_ODR_HZ  → 自动联动 min_count.
  * ========================================================================= */
 
 struct ImuBiasCapture {
     float sum_gyro[3], sum_accel[3]; uint16_t count, min_count;
-    ImuBiasCapture() : count(0), min_count(5000)  /* reset() 中会被 still_time_s×1000 覆盖 */
+    /* 默认值仅为构造期占位, reset() 中会被 still_time_s × IMU_ODR_HZ 覆盖 */
+    ImuBiasCapture() : count(0), min_count((uint16_t)(5.0f * IMU_ODR_HZ))
     { sum_gyro[0]=sum_gyro[1]=sum_gyro[2]=0; sum_accel[0]=sum_accel[1]=sum_accel[2]=0; }
     bool addSample(const float g[3], const float a[3]) {
         sum_gyro[0]+=g[0]; sum_gyro[1]+=g[1]; sum_gyro[2]+=g[2];

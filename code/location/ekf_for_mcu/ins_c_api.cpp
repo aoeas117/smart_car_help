@@ -23,6 +23,11 @@ extern "C" {
  *  全局 EKF 实例
  * ========================================================================= */
 
+/* C 侧宏与 C++ 侧常量必须一致 —— 不一致直接编译报错, 而不是运行时静默跑偏。
+ * 典型后果: min_count 用错 ODR 算, 静止对准永远达不到样本数门限而卡死。 */
+static_assert(INS_IMU_ODR_HZ == ekf2::IMU_ODR_HZ,
+              "INS_IMU_ODR_HZ (ins_c_api.h) != ekf2::IMU_ODR_HZ (estimator_interface.h)");
+
 static ekf2::Ekf  g_ins;
 
 /* ---- GPS 噪声在线估计器 (创新 EMA 方差学习) ---- */
@@ -32,6 +37,24 @@ static ekf2::GpsNoiseEstimator  g_gps_noise;
 static uint32_t g_gps_accept_cnt  = 0;
 static uint32_t g_gps_reject_cnt  = 0;
 static uint8_t  g_gps_last_grade  = 0;
+
+/* =========================================================================
+ *  诊断 printf 的限频
+ *
+ *  printf 在本工程里是 *全阻塞* 的: fputc 逐字符调 uart_write_byte, 而
+ *  IfxAsclin_write8 每写一字节都自旋等 TXFIFOCON.FILL 归零。115200 8N1 下
+ *  每字节 86.8us, 一条 60 字节的诊断信息 = 5.2ms。
+ *
+ *  这些 printf 跑在 CPU1 的 sensor_solution() 里 —— 一条就吃掉 2~3 个
+ *  500Hz 节拍, 直接变成 sensor_get_overrun() 的增量。室内无定位时
+ *  ins_feed_gps() 每次 (20Hz) 都会走到 REJECT 分支, 相当于 100ms 里有
+ *  5ms 在发串口, 定位解算被硬生生挤掉。
+ *
+ *  所以按次数分频, 并把被抑制的条数一起打出来, 不丢失可观测性。
+ * ========================================================================= */
+#define GPS_DIAG_REJECT_EVERY   20u   /* 20Hz GPS → 约 1Hz 输出 */
+#define GPS_DIAG_GATE_EVERY     20u
+#define GPS_DIAG_STAT_EVERY    100u   /* 原来是 10 (2Hz), 太密 → 约 0.2Hz */
 
 /* =========================================================================
  *  锟斤拷锟斤拷锟斤拷锟斤拷锟斤拷锟斤拷
@@ -185,8 +208,10 @@ static void ins_apply_params(const ins_params_t* p, bool sync_mode_ctrl)
             g_ins.ctrl.mode_ctrl.still_threshold_rad = p->still_threshold_rad;
         if (p->still_time_s > 0.0f) {
             g_ins.ctrl.mode_ctrl.still_duration_s = p->still_time_s;
-            /* min_count 联动:  ODR 1 kHz → samples = time × 1000 */
-            g_ins.bias_capture.min_count = (uint16_t)(p->still_time_s * 1000.0f);
+            /* min_count 联动:  samples = still_time_s × IMU_ODR_HZ
+             * (ODR 定义在 estimator_interface.h, 与硬件配置和节拍周期同源) */
+            g_ins.bias_capture.min_count =
+                (uint16_t)(p->still_time_s * ekf2::IMU_ODR_HZ);
         }
     }
 }
@@ -383,9 +408,17 @@ extern "C" void ins_feed_gps(const ins_gps_data_t* gps)
         g_gps_reject_cnt++;
         g_ins.ctrl.sensor.recordFault(g_ins.ctrl.sensor.gps);
 #if !defined(EKF_SILENT)
-        printf("[GPS] REJECT: fix=%d sats=%d hacc=%.1f vacc=%.1f pdop=%.1f\r\n",
-               (int)gps->fix_type, (int)gps->num_sats,
-               (double)gps->hacc, (double)gps->vacc, (double)s.data.pdop);
+        /* 限频: 室内无定位时这里是 20Hz 命中, 不限频等于每 50ms 阻塞 5ms。
+         * "x20" 表示这条代表了 20 次被拒, 抑制掉的次数没有丢失。 */
+        {
+            static uint32_t rej_div = 0;
+            if ((rej_div++ % GPS_DIAG_REJECT_EVERY) == 0u) {
+                printf("[GPS] REJECT x%u: fix=%d sats=%d hacc=%.1f vacc=%.1f pdop=%.1f\r\n",
+                       (unsigned)GPS_DIAG_REJECT_EVERY,
+                       (int)gps->fix_type, (int)gps->num_sats,
+                       (double)gps->hacc, (double)gps->vacc, (double)s.data.pdop);
+            }
+        }
 #endif
         return;
     }
@@ -494,17 +527,26 @@ extern "C" void ins_feed_gps(const ins_gps_data_t* gps)
     } else {
         g_gps_reject_cnt++;
 #if !defined(EKF_SILENT)
-        printf("[GPS] GATE REJ: grade=%d pos=%d vel=%d yaw=%d "
-               "innov_p=%.1f/%.1f/%.1f innov_v=%.2f/%.2f/%.2f\r\n",
-               (int)grade, (int)ok_pos, (int)ok_vel, (int)ok_yaw,
-               (double)innov_pos[0], (double)innov_pos[1], (double)innov_pos[2],
-               (double)innov_vel[0], (double)innov_vel[1], (double)innov_vel[2]);
+        /* 这条 90+ 字节, 不限频的话一条就是 8ms 阻塞 */
+        {
+            static uint32_t gate_div = 0;
+            if ((gate_div++ % GPS_DIAG_GATE_EVERY) == 0u) {
+                printf("[GPS] GATE REJ x%u: grade=%d pos=%d vel=%d yaw=%d "
+                       "innov_p=%.1f/%.1f/%.1f innov_v=%.2f/%.2f/%.2f\r\n",
+                       (unsigned)GPS_DIAG_GATE_EVERY,
+                       (int)grade, (int)ok_pos, (int)ok_vel, (int)ok_yaw,
+                       (double)innov_pos[0], (double)innov_pos[1], (double)innov_pos[2],
+                       (double)innov_vel[0], (double)innov_vel[1], (double)innov_vel[2]);
+            }
+        }
 #endif
     }
 
 #if !defined(EKF_SILENT)
-    /* ---- periodic quality report (every ~10 GPS fixes) ---- */
-    if ((g_gps_accept_cnt + g_gps_reject_cnt) % 10 == 0) {
+    /* ---- periodic quality report ----
+     * 原来是每 10 次 (20Hz GPS → 2Hz), 一条约 90 字节 = 7.8ms 阻塞,
+     * 相当于持续占用 1.5% 的 CPU1 时间并周期性丢节拍。改成每 100 次。 */
+    if ((g_gps_accept_cnt + g_gps_reject_cnt) % GPS_DIAG_STAT_EVERY == 0) {
         printf("[GPS] stat: accept=%lu reject=%lu grade=%d "
                "noise_h=%.2f v=%.2f vel=%.2f m/s\r\n",
                (unsigned long)g_gps_accept_cnt,

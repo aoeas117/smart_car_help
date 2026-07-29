@@ -58,9 +58,11 @@ static const ins_params_t EKF_PARAMS_DEFAULT = {
 /** Convert icm42688_phy_data_t → ins_imu_data_t (gyro_rad→da, accel_ms2→dv). */
 static void phy_to_imu(const icm42688_phy_data_t* phy, ins_imu_data_t* d)
 {
-    float dt = (g_last_imu_us == 0) ? 0.001f
+    /* 首帧和异常值都回落到标称周期。这里原来写死 0.001f (1kHz 的假设),
+     * 降 ODR 后会让这些帧少积分一半时间 —— 改用 INS_IMU_NOMINAL_DT_S。 */
+    float dt = (g_last_imu_us == 0) ? INS_IMU_NOMINAL_DT_S
               : (float)(phy->timestamp_us - g_last_imu_us) * 1e-6f;
-    if (dt <= 0.0f || dt > 0.2f) dt = 0.001f;
+    if (dt <= 0.0f || dt > 0.2f) dt = INS_IMU_NOMINAL_DT_S;
     g_last_imu_us = phy->timestamp_us;
 
     d->timestamp_us = phy->timestamp_us;
@@ -87,9 +89,16 @@ bool ins_mw_init(void)
 
     /* ---- 4a. IMU hardware init ---- */
     {
+        /* ODR 必须与 ekf2::IMU_ODR_HZ 和 CCU60_CH1 的节拍周期一致:
+         *   500 Hz  ↔  IMU_ODR_HZ = 500.0f  ↔  pit_ms_init(CCU60_CH1, 2)
+         * 若 ODR 高于节拍率, 等于每 N 个样本只取 1 个 → 混叠;
+         * 若低于节拍率, 会重复读到同一个样本 → 同一样本被积分多次。
+         *
+         * LPF 保持 125 Hz: 奈奎斯特要求 LPF < ODR/2 = 250 Hz, 满足。
+         * 噪声参数不用重标定 —— σ = ARW × √ENBW 只取决于 LPF 带宽, 与 ODR 无关。 */
         static const icm42688_config_t imu_cfg = {
             .gyro_fs = ICM42688_GYRO_FS_250,  .accel_fs  = ICM42688_ACCEL_FS_8,
-            .odr     = ICM42688_ODR_1KHZ,
+            .odr     = ICM42688_ODR_500HZ,
             .gyro_lpf = ICM42688_GYRO_LPF_125HZ, .accel_lpf = ICM42688_ACCEL_LPF_125HZ,
             .mode = ICM42688_MODE_LN, .fifo_enable = false, .int_enable = true,
         };
@@ -99,7 +108,7 @@ bool ins_mw_init(void)
         }
     }
     g_imu_ok = true;
-    printf("[INS] IMU OK  (ICM-42688-P, 250dps/8g, 1kHz LN)\r\n");
+    printf("[INS] IMU OK  (ICM-42688-P, 250dps/8g, 500Hz LN)\r\n");
 
     /* ---- 4b. GPS hardware init ---- */
     if (t0009_init(&g_gps, NULL)) {
@@ -186,7 +195,7 @@ bool ins_mw_init(void)
     }
 
     /* ---- 4d. EKF init + blocking IMU alignment ----
-     *     Vehicle MUST be stationary.  Polls IMU at ~1kHz.
+     *     Vehicle MUST be stationary.  自由轮询 IMU (非定时)。
      *     doTiltAlign() internally: accumulates 5s stillness → captures
      *     gyro/accel bias → calculates IMU mounting → resets attitude to
      *     level → transitions to MODE_NAVIGATION. */
@@ -247,7 +256,7 @@ bool ins_mw_init(void)
 }
 
 /* =========================================================================
- * 5.  ins_mw_predict  —  1 kHz ISR  (predict only, 车辆约束已分离)
+ * 5.  ins_mw_predict  —  500 Hz 节拍 (predict only, 车辆约束已分离)
  * ========================================================================= */
 
 void ins_mw_predict(void)

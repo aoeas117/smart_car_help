@@ -13,10 +13,10 @@
  *   void main(void) {
  *       ins_mw_init();                    // BLOCKING: hw → GPS calib → IMU align → NAV
  *
- *       // ---- after init, enable 1 kHz timer ISR ----
+ *       // ---- after init, enable 500 Hz timer ISR ----
  *       while (1) {
  *           // ISR callbacks:
- *           //   ins_mw_predict()    1 kHz   IMU read → EKF predict + gravity
+ *           //   ins_mw_predict()  500 Hz   IMU read → EKF predict + gravity
  *           //   ins_mw_gps_fuse()  20 Hz   GPS read → EKF pos/vel/yaw fusion
  *       }
  *   }
@@ -63,7 +63,7 @@ typedef struct {
  * @brief  Full initialisation: IMU + GPS hw → GPS calib → IMU align → NAV.
  *
  * Sequence:
- *   1. ICM-42688-P init (SPI, 250dps/8g/1kHz LN)
+ *   1. ICM-42688-P init (SPI, 250dps/8g/500Hz LN)
  *   2. T0009 GPS init (UART, auto-baud)
  *   3. EKF param setup (AUTO mode: IMU-only → GNSS/INS on GPS fix)
  *   4. [if GPS] poll GPS for origin lock + 10-fix noise calibration (~10s timeout)
@@ -79,7 +79,7 @@ bool ins_mw_init(void);
  * ========================================================================= */
 
 /**
- * @brief  1 kHz timer ISR:  IMU read → EKF predict only.
+ * @brief  500 Hz (= INS_IMU_ODR_HZ):  IMU read → EKF predict only.
  *
  * vehicle constraints (ZUPT/ZARU/gravity) have been separated into
  * ins_mw_vehicle_fuse() so it can run at a lower rate.
@@ -90,11 +90,11 @@ bool ins_mw_init(void);
 void ins_mw_predict(void);
 
 /**
- * @brief  200 Hz:  vehicle motion constraints (stillness + gravity + ZUPT + ZARU).
+ * @brief  100 Hz:  vehicle motion constraints (stillness + gravity + ZUPT + ZARU).
  *
  * Consumes the cached accel_body/dt_v from the most recent ins_mw_predict() call.
  * Separated from predict() because applyVehicleConstraints is a heavy EKF fusion
- * step — running it at 200 Hz instead of 1 kHz saves significant CPU.
+ * step — running it at 100 Hz instead of every IMU sample saves CPU.
  */
 void ins_mw_vehicle_fuse(void);
 
@@ -119,7 +119,7 @@ void ins_mw_gps_fuse(void);
 void ins_mw_gps_uart_isr(void);
 
 /**
- * @brief  40 Hz:  wheel odometry → EKF forward-speed fusion.
+ * @brief  50 Hz:  wheel odometry → EKF forward-speed fusion.
  */
 void ins_mw_odom_fuse(float speed_ms);
 
