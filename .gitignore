@@ -14,15 +14,19 @@ TriCore Release (TASKING)/
 .settings/
 *.launch
 
-/Debug/
+# ---------------------------------------------------------------------------
+# Claude Code 本机配置 (每台机器不同, 不入库)
+# ---------------------------------------------------------------------------
+.claude/settings.local.json
 
 # ---------------------------------------------------------------------------
 # ADS package manager cache (auto-generated, not source)
+#
+# 原来写的是 .ads/backup-libraries.json 这类具体文件名, 但 ADS 实际生成的是
+# .ads/backup.json / clean.json / install.json / rollback.json —— 模式对不上,
+# 装包后这些缓存会被提交进去。整个目录排除。
 # ---------------------------------------------------------------------------
-.ads/backup-libraries.json
-.ads/clean-libraries.json
-.ads/install-libraries.json
-.ads/rollback-libraries.json
+.ads/
 
 # ---------------------------------------------------------------------------
 # Compiled object / intermediate / output files (belt-and-suspenders)
@@ -36,6 +40,14 @@ TriCore Release (TASKING)/
 *.map
 *.mdf
 *.opt
+
+# ---------------------------------------------------------------------------
+# 编辑/备份残留 (曾经把 cpu1_main.c.temp 和 README.md.tmp 提交进库过)
+# ---------------------------------------------------------------------------
+*.tmp
+*.temp
+*.bak
+*.orig
 
 # ---------------------------------------------------------------------------
 # OS junk
