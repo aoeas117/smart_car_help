@@ -11,16 +11,16 @@
  *  control_init()      BLOCKING            sensor_init()      BLOCKING
  *    chassis + remote                        ins_mw_init(): IMU/GPS/对准
  *
- *  ┌ CCU60_CH0 ISR  4ms / 250Hz ┐         ┌ CCU60_CH1 ISR  1ms / 1kHz ┐
+ *  ┌ CCU60_CH0 ISR  4ms / 250Hz ┐         ┌ CCU60_CH1 ISR 2ms / 500Hz ┐
  *  │ control_isr_ctrl()          │         │ sensor_tick_isr()          │
  *  │   chassis_measure()  编码器 │         │   g_sensor_tick++  (仅计数)│
  *  │   发布 g_wheel_speed_pub    │         └───────────────────────────┘
  *  │   模式分发                  │         ┌ while(1) 消费节拍 ────────┐
  *  │   chassis_control() PID+PWM │         │ sensor_solution()         │
- *  └────────────────────────────┘         │   ins_mw_predict()   1kHz │
- *  ┌ while(1) 自由跑 ───────────┐         │   [÷5]  vehicle_fuse 200Hz│
- *  │ control_loop_telemetry()    │         │   [÷25] odom_fuse     40Hz│
- *  │   remote_task(): RCP + 遥测 │         │   [÷50] gps_fuse      20Hz│
+ *  └────────────────────────────┘         │   ins_mw_predict()  500Hz │
+ *  ┌ while(1) 自由跑 ───────────┐         │   [÷5]  vehicle_fuse 100Hz│
+ *  │ control_loop_telemetry()    │         │   [÷10] odom_fuse     50Hz│
+ *  │   remote_task(): RCP + 遥测 │         │   [÷25] gps_fuse      20Hz│
  *  └────────────────────────────┘         └───────────────────────────┘
  *
  *  EKF 只被 CPU1 的主循环访问 (ISR 不碰), 底盘只被 CPU0 访问。
@@ -61,11 +61,40 @@ void      control_loop_telemetry(void); // 通讯循环 (CPU0 主循环)
 
 /* ---- CPU1: 定位 ---- */
 void      sensor_init(void);            // 传感器初始化 (CPU1, BLOCKING)
-void      sensor_tick_isr(void);        // 1kHz 节拍中断 (CPU1 上下文, 仅计数)
+void      sensor_tick_isr(void);        // 500Hz 节拍中断 (CPU1 上下文, 仅计数)
 void      sensor_solution(void);        // 传感器解算 (CPU1 主循环, 消费节拍)
 
-/** 取 sensor_solution() 累计丢失的 1kHz 节拍数 (解算跟不上时增长, 正常应为 0) */
+/** 取 sensor_solution() 累计丢失的 500Hz 节拍数 (解算跟不上时增长, 正常应为 0) */
 uint32_t  sensor_get_overrun(void);
+
+/**
+ * @brief  取定位解算的性能统计。
+ *
+ * @param overrun [out] 累计丢失节拍数 (只增不减)
+ * @param max_us  [out] 上一个观测窗口内 sensor_solution() 单次耗时峰值 [us],
+ *                      **读后清零** —— 下次拿到的是这次调用之后的新峰值
+ *
+ * 必须由 **CPU0** 调用并输出, 不要在 CPU1 里 printf:
+ * printf 全程阻塞串口 (115200 下每字节 86.8us, 一条 60 字节的信息 = 5.2ms),
+ * 在 CPU1 打一条就等于丢 2~3 个 500Hz 节拍, 测出来的是被测量本身破坏过的值。
+ *
+ * 判读: max_us 应远小于节拍周期 (500Hz → 2000us); overrun 应保持不变。
+ */
+void      sensor_get_stats(uint32_t* overrun, uint32_t* max_us);
+
+/**
+ * @brief  取 CPU1 发布的导航位姿 (CPU0 调用)。
+ *
+ * 坐标系: 平面 ENU —— x=东, y=北, theta 为数学角 (CCW 为正, [-π,π])。
+ * 与 bicycle_forward() / path_update() 的约定一致, 调用方不要再转一次。
+ * 由 EKF 的 NED 输出换算而来, 换算公式和验算见 control_user.c 的
+ * nav_pose_publish()。
+ *
+ * @return true  = 位姿有效 (EKF 已对准并在导航态), 输出参数已填
+ *         false = 无效 (未对准 / seqlock 重试超限), **输出参数内容未定义**,
+ *                 调用方必须当作没有位姿处理 (停车), 不能沿用上一次的值
+ */
+bool      nav_pose_get(float* x, float* y, float* theta);
 
 void      control_set_mode(app_mode_t mode);
 app_mode_t control_get_mode(void);

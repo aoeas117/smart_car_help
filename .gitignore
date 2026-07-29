@@ -20,13 +20,9 @@ TriCore Release (TASKING)/
 .claude/settings.local.json
 
 # ---------------------------------------------------------------------------
-# ADS package manager cache (auto-generated, not source)
-#
-# 原来写的是 .ads/backup-libraries.json 这类具体文件名, 但 ADS 实际生成的是
-# .ads/backup.json / clean.json / install.json / rollback.json —— 模式对不上,
-# 装包后这些缓存会被提交进去。整个目录排除。
+# ADS 编译生成的文件
 # ---------------------------------------------------------------------------
-.ads/
+Debug/
 
 # ---------------------------------------------------------------------------
 # Compiled object / intermediate / output files (belt-and-suspenders)

@@ -114,10 +114,10 @@ public:
 
         /* ---- 对准参数 → 同步到运行时模块 ----
          *  所有对准相关变量从 params 单源派生, 确保一致性.
-         *  ODR 固定 1 kHz:  min_count = still_time_s × 1000                */
+         *  min_count = still_time_s × IMU_ODR_HZ  (ODR 见 estimator_interface.h) */
         ctrl.mode_ctrl.still_threshold_rad = params.still_threshold_rad;
         ctrl.mode_ctrl.still_duration_s    = params.still_time_s;
-        bias_capture.min_count = (uint16_t)(params.still_time_s * 1000.0f);
+        bias_capture.min_count = (uint16_t)(params.still_time_s * IMU_ODR_HZ);
         ctrl.mode_ctrl.mode = MODE_INIT;
 
         /* ---- 静止检测器 (导航阶段 ZUPT 用, 独立于对准) ---- */

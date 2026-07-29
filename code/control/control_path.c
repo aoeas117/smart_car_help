@@ -14,6 +14,7 @@
  *********************************************************************************************************************/
 
 #include "control_path.h"
+#include "control_kconfig.h"    /* PATH_MAX_LAT_ACCEL_MS2 / PATH_REVERSE_LD_SCALE / PATH_STOP_SPEED_MS */
 #include <math.h>
 #include <string.h>
 
@@ -64,44 +65,126 @@ static inline float wrap_pi(float a)
 }
 
 /**
- * @brief Find the lookahead point on the path.
+ * @brief 求前视点 —— 前视圆与路径折线的交点 (不是最近的航点)。
  *
- * Starting from the current waypoint index, advance until we find the first
- * waypoint whose distance from the vehicle ≥ lookahead distance.
- * If no such point exists beyond the current index, return the last waypoint.
+ * 原来的实现只在 *航点* 里挑第一个距离 ≥ Ld 的, 于是当 Ld 落在两个航点
+ * 之间时, 目标点会在两点间来回跳, 方向盘跟着抖。航点越稀这个问题越明显。
  *
- * @param planner   Path planner handle
- * @param px, py    Vehicle position [m]
- * @param Ld        Lookahead distance [m]
- * @return Index of the lookahead waypoint
+ * 现在解线段与圆 |p1 + t·(p2−p1) − pos| = Ld:
+ *     a·t² + b·t + c = 0,  a=|d|², b=2(f·d), c=|f|²−Ld²   (d=p2−p1, f=p1−pos)
+ * 取较大根 (更靠路径前方的那个交点), t 必须落在 [0,1] 内。
+ * 从当前段开始往前扫, 找到第一个有交点的段即返回。
+ *
+ * @param  lx, ly [out] 前视点坐标
+ * @return false = 路径为空
  */
-static uint16_t find_lookahead(const path_planner_t* planner,
-                               float px, float py, float Ld)
+static bool lookahead_point(const path_planner_t* planner,
+                            float px, float py, float Ld,
+                            float* lx, float* ly)
 {
     const path_t* p = &planner->path;
-    uint16_t i;
-    uint16_t best = p->current;
+    uint16_t n = p->count;
+    uint16_t k;
 
-    if (p->count == 0) return 0;
+    if (n == 0) return false;
+    if (n == 1) { *lx = p->points[0].x; *ly = p->points[0].y; return true; }
 
-    /* Try each waypoint starting from current */
-    for (i = p->current; i < p->count; i++) {
-        float d = dist2d(px, py, p->points[i].x, p->points[i].y);
-        if (d >= Ld) return i;
-        best = i;
-    }
+    /* 从当前段开始往前扫。
+     *   非循环: 段为 (0,1)...(n-2,n-1), 走到 i1 回绕成 0 就说明没段了
+     *   循环:   段为 (i,(i+1)%n), 最多绕一圈 = n 段 */
+    for (k = 0; k < n; k++) {
+        uint16_t i0, i1;
+        float x1, y1, x2, y2, dx, dy, fx, fy, a, b, c, disc, t;
 
-    /* If cyclic and we haven't found one yet, wrap around */
-    if (p->cyclic) {
-        for (i = 0; i < p->current; i++) {
-            float d = dist2d(px, py, p->points[i].x, p->points[i].y);
-            if (d >= Ld) return i;
-            best = i;
+        i0 = (uint16_t)((p->current + k) % n);
+        i1 = (uint16_t)((i0 + 1) % n);
+        if (!p->cyclic && i1 == 0) break;        /* 非循环路径的末尾 */
+
+        x1 = p->points[i0].x;  y1 = p->points[i0].y;
+        x2 = p->points[i1].x;  y2 = p->points[i1].y;
+        dx = x2 - x1;          dy = y2 - y1;
+        fx = x1 - px;          fy = y1 - py;
+
+        a = dx * dx + dy * dy;
+        if (a < 1e-9f) continue;                 /* 重合点, 跳过 */
+
+        b = 2.0f * (fx * dx + fy * dy);
+        c = fx * fx + fy * fy - Ld * Ld;
+
+        disc = b * b - 4.0f * a * c;
+        if (disc < 0.0f) continue;               /* 该段与前视圆不相交 */
+
+        disc = sqrtf(disc);
+        t = (-b + disc) / (2.0f * a);            /* 较大根 = 更靠前 */
+        if (t >= 0.0f && t <= 1.0f) {
+            *lx = x1 + t * dx;
+            *ly = y1 + t * dy;
+            return true;
         }
     }
 
-    /* Fallback: return the furthest one we saw */
-    return best;
+    /* 没有交点 = 前视圆比剩余路径还远 (接近终点) → 直接瞄准终点 */
+    *lx = p->points[n - 1].x;
+    *ly = p->points[n - 1].y;
+    return true;
+}
+
+/**
+ * @brief 判断某个航点是否已经通过。
+ *
+ * 原来只看"距离 < goal_tolerance"。切弯时车会从内侧抄过去, 始终进不了那个
+ * 圆, 于是卡在同一个航点上打转。这里补上过线判据: 以该点处的路径切向做
+ * 垂线, 车越过垂线就算通过。
+ */
+static bool waypoint_passed(const path_t* p, uint16_t idx,
+                            float px, float py, float tol)
+{
+    const waypoint_t* wp;
+    float dx, dy, tx, ty;
+
+    if (idx >= p->count) return true;
+    wp = &p->points[idx];
+
+    dx = px - wp->x;
+    dy = py - wp->y;
+    if ((dx * dx + dy * dy) < (tol * tol)) return true;   /* 进了到达半径 */
+
+    /* 该点处的路径切向 */
+    if (idx + 1 < p->count) {
+        tx = p->points[idx + 1].x - wp->x;
+        ty = p->points[idx + 1].y - wp->y;
+    } else if (idx > 0) {
+        tx = wp->x - p->points[idx - 1].x;
+        ty = wp->y - p->points[idx - 1].y;
+    } else {
+        return false;                                     /* 单点路径, 只看半径 */
+    }
+
+    return (dx * tx + dy * ty) > 0.0f;                    /* 已越过垂线 */
+}
+
+/**
+ * @brief 路径剩余长度 (从当前航点起沿折线累加), 用于终点减速。
+ *
+ * @param cap 累加超过这个距离就提前返回 —— 这个函数跑在 250Hz 控制中断里,
+ *            而录制路径可能有几百个点, 每拍全量遍历是浪费。终点减速约束
+ *            只在剩余距离 < v_max²/(2·decel) 时才起作用 (默认几何下约
+ *            1.3 m), 超出部分算不算都不影响结果。
+ */
+static float remaining_distance(const path_t* p, float px, float py, float cap)
+{
+    float d;
+    uint16_t i;
+
+    if (p->count == 0 || p->current >= p->count) return 0.0f;
+
+    d = dist2d(px, py, p->points[p->current].x, p->points[p->current].y);
+    for (i = p->current; i + 1 < p->count; i++) {
+        if (d >= cap) return d;              /* 够远了, 约束不起作用 */
+        d += dist2d(p->points[i].x,     p->points[i].y,
+                    p->points[i + 1].x, p->points[i + 1].y);
+    }
+    return d;
 }
 
 /**
@@ -192,7 +275,6 @@ void path_update(path_planner_t* planner, const bicycle_odom_t* pose,
                  float current_speed_ms, float dt)
 {
     float Ld, px, py, theta, lx, ly, alpha, kappa;
-    uint16_t la_idx;
     float target_v;
     const waypoint_t* wp;
 
@@ -222,81 +304,139 @@ void path_update(path_planner_t* planner, const bicycle_odom_t* pose,
     }
 
     /* =================================================================
-     * Advance waypoint if current one is reached
+     * 航点推进 —— 到达半径 或 已越过垂线 (见 waypoint_passed 的说明)
      * ================================================================= */
-    wp = &planner->path.points[planner->path.current];
-    if (dist2d(px, py, wp->x, wp->y) < planner->config.goal_tolerance) {
-        planner->path.current++;
+    /* 一帧内可能跨过多个密集航点 (录制路径点距只有几厘米), 所以连续推进,
+     * 否则跟踪会滞后一大截。
+     *
+     * 但必须有上界: 循环路径下, 若车辆偏离到所有航点都判"已通过"
+     * (过线判据对远处的点很容易成立), current 会 0→n-1→0 无限绕,
+     * 而这段代码跑在 250Hz 控制中断里 —— 死循环 = 直接死机。
+     * 物理上限: 2 m/s × 4ms = 8mm 位移, 点距按 5cm 算一帧连一个都跨不过,
+     * 所以 PATH_MAX_ADVANCE_PER_TICK 取 16 已经极宽松。 */
+    {
+        int advanced = 0;
+        while (advanced < PATH_MAX_ADVANCE_PER_TICK
+               && waypoint_passed(&planner->path, planner->path.current,
+                                  px, py, planner->config.goal_tolerance)) {
 
-        /* Update progress */
-        planner->path_progress = (float)planner->path.current
-                               / (float)planner->path.count;
+            planner->path.current++;
+            advanced++;
+            planner->path_progress = (float)planner->path.current
+                                   / (float)planner->path.count;
 
-        if (planner->path.current >= planner->path.count) {
-            if (planner->path.cyclic) {
-                planner->path.current = 0;
-                planner->path_progress = 0.0f;
-            } else {
-                planner->path_complete = true;
-                planner->path_progress = 1.0f;
-                planner->v_cmd     = 0.0f;
-                planner->omega_cmd = 0.0f;
-                return;
+            if (planner->path.current >= planner->path.count) {
+                if (planner->path.cyclic) {
+                    planner->path.current = 0;
+                    planner->path_progress = 0.0f;
+                } else {
+                    planner->path_complete = true;
+                    planner->path_progress = 1.0f;
+                    planner->v_cmd          = 0.0f;
+                    planner->omega_cmd      = 0.0f;
+                    planner->ramp_current_v = 0.0f;
+                    return;
+                }
             }
         }
-
-        /* Ramp target toward next waypoint's speed */
-        wp = &planner->path.points[planner->path.current];
-        planner->ramp_target_v = wp->target_speed;
     }
+    wp = &planner->path.points[planner->path.current];
+    planner->ramp_target_v = wp->target_speed;
 
     /* =================================================================
      * Pure Pursuit
      * ================================================================= */
     if (planner->config.mode == PATH_MODE_PURSUIT) {
 
-        /* ---- Lookahead distance: Ld = Ld_min + Ld_gain * |v| ---- */
+        bool  reverse   = (wp->target_speed < 0.0f);
+        float ref_theta = theta;
+        float v_track;                    /* 用于算 ω 的速度 (带符号) */
+
+        /* ---- 前视距离 ----
+         * 用 *指令* 速度而不是实测速度: 实测速度在起步/打滑时不可靠,
+         * 会让前视距离跟着抖。倒车时轨迹半径小, 前视距离要按比例缩短。 */
         Ld = planner->config.lookahead_min
-           + planner->config.lookahead_gain * fabsf(current_speed_ms);
+           + planner->config.lookahead_gain * fabsf(planner->ramp_current_v);
         if (Ld < planner->config.lookahead_min)
             Ld = planner->config.lookahead_min;
+        if (reverse)
+            Ld *= PATH_REVERSE_LD_SCALE;
 
-        /* ---- Find lookahead point ---- */
-        la_idx = find_lookahead(planner, px, py, Ld);
-        wp = &planner->path.points[la_idx];
-        lx = wp->x;
-        ly = wp->y;
+        /* ---- 前视点 (线段插值, 不是取航点) ---- */
+        if (!lookahead_point(planner, px, py, Ld, &lx, &ly)) {
+            planner->v_cmd     = 0.0f;
+            planner->omega_cmd = 0.0f;
+            return;
+        }
 
-        /* ---- Bearing α from vehicle to lookahead point ---- */
-        alpha = wrap_pi(vec_angle(lx - px, ly - py) - theta);
+        /* ---- 方位角 α ----
+         * 倒车 = "车头朝后的前向跟踪": 参考朝向取 θ+π, 之后的公式不变,
+         * ω = v·κ 里的 v 带负号, 符号自然正确。
+         * (bicycle_inverse 的 δ = atan(ω·L/v) 对 v<0 也自动翻转符号) */
+        if (reverse) ref_theta = wrap_pi(theta + M_PI);
+        alpha = wrap_pi(vec_angle(lx - px, ly - py) - ref_theta);
 
-        /* ---- Curvature κ = 2·sin(α) / Ld,  ω = v·κ ---- */
+        /* ---- 曲率 κ = 2·sin(α)/Ld ---- */
         kappa = 2.0f * sinf(alpha) / Ld;
-        planner->omega_cmd = current_speed_ms * kappa;
 
-        /* Clamp angular rate */
-        if (planner->omega_cmd >  planner->config.max_omega)
-            planner->omega_cmd =  planner->config.max_omega;
-        if (planner->omega_cmd < -planner->config.max_omega)
-            planner->omega_cmd = -planner->config.max_omega;
-
-        /* ---- Speed ramp toward target ---- */
+        /* ---- 速度规划 ----
+         *  三个上限取最小: 航点目标速度 / 全局上限 / 弯道侧向加速度上限,
+         *  再叠加终点减速。 */
         target_v = wp->target_speed;
-        if (target_v > planner->config.max_speed)
-            target_v = planner->config.max_speed;
+        if (fabsf(target_v) > planner->config.max_speed)
+            target_v = (target_v < 0.0f) ? -planner->config.max_speed
+                                         :  planner->config.max_speed;
 
-        /* Preview deceleration: if sharp turn ahead, slow down */
-        if (fabsf(planner->omega_cmd) > 1.0f) {
-            float speed_from_curvature = planner->config.max_omega
-                                       / fabsf(kappa + 1e-6f);
-            if (target_v > speed_from_curvature)
-                target_v = speed_from_curvature;
+        /* 弯道限速: v = sqrt(a_lat / |κ|)。
+         * 前视点在前方 Ld 处, 所以这个 κ 天然是预览量 —— 比原来
+         * "等 |ω| 超过 1 rad/s 再减速" 早得多, 那时候已经冲出去了。 */
+        {
+            float k_abs = fabsf(kappa);
+            if (k_abs > 1e-3f) {
+                float v_lat = sqrtf(PATH_MAX_LAT_ACCEL_MS2 / k_abs);
+                if (fabsf(target_v) > v_lat)
+                    target_v = (target_v < 0.0f) ? -v_lat : v_lat;
+            }
+        }
+
+        /* 终点减速: v ≤ sqrt(2·decel·剩余距离), 保证停得住。
+         * 只有剩余距离小于 v_max²/(2·decel) 时这个约束才可能生效, 所以
+         * 遍历到那个距离就够了 (见 remaining_distance 的 cap 参数)。 */
+        if (!planner->path.cyclic) {
+            float brake_dist = (planner->config.max_speed * planner->config.max_speed)
+                             / (2.0f * planner->config.max_decel);
+            float dist_left  = remaining_distance(&planner->path, px, py, brake_dist);
+            {
+                float v_stop = sqrtf(2.0f * planner->config.max_decel
+                                          * (dist_left > 0.0f ? dist_left : 0.0f));
+                if (fabsf(target_v) > v_stop)
+                    target_v = (target_v < 0.0f) ? -v_stop : v_stop;
+            }
         }
 
         planner->ramp_current_v = ramp_speed(planner->ramp_current_v, target_v,
                                              planner->config.max_accel,
                                              planner->config.max_decel, dt);
         planner->v_cmd = planner->ramp_current_v;
+
+        /* ---- ω = v·κ ----
+         * 这里用 *指令* 速度 v_cmd 而不是实测速度。原因不是转向角
+         * (δ = atan(ω·L/v) = atan(κ·L), v 会约掉, 与用哪个速度无关),
+         * 而是 bicycle_inverse 里的后轮差速:
+         *     v_l = v_cmd − W/2·ω,   v_r = v_cmd + W/2·ω
+         * 这里的 v 是指令速度。若 ω 用实测速度算, 实测滞后于指令时差速量
+         * 会偏小, 左右轮目标和转向角对不上。 */
+        v_track = planner->v_cmd;
+        if (fabsf(v_track) < PATH_STOP_SPEED_MS) {
+            /* 几乎停住时不产生角速度指令, 免得原地拧方向 */
+            planner->omega_cmd = 0.0f;
+        } else {
+            planner->omega_cmd = v_track * kappa;
+            if (planner->omega_cmd >  planner->config.max_omega)
+                planner->omega_cmd =  planner->config.max_omega;
+            if (planner->omega_cmd < -planner->config.max_omega)
+                planner->omega_cmd = -planner->config.max_omega;
+        }
     }
 
     /* =================================================================

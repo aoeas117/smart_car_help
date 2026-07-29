@@ -167,6 +167,18 @@ typedef struct {
     float    still_time_s;
 } ins_params_t;
 
+/* ---- IMU 输出数据率 [Hz] ----
+ *
+ *  C 侧代码用这个宏, C++ 侧用 ekf2::IMU_ODR_HZ (estimator_interface.h)。
+ *  两者不一致会在 ins_c_api.cpp 里触发 static_assert 编译报错, 不会静默跑偏。
+ *
+ *  改动时需同步的三处 (见 estimator_interface.h 中 IMU_ODR_HZ 的注释):
+ *    1. 本宏 + ekf2::IMU_ODR_HZ
+ *    2. ins_middleware.c 的 icm42688_config_t.odr
+ *    3. cpu0_main.c 的 pit_ms_init(CCU60_CH1, 1000/ODR)                */
+#define INS_IMU_ODR_HZ       (500.0f)
+#define INS_IMU_NOMINAL_DT_S (1.0f / INS_IMU_ODR_HZ)
+
 /* ---- fusion_mask 位定义 (必须与 estimator_interface.h 的 ekf2::FusionMask 一致) ---- */
 #define INS_FUSE_GPS_POS     (1u << 0)   /* 0x01  GPS 3D 位置                      */
 #define INS_FUSE_GPS_VEL     (1u << 1)   /* 0x02  GPS 3D 速度                      */
