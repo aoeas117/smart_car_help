@@ -20,7 +20,6 @@
 #include "zf_driver_uart.h"
 #include <stdio.h>
 
-void protocol_feed_byte(uint8_t byte);
 
 // remote_s 结构体包含所有应用模式需要的控制量, 由 remote_task() 在每个控制周期统一计算全部字段, control_isr_ctrl() 直接取用, 不再做中转映射.
 remote_s remote;
@@ -117,7 +116,7 @@ void remote_callback(void)
     uint8_t byte;
 
     while (uart_query_byte(UART_2, &byte)) {
-        protocol_feed_byte(byte);
+        uart_receive_8bit(rcp_administrator->uart_port_ad,byte);
     }
 
     /* ---- 链路判活: 有新的校验通过的 0x40 帧就刷新时间戳 ----
@@ -136,15 +135,11 @@ void remote_callback(void)
     {
         static int16_t  last_throttle = 0;
         static int16_t  last_steer    = 0;
-        static app_mode_t last_mode   = APP_MODE_INIT;
-
         if (remote.rc_throttle != last_throttle ||
-            remote.rc_steer    != last_steer    ||
-            g_app_mode         != last_mode) {
+            remote.rc_steer    != last_steer) {
 
             last_throttle = remote.rc_throttle;
             last_steer    = remote.rc_steer;
-            last_mode     = g_app_mode;
 
             switch (g_app_mode) {
 
@@ -162,7 +157,7 @@ void remote_callback(void)
 
             case APP_MODE_STATE_REMOTE:
                 remote.v_cmd     = (float)remote.rc_throttle * 0.005f; // 0.5m/s
-                remote.omega_cmd = (float)remote.rc_steer;
+                remote.omega_cmd = (float)remote.rc_steer    * 0.01745f;
                 break;
 
             default:
@@ -193,9 +188,12 @@ void remote_print_diag(void)
  *  remote_task  —  主循环调用
  * ========================================================================= */
 
+uint8_t remote_flag;
+
 void remote_task(void)
 {
-    /* RCP JSON 消息队列处理 (在主循环中, 避免 ISR 中做 JSON 解析) */
+
+
     rcp_task_handler();
 
     /* 发布底盘状态
@@ -204,19 +202,28 @@ void remote_task(void)
      * 必须给满 10 个元素并且 *全部初始化*。原来声明的是未初始化的
      * int16_t data[20], 只填了 [2..9], 于是 CH0/CH1 每帧都把栈上的随机
      * 数据发了出去 —— 而 CH0/CH1 在本协议里正好是油门和转角通道。 */
-    chassis_state_t state;
-    chassis_get_state(&g_chassis, &state);
 
-    int16_t data[10] = {0};     /* CH0/CH1 保持 0: 上行不占用指令通道 */
-    data[2] = (int16_t)(state.speed_left  * 100.0f);
-    data[3] = (int16_t)(state.speed_right * 100.0f);
-    data[4] = (int16_t)(state.steer_angle * 100.0f);
-    data[5] = (int16_t)(state.v * 100.0f);
-    data[6] = (int16_t)(state.omega * 100.0f);
-    data[7] = (int16_t)(state.x * 100.0f);
-    data[8] = (int16_t)(state.y * 100.0f);
-    data[9] = (int16_t)(state.theta * 100.0f);
-    send_ANO_control(data);
+    if(remote_flag!=0) {
+//
+//
+////        chassis_state_t state;
+////        chassis_get_state(&g_chassis, &state);
+////
+//        int16_t data[10] = {0};     /* CH0/CH1 保持 0: 上行不占用指令通道 */
+//////        data[2] = (int16_t)(state.speed_left  * 100.0f);
+//////        data[3] = (int16_t)(state.speed_right * 100.0f);
+//////        data[4] = (int16_t)(state.steer_angle * 100.0f);
+//////        data[5] = (int16_t)(state.v * 100.0f);
+//////        data[6] = (int16_t)(state.omega * 100.0f);
+//        data[7] = 2;//(int16_t)(state.x * 100.0f);
+//        data[8] = 1;//(int16_t)(state.y * 100.0f);
+//        data[9] = 120;//(int16_t)(state.theta * 100.0f);
+//        send_ANO_control(data);
+//        remote_flag = 0;
+//        printf("%d\r\n",g_app_mode);
 
-    printf("theta:%d\r\n",data[9]);
+    }
+
+
+
 }

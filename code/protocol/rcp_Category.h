@@ -15,8 +15,8 @@ Category*		rcp_get_endCategory							(Category* head);
 Category*		rcp_get_specificCategory					(Category* head,const char* name);
 /****************Category Data User Function******************/
 void			rcp_Category_Data_init						(Category* head);
-void			rcp_Category_Data_Register_Data				(const char* name, const char* TagName, void* Data_adrss, unsigned short length);//注锟斤拷一锟斤拷锟斤拷锟捷筹拷员
-void			rcp_Category_Data_Register_Tag				(const char* TagName, Tag_handler ParseHandler, Tag_handler UnparseHandler);//注锟斤拷一锟斤拷Tag
+void			rcp_Category_Data_Register_Data				(const char* name, const char* TagName, void* Data_adrss, unsigned short length);//注册一个数据成员
+void			rcp_Category_Data_Register_Tag				(const char* TagName, Tag_handler ParseHandler, Tag_handler UnparseHandler);//注册一个Tag
 int				rcp_Category_Data_ParseHandler				(cJSON* load, void* pram, char* name);
 int				rcp_Category_Data_UnparseHandler			(cJSON* load, void* pram, char* name);
 

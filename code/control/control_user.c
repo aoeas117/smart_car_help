@@ -42,7 +42,7 @@
 chassis_t   g_chassis;
 app_mode_t  g_app_mode = APP_MODE_INIT;
 
-static uint16_t g_telemetry_seq = 0;
+//static uint16_t g_telemetry_seq = 0;
 
 /* ---- 急停 / 失控保护状态 ----
  *  两条独立闩锁, 任一生效即急停:
@@ -356,15 +356,8 @@ void control_isr_ctrl(void)
 
 void control_loop_telemetry(void)
 {
+
     remote_task();
-
-    chassis_state_t  ch_state;
-     ins_mw_output_t  nav;
-
-     chassis_get_state(&g_chassis, &ch_state);
-     ins_mw_get_output(&nav);
-
-     g_telemetry_seq++;
 
 }
 

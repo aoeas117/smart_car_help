@@ -1,30 +1,30 @@
-#include <MemPool.h>
+#include "MemPool.h"
 #include <stdio.h>
 static MemPoolTypedef *MemPool;
-MemPoolTypedef MP; // MP存储内存池信息，作为内存池的控制器，默认不存储内存池信息中的地址信息，防止用户通过地址修改内存池数据。可在MemPoolDef.h文件中通过修改宏来显示地址
+MemPoolTypedef MP;//MP存储内存池信息，为内存池的拷贝，默认不存储内存信息中的地址信息，防止用户通过地址修改内存池内容，可以在MemPoolDef.h文件中通过修改宏显示地址
 
 /*static--------------------------------------------------BEGIN*/
-static MP_uintx_t MP_readPoolSysSize(MemPoolTypedef* pMemPool); // 读取内存池系统大小
-static MP_uintx_t MP_readPoolBlockSize(MemPoolTypedef* pMemPool); // 读取内存池块总大小
-static AreaListTypedef* MP_createAreaList(void); // 创建区域链表
-static MP_uintx_t MP_readAreaCount(AreaListTypedef*); // 读取区域数量
-static MP_STATE MP_pushAreaList(AreaListTypedef*, MP_uintx_t, MP_uintx_t); // 在区域链表中添加一个新区域节点
-static MP_STATE MP_initBlockStack(MemPoolTypedef* pMemPool); // 初始化块栈
-static MP_STATE MP_copyMemPoolToMP(MemPoolTypedef* pMemPool, MemPoolTypedef* MP); // 复制pMemPool到MP
-static MP_STATE MP_pushBlockStack(BlockStackTypedef* pBlockStack, MP_uintx_t Addr, MP_uintx_t key); // 压入栈
-static char MP_emptyBlockStack(BlockStackTypedef* pBlockStack); // 判断块栈是否为空
-static void* MP_popBlockStack(BlockStackTypedef* pBlockStack, MP_uintx_t lock); // 弹出栈
-static void MP_sortAreaList(AreaListTypedef* pNode); // 区域排序
+static MP_uintx_t MP_readPoolSysSize(MemPoolTypedef* pMemPool);//读内存池系统大小
+static MP_uintx_t MP_readPoolBlockSize(MemPoolTypedef* pMemPool);//读内存池总的块大小
+static AreaListTypedef* MP_createAreaList(void);//创建区链表
+static MP_uintx_t MP_readAreaCount(AreaListTypedef*);//读池包含区的数量
+static MP_STATE MP_pushAreaList(AreaListTypedef*, MP_uintx_t, MP_uintx_t);//在区链表中插入一个新区节点
+static MP_STATE MP_initBlockStack(MemPoolTypedef* pMemPool);//初始化块栈
+static MP_STATE MP_copyMemPoolToMP(MemPoolTypedef* pMemPool, MemPoolTypedef* MP);//拷贝pMemPool到MP
+static MP_STATE MP_pushBlockStack(BlockStackTypedef* pBlockStack, MP_uintx_t Addr, MP_uintx_t key);//块入栈
+static char MP_emptyBlockStack(BlockStackTypedef* pBlockStack);//判断块栈是否为空
+static void* MP_popBlockStack(BlockStackTypedef* pBlockStack, MP_uintx_t lock);//块出栈
+static void MP_sortAreaList(AreaListTypedef* pNode);//区链排序
 /*static--------------------------------------------------END*/
 
 /**
-  * @brief  设置内存池，__MEMPOOL_MODE = 3时，PoolSize和AddrBase均无效，模式检查即可
-  * @param  AddrTop		内存池顶部地址
+  * @brief  设置内存池（__MEMPOOL_MODE = 3时，PoolSize与AddrBase是无效的，随便填即可）
+  * @param  AddrTop		内存池基地址
   * @param	PoolSize	内存池大小
   * @retval MP_STATE	内存池状态
   */
 MP_STATE MP_setMemPool(MP_uintx_t AddrBase, MP_uintx_t PoolSize)
-{
+{	
 #if (__MEMPOOL_MODE == 3)
 	if (MemPool == MP_NULL) {
 		MemPool = (MemPoolTypedef*)malloc(sizeof(MemPoolTypedef));
@@ -41,9 +41,9 @@ MP_STATE MP_setMemPool(MP_uintx_t AddrBase, MP_uintx_t PoolSize)
 }
 
 /**
-  * @brief  添加内存池区域
-  * @param  BlockSize	块大小(4字节对齐)
-  * @param	TotalCount	块总数量
+  * @brief  添加内存池分区
+  * @param  BlockSize	块的大小(4的整数倍)
+  * @param	TotalCount	块总的数量
   * @retval MP_STATE	内存池状态
   */
 MP_STATE MP_addArea(MP_uintx_t BlockSize, MP_uintx_t TotalCount)
@@ -67,7 +67,7 @@ MP_STATE MP_addArea(MP_uintx_t BlockSize, MP_uintx_t TotalCount)
   */
 MP_STATE MP_initMemPool(void)
 {
-	MP_uintx_t BlockTotalSize = 0; // 块总数量所占内存大小
+	MP_uintx_t BlockTotalSize = 0;//总的块所管理空间的大小
 	MP_uintx_t BlockTotalCount = 0;
 #if (__MEMPOOL_MODE == 3)
 	MemPool->PoolSys_Size = MP_readPoolSysSize(MemPool);
@@ -79,11 +79,11 @@ MP_STATE MP_initMemPool(void)
 	}
 	if (MemPool->pAreaList != MP_NULL) {
 		for (AreaListTypedef* Area = MemPool->pAreaList->pAreaNext; Area != NULL; Area = Area->pAreaNext) {
-			BlockTotalCount += Area->pArea->Total_Count;
+			BlockTotalCount += Area->pArea->Total_Count;			
 		}
 	}
 	MemPool->Used_Size = MemPool->PoolSys_Size;
-	/*分配内存池*/
+	/*申请内存*/
 	MemPool->Addr_Base = (MP_uintx_t)malloc((BlockTotalSize+ (sizeof(BlockTypedef) * BlockTotalCount)));
 #endif
 	MP_sortAreaList(MemPool->pAreaList);
@@ -93,7 +93,7 @@ MP_STATE MP_initMemPool(void)
 }
 
 /**
-  * @brief  复制pMemPool到MP
+  * @brief  拷贝pMemPool到MP
   * @param  pMemPool
   * @param  MP
   * @retval 内存池状态
@@ -110,44 +110,44 @@ static MP_STATE MP_copyMemPoolToMP(MemPoolTypedef* pMemPool, MemPoolTypedef* MP)
 #else
 	MP->Addr_Base = (MP_uintx_t)MP_NULL;
 	MP->pAreaList = MP_NULL;
-#endif
+#endif	
 	MP->PoolSys_Size = pMemPool->PoolSys_Size;
 	MP->Used_Size = pMemPool->Used_Size;
-
+	
 	return MP_OK;
 }
 
 /**
-  * @brief  读取内存池系统大小
-  * @param  pMemPool	内存池控制器地址
+  * @brief  读内存池系统大小
+  * @param  pMemPool	内存池控制块地址
   * @retval 内存池系统大小
   */
 static MP_uintx_t MP_readPoolSysSize(MemPoolTypedef* pMemPool)
-{
-	MP_uintx_t PoolSYS_Size = 0; // 内核系统大小
-	MP_uintx_t AreaCount = 0; // 区域数量
-	MP_uintx_t BlockTotalCount = 0; // 所有块总数量
-	MP_uintx_t BlockTotalSize = 0; // 块总数量所占内存大小
-	AreaCount = MP_readAreaCount(pMemPool->pAreaList); // 区域数量
+{	
+	MP_uintx_t PoolSYS_Size = 0;//池管理系统大小
+	MP_uintx_t AreaCount = 0;//区总数
+	MP_uintx_t BlockTotalCount = 0;//所有区总的块数量
+	MP_uintx_t BlockTotalSize = 0;//总的块所管理空间的大小
+	AreaCount = MP_readAreaCount(pMemPool->pAreaList);//区总数
 	if (pMemPool->pAreaList != MP_NULL) {
 		for (AreaListTypedef* Area = pMemPool->pAreaList->pAreaNext; Area != NULL; Area = Area->pAreaNext) {
 			BlockTotalCount += Area->pArea->Total_Count;
 			BlockTotalSize += Area->pArea->Total_Count * Area->pArea->Block_Size;
 		}
 	}
-	/*计算所有内核系统大小*/
-	PoolSYS_Size = sizeof(MemPoolTypedef) + // 内存池结构大小
-		sizeof(AreaListTypedef) * (AreaCount + 1) + // 区域链表结构大小
-		sizeof(AreaTypedef) * AreaCount + // 区域结构大小
-		sizeof(BlockStackTypedef) * AreaCount + // 块管理栈大小
-		sizeof(BlockTypedef) * BlockTotalCount; // 所有块总数量结构大小
+	/*计算所需池管理系统大小*/
+	PoolSYS_Size = sizeof(MemPoolTypedef) +//内存池句柄大小
+		sizeof(AreaListTypedef) * (AreaCount + 1) +//区链数据大小
+		sizeof(AreaTypedef) * AreaCount +//区句柄大小
+		sizeof(BlockStackTypedef) * AreaCount +//区的块栈大小
+		sizeof(BlockTypedef) * BlockTotalCount;//所有区总的块数据大小
 	return PoolSYS_Size;
 }
 
 /**
-  * @brief  读取内存池块总大小
-  * @param  pMemPool	内存池控制器地址
-  * @retval 内存池块总大小
+  * @brief  读内存池总的块大小
+  * @param  pMemPool	内存池控制块地址
+  * @retval 内存池总的块大小
   */
 static MP_uintx_t MP_readPoolBlockSize(MemPoolTypedef* pMemPool)
 {
@@ -161,9 +161,9 @@ static MP_uintx_t MP_readPoolBlockSize(MemPoolTypedef* pMemPool)
 }
 
 /**
-  * @brief  内核内存占用分配
-  * @param  Continuous	内核内存占用管理结构
-  * @param  size		需要分配占用大小
+  * @brief  连续的内存空间分配器
+  * @param  Continuous	连续内存空间分配控制块
+  * @param  size		申请分配的空间大小
   * @retval 分配地址
   */
 void* MP_Kmalloc(KMALLOCTypedef* Continuous, MP_uintx_t size)
@@ -181,17 +181,17 @@ void* MP_Kmalloc(KMALLOCTypedef* Continuous, MP_uintx_t size)
 
 /**
   * @brief  初始化块栈
-  * @param  pMemPool 内存池控制器
+  * @param  pMemPool 内存池控制块
   * @retval 内存池状态
   */
-static MP_STATE MP_initBlockStack(MemPoolTypedef* pMemPool)
+static MP_STATE MP_initBlockStack(MemPoolTypedef* pMemPool) 
 {
 	if (pMemPool == MP_NULL)return MP_ERR;
 	if (pMemPool->pAreaList == MP_NULL)return MP_ERR;
 	MP_uintx_t BlockTotalCount = 0;
 	KMALLOCTypedef kmalloc;
 #if (__MEMPOOL_MODE == 3)
-	/*内核占用从池顶部地址开始，占用池内存大小*/
+	/*计算块数据与其管理空间的首地址与占用内存空间大小*/
 	kmalloc.pAddr = (MP_uintx_t*)pMemPool->Addr_Base;
 	for (AreaListTypedef* Area = MemPool->pAreaList->pAreaNext; Area != NULL; Area = Area->pAreaNext) {
 		BlockTotalCount += Area->pArea->Total_Count;
@@ -210,14 +210,14 @@ static MP_STATE MP_initBlockStack(MemPoolTypedef* pMemPool)
 		pBlockStack->pTop = MP_NULL;
 		pBlockStack->pBottom = MP_NULL;
 		for (MP_uintx_t i = 0; i < pAreaList->pArea->Total_Count; i++) {
-			/*初始化块*/
-			pBlock = (BlockTypedef*)MP_Kmalloc(&kmalloc, (pAreaList->pArea->Block_Size + sizeof(BlockTypedef))); // 获取块的地址占用
-			/*给第一个块记录区域地址*/
+			/*创建块*/
+			pBlock = (BlockTypedef*)MP_Kmalloc(&kmalloc, (pAreaList->pArea->Block_Size + sizeof(BlockTypedef)));//块获取管理的地址空间
+			/*区控制块记录区基地址*/
 			if (pAreaList->pArea->Addr_Base == (MP_uintx_t)MP_NULL) {
 				pAreaList->pArea->Addr_Base = (MP_uintx_t)pBlock;
 			}
 			if (pBlock == MP_NULL)return MP_ERR;
-			/*压入块栈*/
+			/*块入块管理栈*/
 			pBlock->pBlockNext = pBlockStack->pTop;
 			pBlockStack->pTop = pBlock;
 		}
@@ -228,12 +228,12 @@ static MP_STATE MP_initBlockStack(MemPoolTypedef* pMemPool)
 
 /**
   * @brief  从内存池分配内存
-  * @param  size 需要分配的大小
+  * @param  size 分配内存大小
   * @retval 分配地址
   */
-void* MP_malloc(MP_uintx_t size)
-{
-	/*获取区域头节点地址*/
+void* MP_malloc(MP_uintx_t size) 
+{	
+	/*获取区链表头节点地址*/
 	if (MemPool == MP_NULL)return MP_NULL;
 	if (MemPool->pAreaList == MP_NULL)return MP_NULL;
 	AreaListTypedef* pAreaList = MemPool->pAreaList;
@@ -255,8 +255,8 @@ void* MP_malloc(MP_uintx_t size)
 }
 
 /**
-  * @brief  释放内存池中内存
-  * @param  Addr 要释放的内存地址
+  * @brief  从内存池释放内存
+  * @param  Addr 释放内存地址
   * @retval 内存池状态
   */
 MP_STATE MP_free(void* Addr)
@@ -282,19 +282,19 @@ MP_STATE MP_free(void* Addr)
 }
 
 /**
-  * @brief	压入栈
+  * @brief	块入栈
   * @param	pBlockStack	块栈地址
-  * @param	Addr		压入栈时块占用的基地址
-  * @param  key			密钥(块栈中密钥值=0xFFFFFFFF)
-  * @retval	0为空，1否则
+  * @param	Addr		入栈块所管理的空间首地址
+  * @param  key			块钥匙(块入栈开锁钥匙值=0xFFFFFFFF)
+  * @retval	0非空，1空
   */
 static MP_STATE MP_pushBlockStack(BlockStackTypedef* pBlockStack, MP_uintx_t Addr, MP_uintx_t key)
-{
-	// 获取块占用的基地址和块地址
+{	
+	//获取管理该空间首地址的块地址
 	BlockTypedef* pBlock = (BlockTypedef*)(Addr - sizeof(BlockTypedef));
-	// 判断块是否被压栈
+	//判断该块是否被出栈
 	if ((MP_uintx_t)(pBlock->pBlockNext) != key) {
-		return MP_ERR;
+		return MP_ERR;		
 	}
 	pBlock->pBlockNext = pBlockStack->pTop;
 	pBlockStack->pTop = pBlock;
@@ -304,36 +304,36 @@ static MP_STATE MP_pushBlockStack(BlockStackTypedef* pBlockStack, MP_uintx_t Add
 /**
   * @brief	判断块栈是否为空
   * @param	pBlockStack	块栈地址
-  * @retval	0为空，1否则
+  * @retval	0非空，1空
   */
 static char MP_emptyBlockStack(BlockStackTypedef* pBlockStack)
 {
-	if (pBlockStack->pTop == pBlockStack->pBottom)return 1;
-	else return 0;
+	if (pBlockStack->pTop == pBlockStack->pBottom)return 1;		
+	else return 0;		
 }
 
 /**
-  * @brief	弹出栈
+  * @brief	块出栈
   * @param	pBlockStack	块栈地址
-  * @param  lock		锁值(出栈标识值=0xFFFFFFFF)
-  * @retval	弹出的地址
+  * @param  lock		块锁(出栈块标识值=0xFFFFFFFF)
+  * @retval	块保存地址
   */
 static void* MP_popBlockStack(BlockStackTypedef* pBlockStack,MP_uintx_t lock)
 {
-	// 判断栈是否为空
+	//判断栈是否为空
 	if (MP_emptyBlockStack(pBlockStack)) {
 		return MP_NULL;
 	}
-	BlockTypedef* pBlock = pBlockStack->pTop; // p指向栈顶节点
-	pBlockStack->pTop= pBlockStack->pTop->pBlockNext; // 栈指向下一位
-	pBlock->pBlockNext = (BlockTypedef*)lock; // 出栈标识
+	BlockTypedef* pBlock = pBlockStack->pTop;//p指向栈顶节点	
+	pBlockStack->pTop= pBlockStack->pTop->pBlockNext;//栈顶下移一位
+	pBlock->pBlockNext = (BlockTypedef*)lock;//出栈标识
 	return (void*)((MP_uintx_t)pBlock + (MP_uintx_t)sizeof(BlockTypedef));
 }
 
 /**
-  * @brief  创建区域链表
+  * @brief  创建区链表
   * @param  无
-  * @retval 链头节点地址
+  * @retval 区头结点地址
   */
 static AreaListTypedef* MP_createAreaList(void)
 {
@@ -348,9 +348,9 @@ static AreaListTypedef* MP_createAreaList(void)
 }
 
 /**
-  * @brief  读取区域数量
+  * @brief  读池包含区的数量
   * @param  *pNode 头节点地址
-  * @retval 区域数量
+  * @retval 链表长度
   */
 static MP_uintx_t MP_readAreaCount(AreaListTypedef* pNode)
 {
@@ -365,10 +365,10 @@ static MP_uintx_t MP_readAreaCount(AreaListTypedef* pNode)
 }
 
 /**
-  * @brief  在区域链表中添加一个新区域节点
-  * @param  *pNode		链表头节点地址
-  * @param  BlockSize	块大小
-  * @param	TotalCount	块总数量
+  * @brief  在区链表中插入一个新区节点
+  * @param  *pNode		区头节点地址
+  * @param  BlockSize	块的大小
+  * @param	TotalCount	块总的数量
   * @retval MP_STATE	内存池状态
   */
 static MP_STATE MP_pushAreaList(AreaListTypedef* pNode, MP_uintx_t BlockSize, MP_uintx_t TotalCount)
@@ -379,7 +379,7 @@ static MP_STATE MP_pushAreaList(AreaListTypedef* pNode, MP_uintx_t BlockSize, MP
 	if (pNew == MP_NULL)return MP_ERR;
 	pNew->pAreaNext = pNode->pAreaNext;
 	pNode->pAreaNext = pNew;
-	/*赋值*/
+	/*添加值*/
 	pNew->pArea = (AreaTypedef*)malloc(sizeof(AreaTypedef));
 	if (pNew->pArea == MP_NULL)return MP_ERR;
 	pNew->pArea->Block_Size = BlockSize;
@@ -392,8 +392,8 @@ static MP_STATE MP_pushAreaList(AreaListTypedef* pNode, MP_uintx_t BlockSize, MP
 }
 
 /**
-  * @brief  区域排序 (冒泡排序，按BlockSize升序)
-  * @param  *pHead 区域链表头节点地址
+  * @brief  区链排序
+  * @param  *pHead 区链头节点地址
   * @retval 无
   */
 static void MP_sortAreaList(AreaListTypedef* pNode)
@@ -424,9 +424,9 @@ static void MP_sortAreaList(AreaListTypedef* pNode)
 }
 
 /**
-  * @brief  读取区域数量
+  * @brief  读区总数
   * @param  无
-  * @retval 区域数量
+  * @retval 区总数
   */
 unsigned int MP_readAreaNumber(void)
 {
@@ -441,9 +441,9 @@ unsigned int MP_readAreaNumber(void)
 }
 
 /**
-  * @brief  读取指定区域信息(从栈顶地址开始地址起始为0)
-  * @param  num 区域号
-  * @retval 区域信息
+  * @brief  读指定区信息(块栈地址与区基地址始终为空)
+  * @param  num 区号
+  * @retval 区信息
   */
 AreaTypedef MP_readAreaMsg(unsigned int num)
 {
@@ -469,14 +469,14 @@ AreaTypedef MP_readAreaMsg(unsigned int num)
 			Area.Used_Count = pAreaList->pArea->Used_Count;
 			break;
 		}
-	}
+	}	
 	return Area;
 }
 
 /**
-  * @brief  读取块数量
+  * @brief  读块总数
   * @param  无
-  * @retval 块数量
+  * @retval 块总数
   */
 unsigned int MP_readBlockNumber(void)
 {
@@ -490,21 +490,21 @@ unsigned int MP_readBlockNumber(void)
 	return len;
 }
 
-/**
-  * @brief MP初始化
-  * @param 无
-  * @retval MP_STATE 初始化状态
-  */
+/*
+@brief MP初始化
+@param 无
+@retval MP_STATE 初始化状态
+*/
 MP_STATE MP_init(void)
 {
-	MP_STATE return_state= MP_setMemPool(0, 0); // 设置内存池，因为使用的是模式3，地址和大小均会被忽略，这里写任意值
+	MP_STATE return_state= MP_setMemPool(0, 0);//设置内存池，因为使用的是模式3，地址与大小不会被采用可随便填写
 	if (return_state == MP_ERR) return return_state;
 	for (MP_uintx_t i = 0; (8 * i + 8) <= 512; i++) {
-		return_state=MP_addArea((8 + 8 * i), (4096 / (8 + 8 * i))); // 添加区域，每个区域包含(4096/(8+8*i))个(8+8*i)字节块
+		return_state=MP_addArea((8 + 8 * i), (4096 / (8 + 8 * i)));//创建分区，分区包含(4096 / (8 + 8 * i))个(8+ 8 * i)字节分配块
 	}
-
+	
 	if (return_state == MP_ERR) return return_state;
-	return_state=MP_initMemPool(); // 初始化内存池
+	return_state=MP_initMemPool();//初始内存池
 	return return_state;
 
 }

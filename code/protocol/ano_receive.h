@@ -51,7 +51,6 @@ typedef struct {
     int16_t* ODOM_Y;           /* 通道8: 里程计数据 */
     int16_t* ODOM_THETA;       /* 通道9: 里程计数据 */
 
-
 } Control_administer;
 
 /* =========================================================================
@@ -72,9 +71,9 @@ typedef struct {
 
 /* ---- 全局接收缓冲区 ---- */
 extern GPS_RE_struct gps_re;
-extern float         imu_ref[7];    /* IMU float 数据 (7 × float) */
-extern int16_t       imu_re[6];     /* IMU int16 数据 (6 × int16) */
-extern int16_t       vel_re[3];     /* 速度数据       (3 × int16) */
+extern float         imu_ref[7];    /* IMU float 数据 (7 x float) */
+extern int16_t       imu_re[6];     /* IMU int16 数据 (6 x int16) */
+extern int16_t       vel_re[3];     /* 速度数据       (3 x int16) */
 
 /* ---- API ---- */
 
@@ -91,10 +90,9 @@ uint8_t ano_check(unsigned char* data, int8_t length);
 void    ano_set_control_ch(int16_t* data, uint8_t ch_num);
 
 /**
- * @brief  累计收到的 *有效* 遥控帧数 (功能码 0x40, 校验通过后才递增)。
+ * @brief  累计收到的 *有效* 遥控帧数 (功能码 0x40, 校验通过后才递增).
  *
- * 单调递增, 溢出回绕。上层用"两次读取之间是否变化"判断遥控链路是否在线,
- * 不要用绝对值。见 control_user.c 的失控保护。
+ * 单调递增, 溢出回绕. 上层用"两次读取之间是否变化"判断遥控链路是否在线.
  */
 uint32_t ano_get_control_frames(void);
 

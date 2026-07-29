@@ -83,6 +83,8 @@ IFX_INTERRUPT(cc61_pit_ch0_isr, 0, CCU6_1_CH0_ISR_PRIORITY)
     interrupt_global_enable(0);
     pit_clear_flag(CCU61_CH0);
 
+    extern uint8_t remote_flag;
+    remote_flag = 1;
 }
 
 IFX_INTERRUPT(cc61_pit_ch1_isr, 0, CCU6_1_CH1_ISR_PRIORITY)
@@ -191,8 +193,14 @@ IFX_INTERRUPT(uart2_tx_isr, 0, UART2_TX_INT_PRIO)
 IFX_INTERRUPT(uart2_rx_isr, 0, UART2_RX_INT_PRIO)
 {
     interrupt_global_enable(0);
+
     remote_callback();                  // ANO remote RX
 
+    /* RCP JSON 消息队列处理 (在主循环中, 避免 ISR 中做 JSON 解析) */
+
+
+
+//    printf("receive\r\n");
 
 }
 

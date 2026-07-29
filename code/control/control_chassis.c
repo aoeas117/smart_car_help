@@ -50,7 +50,7 @@ static const chassis_config_t kDefaultConfig = {
         .max_omega = 3.0f, .goal_tolerance = 0.2f,
     },
     .steer_cfg = {
-        .kp = 300.0f, .ki = 0.0f, .kd = 0.0f,
+        .kp = 180.0f, .ki = 0.0f, .kd = 200.0f,
         .output_limit = 4000.0f, .integrator_limit = 1000.0f,
         .deadzone_deg = 0.1f, .max_angle_deg = 70.0f,
     },

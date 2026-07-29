@@ -42,6 +42,7 @@ int core0_main(void)
      * g_sensor_tick++ (见 control_user.c), 对对准过程无影响。 */
     pit_ms_init(CCU60_CH0,4);       // 4ms  250Hz → control_isr_ctrl()  @CPU0
     pit_ms_init(CCU60_CH1,1);       // 1ms  1kHz  → sensor_tick_isr()   @CPU1
+    pit_ms_init(CCU61_CH0,100);     // 10hz back data to remote
 
     // 等待cpu就绪
     cpu_wait_event_ready();
@@ -49,8 +50,7 @@ int core0_main(void)
     while (TRUE) {
 
         control_loop_telemetry();
-
-
+//        system_delay_ms(50);
 
     }
 }

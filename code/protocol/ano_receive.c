@@ -1,5 +1,5 @@
 /*
- * ano_receive.c  —  ANO 协议接收解析库 (地面站侧)
+ * ano_receive.c  —  ANO 协议接收解析库 (车载端)
  *
  *  创建日期:  2024-07-03
  *  作者:      666
@@ -16,7 +16,7 @@
  *   若 sumcheck == data[flen+6] 且 addcheck == data[flen+7], 则校验通过
  *
  * 使用方式:
- *   1. ano_set_control_ch(&my_thr, 2)  — 注册通道指针
+ *   1. ano_set_control_ch(&my_thr, 0)  — 注册通道指针 (0=THR 油门)
  *   2. 串口收到字节后调用 ano_unprase() — 自动校验 + 按功能码分发
  */
 
@@ -78,7 +78,7 @@ void control_unprase(unsigned char* data)
     // ch9: 里程计 θ
     if (Control.ODOM_THETA != NULL) *(Control.ODOM_THETA) = (int16_t)((data[25] << 8) | data[24]);
 
-    /* 走到这里说明帧头/地址/Fletcher-8 全部通过 → 链路判活计数 */
+    /* 走到这里说明帧头/地址/Fletcher-8 全部通过 -> 链路判活计数 */
     ctrl_frame_count++;
 }
 
@@ -88,7 +88,7 @@ uint32_t ano_get_control_frames(void)
 }
 
 /* =========================================================================
- *  imu_unprase  —  解析 IMU int16 帧 (12 字节 = 6 × int16, 小端)
+ *  imu_unprase  —  解析 IMU int16 帧 (12 字节 = 6 x int16, 小端)
  * ========================================================================= */
 
 void imu_unprase(unsigned char* data)
@@ -97,7 +97,7 @@ void imu_unprase(unsigned char* data)
 }
 
 /* =========================================================================
- *  imuf_unprase  —  解析 IMU float 帧 (28 字节 = 7 × float, 小端)
+ *  imuf_unprase  —  解析 IMU float 帧 (28 字节 = 7 x float, 小端)
  * ========================================================================= */
 
 void imuf_unprase(unsigned char* data)
@@ -106,7 +106,7 @@ void imuf_unprase(unsigned char* data)
 }
 
 /* =========================================================================
- *  vel_unprase  —  解析速度帧 (6 字节 = 3 × int16, 小端)
+ *  vel_unprase  —  解析速度帧 (6 字节 = 3 x int16, 小端)
  * ========================================================================= */
 
 void vel_unprase(unsigned char* data)
@@ -120,10 +120,10 @@ void vel_unprase(unsigned char* data)
  *  有效载荷布局:
  *    data[ 6]      = gps_sta        定位状态 (uint8)
  *    data[ 7]      = s_sum          卫星数   (uint8)
- *    data[ 8..11]  = lat  (int32)   纬度原始值 × 1e-7 → 度
- *    data[12..15]  = lon  (int32)   经度原始值 × 1e-7 → 度
+ *    data[ 8..11]  = lat  (int32)   纬度原始值 x 1e-7 -> 度
+ *    data[12..15]  = lon  (int32)   经度原始值 x 1e-7 -> 度
  *    data[16..19]  = height (float) 海拔高度 (m)
- *    data[20..25]  = NED_vel[3]     NED 速度 (3 × int16, cm/s)
+ *    data[20..25]  = NED_vel[3]     NED 速度 (3 x int16, cm/s)
  *    data[26]      = PDOP           /2 后为单位值
  *    data[27]      = SACC           速度精度 /2
  *    data[28]      = VACC           垂直精度 /2
@@ -162,7 +162,7 @@ uint8_t ano_check(unsigned char* data, int8_t length)
      * 同时过滤本机自发自收的遥测帧 (遥测帧 DST 同样为 PC_ADDR).
      *
      * TODO: 上位机应区分指令/遥测的地址语义 (指令 DST=MY_ADDR), 届时此处改为 MY_ADDR. */
-    if (data[0] != 0xAB || data[2] != PC_ADDR)
+    if (data[0] != 0xAB || data[2] != MY_ADDR)
         return 0;
 
     uint16_t flen = (uint16_t)((data[5] << 8) | data[4]);

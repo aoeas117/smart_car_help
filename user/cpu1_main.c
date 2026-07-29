@@ -31,9 +31,6 @@ void core1_main(void)
 {
     disable_Watchdog();
     interrupt_global_enable(0);
-
-    system_start();                 // 开启系统时钟
-
     
     system_delay_ms(5000);  // 等待0核初始化完成，避免冲突
     /* =================================================================
@@ -42,6 +39,7 @@ void core1_main(void)
      *     IMU hw → GPS hw → GPS 原点+校准 → IMU 5s 静止对准 → NAV
      *     对准期间串口输出进度 (debug_init 已由 Core-0 完成)
      * ================================================================= */
+    system_start();                 // 开启系统时钟
     sensor_init();
 
     cpu_wait_event_ready();
@@ -49,6 +47,7 @@ void core1_main(void)
     while (TRUE) {
 
         sensor_solution();
+
 
     }
 }
