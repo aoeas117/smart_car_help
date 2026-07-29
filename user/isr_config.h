@@ -30,7 +30,7 @@
 
 * 如果没有，请参阅<https://www.gnu.org/licenses/>
 
-*
+*/
 
 
 #ifndef _isr_config_h

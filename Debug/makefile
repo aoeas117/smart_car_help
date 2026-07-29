@@ -47,8 +47,6 @@ RM := rm -rf
 -include code/protocol/subdir.mk
 -include code/location/ekf_for_mcu/subdir.mk
 -include code/location/subdir.mk
--include code/light/TLD7002_driver/subdir.mk
--include code/light/subdir.mk
 -include code/control/subdir.mk
 ifneq ($(MAKECMDGOALS),clean)
 ifneq ($(strip $(C++M_DEPS)),)

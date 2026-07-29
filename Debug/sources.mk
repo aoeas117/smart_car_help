@@ -31,8 +31,6 @@ SECONDARY_SIZE :=
 # Every subdirectory with source files must be described here
 SUBDIRS := \
 code/control \
-code/light/TLD7002_driver \
-code/light \
 code/location/ekf_for_mcu \
 code/location \
 code/protocol \
