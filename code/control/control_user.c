@@ -244,6 +244,9 @@ void sensor_tick_isr(void)
     g_sensor_tick++;
 }
 
+// 前向声明nav_pose_publish函数，使sensor_solution可编译
+static void nav_pose_publish(void);
+
 /* -------------------------------------------------------------------------
  *  sensor_solution  —  CPU1 主循环, 消费 500Hz 节拍
  *
