@@ -133,6 +133,12 @@ void ins_mw_get_output(ins_mw_output_t* out);
 /** True if EKF is in MODE_NAVIGATION. */
 bool ins_mw_is_ready(void);
 
+/* GPS 初始化等待上限 [ms]。
+ * u-blox M9 的 NAV-PVT 默认 1Hz, 而标定需要攒 10 个合格定位 = 至少 10 秒,
+ * 冷启动搜星还要更久。取 20s 留出余量; 室内测试想快点跳过可以调小。
+ * 注意这是真实毫秒 (轮询循环里有 system_delay_ms(1)), 不是循环次数。 */
+#define INS_GPS_WAIT_MS   (20000)
+
 /** Print current nav state to serial (for debug / telemetry, NOT ISR-safe). */
 void ins_mw_print(void);
 

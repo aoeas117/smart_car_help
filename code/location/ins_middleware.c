@@ -179,9 +179,19 @@ bool ins_mw_init(void)
     }
 
     /* ---- 4c. GPS initialisation (origin lock + noise calibration) ----
-     *     Only if GPS hardware is present.  Poll with ~10s timeout. */
+     *
+     *  超时必须用真实时间, 不能数循环次数。
+     *  原来是 `while (!gps_ready && timeout < 10000000)`, 每轮 timeout++,
+     *  靠"一千万次空转差不多是 10 秒"来当秒表 —— 这个等式只在 -O0 下成立。
+     *  开 -O2 后同样的一千万次只要一两秒, GPS 还没攒够 10 个定位就判超时,
+     *  表现为"明明打印了 GPS origin 却总是进不了 GPS 模式"。
+     *  (u-blox M9 的 NAV-PVT 默认 1Hz, 攒 10 个本来就要 10 秒)
+     *
+     *  改为每轮 system_delay_ms(1) 把节奏钉死, timeout 直接就是毫秒数,
+     *  与编译优化无关。1kHz 轮询对 1~20Hz 的 NAV-PVT 是 50 倍余量。 */
     if (g_gps_ok) {
-        printf("[INS] Waiting GPS fix + calib (timeout ~10s)...\r\n");
+        printf("[INS] Waiting GPS fix + calib (timeout %ds)...\r\n",
+               INS_GPS_WAIT_MS / 1000);
 
         bool   gps_ready = false;
         int    gps_calib_count = 0;
@@ -190,7 +200,7 @@ bool ins_mw_init(void)
         bool   origin_set = false;
 
         timeout = 0;
-        while (!gps_ready && timeout < 10000000) {
+        while (!gps_ready && timeout < INS_GPS_WAIT_MS) {
             if (t0009_data_ready(&g_gps)) {
                 GPS_DATA_t pvt;
                 if (t0009_get_pvt(&g_gps, &pvt)) {
@@ -243,10 +253,15 @@ bool ins_mw_init(void)
                     }
                 }
             }
+            system_delay_ms(1);     /* 节奏钉死: timeout 即毫秒 */
             timeout++;
         }
         if (!gps_ready) {
-            printf("[INS] GPS timeout — proceeding IMU-only\r\n");
+            /* 把进度打出来 —— 只说"超时"看不出是完全没数据, 还是数据在来
+             * 但质量门没过, 两者的排查方向完全不同。 */
+            printf("[INS] GPS timeout after %dms (fixes=%d/10, origin=%s) "
+                   "— proceeding IMU-only\r\n",
+                   timeout, gps_calib_count, origin_set ? "yes" : "no");
         }
     }
 
@@ -285,22 +300,26 @@ bool ins_mw_init(void)
      *     踩着线过的。这里按 ODR 折算成 30s, 留足余量。
      *
      *  b) 空转超时 —— IMU 挂了 / SPI 不通, data_ready 永远为假。
-     *     上限取样本超时的 200 倍: 正常情况下每个样本之间轮询几十次,
-     *     200 倍不会误触发, 但 IMU 真死了也不会无限阻塞在这里。 */
-    const uint32_t ALIGN_TIMEOUT_SAMPLES =
-        (uint32_t)(30.0f * INS_IMU_ODR_HZ);
-    const uint32_t ALIGN_TIMEOUT_SPINS   = ALIGN_TIMEOUT_SAMPLES * 200u;
+     *     这一路同样不能数裸循环次数 (与 4c 的 GPS 等待同一个坑):
+     *     空转一轮的耗时取决于编译优化和 SPI 时钟, -O0 与 -O2 能差好几倍。
+     *     所以没数据时插一个 100us 的等待, 让 spin 计数变成"0.1ms 一格"。
+     *     100us 对 500Hz(2000us 周期) 的 ODR 是 20 倍过采样, 不会漏样本。 */
+    const uint32_t ALIGN_POLL_US         = 100u;
+    const uint32_t ALIGN_TIMEOUT_SAMPLES = (uint32_t)(30.0f * INS_IMU_ODR_HZ);
+    const uint32_t ALIGN_TIMEOUT_SPINS   = 60u * (1000000u / ALIGN_POLL_US);
 
-    /* 用独立的 uint32 计数, 不复用上面那个 int timeout ——
-     * 3,000,000 与 int 比较会触发有符号/无符号混比。 */
+    /* 用独立的 uint32 计数, 不复用上面那个 int timeout, 避免有符号/无符号混比。 */
     uint32_t align_samples = 0;
     uint32_t align_spins   = 0;
 
     while (!ins_is_aligned()) {
         icm42688_phy_data_t phy;
 
-        /* 只消费新样本 —— 见上方说明。data_ready 为假时空转即可。 */
-        if (icm42688_data_ready(&g_imu) && icm42688_read_phy(&g_imu, &phy)) {
+        /* 只消费新样本 —— 见上方说明。 */
+        if (!icm42688_data_ready(&g_imu)) {
+            system_delay_us(ALIGN_POLL_US);     /* 把 spin 计数钉到真实时间 */
+        }
+        else if (icm42688_read_phy(&g_imu, &phy)) {
             ins_imu_data_t d;
             phy_to_imu(&phy, &d);
             ins_try_align(&d);
