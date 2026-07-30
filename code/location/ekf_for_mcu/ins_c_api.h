@@ -192,6 +192,44 @@ typedef struct {
 
 /** 初始化 INS 滤波器 (全局仅调用一次, NULL 使用默认参数)。
  *  调用后滤波器进入 INIT → TILT_ALIGN 模式, 需调用 ins_try_align() 完成对准。 */
+/* =========================================================================
+ *  GPS 诊断快照
+ *
+ *  这些数字原来是在 ins_feed_gps() 里直接 printf 的, 而那个函数跑在 CPU1
+ *  的 500Hz 节拍循环里。printf 在本工程是全阻塞的 (115200 下每字节 86.8us),
+ *  一条 74 字节的统计行 = 6.4ms, 而节拍周期只有 2ms —— 打一条就丢 3 拍,
+ *  实测 overrun 恰好 +2。限频只能降低发作次数, 不能改变"发作即超时"。
+ *
+ *  所以改成: CPU1 只写快照, CPU0 通过 ins_get_gps_diag() 低频取走再打印。
+ *  这与 sensor_get_stats() 的处理方式一致 —— CPU1 的节拍循环里一律不 printf。
+ * ========================================================================= */
+typedef struct {
+    uint32_t seq;            /* seqlock: 奇数=写入中。为 0 表示快照无效     */
+    uint32_t accept;         /* 累计接受的 GPS 帧数                          */
+    uint32_t reject;         /* 累计拒绝 (质量门 + 新息门)                   */
+    uint32_t gate_reject;    /* 其中被新息门拒的次数                         */
+    int      last_grade;     /* 最近一次的质量等级                           */
+    int      last_fix;       /* 最近一次被质量门拒时的 fix_type              */
+    int      last_sats;      /* ... num_sats                                 */
+    float    last_hacc;      /* ... hacc [m]                                 */
+    float    last_vacc;      /* ... vacc [m]                                 */
+    float    last_pdop;      /* ... pdop                                     */
+    int      last_ok_pos;    /* 最近一次新息门: 位置是否通过                 */
+    int      last_ok_vel;    /* ... 速度                                     */
+    int      last_ok_yaw;    /* ... 航向                                     */
+    float    last_innov_p;   /* 最近一次位置新息 (北向) [m]                  */
+    float    last_innov_v;   /* 最近一次速度新息 (北向) [m/s]                */
+    float    noise_h;        /* 在线学习到的水平位置噪声 [m]                 */
+    float    noise_v;        /* ... 垂直 [m]                                 */
+    float    noise_vel;      /* ... 速度 [m/s]                               */
+} ins_gps_diag_t;
+
+/**
+ * @brief  取 GPS 诊断快照 (ISR 安全, 内部 seqlock 有界重试)。
+ * @note   d->seq == 0 表示没取到一致快照, 调用方应跳过本次输出。
+ */
+void ins_get_gps_diag(ins_gps_diag_t* d);
+
 void ins_init(const ins_params_t* p);
 
 /** 更新滤波器参数 (不重置状态, 仅覆盖非零字段)。

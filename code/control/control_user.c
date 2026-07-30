@@ -12,9 +12,13 @@
  *   CPU1  CCU60_CH1 ISR  500Hz  sensor_tick_isr()   仅 g_sensor_tick++
  *   CPU1  主循环         消费节拍 sensor_solution()
  *                               500Hz ins_mw_predict()
- *                               100Hz ins_mw_vehicle_fuse()
- *                                50Hz ins_mw_odom_fuse()
- *                                20Hz ins_mw_gps_fuse()
+ *                                25Hz ins_mw_vehicle_fuse()   (相位 tick%20==3)
+ *                                50Hz ins_mw_odom_fuse()      (相位 tick%10==7)
+ *                                20Hz ins_mw_gps_fuse()       (相位 tick%25==11)
+ *                               100Hz nav_pose_publish()      (相位 tick%5 ==0)
+ *
+ *   CPU1 的节拍循环里一律不 printf —— 115200 下每字节 86.8us, 一条 74 字节
+ *   的诊断行就是 6.4ms, 而节拍周期只有 2ms。要观测就记快照, 由 CPU0 取走。
  *
  * \copyright BSD 3-Clause
  *********************************************************************************************************************/
@@ -545,6 +549,68 @@ void control_loop_telemetry(void)
             sensor_get_stats(&ovr, &max_us);
             printf("[INS] max=%luus overrun=%lu\r\n",
                    (unsigned long)max_us, (unsigned long)ovr);
+
+            /* ---- 航位推算符号诊断 ----
+             *
+             *  轮速融合的噪声是 0.05 + 0.05|v| m/s, 比纯 IMU 积分紧得多 ——
+             *  它说车往哪走, EKF 就往哪走。所以"位置方向反了"有三种成因,
+             *  必须先分开, 否则查 IMU 是白费力气:
+             *
+             *    wheel_v 为负 (推车前进时)
+             *        -> 编码器方向反。EKF 被喂了"在倒车", 位置当然反。
+             *           查 MOTOR_ENC_L_CH1/CH2 接线或对调, 与 IMU 无关。
+             *    wheel_v ≈ 0 (推车时轮子没转 / 被电机阻尼卡住)
+             *        -> EKF 收到"速度为零"的强观测, 会把 IMU 积分出来的速度
+             *           一直往零拽, 剩下的位移全是漂移, 方向随机。
+             *           这种情况下讨论"符号"没有意义。
+             *    wheel_v 为正而 vb 为负
+             *        -> 才轮到查 EKF 内部 (比力→导航系变换)。
+             *
+             *  vb = 机体前向速度 = R^T·v_ned 的第 0 行, 与轮速直接可比。
+             *  平面上 vb = vn·cos(yaw) + ve·sin(yaw)。 */
+            {
+                ins_mw_output_t o;
+                float yaw, vb;
+
+                ins_mw_get_output(&o);
+                yaw = o.euler[2];
+                vb  = o.vn * cosf(yaw) + o.ve * sinf(yaw);
+
+                printf("[ODO] wheel_v=%+.3f  ekf_vb=%+.3f  "
+                       "vn=%+.3f ve=%+.3f  yaw=%+.1fdeg  p=(%+.2f,%+.2f)\r\n",
+                       (double)g_wheel_speed_pub, (double)vb,
+                       (double)o.vn, (double)o.ve,
+                       (double)(yaw * 57.29578f),
+                       (double)o.pn, (double)o.pe);
+            }
+
+            /* GPS 诊断 —— 由 CPU1 写快照, 在这里 (CPU0) 打印。
+             * 这些内容原来是 ins_feed_gps() 直接 printf 的, 而那是 CPU1 的
+             * 节拍循环: 一条 74 字节的行 = 6.4ms 阻塞, 节拍周期只有 2ms,
+             * 打一条丢 3 拍 (实测 max 从 1348us 跳到 6787us, overrun +2)。
+             * CPU0 是自由主循环, 阻塞 6ms 只是让遥测晚一点, 不丢数据。 */
+            {
+                ins_gps_diag_t gd;
+                ins_get_gps_diag(&gd);
+                if (gd.seq != 0u && (gd.accept + gd.reject) != 0u) {
+                    printf("[GPS] acc=%lu rej=%lu(gate=%lu) grade=%d "
+                           "noise_h=%.2f v=%.2f vel=%.2f\r\n",
+                           (unsigned long)gd.accept,
+                           (unsigned long)gd.reject,
+                           (unsigned long)gd.gate_reject,
+                           gd.last_grade,
+                           (double)gd.noise_h, (double)gd.noise_v,
+                           (double)gd.noise_vel);
+                    if (gd.reject != 0u) {
+                        printf("      last rej: fix=%d sv=%d hacc=%.1f "
+                               "vacc=%.1f pdop=%.1f | pos=%d vel=%d yaw=%d\r\n",
+                               gd.last_fix, gd.last_sats,
+                               (double)gd.last_hacc, (double)gd.last_vacc,
+                               (double)gd.last_pdop,
+                               gd.last_ok_pos, gd.last_ok_vel, gd.last_ok_yaw);
+                    }
+                }
+            }
         }
     }
 }

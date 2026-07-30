@@ -38,6 +38,11 @@ static uint32_t g_gps_accept_cnt  = 0;
 static uint32_t g_gps_reject_cnt  = 0;
 static uint8_t  g_gps_last_grade  = 0;
 
+/* GPS 诊断快照 —— CPU1 写, CPU0 通过 ins_get_gps_diag() 读。
+ * volatile 是必需的: 开 -O2 后编译器会把 seq 的两次自增合并掉,
+ * seqlock 就失效了。 */
+static volatile ins_gps_diag_t g_gps_diag = {0};
+
 /* =========================================================================
  *  诊断 printf 的限频
  *
@@ -52,9 +57,11 @@ static uint8_t  g_gps_last_grade  = 0;
  *
  *  所以按次数分频, 并把被抑制的条数一起打出来, 不丢失可观测性。
  * ========================================================================= */
-#define GPS_DIAG_REJECT_EVERY   20u   /* 20Hz GPS → 约 1Hz 输出 */
-#define GPS_DIAG_GATE_EVERY     20u
-#define GPS_DIAG_STAT_EVERY    100u   /* 原来是 10 (2Hz), 太密 → 约 0.2Hz */
+/* 上面这段的结论后来被实测推翻: 限频只能降低发作次数, 不能改变"发作即超时"。
+ * 一条 74 字节的诊断行在 115200 下是 6.4ms, 而 500Hz 的节拍周期只有 2ms ——
+ * 打一条就丢 3 拍 (实测 max=6787us, overrun +2)。
+ * 现已把全部 GPS 诊断输出移出 CPU1: 只写 g_gps_diag 快照, 由 CPU0 通过
+ * ins_get_gps_diag() 取走再打印。三个限频宏随之删除。 */
 
 /* =========================================================================
  *  锟斤拷锟斤拷锟斤拷锟斤拷锟斤拷锟斤拷
@@ -407,19 +414,15 @@ extern "C" void ins_feed_gps(const ins_gps_data_t* gps)
     if (grade == ekf2::GPS_QUALITY_REJECT) {
         g_gps_reject_cnt++;
         g_ins.ctrl.sensor.recordFault(g_ins.ctrl.sensor.gps);
-#if !defined(EKF_SILENT)
-        /* 限频: 室内无定位时这里是 20Hz 命中, 不限频等于每 50ms 阻塞 5ms。
-         * "x20" 表示这条代表了 20 次被拒, 抑制掉的次数没有丢失。 */
-        {
-            static uint32_t rej_div = 0;
-            if ((rej_div++ % GPS_DIAG_REJECT_EVERY) == 0u) {
-                printf("[GPS] REJECT x%u: fix=%d sats=%d hacc=%.1f vacc=%.1f pdop=%.1f\r\n",
-                       (unsigned)GPS_DIAG_REJECT_EVERY,
-                       (int)gps->fix_type, (int)gps->num_sats,
-                       (double)gps->hacc, (double)gps->vacc, (double)s.data.pdop);
-            }
-        }
-#endif
+        /* 不在这里 printf —— 见文件头"诊断输出为什么不能留在 CPU1"。
+         * 只记快照, 由 CPU0 低频取走。 */
+        g_gps_diag.seq++;
+        g_gps_diag.last_fix   = (int)gps->fix_type;
+        g_gps_diag.last_sats  = (int)gps->num_sats;
+        g_gps_diag.last_hacc  = gps->hacc;
+        g_gps_diag.last_vacc  = gps->vacc;
+        g_gps_diag.last_pdop  = s.data.pdop;
+        g_gps_diag.seq++;
         return;
     }
 
@@ -526,37 +529,64 @@ extern "C" void ins_feed_gps(const ins_gps_data_t* gps)
         g_gps_accept_cnt++;
     } else {
         g_gps_reject_cnt++;
-#if !defined(EKF_SILENT)
-        /* 这条 90+ 字节, 不限频的话一条就是 8ms 阻塞 */
-        {
-            static uint32_t gate_div = 0;
-            if ((gate_div++ % GPS_DIAG_GATE_EVERY) == 0u) {
-                printf("[GPS] GATE REJ x%u: grade=%d pos=%d vel=%d yaw=%d "
-                       "innov_p=%.1f/%.1f/%.1f innov_v=%.2f/%.2f/%.2f\r\n",
-                       (unsigned)GPS_DIAG_GATE_EVERY,
-                       (int)grade, (int)ok_pos, (int)ok_vel, (int)ok_yaw,
-                       (double)innov_pos[0], (double)innov_pos[1], (double)innov_pos[2],
-                       (double)innov_vel[0], (double)innov_vel[1], (double)innov_vel[2]);
-            }
-        }
-#endif
+        g_gps_diag.seq++;
+        g_gps_diag.gate_reject++;
+        g_gps_diag.last_grade   = (int)grade;
+        g_gps_diag.last_ok_pos  = (int)ok_pos;
+        g_gps_diag.last_ok_vel  = (int)ok_vel;
+        g_gps_diag.last_ok_yaw  = (int)ok_yaw;
+        g_gps_diag.last_innov_p = innov_pos[0];
+        g_gps_diag.last_innov_v = innov_vel[0];
+        g_gps_diag.seq++;
     }
 
-#if !defined(EKF_SILENT)
-    /* ---- periodic quality report ----
-     * 原来是每 10 次 (20Hz GPS → 2Hz), 一条约 90 字节 = 7.8ms 阻塞,
-     * 相当于持续占用 1.5% 的 CPU1 时间并周期性丢节拍。改成每 100 次。 */
-    if ((g_gps_accept_cnt + g_gps_reject_cnt) % GPS_DIAG_STAT_EVERY == 0) {
-        printf("[GPS] stat: accept=%lu reject=%lu grade=%d "
-               "noise_h=%.2f v=%.2f vel=%.2f m/s\r\n",
-               (unsigned long)g_gps_accept_cnt,
-               (unsigned long)g_gps_reject_cnt,
-               (int)g_gps_last_grade,
-               (double)h_learned,
-               (double)v_learned,
-               (double)vel_learned);
+    /* 质量统计同样只记不打。CPU0 通过 ins_get_gps_diag() 取走。 */
+    g_gps_diag.seq++;
+    g_gps_diag.accept     = g_gps_accept_cnt;
+    g_gps_diag.reject     = g_gps_reject_cnt;
+    g_gps_diag.last_grade = (int)g_gps_last_grade;
+    g_gps_diag.noise_h    = h_learned;
+    g_gps_diag.noise_v    = v_learned;
+    g_gps_diag.noise_vel  = vel_learned;
+    g_gps_diag.seq++;
+}
+
+extern "C" void ins_get_gps_diag(ins_gps_diag_t* d)
+{
+    if (d == 0) return;
+
+    /* seqlock 读侧, 与 control_user.c 的 nav_pose_get() 同一个套路。
+     *
+     * 逐字段拷贝而不是 `*d = g_gps_diag`: 源是 volatile 结构体, C++ 不会
+     * 为它生成隐式拷贝赋值 (隐式的那个不接受 volatile 源), 整体赋值编译不过。
+     * 逐字段读还有个附带好处 —— 每个字段都是 volatile 访问, 编译器不会把
+     * 它们重排到两次 seq 读之外, seqlock 的语义才真正成立。 */
+    for (int retry = 0; retry < 8; ++retry) {
+        uint32_t s0 = g_gps_diag.seq;
+        if (s0 & 1u) continue;                  /* 写入进行中 */
+
+        d->seq          = s0;
+        d->accept       = g_gps_diag.accept;
+        d->reject       = g_gps_diag.reject;
+        d->gate_reject  = g_gps_diag.gate_reject;
+        d->last_grade   = g_gps_diag.last_grade;
+        d->last_fix     = g_gps_diag.last_fix;
+        d->last_sats    = g_gps_diag.last_sats;
+        d->last_hacc    = g_gps_diag.last_hacc;
+        d->last_vacc    = g_gps_diag.last_vacc;
+        d->last_pdop    = g_gps_diag.last_pdop;
+        d->last_ok_pos  = g_gps_diag.last_ok_pos;
+        d->last_ok_vel  = g_gps_diag.last_ok_vel;
+        d->last_ok_yaw  = g_gps_diag.last_ok_yaw;
+        d->last_innov_p = g_gps_diag.last_innov_p;
+        d->last_innov_v = g_gps_diag.last_innov_v;
+        d->noise_h      = g_gps_diag.noise_h;
+        d->noise_v      = g_gps_diag.noise_v;
+        d->noise_vel    = g_gps_diag.noise_vel;
+
+        if (g_gps_diag.seq == s0) return;       /* 期间没被改写 -> 一致 */
     }
-#endif
+    d->seq = 0;     /* 取不到一致快照: 让调用方跳过这次输出 */
 }
 
 extern "C" void ins_feed_mag(const ins_mag_data_t* mag)

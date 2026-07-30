@@ -139,6 +139,9 @@ bool ins_mw_is_ready(void);
  * 注意这是真实毫秒 (轮询循环里有 system_delay_ms(1)), 不是循环次数。 */
 #define INS_GPS_WAIT_MS   (20000)
 
+/* GPS 等待期间的播报间隔 [ms]。等 20 秒不出声很难判断卡在哪一步。 */
+#define INS_GPS_REPORT_MS (2000)
+
 /** Print current nav state to serial (for debug / telemetry, NOT ISR-safe). */
 void ins_mw_print(void);
 

@@ -199,11 +199,23 @@ bool ins_mw_init(void)
         float  sum_hacc = 0, sum_vacc = 0, sum_sacc = 0;
         bool   origin_set = false;
 
+        /* 最近一帧的质量指标 —— 用于超时时给出可诊断的原因。
+         * 原来没过质量门的帧被静默丢弃, 超时只说一句 "GPS timeout",
+         * 完全看不出是没数据、还是星数不够、还是精度不达标。 */
+        int    last_fix = -1, last_sv = -1, pvt_seen = 0;
+        float  last_hacc = -1.0f;
+        int    next_report_ms = INS_GPS_REPORT_MS;
+
         timeout = 0;
         while (!gps_ready && timeout < INS_GPS_WAIT_MS) {
             if (t0009_data_ready(&g_gps)) {
                 GPS_DATA_t pvt;
                 if (t0009_get_pvt(&g_gps, &pvt)) {
+                    pvt_seen++;
+                    last_fix  = pvt.fix_type;
+                    last_sv   = pvt.num_sv;
+                    last_hacc = pvt.h_acc;
+
                     /* quality gate */
                     if (pvt.fix_type >= 3 && pvt.num_sv >= 5
                         && pvt.h_acc < 50.0f && pvt.v_acc < 100.0f) {
@@ -253,15 +265,51 @@ bool ins_mw_init(void)
                     }
                 }
             }
+            /* 等待期间周期性播报, 让"卡在哪一步"当场可见 */
+            if (timeout >= next_report_ms) {
+                next_report_ms += INS_GPS_REPORT_MS;
+                printf("[INS] GPS wait %ds: pvt=%d fix=%d sv=%d hacc=%.1fm "
+                       "good=%d/10\r\n",
+                       timeout / 1000, pvt_seen, last_fix, last_sv,
+                       (double)last_hacc, gps_calib_count);
+            }
+
             system_delay_ms(1);     /* 节奏钉死: timeout 即毫秒 */
             timeout++;
         }
+
+        /* ---- 超时后的降级策略 ----
+         *
+         *  原来只有"攒满 10 个合格定位"这一条路: 差一个都算彻底失败, 直接
+         *  退回纯 IMU, GPS 一整趟都不用。这是把 *可选的优化* 当成了 *必要
+         *  条件* —— 那 10 帧只是用来把噪声参数调得更紧一点, 而 GPS 融合真正
+         *  需要的只有原点。原点在第一帧合格定位时就锁上了。
+         *
+         *  改为三档:
+         *      攒满 10 帧      -> 用实测噪声, 最好
+         *      >=1 帧且有原点  -> 用默认噪声开 GPS, 仍然可用
+         *      连原点都没有    -> 才退回纯 IMU
+         *  中间这一档正是室内/弱信号最常见的情况。 */
         if (!gps_ready) {
-            /* 把进度打出来 —— 只说"超时"看不出是完全没数据, 还是数据在来
-             * 但质量门没过, 两者的排查方向完全不同。 */
-            printf("[INS] GPS timeout after %dms (fixes=%d/10, origin=%s) "
-                   "— proceeding IMU-only\r\n",
-                   timeout, gps_calib_count, origin_set ? "yes" : "no");
+            if (origin_set) {
+                ekf_params.fusion_mask |= INS_FUSE_GPS_POS |
+                                          INS_FUSE_GPS_VEL |
+                                          INS_FUSE_GPS_YAW;
+                gps_ready = true;
+                printf("[INS] GPS partial calib (%d/10 fixes in %dms) — "
+                       "using default noise, mask=0x%02X\r\n",
+                       gps_calib_count, timeout,
+                       (unsigned)ekf_params.fusion_mask);
+            } else {
+                printf("[INS] GPS timeout after %dms — proceeding IMU-only\r\n"
+                       "      pvt=%d fix=%d sv=%d hacc=%.1fm  "
+                       "(need fix>=3 sv>=5 hacc<50)\r\n",
+                       timeout, pvt_seen, last_fix, last_sv, (double)last_hacc);
+                if (pvt_seen == 0) {
+                    printf("      pvt=0 -> 一帧都没收到, 查 UART3 接线 / "
+                           "ins_mw_gps_uart_isr 是否绑定\r\n");
+                }
+            }
         }
     }
 
