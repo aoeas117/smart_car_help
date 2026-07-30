@@ -308,7 +308,7 @@ void sensor_solution(void)
             ins_mw_gps_fuse();
         }
 
-        /* ---- 100 Hz: 发布位姿给 CPU0 的路径跟踪 ---- */
+        /* ---- 100 Hz: 发布位姿给 CPU0 的路径跟踪 ---- 
          * 100Hz 对 250Hz 的控制环足够 (每个控制周期最多用到旧 1 拍 = 10ms,
          * 2 m/s 下对应 2 cm 位置滞后)。 */
         if ((tick % 5u) == 0u) {
