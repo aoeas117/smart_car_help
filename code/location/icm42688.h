@@ -93,6 +93,10 @@ extern "C" {
 #define IMU_GYRO_CONFIG1        (0x51)
 #define IMU_ACCEL_CONFIG0       (0x50)
 #define IMU_ACCEL_CONFIG1       (0x53)
+/* UI 滤波带宽寄存器 —— [7:4]=ACCEL_UI_FILT_BW  [3:0]=GYRO_UI_FILT_BW。
+ * 驱动原来把带宽写到 0x51/0x53 的 bit[7:5], 那是 TEMP_FILT_BW 和保留位,
+ * 既没配到带宽还清掉了必须保持的滤波阶数。详见 icm42688.c 第 7 节。 */
+#define IMU_GYRO_ACCEL_CONFIG0  (0x52)
 
 #define IMU_SIGNAL_PATH_RESET   (0x48)
 
@@ -121,6 +125,10 @@ extern "C" {
 #define IMU_ID                  (0x47)
 
 #define IMU_TIMEOUT_COUNT 0x00FF
+/* 配置寄存器"写-回读-重试"的最大次数。每次重试之间等 200us,
+ * 20 次 = 4ms, 远超手册要求的窗口; 到这个数还写不进去就是硬件/接线问题,
+ * 应当报错返回而不是死等 (原来那两个循环没有超时, 失败时静默死锁)。 */
+#define IMU_CFG_RETRY_MAX 20u
 
 /* =========================================================================
  * 2. Configuration Constants
@@ -166,7 +174,13 @@ typedef enum {
     ICM42688_ODR_500HZ     = 0x0F,
 } icm42688_odr_t;
 
-// ---- Gyro LPF (GYRO_CONFIG1, bits 7:5) ----
+/* ---- Gyro LPF ----
+ * !! 这两组枚举名 (_16KHZ .. _125HZ) 与 ICM-42688-P 的 UI 滤波语义对不上:
+ *    真正的 UI 带宽在 GYRO_ACCEL_CONFIG0(0x52), 取值是 ODR 的分频比
+ *    (0=ODR/2, 1=ODR/4, ... 7=ODR/40), 不是绝对赫兹。
+ *    这两个字段目前 *未被使用* —— 驱动改为直接写 0x52 的默认值 0x11。
+ *    要真正开放带宽配置, 需按分频比重新定义枚举并对数据手册核对。 */
+// ---- Gyro LPF (LEGACY / UNUSED — see note above) ----
 typedef enum {
     ICM42688_GYRO_LPF_16KHZ = 0x00,
     ICM42688_GYRO_LPF_8KHZ  = 0x01,

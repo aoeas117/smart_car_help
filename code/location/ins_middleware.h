@@ -136,6 +136,18 @@ bool ins_mw_is_ready(void);
 /** Print current nav state to serial (for debug / telemetry, NOT ISR-safe). */
 void ins_mw_print(void);
 
+/**
+ * @brief  打印 IMU 芯片三轴原始物理量 + 重映射后的车体三轴 (NOT ISR-safe)。
+ *
+ * 专用于确定 IMU 的实际安装轴向。ins_mw_print() 只输出模值, 对轴的排列和
+ * 符号不敏感, 查不了装反的问题。
+ *
+ * 重要: 静止对准只能从重力反解 roll/pitch, 绕竖直轴的安装偏角不可观测,
+ * 所以"对准报告 R/P 归零"并不代表 X/Y 轴装对了。具体标定动作见
+ * ins_middleware.c 中本函数的注释。
+ */
+void ins_mw_print_axis(void);
+
 #ifdef __cplusplus
 }
 #endif

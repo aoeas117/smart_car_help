@@ -312,6 +312,18 @@ bool icm42688_init(icm42688_t* dev, const icm42688_config_t* config)
 
     write_reg(IMU_PWR_MGMT0, 0x0F);
 
+    /* !! 必须等 200us 才能再写任何寄存器。
+     * ICM-42688-P 手册对 PWR_MGMT0 的说明: 陀螺/加计从 OFF 转到任何其它模式
+     * 时, 200us 之内不得下发寄存器写入, 否则该次写入被丢弃。
+     *
+     * 原来这里没有延时, 在 -O0 下靠下面几条指令自身的执行时间凑够了 200us,
+     * 所以"碰巧能跑"; 开 -O2 之后代码变快, 200us 窗口被违反 -> 紧接着的
+     * GYRO_CONFIG0 写入无效 -> 下面的校验循环永远读不到期望值 -> 初始化卡死。
+     * 这就是"优化开大 IMU 初始化过不去"的直接原因, 与 ODR / EKF 频率无关。
+     *
+     * 取 1ms 而不是卡着 200us: 这是一次性的上电开销, 没有任何理由抠这点时间。 */
+    system_delay_ms(1);
+
 
 
     /* 6. 配置陀螺仪 */
@@ -322,13 +334,33 @@ bool icm42688_init(icm42688_t* dev, const icm42688_config_t* config)
 
                    |  (dev->config.odr    & 0x0F);
 
+        /* 写-回读-重试。原来这个循环 *没有超时*: 只要寄存器一直写不进去
+         * (例如上面 200us 窗口被违反), 就是一个死循环, 表现为上电后毫无输出,
+         * 连一句错误提示都没有 —— 排查时极难定位。 */
+        uint32_t retry = 0;
+
         write_reg(IMU_GYRO_CONFIG0, g0);
 
         while (read_reg(IMU_GYRO_CONFIG0) != g0)
-
+        {
+            if (++retry > IMU_CFG_RETRY_MAX)
+            {
+                printf("[IMU] GYRO_CONFIG0 write failed (want 0x%02X, got 0x%02X)\r\n",
+                       (unsigned)g0, (unsigned)read_reg(IMU_GYRO_CONFIG0));
+                return false;
+            }
             write_reg(IMU_GYRO_CONFIG0, g0);
+            system_delay_us(200);
+        }
 
-        write_reg(IMU_GYRO_CONFIG1, (dev->config.gyro_lpf & 0x07) << 5);
+        /* 原来这里写 GYRO_CONFIG1(0x51) bit[7:5], 是错的, 而且是有害的:
+         *   0x51 的位域是  [7:5]=TEMP_FILT_BW  [3:2]=GYRO_UI_FILT_ORD
+         *                  [1:0]=GYRO_DEC2_M2_ORD
+         *   真正的陀螺 UI 滤波带宽在 GYRO_ACCEL_CONFIG0(0x52) 的 [3:0]。
+         *   所以那一行 (a) 没有配到带宽, (b) 改的是温度通道的滤波,
+         *   (c) 顺手把 [3:2]/[1:0] 清零 —— 而 GYRO_DEC2_M2_ORD 手册要求
+         *       必须保持 2 (3阶), 清成 0 是保留值。
+         *   0x51 的复位值本身就是推荐配置, 这里不再写它。 */
 
     }
 
@@ -342,13 +374,40 @@ bool icm42688_init(icm42688_t* dev, const icm42688_config_t* config)
 
                    |  (dev->config.odr     & 0x0F);
 
+        uint32_t retry = 0;
+
         write_reg(IMU_ACCEL_CONFIG0, a0);
 
         while (read_reg(IMU_ACCEL_CONFIG0) != a0)
-
+        {
+            if (++retry > IMU_CFG_RETRY_MAX)
+            {
+                printf("[IMU] ACCEL_CONFIG0 write failed (want 0x%02X, got 0x%02X)\r\n",
+                       (unsigned)a0, (unsigned)read_reg(IMU_ACCEL_CONFIG0));
+                return false;
+            }
             write_reg(IMU_ACCEL_CONFIG0, a0);
+            system_delay_us(200);
+        }
 
-        write_reg(IMU_ACCEL_CONFIG1, (dev->config.accel_lpf & 0x07) << 5);
+        /* 同上: 0x53 的位域是 [4:3]=ACCEL_UI_FILT_ORD [2:1]=ACCEL_DEC2_M2_ORD,
+         * 写 bit[7:5] 既配不到带宽, 又把这两个必须保持的字段清零。
+         * 复位值即推荐配置, 不再写它。 */
+
+        /* UI 滤波带宽的正确位置: GYRO_ACCEL_CONFIG0 (0x52)
+         *      [7:4] = ACCEL_UI_FILT_BW
+         *      [3:0] = GYRO_UI_FILT_BW
+         * 取值是 *ODR 的分频比* 而不是绝对赫兹:
+         *      0=ODR/2  1=ODR/4  2=ODR/5  3=ODR/8
+         *      4=ODR/10 5=ODR/16 6=ODR/20 7=ODR/40
+         * (icm42688.h 里那两个 _16KHZ.._125HZ 的枚举名是照别的表抄的,
+         *  与本寄存器语义不符, 见该处注释)
+         *
+         * 这里写 0x11 = 两路都取 ODR/4, 正是芯片复位默认值 —— 也就是说
+         * 本次改动 *不改变* 当前实际滤波行为, 只是把被清零的阶数字段还回去,
+         * 并把带宽配置放到正确的寄存器上。要收窄带宽 (例如车上振动大) 再
+         * 单独调这个常量, 且必须先对数据手册确认分频比表。 */
+        write_reg(IMU_GYRO_ACCEL_CONFIG0, 0x11);
 
     }
 
