@@ -128,7 +128,7 @@ void bicycle_forward(bicycle_t* b,
     float vl_avg = 0.5f * (b->prev_speed_l + speed_l_ms);
     float vr_avg = 0.5f * (b->prev_speed_r + speed_r_ms);
 
-    dtheta = (vr_avg - vl_avg) * dt / W;          /* Δθ [rad] */
+    dtheta = (vl_avg - vr_avg) * dt / W;          /* Δθ [rad] */
     ds     = (vl_avg + vr_avg) * 0.5f * dt;        /* Δs [m]   */
 
     theta_mid = b->odom.theta + 0.5f * dtheta;

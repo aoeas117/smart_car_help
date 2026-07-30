@@ -293,25 +293,25 @@ void ins_mw_gps_fuse(void)
     if (!g_gps_ok)            return;
     if (!ins_is_aligned())    return;
 
-    if (t0009_data_ready(&g_gps)) {
-        GPS_DATA_t pvt;
-        if (t0009_get_pvt(&g_gps, &pvt)) {
-            ins_gps_data_t d;
-            d.timestamp_us = (uint32_t)(pvt.time * 1e6f);
-            d.lat          = pvt.latitude;
-            d.lon          = pvt.longitude;
-            d.alt_msl      = pvt.altitude;
-            d.vel_ned[0]   = pvt.vel_n;
-            d.vel_ned[1]   = pvt.vel_e;
-            d.vel_ned[2]   = pvt.vel_d;
-            d.hacc         = pvt.h_acc;
-            d.vacc         = pvt.v_acc;
-            d.sacc         = pvt.s_acc;
-            d.fix_type     = pvt.fix_type;
-            d.num_sats     = pvt.num_sv;
-            ins_feed_gps(&d);
-        }
-    }
+   if (t0009_data_ready(&g_gps)) {
+       GPS_DATA_t pvt;
+       if (t0009_get_pvt(&g_gps, &pvt)) {
+           ins_gps_data_t d;
+           d.timestamp_us = (uint32_t)(pvt.time * 1e6f);
+           d.lat          = pvt.latitude;
+           d.lon          = pvt.longitude;
+           d.alt_msl      = pvt.altitude;
+           d.vel_ned[0]   = pvt.vel_n;
+           d.vel_ned[1]   = pvt.vel_e;
+           d.vel_ned[2]   = pvt.vel_d;
+           d.hacc         = pvt.h_acc;
+           d.vacc         = pvt.v_acc;
+           d.sacc         = pvt.s_acc;
+           d.fix_type     = pvt.fix_type;
+           d.num_sats     = pvt.num_sv;
+           ins_feed_gps(&d);
+       }
+   }
 }
 
 /* =========================================================================
@@ -392,20 +392,17 @@ void ins_mw_print(void)
     ins_mw_output_t o;
     ins_mw_get_output(&o);
 
-    printf("[NAV] R=%+6.1f P=%+6.1f Y=%+6.1f deg  "
-           "v=(%+.2f,%+.2f,%+.2f) m/s  "
-           "p=(%+.2f,%+.2f,%+.2f) m\r\n",
-           (double)(o.euler[0] * 57.3f),
-           (double)(o.euler[1] * 57.3f),
-           (double)(o.euler[2] * 57.3f),
-           (double)o.vn, (double)o.ve, (double)o.vd,
-           (double)o.pn, (double)o.pe, (double)o.pd);
+     printf("[NAV] R=%+6.1f P=%+6.1f Y=%+6.1f deg  "
+            "v=(%+.2f,%+.2f,%+.2f) m/s  "
+            "p=(%+.2f,%+.2f,%+.2f) m\r\n",
+            (double)(o.euler[0] * 57.3f),
+            (double)(o.euler[1] * 57.3f),
+            (double)(o.euler[2] * 57.3f),
+            (double)o.vn, (double)o.ve, (double)o.vd,
+            (double)o.pn, (double)o.pe, (double)o.pd);
 
-    printf("       gyro=(%+.2f,%+.2f,%+.2f) rad/s  "
-           "accel=(%+.2f,%+.2f,%+.2f) m/s^2  "
-           "gb=(%+.4f,%+.4f,%+.4f)  health=0x%02X\r\n",
-           (double)o.gyro_norm, 0.0, 0.0,    // accel uses norm
-           (double)o.accel_norm, 0.0, 0.0,
-           (double)o.gyro_bias[0], (double)o.gyro_bias[1], (double)o.gyro_bias[2],
-           (unsigned)o.sensor_health);
+//    printf("ab=(%+.4f,%+.4f,%+.4f) m/s2  "
+//           "gb=(%+.4f,%+.4f,%+.4f) rad/s\r\n",
+//           (double)o.accel_bias[0], (double)o.accel_bias[1], (double)o.accel_bias[2],
+//           (double)o.gyro_bias[0], (double)o.gyro_bias[1], (double)o.gyro_bias[2]);
 }

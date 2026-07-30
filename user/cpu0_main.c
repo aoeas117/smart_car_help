@@ -26,6 +26,8 @@ int core0_main(void)
     clock_init();
     debug_init();
 
+
+//    printf("status:%d\r\n",g_chassis.nav_valid);
     // 控制器初始化
     control_init();
 
@@ -42,6 +44,9 @@ int core0_main(void)
      * g_sensor_tick++ (见 control_user.c), 对对准过程无影响。 */
     pit_ms_init(CCU60_CH0,4);       // 4ms  250Hz → control_isr_ctrl()  @CPU0
     pit_ms_init(CCU60_CH1,2);       // 2ms  500Hz → sensor_tick_isr()   @CPU1
+
+    pit_ms_init(CCU61_CH0,1000);
+
                                     //   周期必须 = 1000 / INS_IMU_ODR_HZ,
                                     //   否则会漏采样(混叠)或重复读同一样本
 
@@ -49,6 +54,7 @@ int core0_main(void)
     cpu_wait_event_ready();
 
     while (TRUE) {
+
 
         control_loop_telemetry();
 

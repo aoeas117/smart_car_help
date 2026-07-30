@@ -268,6 +268,7 @@ static void imu_prepare_sample(const ins_imu_data_t* imu, ekf2::ImuSample& s,
         g_ins.mounting.rotate(imu->da, da_rot);
         g_ins.mounting.rotate(imu->dv, dv_rot);
     } else {
+
         da_rot[0]=imu->da[0]; da_rot[1]=imu->da[1]; da_rot[2]=imu->da[2];
         dv_rot[0]=imu->dv[0]; dv_rot[1]=imu->dv[1]; dv_rot[2]=imu->dv[2];
     }

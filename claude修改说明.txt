@@ -47,11 +47,15 @@
 
   待办 (按严重程度)
     [未修] 12  ANO 地址语义倒置, 车辆会把自己的遥测当遥控指令
+    => 已修改，验证无误
     [未修] 18  PID 参数注册到 RCP 但从不下发
     [未修] 19  遥测把 UART2 TX 打满, CPU0 主循环几乎全程阻塞
+    => 已修改，通过定时器中断触发，100hz
     [未修] 20  EKF 输出根本没发出去; RCP 上报方向完全空白
     [未修] 21  模式永远停在 APP_MODE_INIT
+    => 可以由外部遥控器修改
     [未修] 22  protocol_init() 从未被调用
+    => 已调整rcp协议，确保遥控器通信无误
     [未修] 23  rcp_reset 会泄漏整个 RCP 协议栈
     [未修] 24  ANO 帧长被截断成 int8_t
     [未修] 25  control_unprase 越界读
@@ -59,6 +63,7 @@
     [未修] 27  磁力计融合没有数据源 (低速航向无绝对观测)
     [未修] 29  rcp_MessageQueue_isEmpty 语义与函数名相反
     [未修] 30  文档与代码不符 / 源文件编码问题
+    => 文件注释编码大部分已修复，不影响阅读
 
   纠正
     [纠正] 1  "急停在 4ms 内被自动撤销" —— 错, 底层 chassis_set_mode 有闩锁门
@@ -779,24 +784,32 @@ motor_output 的只有 CLOSED_LOOP / VELOCITY / AUTO 三条路径 (第 31 项)�
    前提: 这一批还没上板复测。第 39~41 项的路径跟踪质量直接取决于 EKF 位姿,
    overrun 不归零的话跟踪一定会抖, 所以务必先测完这一节再进第 5 节。
 
-   [ ] 1Hz 的 "[INS] max=<us> overrun=<n>" 能正常打出来
-   [ ] overrun 停止增长 (允许上电头几拍有一次性跳变, 见 sensor_solution 注释)
-   [ ] max 稳定在 1000us 以内   -> 500Hz 周期 2000us, 至少留一半余量
+   [V] 1Hz 的 "[INS] max=<us> overrun=<n>" 能正常打出来
+   
+   [-] overrun 停止增长 (允许上电头几拍有一次性跳变, 见 sensor_solution 注释)
+   => overrun 在静止时仍会增长，zupt/zaru几乎占用了一半以上的时间，导致超时严重
+   
+   [-] max 稳定在 1000us 以内   -> 500Hz 周期 2000us, 至少留一半余量
        max 逼近或超过 2000us    -> 还是跟不上, 降到 250Hz (改四处: ODR /
        pit_ms_init(CCU60_CH1,4) / INS_IMU_ODR_HZ / ekf2::IMU_ODR_HZ,
        static_assert 会帮你挡住漏改)
-   [ ] 静止对准仍能完成 (串口出现对准报告), 且耗时与 1kHz 时代相当
+   => 已经调整至200hz，依然会时而超过6000us，如果不执行zupt/zaru时，仅占用3000us
+   
+   [V] 静止对准仍能完成 (串口出现对准报告), 且耗时与 1kHz 时代相当
        -> 第 36 项 min_count 解耦的验证点。明显变慢或卡死, 说明
           still_time_s * IMU_ODR_HZ 那处没生效
-   [ ] GPS 信号差时诊断行约 1Hz 一条, 带 "(1/20)" 标记, 不再刷屏 (第 37 项)
-   [ ] 陀螺零偏 / 加计零偏量级与 1kHz 时代相当 (降频不该改变零偏估计)
+          
+   [V] GPS 信号差时诊断行约 1Hz 一条, 带 "(1/20)" 标记, 不再刷屏 (第 37 项)
+   [V] 陀螺零偏 / 加计零偏量级与 1kHz 时代相当 (降频不该改变零偏估计)
 
    顺带待确认 (第一阶段实测暴露, 尚未定论, 不属于本批改动):
-   [ ] mounting = (roll -176.19, pitch -71.44) deg 是否与 IMU 实际安装一致?
+   [V] mounting = (roll -176.19, pitch -71.44) deg 是否与 IMU 实际安装一致?
        若实际是平装, 说明 icm42688_raw_to_phy() 的轴映射有误
-   [ ] 低通滤波配置疑似无效: GYRO_ACCEL_CONFIG0 (0x52) 从未被写入,
+       => 这里与安装一致，并且后续调整为平装
+   [-] 低通滤波配置疑似无效: GYRO_ACCEL_CONFIG0 (0x52) 从未被写入,
        驱动写的 0x51[7:5] 按数据手册应是 TEMP_FILT_BW。请对数据手册核实
-   [ ] 对准样本计数 bias_capture.count 增长约 2894/秒, 而 ODR 是 1000/秒
+       => 确实存在问题，还未修改
+   [X] 对准样本计数 bias_capture.count 增长约 2894/秒, 而 ODR 是 1000/秒
        (第一阶段日志: samples=2879/5774/8668/11561/14447 对 still_timer=1~5s)。
        count 每次 ins_mw_predict() 加一, 所以这个比值 = predict 的实际调用
        频率 / ODR。若确为 2.9 倍, 说明同一个 IMU 样本被重复积分了 ——
@@ -804,11 +817,21 @@ motor_output 的只有 CLOSED_LOOP / VELOCITY / AUTO 三条路径 (第 31 项)�
        复测方法: 500Hz 下再跑一次对准, 看 samples 与 still_timer 的比值。
          约 500/秒  -> 正常, 之前的 2894 是 1kHz 时代 tick 消费逻辑的遗留
          仍约 2894/秒 或 1447/秒 -> predict 没有跟着节拍走, 需查
-                                    sensor_solution() 的调用点
-   [ ] accel_bias 三轴恒为 +0.00000 m/s^2 (gyro_bias 有正常数值)。
+         sensor_solution() 的调用点
+         
+       => 1ms采样了近3000次？但我认为真正solution阶段有定时器中断，不会出现对准时期的问题，暂时还没解决
+        (有可能也是icm42688硬件配置问题)
+        [EKF] TILT_ALIGN: gyro=0.0115(limit=0.020) accel=9.87 still_timer=1.0/5.0s samples=2882
+        [EKF] TILT_ALIGN: gyro=0.0111(limit=0.020) accel=9.87 still_timer=2.0/5.0s samples=5780
+        [EKF] TILT_ALIGN: gyro=0.0124(limit=0.020) accel=9.87 still_timer=3.0/5.0s samples=8678
+        [EKF] TILT_ALIGN: gyro=0.0120(limit=0.020) accel=9.88 still_timer=4.0/5.0s samples=11576
+        [EKF] TILT_ALIGN: gyro=0.0111(limit=0.020) accel=9.87 still_timer=5.0/5.0s samples=14465
+        1s 3000此，确实重复调用
+        
+   [V] accel_bias 三轴恒为 +0.00000 m/s^2 (gyro_bias 有正常数值)。
        确认是"静止对准阶段不估计加计零偏"的设计, 还是赋值漏了。
        前者正常 (静止时加计零偏与重力方向不可分离), 后者是 bug。
-
+        => 这里未进行零偏估计
 --------------------------------------------------------------------------------
 5. 第四批 (第 39~41 项) —— 路径跟踪                              [待验证]
 --------------------------------------------------------------------------------
@@ -816,20 +839,23 @@ motor_output 的只有 CLOSED_LOOP / VELOCITY / AUTO 三条路径 (第 31 项)�
    全部是新代码路径, 严格按顺序做, 不要跳步。
 
    5.1 位姿发布链路 (第 39 项) —— 车不动, 只看数
-   [ ] 上电静止对准完成后, chassis_get_state() 的 nav_valid 变 true
+   [V] 上电静止对准完成后, chassis_get_state() 的 nav_valid 变 true
        (对准未完成时必须是 false)
-   [ ] 手推小车沿 +东 移动 1m, nav_x 增加约 1.0, nav_y 基本不变
-   [ ] 手推小车沿 +北 移动 1m, nav_y 增加约 1.0, nav_x 基本不变
+   [-] 手推小车沿 +东 移动 1m, nav_x 增加约 1.0, nav_y 基本不变
+   [-] 手推小车沿 +北 移动 1m, nav_y 增加约 1.0, nav_x 基本不变
        -> 这两条同时成立才证明 NED->ENU 的 x=pe / y=pn 没写反
+       => 静止时会存在小幅稳定递减，长期运动会出现数值大幅跳变，调试发现里程计和imu/gps冲突
+       将里程计调整为NED相同轴向的坐标系：车头向前为X正方向,向右为Y正方向,向下为Z正方向
    [ ] 车头朝北时 nav_theta 约 +90deg; 朝东时约 0deg; 原地顺时针转,
        nav_theta 减小 -> 验证 theta = pi/2 - yaw 和 CCW 正方向
+       =>这部分由于没有给予航向角初始方向，
    [ ] nav_theta 在 +-180deg 附近连续翻转, 不出现越界值 (验证 wrap)
    [ ] 长时间静置 (>5 分钟) 观察 nav_x/y/theta 不出现瞬时跳变
        -> seqlock 若失效, 表现是偶发的单拍脏值, 只有长时间观察才抓得到
 
    5.2 AUTO 模式安全行为 (第 39 项) —— 抬起车轮
-   [ ] 对准 *未* 完成就切 AUTO: 后轮不转, 舵机回中 (nav_valid=false 保护)
-   [ ] 未 load_path 就切 AUTO: 同样不动, 不出现随机输出
+   [V] 对准 *未* 完成就切 AUTO: 后轮不转, 舵机回中 (nav_valid=false 保护)
+   [V] 未 load_path 就切 AUTO: 同样不动, 不出现随机输出
    [ ] AUTO 运行中触发急停 / 拔遥控: 立即停, 且不能被下一拍自动恢复
 
    5.3 Pure Pursuit 几何 (第 40 项) —— 抬起车轮, 只看指令

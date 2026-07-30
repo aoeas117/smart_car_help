@@ -43,7 +43,7 @@
 chassis_t   g_chassis;
 app_mode_t  g_app_mode = APP_MODE_INIT;
 
-static uint16_t g_telemetry_seq = 0;
+//static uint16_t g_telemetry_seq = 0;
 
 /* ---- 急停 / 失控保护状态 ----
  *  两条独立闩锁, 任一生效即急停:
@@ -288,12 +288,12 @@ void sensor_solution(void)
 
         /* ---- 50 Hz: 轮速融合 (轮速由 CPU0 的 250Hz 控制中断发布) ---- */
         if ((tick % 10u) == 0u) {
-            ins_mw_odom_fuse(g_wheel_speed_pub);
+//           ins_mw_odom_fuse(g_wheel_speed_pub);
         }
 
         /* ---- 20 Hz: GPS 位置 + 速度 + 航向融合 (与 NAV-PVT 输出率一致) ---- */
         if ((tick % 25u) == 0u) {
-            ins_mw_gps_fuse();
+//            ins_mw_gps_fuse();
         }
 
         /* ---- 100 Hz: 发布位姿给 CPU0 的路径跟踪 ----
@@ -301,7 +301,7 @@ void sensor_solution(void)
          * 100Hz 对 250Hz 的控制环足够 (每个控制周期最多用到旧 1 拍 = 10ms,
          * 2 m/s 下对应 2 cm 位置滞后)。 */
         if ((tick % 5u) == 0u) {
-            nav_pose_publish();
+           nav_pose_publish();
         }
 
         /* ---- 耗时峰值统计 ----
@@ -491,14 +491,6 @@ void control_loop_telemetry(void)
 {
     remote_task();
 
-    chassis_state_t  ch_state;
-     ins_mw_output_t  nav;
-
-     chassis_get_state(&g_chassis, &ch_state);
-     ins_mw_get_output(&nav);
-
-     g_telemetry_seq++;
-
     /* ---- 定位解算性能监视 (~1Hz, 在 CPU0 上打印) ----
      *
      *  刻意放在 CPU0: printf 是全阻塞的, 在 CPU1 里打一条就丢 2~3 个节拍,
@@ -511,14 +503,14 @@ void control_loop_telemetry(void)
      *
      *  本函数在 CPU0 主循环里自由跑, 节拍由 250Hz 的 g_ctrl_tick 提供。 */
     {
-        static uint32_t last_report_tick = 0;
-        if ((uint32_t)(g_ctrl_tick - last_report_tick) >= CONTROL_CTRL_RATE_HZ) {
-            uint32_t ovr, max_us;
-            last_report_tick = g_ctrl_tick;
-            sensor_get_stats(&ovr, &max_us);
-            printf("[INS] max=%luus overrun=%lu\r\n",
-                   (unsigned long)max_us, (unsigned long)ovr);
-        }
+//        static uint32_t last_report_tick = 0;
+//        if ((uint32_t)(g_ctrl_tick - last_report_tick) >= CONTROL_CTRL_RATE_HZ) {
+//            uint32_t ovr, max_us;
+//            last_report_tick = g_ctrl_tick;
+//            sensor_get_stats(&ovr, &max_us);
+//            printf("[INS] max=%luus overrun=%lu\r\n",
+//                   (unsigned long)max_us, (unsigned long)ovr);
+//        }
     }
 }
 

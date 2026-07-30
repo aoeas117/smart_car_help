@@ -198,6 +198,8 @@ public:
         imu_accel_sum[2] += dv(2) / dt;
         imu_dt_sum += dt;
 
+        printf("da: %f, %f, %f\r\n", imu_accel_sum[0], imu_accel_sum[1], imu_accel_sum[2]);
+
         // 圆锥/划桨: 累积子样
         imu_int.addSubSample(da, dv);
 
@@ -240,7 +242,7 @@ public:
         T da_arr[3] = {da(0), da(1), da(2)};
         T dv_arr[3] = {dv(0), dv(1), dv(2)};
 
-        // 状态传播
+        // 状态传播1
         propagateNominal(nominal, da_arr, dv_arr, dt);
 
         // 误差状态转移矩阵 (使用总 dt)
@@ -494,9 +496,9 @@ public:
             }
 
             // ---- 计算重力方向 (用于安装标定) ----
-            float grav[3];
-            bias_capture.getGravityDir(grav);
-            float g_imu[3] = {-grav[0], -grav[1], -grav[2]};
+           float grav[3];
+           bias_capture.getGravityDir(grav);
+           float g_imu[3] = {-grav[0], -grav[1], -grav[2]};
 
             /* 保存 IMU 安装姿态 (IMU → 车体旋转) */
             mounting.setFromGravity(g_imu);
@@ -504,6 +506,12 @@ public:
             /* 车体在水平面: 姿态初始化为单位四元数
              * (IMU 安装偏角由 mounting.rotate 在数据入口补偿) */
             nominal.q = Quat();
+
+            /* 对准阶段 predict() 积累的速度/位置清零。
+             * 不重置会导致: 残留速度 → ZUPT 创新 → 通过
+             * P(DV,DAB) 交叉协方差 → 加计零偏被错误修正。 */
+            nominal.v.setZero();
+            nominal.p.setZero();
             P = initCovariance();
 
             /* 重置 predict 时间基准: 确保导航阶段首帧不会因 dt 异常被丢弃 */
@@ -531,9 +539,12 @@ public:
         T pitch = eulerPitch();
 
         T mx = mag_raw(0), my = mag_raw(1), mz = mag_raw(2);
-        T mhx = mx * cosf(pitch) + mz * sinf(pitch);
-        T mhy = mx * sinf(roll)*sinf(pitch) + my * cosf(roll)
-              - mz * sinf(roll)*cosf(pitch);
+        /* 倾角补偿: Ry(pitch)·Rx(roll), Z-Y-X NED 体系
+         *   标准公式: m_level = Ry(θ)·Rx(φ)·m_body
+         *   → mhx = mx·cθ + my·sφ·sθ + mz·cφ·sθ   (NED North分量)
+         *   → mhy = my·cφ - mz·sφ                   (NED East分量) */
+        T mhx = mx * cosf(pitch) + my * sinf(roll)*sinf(pitch) + mz * cosf(roll)*sinf(pitch);
+        T mhy = my * cosf(roll) - mz * sinf(roll);
         T yaw = -atan2f(mhy, mhx) + params.mag_declination_rad;
 
         Euler euler(roll, pitch, yaw);

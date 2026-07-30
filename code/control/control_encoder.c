@@ -115,8 +115,8 @@ static int16_t read_inc_encoder(encoder_index_enum timer)
 
 static const encoder_config_t kDefaultConfig = {
     /* inc_speed_factor = 2πr / counts_per_rev
-     *   = 2 × 3.1416 × 0.1273 / (16385 * 2) ≈ 0.0000097638 m/count   */
-    .inc_speed_factor  = 0.000009763,
+     *   = 2 × 3.1416 × 0.1337 / (16385 * 2) ≈ 0.0000097638 m/count   */
+    .inc_speed_factor  = 0.0000256366534,
     .abs_deg_per_count =-0.0878906250f,      /* + → right turn = positive   */
     .abs_zero_offset   = 0,
     .filter = {
