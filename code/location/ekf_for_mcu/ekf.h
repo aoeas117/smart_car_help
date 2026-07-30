@@ -504,12 +504,6 @@ public:
             /* 车体在水平面: 姿态初始化为单位四元数
              * (IMU 安装偏角由 mounting.rotate 在数据入口补偿) */
             nominal.q = Quat();
-
-            /* 对准阶段 predict() 积累的速度/位置清零。
-             * 不重置会导致: 残留速度 → ZUPT 创新 → 通过
-             * P(DV,DAB) 交叉协方差 → 加计零偏被错误修正。 */
-            nominal.v.setZero();
-            nominal.p.setZero();
             P = initCovariance();
 
             /* 重置 predict 时间基准: 确保导航阶段首帧不会因 dt 异常被丢弃 */

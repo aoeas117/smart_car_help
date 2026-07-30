@@ -12,7 +12,7 @@
  *   CPU1  CCU60_CH1 ISR  500Hz  sensor_tick_isr()   仅 g_sensor_tick++
  *   CPU1  主循环         消费节拍 sensor_solution()
  *                               500Hz ins_mw_predict()
- *                               100Hz ins_mw_vehicle_fuse()
+ *                                25Hz ins_mw_vehicle_fuse()
  *                               100Hz ins_mw_odom_fuse()
  *                                20Hz ins_mw_gps_fuse()
  *
@@ -43,7 +43,7 @@
 chassis_t   g_chassis;
 app_mode_t  g_app_mode = APP_MODE_INIT;
 
-//static uint16_t g_telemetry_seq = 0;
+static uint16_t g_telemetry_seq = 0;
 
 /* ---- 急停 / 失控保护状态 ----
  *  两条独立闩锁, 任一生效即急停:
@@ -251,13 +251,25 @@ static void nav_pose_publish(void);
  *  sensor_solution  —  CPU1 主循环, 消费 500Hz 节拍
  *
  *  每个节拍处理一次, 分频派发各路融合。500Hz 基准下 (= INS_IMU_ODR_HZ):
- *      ÷5  → 100Hz  车辆运动约束 (静止检测 + 重力 + ZUPT + ZARU)
+ *      ÷20 →  25Hz  车辆运动约束 (静止检测 + 重力 + ZUPT + ZARU)
  *      ÷5  → 100Hz  轮速前向速度融合
  *      ÷25 →  20Hz  GPS 位置 + 速度 + 航向融合
+ *      ÷5  → 100Hz  位姿发布给 CPU0
  *
- *  刻意 *不* 做补帧: IMU 每个 ODR 周期只有一个新样本, 落后时连续多次
- *  ins_mw_predict() 会把同一个样本重复积分, 姿态直接飘掉。所以落后就
- *  丢弃并记账到 g_sensor_overrun, 由 sensor_get_overrun() 观测。
+ *  车辆约束为什么从 100Hz 降到 25Hz:
+ *    a) 最贵的一步。ZUPT+ZARU+重力 每次 6~8 个标量量测更新,
+ *       占解算一半以上时间 (关约束后 6000us → 3000us)。
+ *    b) 100Hz 融合统计上不正确。ZUPT 相邻量测几乎完全相关,
+ *       EKF 把每次当独立观测 → 协方差被压低 → 过度自信。
+ *    ins_feed_vehicle_constraints() 内部按累计 dt 推进静止检测,
+ *    降频不会让静止计时变慢, 只是运动检测延迟从 10ms 变 40ms。
+ *
+ *  各路融合刻意错开相位, 避免单拍峰值超时:
+ *      vehicle  tick%20==3   →  3,23,43,63,83
+ *      odom     tick%5 ==0   →  0,5,10,...
+ *      gps      tick%25==11  →  11,36,61,86
+ *      nav      tick%5 ==0   →  与 odom 同拍 (100Hz 够轻)
+ *  100 拍内任意一拍最多 predict + 一路融合。
  * ------------------------------------------------------------------------- */
 void sensor_solution(void)
 {
@@ -292,12 +304,11 @@ void sensor_solution(void)
         }
 
         /* ---- 20 Hz: GPS 位置 + 速度 + 航向融合 (与 NAV-PVT 输出率一致) ---- */
-        if ((tick % 25u) == 0u) {
-//            ins_mw_gps_fuse();
+        if ((tick % 25u) == 11u) {
+            ins_mw_gps_fuse();
         }
 
-        /* ---- 100 Hz: 发布位姿给 CPU0 的路径跟踪 ----
-         * 和 vehicle_fuse 同拍: 那一拍刚做完姿态约束, 位姿是最新的。
+        /* ---- 100 Hz: 发布位姿给 CPU0 的路径跟踪 ---- */
          * 100Hz 对 250Hz 的控制环足够 (每个控制周期最多用到旧 1 拍 = 10ms,
          * 2 m/s 下对应 2 cm 位置滞后)。 */
         if ((tick % 5u) == 0u) {
@@ -503,14 +514,14 @@ void control_loop_telemetry(void)
      *
      *  本函数在 CPU0 主循环里自由跑, 节拍由 250Hz 的 g_ctrl_tick 提供。 */
     {
-//        static uint32_t last_report_tick = 0;
-//        if ((uint32_t)(g_ctrl_tick - last_report_tick) >= CONTROL_CTRL_RATE_HZ) {
-//            uint32_t ovr, max_us;
-//            last_report_tick = g_ctrl_tick;
-//            sensor_get_stats(&ovr, &max_us);
-//            printf("[INS] max=%luus overrun=%lu\r\n",
-//                   (unsigned long)max_us, (unsigned long)ovr);
-//        }
+        static uint32_t last_report_tick = 0;
+        if ((uint32_t)(g_ctrl_tick - last_report_tick) >= CONTROL_CTRL_RATE_HZ) {
+            uint32_t ovr, max_us;
+            last_report_tick = g_ctrl_tick;
+            sensor_get_stats(&ovr, &max_us);
+            printf("[INS] max=%luus overrun=%lu\r\n",
+                   (unsigned long)max_us, (unsigned long)ovr);
+        }
     }
 
 

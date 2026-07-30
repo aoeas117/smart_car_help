@@ -1,3 +1,14 @@
+/* =====================================================================
+ *  !! 本文件已停用 (DEAD CODE) — 2026-07-31
+ *
+ *  attitude_init / attitude_predict_imu / attitude_fuse_gps / ... 全部
+ *  没有任何调用点, 功能已由 code/location/ins_middleware.c 取代。
+ *  control_include.h 仍然 #include 它的头文件, 所以 grep 得到还在用。
+ *
+ *  如果哪天要复活它, 先修这里的超时判据 —— 和 ins_middleware.c
+ *  一样是自旋计数当秒表 (timeout < 10000000), 只在 -O0 下成立。
+ * ===================================================================== */
+
 /**********************************************************************************************************************
  * \file control_attitude.c
  * \brief Attitude & navigation provider — owns IMU + GPS + EKF.
