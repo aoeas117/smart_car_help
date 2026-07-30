@@ -58,8 +58,7 @@ int core0_main(void)
 
         control_loop_telemetry();
 
-
-
+        system_delay_ms(200);
     }
 }
 

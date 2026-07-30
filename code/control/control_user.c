@@ -13,7 +13,7 @@
  *   CPU1  主循环         消费节拍 sensor_solution()
  *                               500Hz ins_mw_predict()
  *                               100Hz ins_mw_vehicle_fuse()
- *                                50Hz ins_mw_odom_fuse()
+ *                               100Hz ins_mw_odom_fuse()
  *                                20Hz ins_mw_gps_fuse()
  *
  * \copyright BSD 3-Clause
@@ -252,7 +252,7 @@ static void nav_pose_publish(void);
  *
  *  每个节拍处理一次, 分频派发各路融合。500Hz 基准下 (= INS_IMU_ODR_HZ):
  *      ÷5  → 100Hz  车辆运动约束 (静止检测 + 重力 + ZUPT + ZARU)
- *      ÷10 →  50Hz  轮速前向速度融合
+ *      ÷5  → 100Hz  轮速前向速度融合
  *      ÷25 →  20Hz  GPS 位置 + 速度 + 航向融合
  *
  *  刻意 *不* 做补帧: IMU 每个 ODR 周期只有一个新样本, 落后时连续多次
@@ -281,14 +281,14 @@ void sensor_solution(void)
         /* ---- 500 Hz: IMU 读取 → EKF 预测 ---- */
         ins_mw_predict();
 
-        /* ---- 100 Hz: 静止检测 + 重力 + ZUPT + ZARU ---- */
-        if ((tick % 5u) == 0u) {
+        /* ---- 25 Hz: 静止检测 + 重力 + ZUPT + ZARU (最贵的一步) ---- */
+        if ((tick % 20u) == 3u) {
             ins_mw_vehicle_fuse();
         }
 
-        /* ---- 50 Hz: 轮速融合 (轮速由 CPU0 的 250Hz 控制中断发布) ---- */
-        if ((tick % 10u) == 0u) {
-//           ins_mw_odom_fuse(g_wheel_speed_pub);
+        /* ---- 100 Hz: 轮速融合 (轮速由 CPU0 的 250Hz 控制中断发布) ---- */
+        if ((tick % 5u) == 0u) {
+          ins_mw_odom_fuse(g_wheel_speed_pub);
         }
 
         /* ---- 20 Hz: GPS 位置 + 速度 + 航向融合 (与 NAV-PVT 输出率一致) ---- */
@@ -512,6 +512,29 @@ void control_loop_telemetry(void)
 //                   (unsigned long)max_us, (unsigned long)ovr);
 //        }
     }
+
+
+    // imu 原始数据
+    //        {
+    //            ins_mw_raw_imu_t raw;
+    //            ins_mw_get_raw_imu(&raw);
+    //
+    //            if (raw.seq != 0) {
+    //                printf("[RAW] a_chip=(%+7.3f,%+7.3f,%+7.3f) m/s2  "
+    //                       "g_chip=(%+7.4f,%+7.4f,%+7.4f) rad/s  "
+    //                       "a_body=(%+7.3f,%+7.3f,%+7.3f) m/s2\r\n",
+    //                       (double)raw.accel_chip[0],
+    //                       (double)raw.accel_chip[1],
+    //                       (double)raw.accel_chip[2],
+    //                       (double)raw.gyro_chip[0],
+    //                       (double)raw.gyro_chip[1],
+    //                       (double)raw.gyro_chip[2],
+    //                       (double)raw.accel_body[0],
+    //                       (double)raw.accel_body[1],
+    //                       (double)raw.accel_body[2]);
+    //            }
+    //        }
+
 }
 
 /* =========================================================================

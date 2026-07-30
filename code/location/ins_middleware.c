@@ -27,6 +27,9 @@ static bool        g_gps_ok = false;
 /* ---- IMU timestamp for dt computation ---- */
 static uint32_t    g_last_imu_us = 0;
 
+/* ---- 跨核原始 IMU 快照 (CPU1 写, CPU0 读) ---- */
+static volatile ins_mw_raw_imu_t g_raw_imu = {0};
+
 /* =========================================================================
  * 2.  Default EKF parameters (ICM-42688-P tuned)
  * ========================================================================= */
@@ -74,6 +77,23 @@ static void phy_to_imu(const icm42688_phy_data_t* phy, ins_imu_data_t* d)
     d->dv[2] = phy->accel_ms2[2] * dt;
     d->dt_angle    = dt;
     d->dt_velocity = dt;
+
+    /* 跨核快照: 保存芯片轴原始物理量 + 车体轴 (当前无重映射, 二者相同) */
+    g_raw_imu.seq++;
+    g_raw_imu.accel_chip[0] = phy->accel_ms2[0];
+    g_raw_imu.accel_chip[1] = phy->accel_ms2[1];
+    g_raw_imu.accel_chip[2] = phy->accel_ms2[2];
+    g_raw_imu.gyro_chip[0]  = phy->gyro_rad[0];
+    g_raw_imu.gyro_chip[1]  = phy->gyro_rad[1];
+    g_raw_imu.gyro_chip[2]  = phy->gyro_rad[2];
+    /* body = chip (无重映射时), 后续加了 ins_axis_remap 后这里会不同 */
+    g_raw_imu.accel_body[0] = phy->accel_ms2[0];
+    g_raw_imu.accel_body[1] = phy->accel_ms2[1];
+    g_raw_imu.accel_body[2] = phy->accel_ms2[2];
+    g_raw_imu.gyro_body[0]  = phy->gyro_rad[0];
+    g_raw_imu.gyro_body[1]  = phy->gyro_rad[1];
+    g_raw_imu.gyro_body[2]  = phy->gyro_rad[2];
+    g_raw_imu.seq++;
 }
 
 /* =========================================================================
@@ -205,21 +225,76 @@ bool ins_mw_init(void)
     printf("[INS] IMU alignment: keep vehicle STILL for %.0fs...\r\n",
            (double)ekf_params.still_time_s);
 
+    /* 两道独立的看门狗:
+
+     *  a) 样本超时 —— 车一直不静止, 对准迟迟完不成。
+     *     必须按 *样本数* 记 (等价于真实时间), 不能按循环次数:
+     *     加了 data_ready 闸之后, 没有新样本的那些循环几乎不花时间,
+     *     循环次数与真实时间彻底脱钩。
+     *     旧代码的 15000 次循环 ≈ 5.2s, 而对准本身就要 5s 静止 ——
+     *     用户日志里 samples=14465 才完成, 离超时只差 535 次, 一直是
+     *     踩着线过的。这里按 ODR 折算成 30s, 留足余量。
+
+     *  b) 空转超时 —— IMU 挂了 / SPI 不通, data_ready 永远为假。
+     *     这一路同样不能数裸循环次数 (与 4c 的 GPS 等待同一个坑):
+     *     空转一轮的耗时取决于编译优化和 SPI 时钟, -O0 与 -O2 能差好几倍。
+     *     所以没数据时插一个 100us 的等待, 让 spin 计数变成"0.1ms 一格"。
+     *     100us 对 500Hz(2000us 周期) 的 ODR 是 20 倍过采样, 不会漏样本。 */
+    const uint32_t ALIGN_POLL_US         = 100u;
+    const uint32_t ALIGN_TIMEOUT_SAMPLES = (uint32_t)(30.0f * INS_IMU_ODR_HZ);
+    const uint32_t ALIGN_TIMEOUT_SPINS   = 60u * (1000000u / ALIGN_POLL_US);
+
+    /* 用独立的 uint32 计数, 不复用上面那个 int timeout, 避免有符号/无符号混比。 */
     uint32_t align_samples = 0;
-    timeout = 0;
+    uint32_t align_spins   = 0;
 
     while (!ins_is_aligned()) {
         icm42688_phy_data_t phy;
 
-        if (icm42688_read_phy(&g_imu, &phy)) {
+        /* 只消费新样本 —— 见上方说明。
+         * 不判数据就绪就会把 *同一个* 样本反复喂给 EKF ——
+         * ODR=500Hz 时每个样本被读约 6 次, 200Hz 时约 14 次。
+
+         * 后果不是积分错误 (dt 取自真实时间戳, ∫a·dt 拆成几段总量不变),
+         * 而是:
+         *   - bias_capture.count 按读取次数涨, 与 min_count 的
+         *     "N 个独立样本" 语义脱节, 那道门形同虚设;
+         *   - 重复样本的噪声完全相关, 却被当成独立观测, 零偏估计的
+         *     有效样本数被高估, 协方差偏乐观。 */
+        if (!icm42688_data_ready(&g_imu)) {
+            system_delay_us(ALIGN_POLL_US);     /* 把 spin 计数钉到真实时间 */
+        }
+        else if (icm42688_read_phy(&g_imu, &phy)) {
             ins_imu_data_t d;
             phy_to_imu(&phy, &d);
             ins_try_align(&d);
-            align_samples++;
+
+            if (++align_samples > ALIGN_TIMEOUT_SAMPLES) {
+                printf("[INS] ALIGN TIMEOUT after %lu samples — "
+                       "vehicle not still?\r\n",
+                       (unsigned long)align_samples);
+                return false;
+            }
+
+            /* 每 500 样本 (~1s) 打印原始芯片轴数据, 用于确认 IMU 安装方向 */
+            if ((align_samples % 500u) == 0u) {
+                printf("[AXIS] chip a=(%+6.2f,%+6.2f,%+6.2f) "
+                       "g=(%+6.2f,%+6.2f,%+6.2f)  "
+                       "samples=%lu\r\n",
+                       (double)phy.accel_ms2[0],
+                       (double)phy.accel_ms2[1],
+                       (double)phy.accel_ms2[2],
+                       (double)phy.gyro_rad[0],
+                       (double)phy.gyro_rad[1],
+                       (double)phy.gyro_rad[2],
+                       (unsigned long)align_samples);
+            }
         }
 
-        if (++timeout > 15000) {
-            printf("[INS] ALIGN TIMEOUT! Check IMU, ensure stillness.\r\n");
+        if (++align_spins > ALIGN_TIMEOUT_SPINS) {
+            printf("[INS] ALIGN TIMEOUT: no IMU data (samples=%lu) — "
+                   "check SPI / data-ready.\r\n",
+                   (unsigned long)align_samples);
             return false;
         }
     }
@@ -243,8 +318,13 @@ bool ins_mw_init(void)
                (double)(out.euler[0] * 57.29578f),
                (double)(out.euler[1] * 57.29578f),
                (double)(out.euler[2] * 57.29578f));
-        printf("  Samples    : %lu  (~%.1f s)\r\n",
-               (unsigned long)align_samples, (double)align_samples * 0.001);
+        /* 换算成秒必须除 ODR, 不能写死 0.001 —— 又一处隐含 "ODR 恒为 1kHz"
+         * 的假设。加了 data_ready 闸之后 samples 才真正等于样本数, 这个秒数
+         * 也才第一次是可信的。 */
+        printf("  Samples    : %lu  (~%.1f s @%.0fHz)\r\n",
+               (unsigned long)align_samples,
+               (double)align_samples / (double)INS_IMU_ODR_HZ,
+               (double)INS_IMU_ODR_HZ);
         printf("==================================================\r\n\r\n");
     }
 
@@ -381,6 +461,37 @@ void ins_mw_get_output(ins_mw_output_t* out)
 bool ins_mw_is_ready(void)
 {
     return ins_is_aligned();
+}
+
+/* =========================================================================
+ * 10c.  ins_mw_get_raw_imu  —  跨核读取原始 IMU 数据 (CPU0 用)
+ * ========================================================================= */
+
+void ins_mw_get_raw_imu(ins_mw_raw_imu_t* out)
+{
+    if (!out) return;
+
+    for (int retry = 0; retry < 8; ++retry) {
+        uint32_t s0 = g_raw_imu.seq;
+        if (s0 & 1u) continue;                  /* 写入中 */
+
+        out->seq = s0;
+        out->accel_chip[0] = g_raw_imu.accel_chip[0];
+        out->accel_chip[1] = g_raw_imu.accel_chip[1];
+        out->accel_chip[2] = g_raw_imu.accel_chip[2];
+        out->gyro_chip[0]  = g_raw_imu.gyro_chip[0];
+        out->gyro_chip[1]  = g_raw_imu.gyro_chip[1];
+        out->gyro_chip[2]  = g_raw_imu.gyro_chip[2];
+        out->accel_body[0] = g_raw_imu.accel_body[0];
+        out->accel_body[1] = g_raw_imu.accel_body[1];
+        out->accel_body[2] = g_raw_imu.accel_body[2];
+        out->gyro_body[0]  = g_raw_imu.gyro_body[0];
+        out->gyro_body[1]  = g_raw_imu.gyro_body[1];
+        out->gyro_body[2]  = g_raw_imu.gyro_body[2];
+
+        if (g_raw_imu.seq == s0) return;        /* 一致 */
+    }
+    out->seq = 0;   /* 失败 */
 }
 
 /* =========================================================================

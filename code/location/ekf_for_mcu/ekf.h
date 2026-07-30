@@ -198,8 +198,6 @@ public:
         imu_accel_sum[2] += dv(2) / dt;
         imu_dt_sum += dt;
 
-        printf("da: %f, %f, %f\r\n", imu_accel_sum[0], imu_accel_sum[1], imu_accel_sum[2]);
-
         // 圆锥/划桨: 累积子样
         imu_int.addSubSample(da, dv);
 

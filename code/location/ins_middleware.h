@@ -136,6 +136,21 @@ bool ins_mw_is_ready(void);
 /** Print current nav state to serial (for debug / telemetry, NOT ISR-safe). */
 void ins_mw_print(void);
 
+/* =========================================================================
+ *  跨核原始 IMU 快照 — CPU1 写 (phy_to_imu), CPU0 读
+ * ========================================================================= */
+
+typedef struct {
+    uint32_t seq;               /* seqlock: 奇数=写入中 */
+    float    accel_chip[3];     /* [m/s²] 芯片坐标系加速度计读数 */
+    float    gyro_chip[3];      /* [rad/s] 芯片坐标系陀螺仪读数   */
+    float    accel_body[3];     /* [m/s²] 车体坐标系 (轴重映射后) */
+    float    gyro_body[3];      /* [rad/s] 车体坐标系              */
+} ins_mw_raw_imu_t;
+
+/** 读取最新原始 IMU 数据 (ISR 安全, seqlock)。seq==0 表示无效。 */
+void ins_mw_get_raw_imu(ins_mw_raw_imu_t* out);
+
 #ifdef __cplusplus
 }
 #endif
