@@ -1,0 +1,4 @@
+# 主机侧自检的可执行文件 —— 无扩展名, 顶层 .gitignore 的 *.o/*.elf 那套规则抓不到
+t_bicycle
+t_park
+t_mission

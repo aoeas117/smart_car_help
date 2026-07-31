@@ -20,6 +20,7 @@
  *********************************************************************************************************************/
 
 #include "control_user.h"
+#include "control_mission.h"
 
 #include "zf_driver_delay.h"
 #include "zf_driver_timer.h"    /* system_getval_us — 仅用于耗时统计 */
@@ -118,6 +119,12 @@ void control_init(void)
     }
     printf("chassis init is finished ![5/5]\r\n");
 
+
+    /* ---- 2b. 任务状态机 (阶段 3/4/5) ----
+     *  必须在 remote_init() 之前: remote_init() 注册的 RCP 信号回调
+     *  (rec_start / park_l / abort ...) 一注册完就可能被立刻触发, 那时候
+     *  任务状态必须已经是确定的 IDLE 而不是未初始化的 BSS 内容。 */
+    mission_init();
 
     /* ---- 2c. Remote ---- */
     printf("remote init is going... [0/5]\r\n");
@@ -315,7 +322,7 @@ void sensor_solution(void)
 //            ins_mw_gps_fuse();
         }
 
-        /* ---- 100 Hz: 发布位姿给 CPU0 的路径跟踪 ---- 
+        /* ---- 100 Hz: 发布位姿给 CPU0 的路径跟踪 ----
          * 100Hz 对 250Hz 的控制环足够 (每个控制周期最多用到旧 1 拍 = 10ms,
          * 2 m/s 下对应 2 cm 位置滞后)。 */
         if ((tick % 5u) == 0u) {
@@ -438,19 +445,41 @@ void control_isr_ctrl(void)
         g_wheel_speed_pub = wheel_odom.speed_ms;
     }
 
-    /* ---- 4d. 取 CPU1 的导航位姿喂给底盘 (跨核 CPU1→CPU0) ----
+    /* ---- 4d. 取 CPU1 的导航位姿 (跨核 CPU1→CPU0) ----
      *  必须在 chassis_control() 之前, AUTO 模式的 path_update() 要用。
-     *  取不到就以 valid=false 喂入, AUTO 模式会输出零速度。 */
-    {
-        float nx = 0.0f, ny = 0.0f, nth = 0.0f;
-        bool  ok = nav_pose_get(&nx, &ny, &nth);
-        chassis_set_nav_pose(&g_chassis, nx, ny, nth, ok);
-    }
+     *  取不到就以 valid=false 喂入, AUTO 模式会输出零速度。
+     *
+     *  整拍只读一次 seqlock: 位姿要同时喂给底盘和任务状态机, 分两次读
+     *  可能拿到不同拍的值, 那样 mission_update() 判的横向偏差和
+     *  chassis_control() 实际跟踪用的位姿就不是同一个点。 */
+    float nav_x = 0.0f, nav_y = 0.0f, nav_th = 0.0f;
+    bool  nav_ok = nav_pose_get(&nav_x, &nav_y, &nav_th);
+    chassis_set_nav_pose(&g_chassis, nav_x, nav_y, nav_th, nav_ok);
 
-    /* ---- 4d. 失控保护: 链路超时判定 ---- */
+    /* ---- 4e. 失控保护: 链路超时判定 ---- */
     failsafe_update();
 
-    /* ---- 4e. 急停优先于一切模式指令 ----
+    /* ---- 4f. RC 原始值 → 各模式控制量 ----
+     *  必须在这里 (250Hz 中断) 做, 不能在 UART RX 中断里做: 本中断
+     *  (prio 30) 优先级高于 RX 中断 (prio 17), 会抢占它。三个 int32 占空比
+     *  写到一半被抢占, 左右轮和舵机就会取自不同帧 (原第 26 项)。 */
+    remote_update();
+
+    /* ---- 4g. 任务状态机 (阶段 3/4/5) ----
+     *  必须在急停判定 *之前* 调用, 而且要把急停状态传进去 —— 任务需要知道
+     *  自己是被急停打断的, 否则解除急停那一拍它会从中断处接着跑, 而车辆
+     *  位姿早就不在路径上了。
+     *
+     *  也必须在 chassis_control() 之前: 它可能 path_clear() / 置零速度,
+     *  那些要在本拍的 path_update() 之前生效, 否则会多输出一拍。
+     *
+     *  dt 用标称值而不是实测: 本中断由硬件定时器精确定节拍, 而
+     *  system_getval_us() 的回绕点不在 2^32 上 (见 kconfig 的说明)。 */
+    mission_update(&g_chassis, nav_ok, nav_x, nav_y, nav_th,
+                   (g_estop_manual || g_estop_linkloss),
+                   1.0f / (float)CONTROL_CTRL_RATE_HZ);
+
+    /* ---- 4h. 急停优先于一切模式指令 ----
      *  放在模式分发之前统一处理, 而不是在每个 case 里重复判断:
      *  AUTO / FOLLOW 等非遥控模式同样受保护 —— 链路断了就意味着失去了
      *  人工干预手段, 自主模式更应该停下。
@@ -463,7 +492,7 @@ void control_isr_ctrl(void)
         return;
     }
 
-    /* ---- 4f. Mode dispatch (控制量由 remote_callback() 预计算, 此处直接使用) ---- */
+    /* ---- 4i. Mode dispatch (控制量已由 remote_update() 在本拍算好) ---- */
     switch (g_app_mode) {
 
     case APP_MODE_INIT:
@@ -496,7 +525,7 @@ void control_isr_ctrl(void)
         break;
     }
 
-    /* ---- 4g. Chassis control (4ms @ 250Hz) ---- */
+    /* ---- 4j. Chassis control (4ms @ 250Hz) ---- */
     chassis_control(&g_chassis);
 
 }
@@ -528,6 +557,13 @@ void control_loop_telemetry(void)
             sensor_get_stats(&ovr, &max_us);
             printf("[INS] max=%luus overrun=%lu\r\n",
                    (unsigned long)max_us, (unsigned long)ovr);
+
+            /* 遥控 + 任务状态。这个函数原来没有任何调用点 (它想要的 1Hz 槽位
+             * 被 ins_mw_print() 占着), 于是任务状态在串口上完全看不见 ——
+             * 上板调试阶段 nav_valid / mission state / abort 原因是最需要看的。
+             * printf 走调试口 UART0, 不占遥测用的 UART2 带宽; 1Hz 两行约 13ms,
+             * 主循环负担可以接受。 */
+            remote_print_diag();
         }
     }
 

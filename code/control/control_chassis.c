@@ -238,6 +238,59 @@ void chassis_get_speed_target(const chassis_t* ch, float* l_ms, float* r_ms)
     if (r_ms) *r_ms = ch->speed_ctrl.target[SPEED_CH_RIGHT];
 }
 
+/* -------------------------------------------------------------------------
+ *  在线下发 PID 增益
+ *
+ *  原来上位机通过 RCP 写进 remote.speed_kp / steer_kp 等字段就到此为止了 ——
+ *  全工程没有任何代码把它们送到 speed_ctrl / steer_ctrl, 所以远端调参看起来
+ *  成功 (RCP 有应答), 实际底盘一直用编译进去的默认增益。这是本函数存在的原因。
+ *
+ *  直接写 config 结构体而不是重新 init: init 会连带清掉积分项和误差历史,
+ *  跑动中调参会让输出瞬间掉一截。
+ * ------------------------------------------------------------------------- */
+void chassis_set_pid_gains(chassis_t* ch,
+                           float speed_kp, float speed_ki,
+                           float steer_kp, float steer_kd)
+{
+    if (!ch) return;
+
+    /* 负值 = 这一项不改 (增益本身没有负的物理意义) */
+    if (speed_kp >= 0.0f) {
+        ch->speed_ctrl.config[SPEED_CH_LEFT ].kp = speed_kp;
+        ch->speed_ctrl.config[SPEED_CH_RIGHT].kp = speed_kp;
+        ch->config.speed_cfg[SPEED_CH_LEFT ].kp = speed_kp;
+        ch->config.speed_cfg[SPEED_CH_RIGHT].kp = speed_kp;
+    }
+    if (speed_ki >= 0.0f) {
+        ch->speed_ctrl.config[SPEED_CH_LEFT ].ki = speed_ki;
+        ch->speed_ctrl.config[SPEED_CH_RIGHT].ki = speed_ki;
+        ch->config.speed_cfg[SPEED_CH_LEFT ].ki = speed_ki;
+        ch->config.speed_cfg[SPEED_CH_RIGHT].ki = speed_ki;
+    }
+
+    if (steer_kp >= 0.0f) {
+        ch->steer_ctrl.config.kp = steer_kp;
+        ch->steer_ctrl.pid.kp    = steer_kp;   /* PID_t 自己存了一份 */
+        ch->config.steer_cfg.kp  = steer_kp;
+    }
+    if (steer_kd >= 0.0f) {
+        ch->steer_ctrl.config.kd = steer_kd;
+        ch->steer_ctrl.pid.kd    = steer_kd;
+        ch->config.steer_cfg.kd  = steer_kd;
+    }
+}
+
+void chassis_get_pid_gains(const chassis_t* ch,
+                           float* speed_kp, float* speed_ki,
+                           float* steer_kp, float* steer_kd)
+{
+    if (!ch) return;
+    if (speed_kp) *speed_kp = ch->speed_ctrl.config[SPEED_CH_LEFT].kp;
+    if (speed_ki) *speed_ki = ch->speed_ctrl.config[SPEED_CH_LEFT].ki;
+    if (steer_kp) *steer_kp = ch->steer_ctrl.config.kp;
+    if (steer_kd) *steer_kd = ch->steer_ctrl.config.kd;
+}
+
 /* =========================================================================
  * 6. API — Periodic Tasks
  * ========================================================================= */

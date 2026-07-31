@@ -166,6 +166,69 @@
 #define PATH_MAX_ADVANCE_PER_TICK (16)
 
 /* =========================================================================
+ * 11. 倒车入库 (阶段 4) + 路径录制 (阶段 3) + 任务状态机 (阶段 5)
+ * ========================================================================= */
+
+/* ---- 倒车入库几何 (见 control_park.h 的推导) ---- */
+
+/* 圆弧半径。取 1.25 × 最小转弯半径留余量 —— 贴着机械限位转意味着舵机
+ * 全程饱和, 任何跟踪误差都无法用打更多舵来修正。
+ * 0.52 × 1.25 ≈ 0.65 m */
+#define PARK_TURN_RADIUS_M       (ACK_MIN_TURN_RADIUS_M * 1.25f)
+
+/* d1: 打舵前先直线倒车的距离。给 Pure Pursuit 一段直线把航向误差收敛掉,
+ * 再进圆弧。0 也合法, 但入库成功率会明显下降。 */
+#define PARK_BACKUP_BEFORE_M     (0.25f)
+
+/* d2: 转过 90° 后再往库内倒的深度 */
+#define PARK_SLOT_DEPTH_M        (0.30f)
+
+/* 航点间距。必须远小于前视距离 (倒车时前视距离 =
+ * PATH_LOOKAHEAD_MIN_M × PATH_REVERSE_LD_SCALE = 0.25 m), 否则前视圆
+ * 与折线求交会退化。 */
+#define PARK_WAYPOINT_STEP_M     (0.05f)
+
+/* 倒车速度 (正数, 生成路径时取负)。倒车入库靠精度不靠速度。 */
+#define PARK_SPEED_MS            (0.25f)
+
+/* 入库时的航点到达半径。必须比巡线用的 PATH_GOAL_TOLERANCE_M (0.2) 小得多 ——
+ * 0.2 m 的到达半径在 0.05 m 点距下会一次吞掉 4 个点, 车还在库口就判"到了"。
+ * 取 0.5 × 点距, 保证只能靠"越过切向垂线"那一条判据推进。 */
+#define PARK_GOAL_TOLERANCE_M    (PARK_WAYPOINT_STEP_M * 0.5f)
+
+/* 入库路径航点缓冲区容量。默认参数下需要
+ *   d1: 0.25/0.05+1 = 6, 弧: (0.65×π/2)/0.05+1 = 21, d2: 0.30/0.05+1 = 7
+ *   合计 34 个点。留到 128 以便运行期调大 d1/d2/半径。 */
+#define PARK_PATH_MAX_POINTS     (128)
+
+/* ---- 路径录制 (阶段 3) ---- */
+
+/* 录制缓冲区容量。400 × sizeof(waypoint_t)(16B) = 6.4 KB, 放在 cpu0_dsram
+ * (72 KB) 里很宽裕。按 RECORD_STEP_M=0.10 算可录 40 m 轨迹。 */
+#define RECORD_MAX_POINTS        (400)
+
+/* 按位移采样: 距上一个记录点超过这个距离才记一个新点。
+ * 不用定时采样 —— 车停着的时候会把缓冲区灌满同一个点。 */
+#define RECORD_STEP_M            (0.10f)
+
+/* 回放时给每个录制点的目标速度 */
+#define RECORD_REPLAY_SPEED_MS   (0.5f)
+
+/* ---- 任务状态机 ABORT 条件 (阶段 5) ---- */
+
+/* 横向偏差超过这个值并持续 ABORT_CROSS_TRACK_TICKS 个控制周期 → ABORT。
+ * 单拍超限就中止太敏感 (EKF 位姿本身有跳变), 所以要求连续超限。 */
+#define ABORT_CROSS_TRACK_M      (0.60f)
+#define ABORT_CROSS_TRACK_TICKS  (125)      /* 125 / 250Hz = 0.5 s */
+
+/* 单个任务阶段的最长执行时间 → 超时 ABORT。
+ * 防的是"路径跟踪卡住但没报错"这类静默失败 (例如航点推进被几何死角卡住)。 */
+#define ABORT_STAGE_TIMEOUT_S    (60.0f)
+
+/* nav_valid 连续无效多少拍就 ABORT。允许偶发的 seqlock 重试超限。 */
+#define ABORT_NAV_INVALID_TICKS  (25)       /* 0.1 s */
+
+/* =========================================================================
  * 9. Control Loop Rates
  * ========================================================================= */
 #define CONTROL_ISR_RATE_HZ      (500)        /* IMU 节拍 = INS_IMU_ODR_HZ   */

@@ -275,6 +275,12 @@ int rcp_Category_Data_UnparseHandler(cJSON* load,void* pram,char* name)
 	Data_Member* Data_head = (Data_Member*)pram;
 	Data_Member* specific_Data = rcp_Category_Data_get_specificData(Data_head,name);
 
+	/* 上位机请求一个未注册的名字时 get_specificData 返回 NULL。
+	 * 这条路径是可达的 (request 分类 → rcp_unparse → 本函数),
+	 * 所以上位机打错一个参数名就能把车子打飞。对比 ParseHandler
+	 * 里是有这个检查的 —— 反解析侧漏了。 */
+	if (specific_Data == NULL) return 0;
+
 	cJSON* data_name_json = cJSON_CreateString(specific_Data->name);
 	cJSON* tag_name_json = cJSON_CreateString(specific_Data->Tag->name);
 	cJSON* data_length_json = cJSON_CreateNumber(specific_Data->length);
@@ -500,6 +506,9 @@ int rcp_Category_Signal_UnparseHandler(cJSON* load, void* pram, char* name)
 	Signal_Member* Signal_head = (Signal_Member*)pram;
 	Signal_Member* specific_Signal = rcp_Category_Signal_get_specificSignal(Signal_head, name);
 
+	/* 和 Data_UnparseHandler 同一个问题: 请求未注册的名字 → NULL 解引用。 */
+	if (specific_Signal == NULL) return 0;
+
 	cJSON* signal_name_json = cJSON_CreateString(specific_Signal->name);
 	cJSON* tag_name_json = cJSON_CreateString(specific_Signal->Tag->name);
 	cJSON_AddItemToObject(load, "name", signal_name_json);
@@ -641,7 +650,11 @@ int rcp_Category_Request_ParseHandler(cJSON* load, void* pram, char* name)
 
 	cJSON* object_name_json = cJSON_GetObjectItem(load, "name");
 	char* object_name = cJSON_GetStringValue(object_name_json);//获取object名
-	
+
+	/* 请求帧里缺 key 时 cJSON_GetStringValue 返回 NULL,
+	 * 下游 rcp_get_specificCategory 会拿 NULL 去 strcmp。 */
+	if (Category_name == NULL || object_name == NULL) return 0;
+
 	rcp_unparse(Category_name,object_name);
 
 	return 1;

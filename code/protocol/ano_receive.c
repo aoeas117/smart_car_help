@@ -52,34 +52,57 @@ static volatile uint32_t ctrl_frame_count = 0;
  *  若对应通道指针为 NULL, 则跳过不写入.
  * ========================================================================= */
 
-void control_unprase(unsigned char* data)
+/* 从帧内偏移 off 取一个小端 int16 (off 以帧首 data[0] 为基准) */
+static inline int16_t rd_i16(const unsigned char* data, uint16_t off)
 {
+    return (int16_t)((uint16_t)((uint16_t)data[off + 1] << 8) | (uint16_t)data[off]);
+}
+
+void control_unprase(unsigned char* data, uint16_t payload_len)
+{
+    /* 按 *实际载荷长度* 逐通道写入。
+     *
+     * 原来无条件读 data[6..25] (10 通道), 而 ano_check() 只保证收满 flen+8 字节。
+     * 上位机发一个 flen 较小的 0x40 帧 (哪怕 flen=0 也能凑出合法校验), 就会把
+     * 缓冲区里上一帧的残留字节当成油门/转角写进 rc_throttle/rc_steer ——
+     * 而且随后还 ctrl_frame_count++, 把失控保护的链路判活一起骗过去。
+     * 缓冲区是 256 字节, 读不出边界, 所以症状不是崩溃而是"指令莫名跳变"。
+     *
+     * 现在缺的通道保持原值不动: 上位机只发 2 通道 (4 字节) 也是合法的短帧。 */
+    #define CH_OK(n)  (payload_len >= (uint16_t)((n) + 1) * 2u)
+
     // ch0: 油门
-    if (Control.THR != NULL) *(Control.THR) = (int16_t)((data[7]  << 8) | data[6]);
+    if (CH_OK(0) && Control.THR != NULL) *(Control.THR) = rd_i16(data, 6);
     // ch1: 偏航/转角
-    if (Control.YAW != NULL) *(Control.YAW) = (int16_t)((data[9]  << 8) | data[8]);
+    if (CH_OK(1) && Control.YAW != NULL) *(Control.YAW) = rd_i16(data, 8);
 
     // ch2: 左轮速度
-    if (Control.SPEED_L != NULL) *(Control.SPEED_L) = (int16_t)((data[11] << 8) | data[10]);
+    if (CH_OK(2) && Control.SPEED_L != NULL) *(Control.SPEED_L) = rd_i16(data, 10);
     // ch3: 右轮速度
-    if (Control.SPEED_R != NULL) *(Control.SPEED_R) = (int16_t)((data[13] << 8) | data[12]);
+    if (CH_OK(3) && Control.SPEED_R != NULL) *(Control.SPEED_R) = rd_i16(data, 12);
     // ch4: 舵机角度
-    if (Control.STEER   != NULL) *(Control.STEER  ) = (int16_t)((data[15] << 8) | data[14]);
+    if (CH_OK(4) && Control.STEER   != NULL) *(Control.STEER  ) = rd_i16(data, 14);
 
     // ch5: 速度
-    if (Control.VEL   != NULL) *(Control.VEL  ) = (int16_t)((data[17] << 8) | data[16]);
+    if (CH_OK(5) && Control.VEL   != NULL) *(Control.VEL  ) = rd_i16(data, 16);
     // ch6: 角速度
-    if (Control.OMEGA != NULL) *(Control.OMEGA) = (int16_t)((data[19] << 8) | data[18]);
+    if (CH_OK(6) && Control.OMEGA != NULL) *(Control.OMEGA) = rd_i16(data, 18);
 
     // ch7: 里程计 X
-    if (Control.ODOM_X     != NULL) *(Control.ODOM_X    ) = (int16_t)((data[21] << 8) | data[20]);
+    if (CH_OK(7) && Control.ODOM_X     != NULL) *(Control.ODOM_X    ) = rd_i16(data, 20);
     // ch8: 里程计 Y
-    if (Control.ODOM_Y     != NULL) *(Control.ODOM_Y    ) = (int16_t)((data[23] << 8) | data[22]);
+    if (CH_OK(8) && Control.ODOM_Y     != NULL) *(Control.ODOM_Y    ) = rd_i16(data, 22);
     // ch9: 里程计 θ
-    if (Control.ODOM_THETA != NULL) *(Control.ODOM_THETA) = (int16_t)((data[25] << 8) | data[24]);
+    if (CH_OK(9) && Control.ODOM_THETA != NULL) *(Control.ODOM_THETA) = rd_i16(data, 24);
 
-    /* 走到这里说明帧头/地址/Fletcher-8 全部通过 -> 链路判活计数 */
-    ctrl_frame_count++;
+    #undef CH_OK
+
+    /* 走到这里说明帧头/地址/Fletcher-8 全部通过 -> 链路判活计数。
+     * 只有真正带了油门通道的帧才算有效遥控帧 —— 否则一个 flen=0 的空帧
+     * 就能把失控保护一直续命, 那正是失控保护要防的情况。 */
+    if (payload_len >= 2u) {
+        ctrl_frame_count++;
+    }
 }
 
 uint32_t ano_get_control_frames(void)
@@ -91,27 +114,30 @@ uint32_t ano_get_control_frames(void)
  *  imu_unprase  —  解析 IMU int16 帧 (12 字节 = 6 x int16, 小端)
  * ========================================================================= */
 
-void imu_unprase(unsigned char* data)
+void imu_unprase(unsigned char* data, uint16_t payload_len)
 {
-    memcpy(imu_re, data + 6, sizeof(char) * 12);
+    if (payload_len < 12u) return;      /* 短帧不解析, 见 control_unprase 的说明 */
+    memcpy(imu_re, data + 6, 12);
 }
 
 /* =========================================================================
  *  imuf_unprase  —  解析 IMU float 帧 (28 字节 = 7 x float, 小端)
  * ========================================================================= */
 
-void imuf_unprase(unsigned char* data)
+void imuf_unprase(unsigned char* data, uint16_t payload_len)
 {
-    memcpy(imu_ref, data + 6, sizeof(char) * 28);
+    if (payload_len < 28u) return;
+    memcpy(imu_ref, data + 6, 28);
 }
 
 /* =========================================================================
  *  vel_unprase  —  解析速度帧 (6 字节 = 3 x int16, 小端)
  * ========================================================================= */
 
-void vel_unprase(unsigned char* data)
+void vel_unprase(unsigned char* data, uint16_t payload_len)
 {
-    memcpy(vel_re, data + 6, sizeof(char) * 6);
+    if (payload_len < 6u) return;
+    memcpy(vel_re, data + 6, 6);
 }
 
 /* =========================================================================
@@ -129,8 +155,10 @@ void vel_unprase(unsigned char* data)
  *    data[28]      = VACC           垂直精度 /2
  * ========================================================================= */
 
-void gps_unprase(unsigned char* data)
+void gps_unprase(unsigned char* data, uint16_t payload_len)
 {
+    if (payload_len < 23u) return;      /* data[6..28] = 23 字节载荷 */
+
     gps_re.gps_sta = data[6];
     gps_re.s_sum   = data[7];
 
@@ -154,32 +182,49 @@ void gps_unprase(unsigned char* data)
  *  返回: 1 = 校验通过, 0 = 校验失败 (帧头不匹配/地址不对/长度不足/校验错)
  * ========================================================================= */
 
-uint8_t ano_check(unsigned char* data, int8_t length)
+uint8_t ano_check(unsigned char* data, uint16_t length, uint16_t* payload_len)
 {
+    uint16_t flen;
+    uint8_t  sumcheck = 0;
+    uint8_t  addcheck = 0;
+    uint16_t i;
+
+    if (payload_len) *payload_len = 0;
+
+    /* 至少要有 8 字节 (帧头 6 + 校验 2) 才谈得上解析 */
+    if (length < 8u)
+        return 0;
+
     /* 帧头 + 目标地址校验.
-     * 上位机发送时复用 send_ANO_data(), DST 固定为 PC_ADDR(0x11).
-     * 因此车载端检查 DST == PC_ADDR 来接收上位机指令帧,
-     * 同时过滤本机自发自收的遥测帧 (遥测帧 DST 同样为 PC_ADDR).
      *
-     * TODO: 上位机应区分指令/遥测的地址语义 (指令 DST=MY_ADDR), 届时此处改为 MY_ADDR. */
+     * 上下行按 *目标地址* 区分, 不是按功能码:
+     *   下行 (上位机→车)  D_ADDR = MY_ADDR (0xFD)  → 本函数接收
+     *   上行 (车→上位机)  D_ADDR = PC_ADDR (0x11)  → 本函数拒绝
+     * 这样无线透传模块回显 / TX-RX 接反 / 地面站转发导致的自发自收, 会因为
+     * 地址不符而被丢掉, 不会把车辆自己的遥测帧当成遥控指令执行。 */
     if (data[0] != 0xAB || data[2] != MY_ADDR)
         return 0;
 
-    uint16_t flen = (uint16_t)((data[5] << 8) | data[4]);
-    if (length < (int8_t)(flen + 8))
+    flen = (uint16_t)(((uint16_t)data[5] << 8) | (uint16_t)data[4]);
+
+    /* length 与 flen 一律用 uint16 比较。
+     * 原来是 `int8_t length` 且判据写成 length < (int8_t)(flen + 8):
+     *   - flen >= 120 时 (int8_t)(flen+8) 溢出成负数, 判据失效
+     *   - 调用方传进来的长度先被截成 int8_t, >=128 的帧变负数直接被拒
+     * 净效果是 >=128 字节的帧永远收不进来 (失败方向是安全的, 但功能是坏的)。 */
+    if ((uint32_t)flen + 8u > (uint32_t)length)
         return 0;   /* 帧尚未收全 */
 
-    uint8_t sumcheck = 0;
-    uint8_t addcheck = 0;
-    for (uint16_t i = 0; i < (flen + 6); i++) {
+    for (i = 0; i < (uint16_t)(flen + 6u); i++) {
         sumcheck += data[i];
         addcheck += sumcheck;
     }
 
-    if (sumcheck == data[flen + 6] && addcheck == data[flen + 7])
+    if (sumcheck == data[flen + 6] && addcheck == data[flen + 7]) {
+        if (payload_len) *payload_len = flen;
         return 1;   /* 校验通过 */
-    else
-        return 0;   /* 校验失败 */
+    }
+    return 0;       /* 校验失败 */
 }
 
 /* =========================================================================
@@ -188,17 +233,22 @@ uint8_t ano_check(unsigned char* data, int8_t length)
  *  先校验, 再按帧功能码 data[3] 分发到对应的解析函数.
  * ========================================================================= */
 
-void ano_unprase(unsigned char* data, int8_t length)
+void ano_unprase(unsigned char* data, uint16_t length)
 {
-    if (!ano_check(data, length))
+    uint16_t payload_len = 0;
+
+    if (!ano_check(data, length, &payload_len))
         return;
 
+    /* payload_len 一路传下去: 每个解析函数自己检查够不够它要的字节数。
+     * 校验通过只说明"这帧是完整且没被改坏的", 不说明"它带了那么多通道"。 */
     switch (data[3]) {
-        case remote_control:  control_unprase(data); break;  /* 遥控数据 */
-        case imu_send:        imu_unprase(data);     break;  /* IMU int16 */
-        case speed:           vel_unprase(data);     break;  /* 速度 */
-        case GPS_out:         gps_unprase(data);     break;  /* GPS 定位 */
-        case imu_float:       imuf_unprase(data);    break;  /* IMU float */
+        case remote_control:
+        case ctrl_aux:        control_unprase(data, payload_len); break;  /* 遥控数据 */
+        case imu_send:        imu_unprase(data, payload_len);     break;  /* IMU int16 */
+        case speed:           vel_unprase(data, payload_len);     break;  /* 速度 */
+        case GPS_out:         gps_unprase(data, payload_len);     break;  /* GPS 定位 */
+        case imu_float:       imuf_unprase(data, payload_len);    break;  /* IMU float */
         default: break;
     }
 }

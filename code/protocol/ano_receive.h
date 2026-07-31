@@ -77,14 +77,27 @@ extern int16_t       vel_re[3];     /* 速度数据       (3 x int16) */
 
 /* ---- API ---- */
 
-/** 解析遥控帧 (功能码 0x40/0x41), 更新已注册的通道指针 */
-void    control_unprase(unsigned char* data);
+/**
+ * @brief 解析遥控帧 (功能码 0x40/0x41), 更新已注册的通道指针。
+ *
+ * @param payload_len 帧的 *有效载荷* 字节数 (= 帧头里的 LEN 字段, 不含帧头和校验)。
+ *        每个通道 2 字节, 所以通道 n 需要 payload_len >= (n+1)*2 才会被写入;
+ *        不足的通道保持原值。上位机只发油门+转角 (payload_len=4) 是合法的。
+ */
+void    control_unprase(unsigned char* data, uint16_t payload_len);
 
-/** 帧校验 + 分发. 在串口接收回调中调用 */
-void    ano_unprase(unsigned char* data, int8_t length);
+/** 帧校验 + 分发. 在串口接收回调中调用. length = 缓冲区里可读的字节数 */
+void    ano_unprase(unsigned char* data, uint16_t length);
 
-/** Fletcher-8 校验. 返回 1=通过, 0=失败 */
-uint8_t ano_check(unsigned char* data, int8_t length);
+/**
+ * @brief 帧头 + 地址 + Fletcher-8 校验。
+ *
+ * @param length      缓冲区里可读的字节数 (必须是 uint16: 帧最长 252 字节,
+ *                    用 int8_t 会让 >=128 的帧变成负数而永远被拒)
+ * @param payload_len [out] 校验通过时填入有效载荷长度; 失败时填 0. 可传 NULL
+ * @return 1=通过, 0=失败
+ */
+uint8_t ano_check(unsigned char* data, uint16_t length, uint16_t* payload_len);
 
 /** 注册通道指针. ch_num: 0=THR 1=YAW 2=SPEED_L 3=SPEED_R 4=STEER 5=VEL 6=OMEGA 7=ODOM_X 8=ODOM_Y 9=ODOM_THETA */
 void    ano_set_control_ch(int16_t* data, uint8_t ch_num);

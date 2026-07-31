@@ -199,6 +199,27 @@ bool chassis_load_path(chassis_t* ch, const waypoint_t* points,
 void chassis_get_speed_target(const chassis_t* ch,
                               float* l_ms, float* r_ms);
 
+/**
+ * @brief  在线下发 PID 增益 (上位机/遥控端调参用)。
+ *
+ * 只改增益, **不** 复位积分项和误差历史 —— 跑动中改增益如果顺手清了积分,
+ * 输出会瞬间掉一截, 车会顿一下。
+ *
+ * 左右轮用同一组速度增益 (本车两个后轮对称, 分开调没有意义, 而且遥控端
+ * 只有一组参数通道)。传 <0 的值表示"这一项不改"。
+ *
+ * @param speed_kp/speed_ki  速度环增益 [ticks per (m/s)]
+ * @param steer_kp/steer_kd  舵机环增益 [ticks per deg]
+ */
+void chassis_set_pid_gains(chassis_t* ch,
+                           float speed_kp, float speed_ki,
+                           float steer_kp, float steer_kd);
+
+/** 读回当前生效的 PID 增益 (供遥控端回读确认)。 */
+void chassis_get_pid_gains(const chassis_t* ch,
+                           float* speed_kp, float* speed_ki,
+                           float* steer_kp, float* steer_kd);
+
 /* =========================================================================
  * 8. API — Periodic Tasks (called from main loop / ISR)
  * ========================================================================= */
