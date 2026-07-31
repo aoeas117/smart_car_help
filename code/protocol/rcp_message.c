@@ -22,7 +22,7 @@ Receive_Message* rcp_MessageQueue_Create(void)
 @param front:队列首部指针
 @retval unsigned char:判断结果（0：空 1：非空）
 */
-unsigned char rcp_MessageQueue_isEmpty(Receive_Message* front)
+unsigned char rcp_MessageQueue_hasMessage(Receive_Message* front)
 {
 	Receive_Message* rear = rcp_get_MessageQueueRear(front);
 	if (rear->data == NULL)
@@ -82,7 +82,7 @@ void rcp_Write_Message(Receive_Message** front,unsigned char* Data,unsigned shor
 */
 Receive_Message* rcp_Read_Message(Receive_Message* front)
 {
-	if (!rcp_MessageQueue_isEmpty(front))return NULL;
+	if (!rcp_MessageQueue_hasMessage(front))return NULL;
 	Receive_Message* rear = rcp_get_MessageQueueRear(front);
 	
 	Receive_Message* prev_message = rear->prev;

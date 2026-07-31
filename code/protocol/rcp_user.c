@@ -215,11 +215,26 @@ void rcp_request_message(const char* CategoryName,const char* ObjectName)
 */
 void rcp_task_handler(void)//rcp任务处理
 {
-	if (rcp_MessageQueue_isEmpty(rcp_administrator->ReceiveMessage))//如果消息队列存在消息
+	/* 必须把队列 *排空*, 不能每次只取一条。
+	 *
+	 * 生产者 rcp_Receive_Message() 跑在 UART2 RX 中断里, 每收到一帧就
+	 * rcp_malloc 一个节点 + 一份载荷拷贝, 队列本身没有深度上限。
+	 * 原来这里是 if 而不是 while, 消费速率 = 主循环调用频率 (1 条/次);
+	 * 上位机发得比这个快, 堆就只增不减, 最终 malloc 返回 NULL ——
+	 * 而这条链路上没有一处检查 rcp_malloc 的返回值, 表现是跑一段时间后跑飞。
+	 *
+	 * RCP_TASK_MAX_DRAIN 是硬上界: 万一中断持续灌数据, 也不能让这个循环
+	 * 无限期占住主循环 (遥测和 PID 下发都在同一个循环里)。剩下的下次再取。 */
+	unsigned int drained = 0;
+
+	while (drained < RCP_TASK_MAX_DRAIN
+	       && rcp_MessageQueue_hasMessage(rcp_administrator->ReceiveMessage))//如果消息队列存在消息
 	{
 		Receive_Message* Message = rcp_take_Message();//取出一条消息
+		if (Message == NULL) break;
 		rcp_parse((char*)Message->data);//解析该消息
 		rcp_delete_Message(Message);//释放消息占用的空间
+		drained++;
 	}
 }
 
@@ -283,7 +298,9 @@ void uart_receive_8bit(UART_PORT_AD* uart_port_ad,unsigned char data8)
             }
             else if(uart_port_ad->receive.receive_buffer[3]==imu_frame)
             {
-                ano_unprase(uart_port_ad->receive.receive_buffer+FRAME_H_LENGTH, (int8_t)uart_port_ad->receive.data_size);
+                /* 长度按 uint16 传, 不要截成 int8_t —— 那会让 >=128 字节的
+                 * ANO 帧全部被 ano_check() 当成"未收全"丢掉。 */
+                ano_unprase(uart_port_ad->receive.receive_buffer+FRAME_H_LENGTH, uart_port_ad->receive.data_size);
             }
 
             uart_port_ad->receive.offset=0;

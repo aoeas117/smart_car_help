@@ -21,6 +21,11 @@ extern "C" {
 #define UART_FRAM_HEAD 0xFF     //串口帧头
 #define FRAME_H_LENGTH 4        //帧头长度
 
+/* rcp_task_handler() 单次调用最多处理几条消息。
+ * 队列由 UART RX 中断无上限地生产, 消费侧必须排空 (否则堆只增不减),
+ * 但也不能无限循环占住主循环 —— 遥测和参数下发和它在同一个循环里。 */
+#define RCP_TASK_MAX_DRAIN 8
+
 #endif
 /************函数声明****************/
 

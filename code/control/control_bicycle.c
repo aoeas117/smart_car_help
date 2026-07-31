@@ -128,7 +128,13 @@ void bicycle_forward(bicycle_t* b,
     float vl_avg = 0.5f * (b->prev_speed_l + speed_l_ms);
     float vr_avg = 0.5f * (b->prev_speed_r + speed_r_ms);
 
-    dtheta = (vl_avg - vr_avg) * dt / W;          /* Δθ [rad] */
+    /* 符号约定 ω = (v_R - v_L)/W (CCW 为正), 必须与 bicycle_inverse() 的
+     * v_L,R = v ∓ W/2·ω 严格互逆 —— 写成 (vl - vr) 会让里程计航向与实际转弯
+     * 方向相反, 而位置/速度看起来仍然正常 (Δs 与符号无关), 所以实车跑一圈很
+     * 难发现: MODE_AUTO 的位姿来自 EKF, bicycle_get_wheel_odom() 又只导出
+     * 速度, 里程计的 θ/ω 在控制链路上没有消费者。改这一行前先确认头文件、
+     * 本文件顶部公式和 bicycle_inverse() 三处一起改。 */
+    dtheta = (vr_avg - vl_avg) * dt / W;          /* Δθ [rad] */
     ds     = (vl_avg + vr_avg) * 0.5f * dt;        /* Δs [m]   */
 
     theta_mid = b->odom.theta + 0.5f * dtheta;

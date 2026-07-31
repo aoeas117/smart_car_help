@@ -9,7 +9,7 @@ extern "C" {
 
 /************************/
 Receive_Message*	rcp_MessageQueue_Create		(void);
-unsigned char		rcp_MessageQueue_isEmpty	(Receive_Message* front);
+unsigned char		rcp_MessageQueue_hasMessage	(Receive_Message* front);
 Receive_Message*	rcp_get_MessageQueueRear	(Receive_Message* front);
 void				rcp_Write_Message			(Receive_Message** front, unsigned char* Data, unsigned short length);
 Receive_Message*	rcp_Read_Message			(Receive_Message* front);

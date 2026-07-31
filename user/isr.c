@@ -78,12 +78,17 @@ IFX_INTERRUPT(cc60_pit_ch1_isr, 0, CCU6_0_CH1_ISR_PRIORITY)
     sensor_tick_isr();
 }
 
+/* 遥测节拍 (50ms / 20Hz, 见 cpu0_main.c)。只置标志, 实际发送在 CPU0 主循环。
+ * 不能在这里发 —— 串口写是全阻塞的, 一帧 2~4ms, 在中断里发会把 250Hz 控制
+ * 中断顶掉好几拍。 */
 IFX_INTERRUPT(cc61_pit_ch0_isr, 0, CCU6_1_CH0_ISR_PRIORITY)
 {
     interrupt_global_enable(0);
     pit_clear_flag(CCU61_CH0);
 
-    extern uint8_t remote_flag;
+    /* remote_flag 声明在 control_remote.h 里 (volatile uint8_t)。
+     * 原来是在函数体里写 `extern uint8_t remote_flag;` —— 非 volatile 且
+     * 与定义处不在同一个翻译单元做类型检查, 编译器无法发现不一致。 */
     remote_flag = 1;
 }
 

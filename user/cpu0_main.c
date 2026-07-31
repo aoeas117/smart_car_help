@@ -44,21 +44,36 @@ int core0_main(void)
      * g_sensor_tick++ (见 control_user.c), 对对准过程无影响。 */
     pit_ms_init(CCU60_CH0,4);       // 4ms  250Hz → control_isr_ctrl()  @CPU0
     pit_ms_init(CCU60_CH1,2);       // 2ms  500Hz → sensor_tick_isr()   @CPU1
-
-    pit_ms_init(CCU61_CH0,1000);
-
                                     //   周期必须 = 1000 / INS_IMU_ODR_HZ,
                                     //   否则会漏采样(混叠)或重复读同一样本
+                                    //   (这条注释属于 CH1, 原来错放在下面那行后面)
+
+    pit_ms_init(CCU61_CH0,50);      // 50ms 20Hz  → remote_flag=1 (遥测节拍) @CPU0
+                                    //   原来是 1000ms(1Hz) 而注释/文档都写"100Hz"。
+                                    //   遥测每拍只推一种报文 (四种轮转 → 每种 5Hz),
+                                    //   一帧约 2~4ms 阻塞串口, 20Hz 下占用约 6%。
+                                    //   要改这个值先读 control_remote.c 的
+                                    //   telemetry_push() 注释, 别直接调高。
 
     // 等待cpu就绪
     cpu_wait_event_ready();
 
     while (TRUE) {
 
-
         control_loop_telemetry();
 
-        system_delay_ms(200);
+        /* 1ms 而不是原来的 200ms。
+         *
+         * 200ms 意味着 rcp_task_handler() 只有 5Hz —— 遥控端发指令最坏要等
+         * 200ms 才被处理, 而消息队列由 UART RX 中断无上限地生产 (每帧一次
+         * malloc), 发得比 5Hz 快堆就只增不减。
+         *
+         * 现在循环里所有重活都自带节流:
+         *   rcp_task_handler()  内部有 RCP_TASK_MAX_DRAIN 上界
+         *   遥测推送            由 remote_flag (20Hz 定时中断) 门控
+         *   [INS] 统计打印      由 g_ctrl_tick 门控 1Hz
+         * 所以这里只需要一个很小的让步延时, 不需要限制循环频率。 */
+        system_delay_ms(1);
     }
 }
 
