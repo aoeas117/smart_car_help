@@ -29,7 +29,7 @@ static const chassis_config_t kDefaultConfig = {
         .wheelbase          = 0.59f,        // m
         .track_width        = 0.60f,        // m
         .wheel_radius       = 0.1336f,      // m
-        .max_steer_angle    = 1.2f,         // rad 弧度制~70°
+        .max_steer_angle    = 1.13f,         // rad 弧度制~65°
         .max_steer_rate     = 3.0f,         // rad/s
     },
     .speed_cfg = {

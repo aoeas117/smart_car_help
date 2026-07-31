@@ -136,6 +136,13 @@ void control_init(void)
     g_estop_linkloss  = true;
     g_rc_link_seen    = false;
     g_rc_last_rx_tick = g_ctrl_tick;
+
+    static const waypoint_t kTestPath[] = {
+        {0.0f,0.0f,0.3f,0.0f}, {2.0f,0.0f,0.3f,0.0f},
+        {4.0f,0.0f,0.3f,0.0f}, {4.0f,2.0f,0.3f,0.0f},
+        {4.0f,4.0f,0.3f,0.0f}, {0.0f,0.0f,0.3f,0.0f},
+    };
+    chassis_load_path(&g_chassis, kTestPath, 6, false);
 }
 
 /* =========================================================================
@@ -305,7 +312,7 @@ void sensor_solution(void)
 
         /* ---- 20 Hz: GPS 位置 + 速度 + 航向融合 (与 NAV-PVT 输出率一致) ---- */
         if ((tick % 25u) == 11u) {
-            ins_mw_gps_fuse();
+//            ins_mw_gps_fuse();
         }
 
         /* ---- 100 Hz: 发布位姿给 CPU0 的路径跟踪 ---- 

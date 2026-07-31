@@ -151,12 +151,12 @@ void remote_callback(void)
                 break;
 
             case APP_MODE_CLOSE_REMOTE:
-                remote.speed_ms  = (float)remote.rc_throttle * 0.005f; // 0.5m/s
+                remote.speed_ms  = (float)remote.rc_throttle * 0.01f; // 0.5m/s
                 remote.steer_deg = (float)remote.rc_steer;
                 break;
 
             case APP_MODE_STATE_REMOTE:
-                remote.v_cmd     = (float)remote.rc_throttle * 0.005f; // 0.5m/s
+                remote.v_cmd     = (float)remote.rc_throttle * 0.01f; // 0.5m/s
                 remote.omega_cmd = (float)remote.rc_steer    * 0.01745f;
                 break;
 
@@ -207,33 +207,30 @@ void remote_task(void)
 
 //        ins_mw_print();
 //
-        ins_mw_print();
-//
+//        ins_mw_print();
 
-
-//        chassis_state_t state;
-//        chassis_get_state(&g_chassis, &state);
+        chassis_state_t state;
+        chassis_get_state(&g_chassis, &state);
 //        printf("x:%f, y:%f, z:%f \r\n",
 //                state.x,state.y,state.theta);
 
-//        float x, y, theta;
-//        nav_pose_get(&x,&y,&theta);
+        extern chassis_t   g_chassis;
+        printf("chassis: %f\r\n",g_chassis.encoder.phy.angle_deg);
+        float x, y, theta;
+        nav_pose_get(&x,&y,&theta);
 //        printf("x_pos:%f, y_pos:%f, theta:%f\r\n",x,y,theta);
 
+        int16_t data[10] = {0};     /* CH0/CH1 保持 0: 上行不占用指令通道 */
+        data[2] = (int16_t)(state.speed_left  * 100.0f);
+        data[3] = (int16_t)(state.speed_right * 100.0f);
+        data[4] = (int16_t)(state.steer_angle * 100.0f);
+        data[5] = (int16_t)(state.v * 100.0f);
 
-
-
-//        int16_t data[10] = {0};     /* CH0/CH1 保持 0: 上行不占用指令通道 */
-////        data[2] = (int16_t)(state.speed_left  * 100.0f);
-////        data[3] = (int16_t)(state.speed_right * 100.0f);
-////        data[4] = (int16_t)(state.steer_angle * 100.0f);
-////        data[5] = (int16_t)(state.v * 100.0f);
-//,
-//        data[6] = (int16_t)(theta* 100.0f);
-//        data[7] = (int16_t)(x    * 100.0f);
-//        data[8] = (int16_t)(y    * 100.0f);
-//        data[9] = 120;//(int16_t)(state.theta * 100.0f);
-//        send_ANO_control(data);
+        data[6] = (int16_t)(theta* 100.0f);
+        data[7] = (int16_t)(x    * 100.0f);
+        data[8] = (int16_t)(y    * 100.0f);
+        data[9] = 120;//(int16_t)(state.theta * 100.0f);
+        send_ANO_control(data);
         remote_flag = 0;
 ////        printf("%d\r\n",g_app_mode);
 

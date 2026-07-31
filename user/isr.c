@@ -197,9 +197,6 @@ IFX_INTERRUPT(uart2_rx_isr, 0, UART2_RX_INT_PRIO)
     remote_callback();                  // ANO remote RX
 
     /* RCP JSON 消息队列处理 (在主循环中, 避免 ISR 中做 JSON 解析) */
-
-
-
 //    printf("receive\r\n");
 
 }
