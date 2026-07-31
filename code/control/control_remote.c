@@ -87,7 +87,6 @@ static void rcp_flash_store(void* arg)
 }
 
 /* ---- 模式 ---- */
-
 static void rcp_mode_change(void* arg)
 {
     (void)arg;
@@ -113,7 +112,6 @@ static void rcp_mode_set(void* arg)
 }
 
 /* ---- 阶段 3: 路径录制 / 回放 ---- */
-
 static void rcp_rec_start(void* arg)
 {
     (void)arg;
@@ -425,10 +423,10 @@ static void telemetry_refresh(void)
     float nx = 0.0f, ny = 0.0f, nth = 0.0f;
     bool  nav_ok;
 
-    chassis_get_state(&g_chassis, &st);
-    mission_get_status(&ms);
-    ins_mw_get_output(&nav);
-    nav_ok = nav_pose_get(&nx, &ny, &nth);
+    chassis_get_state(&g_chassis, &st);         // 获取底盘状态
+    mission_get_status(&ms);                    // 获取任务状态
+    ins_mw_get_output(&nav);                    // 获取惯导状态
+    nav_ok = nav_pose_get(&nx, &ny, &nth);      // 获取nav信息
 
     g_tm_pose[0] = nx;   g_tm_pose[1] = ny;   g_tm_pose[2] = nth;
 
