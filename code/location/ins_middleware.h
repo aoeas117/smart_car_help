@@ -63,7 +63,7 @@ typedef struct {
  * @brief  Full initialisation: IMU + GPS hw → GPS calib → IMU align → NAV.
  *
  * Sequence:
- *   1. ICM-42688-P init (SPI, 250dps/8g/500Hz LN)
+ *   1. ICM-42688-P init (SPI, 500dps/8g/500Hz LN)
  *   2. T0009 GPS init (UART, auto-baud)
  *   3. EKF param setup (AUTO mode: IMU-only → GNSS/INS on GPS fix)
  *   4. [if GPS] poll GPS for origin lock + 10-fix noise calibration (~10s timeout)

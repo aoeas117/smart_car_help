@@ -115,9 +115,31 @@ bool ins_mw_init(void)
          * 若低于节拍率, 会重复读到同一个样本 → 同一样本被积分多次。
          *
          * LPF 保持 125 Hz: 奈奎斯特要求 LPF < ODR/2 = 250 Hz, 满足。
-         * 噪声参数不用重标定 —— σ = ARW × √ENBW 只取决于 LPF 带宽, 与 ODR 无关。 */
+         * 噪声参数不用重标定 —— σ = ARW × √ENBW 只取决于 LPF 带宽, 与 ODR 无关。
+         *
+         * ---- 量程: 陀螺 ±500 dps / 加计 ±8 g ----
+         *
+         * 陀螺从 ±250 改到 ±500 dps 的理由是余量:
+         *   路径跟踪的角速度上限 PATH_MAX_OMEGA_RADS = 3.0 rad/s = 172 dps,
+         *   ±250 只剩 1.45 倍余量。倒车入库贴着机械限位转、压到坎或轮子打滑时
+         *   的瞬时角速度很容易冲过 250 —— 陀螺一旦饱和, 那一段的角增量就是错的,
+         *   姿态积分会留下不可恢复的偏差 (饱和不像噪声, 不会被 EKF 平均掉)。
+         *   ±500 给到 2.9 倍余量。
+         *
+         * 代价可以忽略, 不需要重标定 gyro_noise:
+         *   量程翻倍 → LSB 从 250/32768 = 1.33e-4 rad/s 翻到 2.66e-4 rad/s,
+         *   量化噪声 σ = LSB/√12: 3.8e-5 → 7.7e-5 rad/s。
+         *   而配置的 gyro_noise = 1.5e-3 rad/s (由 ARW 和 LPF 带宽决定, 与量程
+         *   无关), 二者正交合成 √(1.5e-3² + 7.7e-5²) ≈ 1.502e-3 —— 只涨 0.13%。
+         *   静止检测门限 gyro_threshold = 0.03 rad/s 也远大于量化噪声, 不用动。
+         *
+         * 加计维持 ±8 g: 地面车正常 <1 g, 8 g 已覆盖过坎冲击, 再放大只会白扔
+         * 分辨率 (加计分辨率直接影响重力对准的俯仰/横滚精度)。
+         *
+         * 换算是自动的: icm42688_init() 按 .gyro_fs 查表算 dev->gyro_scale_rad,
+         * raw_to_phy() 用的就是它, 没有任何写死 250 的地方。 */
         static const icm42688_config_t imu_cfg = {
-            .gyro_fs = ICM42688_GYRO_FS_250,  .accel_fs  = ICM42688_ACCEL_FS_8,
+            .gyro_fs = ICM42688_GYRO_FS_500,  .accel_fs  = ICM42688_ACCEL_FS_8,
             .odr     = ICM42688_ODR_500HZ,
             .gyro_lpf = ICM42688_GYRO_LPF_125HZ, .accel_lpf = ICM42688_ACCEL_LPF_125HZ,
             .mode = ICM42688_MODE_LN, .fifo_enable = false, .int_enable = true,
@@ -128,7 +150,7 @@ bool ins_mw_init(void)
         }
     }
     g_imu_ok = true;
-    printf("[INS] IMU OK  (ICM-42688-P, 250dps/8g, 500Hz LN)\r\n");
+    printf("[INS] IMU OK  (ICM-42688-P, 500dps/8g, 500Hz LN)\r\n");
 
     /* ---- 4b. GPS hardware init ---- */
     if (t0009_init(&g_gps, NULL)) {
