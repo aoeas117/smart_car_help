@@ -171,6 +171,19 @@ uint16_t path_get_current_index(const path_planner_t* planner);
 void path_advance_waypoint(path_planner_t* planner);
 
 /**
+ * @brief  从头重跟当前已载入的路径 (不重新载入, 不改配置)。
+ *
+ * 把 path.current 归零、清掉 path_complete 和速度斜坡状态。
+ *
+ * 用途: RCP "location" 把位姿复位成 (0,0) 之后, 路径坐标的含义整体变了,
+ * 但 path.current 还停在复位前的进度上; 若之前已经跑完 (path_complete),
+ * AUTO 模式会一直输出零速度 —— 表现是"复位之后车再也不动了"。
+ *
+ * 没有载入过路径时什么都不做。
+ */
+void path_restart(path_planner_t* planner);
+
+/**
  * @brief  Clear the path and return to DIRECT mode.
  */
 void path_clear(path_planner_t* planner);

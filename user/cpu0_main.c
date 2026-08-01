@@ -42,18 +42,24 @@ int core0_main(void)
      *
      * CH1 中断会在 CPU1 还在做 EKF 对准时就开始触发, 但它只做
      * g_sensor_tick++ (见 control_user.c), 对对准过程无影响。 */
-    pit_ms_init(CCU60_CH0,2);       // 4ms  250Hz → control_isr_ctrl()  @CPU0   // 2ms odom
+    pit_ms_init(CCU60_CH0,2);       // 2ms 500Hz → cc60_pit_ch0_isr()      @CPU0
+                                    //   ISR 里 chassis_measure() 每拍都跑 (500Hz,
+                                    //   编码器分辨率), control_isr_ctrl() 隔拍跑
+                                    //   (250Hz = CONTROL_CTRL_RATE_HZ)。
+                                    //   改这个周期必须同步改 isr.c 的分频和
+                                    //   CONTROL_CTRL_RATE_HZ, 否则失控保护超时、
+                                    //   mission dt、chassis_control 的 dt 全部错。
     pit_ms_init(CCU60_CH1,2);       // 2ms  500Hz → sensor_tick_isr()   @CPU1
                                     //   周期必须 = 1000 / INS_IMU_ODR_HZ,
                                     //   否则会漏采样(混叠)或重复读同一样本
-                                    //   (这条注释属于 CH1, 原来错放在下面那行后面)
 
-    pit_ms_init(CCU61_CH0,100);      // 50ms 20Hz  → remote_flag=1 (遥测节拍) @CPU0
-                                    //   原来是 1000ms(1Hz) 而注释/文档都写"100Hz"。
-                                    //   遥测每拍只推一种报文 (四种轮转 → 每种 5Hz),
-                                    //   一帧约 2~4ms 阻塞串口, 20Hz 下占用约 6%。
+    pit_ms_init(CCU61_CH0,100);     // 100ms 10Hz → remote_flag=1 (遥测节拍) @CPU0
+                                    //   遥测每拍只推一种报文 (四种轮转 → 每种 2.5Hz),
+                                    //   一帧约 2~4ms 阻塞串口。
                                     //   要改这个值先读 control_remote.c 的
-                                    //   telemetry_push() 注释, 别直接调高。
+                                    //   telemetry_push() 注释, 别直接调高 ——
+                                    //   实测调高会占用无线链路airtime, 表现为
+                                    //   遥控指令延迟 (台账 6.3)。
 
     // 等待cpu就绪
     cpu_wait_event_ready();

@@ -102,18 +102,21 @@ void park_predict_final_pose(float x0, float y0, float theta0,
 
     sigma = (side == PARK_SIDE_LEFT_REAR) ? 1.0f : -1.0f;
 
-    /* 车身系偏移 (见头文件) */
+    /* 车身系偏移: 纵向沿 fwd, 横向沿 *左* 方向 (见头文件) */
     dxb = -(c.backup_before + c.turn_radius);
     dyb =  sigma * (c.turn_radius + c.slot_depth);
 
     ct = cosf(theta0);
     st = sinf(theta0);
 
-    /* 车身系 → 世界系: x_w = x0 + dxb·cosθ − dyb·sinθ ... */
-    if (x1) *x1 = x0 + dxb * ct - dyb * st;
-    if (y1) *y1 = y0 + dxb * st + dyb * ct;
+    /* 车身系 → 世界系 (NED: x=北, y=东, yaw 北→东):
+     *     fwd  = ( cosθ,  sinθ)
+     *     left = ( sinθ, −cosθ)      ← 注意不是 ENU 的 (−sinθ, cosθ)
+     * 用错 left 会让左右后方库位整个镜像对调 (右后方生成的是左后方的路径)。 */
+    if (x1) *x1 = x0 + dxb * ct + dyb * st;
+    if (y1) *y1 = y0 + dxb * st - dyb * ct;
 
-    th = theta0 + sigma * PARK_HALF_PI;   /* NED yaw: sigma=−1→右後→yaw−90° */
+    th = theta0 + sigma * PARK_HALF_PI;   /* NED: 右后方(σ=−1) → yaw−90° (左转) */
     while (th >  M_PI) th -= 2.0f * M_PI;
     while (th < -M_PI) th += 2.0f * M_PI;
     if (theta1) *theta1 = th;
@@ -153,17 +156,31 @@ uint16_t park_generate(waypoint_t* out, uint16_t cap,
     sigma = (side == PARK_SIDE_LEFT_REAR) ? 1.0f : -1.0f;
     v_rev = -c.speed;                       /* 负速度 = 倒车, 见头文件 */
 
-    /* theta0 为 NED yaw (CW 正, 北=0). 内部几何使用 CCW 数学角:
-     *   fwd = (cos(-θ), sin(-θ)) = (cosθ, -sinθ)
-     *   left = rotate fwd by +90° CCW = (sinθ, cosθ) */
+    /* ---- NED 基底 ----
+     *
+     * NED 水平面取 (x=北, y=东), yaw 从北量向东。这套约定在 *代数上* 与
+     * "标准数学系 + CCW 正" 完全等价 (只是轴换了名字):
+     *     fwd  = ( cosθ,  sinθ)          θ=0→北 ✓   θ=90°→东 ✓
+     *     left = ( sinθ, −cosθ)          fwd 逆着 yaw 方向转 90°
+     *     转 φ 的矩阵 = [[cosφ,−sinφ],[sinφ,cosφ]]      ← 标准矩阵
+     *
+     * 所以本函数里的旋转、插值全部用标准公式即可, 不需要"先把 yaw 取反换成
+     * CCW 数学角"。曾经那样做过 (fwd=(cosθ,−sinθ), left=(sinθ,cosθ)),
+     * 那等价于对整个平面做一次镜像 —— 结果是左右后方库位对调:
+     * 要求右后方入库, 生成的却是左后方的路径。 */
     ct = cosf(theta0);
     st = sinf(theta0);
 
-    fwd_x  =  ct;   fwd_y  = -st;
-    left_x =  st;   left_y =  ct;           /* 车身左向 (NED yaw 下) */
+    fwd_x  =  ct;   fwd_y  =  st;
+    left_x =  st;   left_y = -ct;
 
     arc_len      = c.turn_radius * PARK_HALF_PI;
-    dtheta_total = -sigma * PARK_HALF_PI;   /* 内部 CCW 角: 右后→+90°, 左后→−90° */
+
+    /* NED 净转角: 右后方(σ=−1) → −90° (左转), 左后方(σ=+1) → +90° (右转)。
+     * 物理依据: 倒车入右后方库位时车尾甩向右, 车头因此向左摆 —— 从上方看是
+     * 逆时针, 而 NED yaw 是顺时针为正, 所以 yaw 减小。
+     * 必须与 park_predict_final_pose() 的 theta0 + sigma*PARK_HALF_PI 一致。 */
+    dtheta_total =  sigma * PARK_HALF_PI;
 
     n1 = (uint32_t)(c.backup_before / c.step) + 1u;
     n2 = (uint32_t)(arc_len         / c.step) + 1u;
@@ -187,15 +204,15 @@ uint16_t park_generate(waypoint_t* out, uint16_t cap,
     /* ---------------------------------------------------------------
      * 阶段 2: 90° 圆弧倒车
      *
-     * ICR 在车身 *−σ* 侧 (右后方库位 σ=−1 → ICR 在车身左?? 不是):
-     *   头文件的推导给出倒车时 ω 与 ICR 侧向偏移 c 异号。
-     *   ω 的符号 = dtheta_total 的符号 = −σ。
-     *   所以 c 的符号 = +σ ... 反过来说 ICR = arc点 + σ·R·(车身左向)?
+     * 转动中心 (ICR) 在车身哪一侧? 用"阶段2 的净位移"定, 最不容易错:
+     *   车身系里这一段必须走出  Δx_b = −R (向后),  Δy_b = σ·R (向库位那侧),
+     *   同时车身转 dtheta_total。绕 ICR 做刚体旋转, 起点在 ICR 的正对面,
+     *   代入可得 ICR 位于车身左向的 σ·R 处:
+     *       右后方库位 (σ=−1) → ICR 在车身 *右* 侧
+     *       左后方库位 (σ=+1) → ICR 在车身 *左* 侧
      *
-     * 直接用最终位姿反推更不容易错, 也和 park_predict_final_pose 自洽:
-     *   车身系里 ICR 在 (0, c), 且阶段2 的净位移必须是
-     *       Δx_b = −R,  Δy_b = σ·R
-     *   取 c = σ·R 代入旋转可验证 (见 test_park_geometry.c 的数值检查)。
+     *   这与"倒车右打舵、车尾甩向右"的经验一致: 倒车入右后方库位要右打舵,
+     *   ICR 就在右边。头文件里有 v = ω·ẑ×(P−ICR) 的完整推导。
      * --------------------------------------------------------------- */
     icr_x = arc_x + left_x * (sigma * c.turn_radius);
     icr_y = arc_y + left_y * (sigma * c.turn_radius);

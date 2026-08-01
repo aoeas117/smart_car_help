@@ -220,7 +220,21 @@ static void rcp_location(void* arg)
 {
     (void)arg;
     nav_pose_reset();
-    printf("[RCP] location reset -> (0,0,0)\r\n");
+
+    /* 位姿复位之后必须把路径进度也归零 (FIX_LOG KI-003)。
+     *
+     * 原因: 复位把车辆位姿改成 (0,0,~0), 路径坐标的含义整体变了, 但
+     * path.current 还停在复位前的进度上。两种坏结果:
+     *   a) 之前已经跑完 → path_complete=true → AUTO 一直输出零速,
+     *      表现是"复位之后车再也不动了"
+     *   b) 停在中间某个航点 → 车以为自己在路径中段, 而实际位姿已经回到原点,
+     *      前视点方向完全错
+     *
+     * 注: 这里只改 *行为*, 没有改协议 —— "location" 信号本身、帧格式、
+     * 注册表都没动。 */
+    path_restart(&g_chassis.path);
+
+    printf("[RCP] location reset -> (0,0,0), path progress reset\r\n");
 }
 
 /* ---- PID 参数 pull / push ---- */

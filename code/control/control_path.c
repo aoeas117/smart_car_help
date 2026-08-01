@@ -84,19 +84,38 @@ static bool lookahead_point(const path_planner_t* planner,
 {
     const path_t* p = &planner->path;
     uint16_t n = p->count;
-    uint16_t k;
+    uint16_t k, start;
 
     if (n == 0) return false;
     if (n == 1) { *lx = p->points[0].x; *ly = p->points[0].y; return true; }
 
-    /* 从当前段开始往前扫。
+    /* 扫描起点提前一段 —— 从 (current−1 → current) 开始, 而不是从 current 开始。
+     *
+     * 为什么 (KI-003): 航点推进发生在本函数 *之前*。如果车辆位姿恰好落在
+     * 某个航点的到达半径内 (最典型的是 RCP "location" 把位姿复位成 (0,0),
+     * 而路径首点也在 (0,0)), 那个航点会在第一拍就被判"已通过", current 从
+     * 0 跳到 1。此时若只从 current=1 开始扫, 段 (1→2) 可能离车好几米,
+     * 前视圆够不着, 于是一路扫到最后命中了 *回程* 的某一段 —— 前视点指向
+     * 完全相反的方向, 车立刻朝反方向冲出去。
+     *
+     * 提前一段之后, 刚刚被跳过的那一段 (0→1) 仍在候选里, 前视圆能正常
+     * 命中它, 得到方向正确的前视点。
+     *
+     * 代价: 多扫一段。车辆已经真正走过 (current−1) 那一段时, 前视圆通常
+     * 与它不相交 (圆心已经走过去了), 所以不会把车往回拽; 即使相交, 取的也是
+     * 较大根 (段上更靠前的交点), 方向仍然沿路径前进。 */
+    if (p->current > 0)      start = (uint16_t)(p->current - 1);
+    else if (p->cyclic)      start = (uint16_t)(n - 1);   /* 循环路径回绕到末段 */
+    else                     start = 0;                   /* 已经是首段, 无更早的段 */
+
+    /* 扫 n+1 段: 起点提前了一段, 所以比原来多一段才能覆盖完整条路径。
      *   非循环: 段为 (0,1)...(n-2,n-1), 走到 i1 回绕成 0 就说明没段了
-     *   循环:   段为 (i,(i+1)%n), 最多绕一圈 = n 段 */
-    for (k = 0; k < n; k++) {
+     *   循环:   段为 (i,(i+1)%n), 最多绕一圈 */
+    for (k = 0; k <= n; k++) {
         uint16_t i0, i1;
         float x1, y1, x2, y2, dx, dy, fx, fy, a, b, c, disc, t;
 
-        i0 = (uint16_t)((p->current + k) % n);
+        i0 = (uint16_t)((start + k) % n);
         i1 = (uint16_t)((i0 + 1) % n);
         if (!p->cyclic && i1 == 0) break;        /* 非循环路径的末尾 */
 
@@ -431,18 +450,39 @@ void path_update(path_planner_t* planner, const bicycle_odom_t* pose,
             /* 几乎停住时不产生角速度指令, 免得原地拧方向 */
             planner->omega_cmd = 0.0f;
         } else {
-            /* 倒车时必须用 |v| 而不是 v —— 这里原来是 v_track * kappa, 符号是反的。
+            /* 倒车时必须用 |v| 而不是 v。
              *
              * 推导: 倒车按"车头朝后的虚拟前向车"处理, 虚拟航向 θ' = θ+π。
              * kappa 是相对 θ' 算出来的, 即 κ' = dθ/ds', 而 s' 是沿 *实际行进
              * 方向* 的弧长, 所以 ds' = |v|·dt (不是 v·dt)。于是
              *     ω = dθ/dt = κ'·ds'/dt = κ'·|v| = −v·κ'
-             * 写成 v·κ' 就把角速度整个反了过来。
              *
-             * 物理自检 (右后方库位): 目标点在车辆右后方 → 倒车时车尾甩向右
-             * → 车身逆时针转 → ω>0 (几何 CCW)。NED 下 CW 为正, 需取反。 */
-            float omega_geo = (reverse ? fabsf(v_track) : v_track) * kappa;
-            planner->omega_cmd = -omega_geo;      /* 几何 CCW → NED CW */
+             * ---- 这里 *不能* 再对 NED 取反 (曾经取过, 是实车转向反打的原因) ----
+             *
+             * 迁移 ENU→NED 时这里加过一句 omega_cmd = −omega_geo, 理由写的是
+             * "几何 CCW → NED CW"。那是重复取反:
+             *
+             *   NED 水平面取 (x=北, y=东), yaw 从北量向东, 于是
+             *       fwd = (cosθ, sinθ)               θ=0→北 ✓  θ=90°→东 ✓
+             *       转 φ 的矩阵 = [[cosφ,−sinφ],[sinφ,cosφ]]   ← 标准矩阵
+             *   也就是说这套 NED 约定与"标准数学系 + CCW 正"在 *代数上完全等价*,
+             *   只是轴换了名字。本函数用到的 atan2 / κ=2sinα/Ld / ω=v·κ 全部是
+             *   这套代数下的恒等式, 一个符号都不用改。
+             *
+             *   真正随坐标系变的是 ω>0 的 *物理含义*:
+             *       ENU (CCW 正)          ω>0 = 左转
+             *       NED (yaw 北→东)       ω>0 = yaw 增大 = 右转
+             *   所以只有"ω 接到轮子上"的地方要翻 —— 那是 bicycle_forward/inverse
+             *   的 ω=(v_L−v_R)/W 和 v_L,R = v ± W/2·ω, 已经翻好了。
+             *   在这里再翻一次 = 双重取反 = 转向反打。
+             *
+             * 实车实测 (台账 5.3): 车在路径左侧却往左打舵, 右侧往右打舵 ——
+             * 正反馈, 横向偏差只会越来越大。
+             *
+             * 自检 (朝北, 车在路径西侧 = 左侧): 前视点在东北 → ΔN>0, ΔE>0
+             * → 方位角 atan2(ΔE,ΔN) > 0 → α>0 → κ>0 → ω>0 = NED 右转 ✓
+             * 车在路径左边就该往右打, 符号对。 */
+            planner->omega_cmd = (reverse ? fabsf(v_track) : v_track) * kappa;
             if (planner->omega_cmd >  planner->config.max_omega)
                 planner->omega_cmd =  planner->config.max_omega;
             if (planner->omega_cmd < -planner->config.max_omega)
@@ -499,6 +539,33 @@ void path_advance_waypoint(path_planner_t* planner)
             planner->path.current = 0;
         else
             planner->path_complete = true;
+    }
+}
+
+void path_restart(path_planner_t* planner)
+{
+    if (!planner) return;
+    if (planner->path.count == 0 || planner->path.points == NULL) return;
+
+    /* 从头重跟当前这条路径。用途 (KI-003): RCP "location" 把位姿复位成 (0,0)
+     * 之后, 路径坐标的含义整体变了, 但 path.current 还停在复位前的位置 ——
+     * 如果之前已经跑完 (path_complete=true), AUTO 模式会一直输出零速度,
+     * 表现是"复位之后车再也不动了"。
+     *
+     * 只重置进度, 不动 config, 也不重新 path_load —— 航点数组和 cyclic 标志
+     * 都保持原样。 */
+    planner->path.current   = 0;
+    planner->path_complete  = false;
+    planner->path_progress  = 0.0f;
+    planner->ramp_current_v = 0.0f;
+    planner->ramp_target_v  = planner->path.points[0].target_speed;
+    planner->v_cmd          = 0.0f;
+    planner->omega_cmd      = 0.0f;
+
+    /* 载入过路径但当前是 DIRECT (被 path_clear 切回去过) 时, 恢复跟踪模式,
+     * 否则 restart 之后 AUTO 仍然只透传恒为 0 的 direct_v/omega。 */
+    if (planner->config.mode == PATH_MODE_DIRECT) {
+        planner->config.mode = PATH_MODE_PURSUIT;
     }
 }
 

@@ -105,12 +105,64 @@ v += dv_ned                      ← 最后更新速度
 | `nav_pose_publish()` | 移除 π/2−yaw 转换，NED 直出: x=pn, y=pe, θ=yaw |
 | `bicycle_forward()` | ω 符号: `(vl−vr)/W` (CW+), fwd/left 基底向量匹配 NED yaw |
 | `bicycle_inverse()` | 轮速公式: `v_L=v+W/2·ω, v_R=v−W/2·ω` (ω>0=CW=右转) |
-| `path_update()` | ω 输出取反: `omega_ned = -omega_geo` |
-| `park_generate()` | NED yaw 入口→内部 CCW 角转换, th1 公式修正 |
-| `park_predict_final_pose()` | th 计算: `theta0 + sigma*PI/2` |
-| `kTestPath` | 坐标改为 NED: x=北, y=东 |
+| ~~`path_update()`~~ | ~~ω 输出取反: `omega_ned = -omega_geo`~~ ❌ **这条是错的，已被 MIG-002 撤销** |
+| ~~`park_generate()`~~ | ~~NED yaw 入口→内部 CCW 角转换~~ ❌ **这条是错的，已被 MIG-002 撤销** |
+| `park_predict_final_pose()` | th 计算: `theta0 + sigma*PI/2` ✅ 正确 |
+| `kTestPath` | 坐标改为 NED: x=北, y=东 ✅ 正确 |
+
+> ⚠️ 上表中划掉的两条是 MIG-001 的**误改**：把"ENU→NED"理解成需要额外做一次
+> 坐标变换/取反，而实际上不需要（见 MIG-002 的推导）。请勿照此表再次施加。
 
 **ω 符号约定 (NED):** ω>0 = CW (右转) = 左轮快、右轮慢。与 NED yaw (北=0, CW+) 一致。
+
+### MIG-002: 修正 MIG-001 遗留的 3 处坐标变换错误
+
+**涉及文件:** `control_path.c`, `control_park.c`
+**严重度:** 🔴 严重（转向反打 = 正反馈发散；左右库位对调）
+**修复时间:** 2026-08-01
+**依据:** 台账 5.1 / 5.3 的实车反馈
+
+**迁移的症结（先说清楚，否则每一处都会重复踩）:**
+
+NED 水平面取 (x=北, y=东)、yaw 从北量向东时：
+
+```
+fwd  = ( cosθ,  sinθ)          θ=0→北 ✓   θ=90°→东 ✓
+left = ( sinθ, −cosθ)          (ENU 是 (−sinθ, cosθ))
+转 φ 的矩阵 = [[cosφ,−sinφ],[sinφ,cosφ]]        ← 标准矩阵
+```
+
+这套 NED 约定与"标准数学系 (x,y) + CCW 正"在**代数上完全等价**，只是轴换了名字。
+所以所有"几何"代码（atan2 求方位角、κ=2sinα/Ld、ω=v·κ、绕点旋转、线段求交）
+**一个符号都不需要改**。
+
+真正随坐标系变的只有 ω>0 的**物理含义**：ENU 左转 → NED 右转。
+所以唯一需要翻符号的是"ω 接到轮子上"那一层，即 `bicycle_forward` 的
+`ω=(v_L−v_R)/W` 和 `bicycle_inverse` 的 `v_L,R = v ± W/2·ω`
+—— MIG-001 把这两处翻对了，**本次未动**。
+
+MIG-001 的 3 处错误都源于"想额外再做一次 ENU↔NED 转换"，而那次转换是多余的：
+
+| # | 位置 | 错误 | 后果 |
+|---|------|------|------|
+| a | `path_update()` | `omega_cmd = -omega_geo`（"几何 CCW → NED CW"） | **重复取反 → 转向反打**。实车：车在路径左侧却往左打舵。闭环仿真方形路径发散 6.125 m |
+| b | `park_generate()` | `fwd=(cosθ,−sinθ)`, `left=(sinθ,cosθ)`（"θ 取反当 CCW 角"） | 等价于平面镜像 → **左右后方库位对调**（要求 park_r 生成的是左后方路径） |
+| c | `park_generate()` | `dtheta_total = −σ·π/2`，与 `park_predict_final_pose()` 的 `+σ·π/2` 相反 | 路径末点与解析解不是同一个点 |
+
+**c 的正确符号依据:** 倒车入右后方库位时车尾甩向右，车头因此向左摆，从上方看是
+逆时针；NED yaw 顺时针为正，所以 yaw 减小。右后方 σ=−1 → Δθ = −90° ✓
+
+**主机验证 (47 项断言全过):**
+
+| 项 | 修复前 | 修复后 |
+|---|---|---|
+| 车在路径左侧的 ω / 舵角 | −0.992 / −49.5° (往左打) | +0.992 / +49.5° (往右打) |
+| 方形路径稳态偏离 | 6.125 m (发散) | 0.154 m |
+| 右后方库位末点 | (北1.146, 东−0.701) ← 实为左后方的值 | (北1.146, 东−0.804) = 解析解 |
+| 倒车入库闭环 | 位置误差 8.36 m，未跑完 | 4.29 s 倒进库位，误差 0.024 m / 7.8° |
+
+> 验证程序 `test_ned.c` 放在会话 scratchpad，**未入库** —— `test/` 目录已被
+> 3c9ffbc 刻意删除并从 `.cproject` 排除列表移除，本次尊重该决定。
 
 ---
 
@@ -122,7 +174,7 @@ v += dv_ned                      ← 最后更新速度
 ### KI-002: 纯 IMU 对准无绝对航向观测
 [ekf.h:508](code/location/ekf_for_mcu/ekf.h#L508) — `nominal.q = Quat()` 恒设 yaw=0。只有重力观测，yaw 不可观测。需 GPS/磁力计 或手动指定初始航向。
 
-### KI-003: location 复位后 waypoint[0] 被瞬间跳过导致路径跟踪方向错误
+### ~~KI-003~~ ✅ 已修复 (2026-08-01) — location 复位后 waypoint[0] 被瞬间跳过导致路径跟踪方向错误
 
 **涉及文件:** [control_path.c](code/control/control_path.c#L81-L130), [control_user.c](code/control/control_user.c#L156-L161)  
 **严重度:** 🟡 中等（仅在 `location` 复位后路径首点与车辆位姿重合时触发）  
@@ -143,11 +195,23 @@ path.current: 0 → 1
 
 **为什么没有 location 时正常:** EKF 绝对坐标不在 (0,0)，waypoint[0] 不会立即通过，车辆正常向 (0,0) 追踪，到达后平滑推进到 waypoint[1]。
 
-**修复方案 (待实施):**
+**修复方案:** ✅ **已实施 (2026-08-01)**
 
-1. **`lookahead_point()` 增加前一段搜索** [control_path.c:92-130](code/control/control_path.c#L92-L130)：在主循环前先检查 segment `(current-1 → current)`。这样即使 current 已跳过 waypoint[0]，前视圆仍能命中 `(0,0)→(5,0)` 段，找到正确的前视点 `(0.5, 0)`。
+1. ✅ **`lookahead_point()` 扫描起点提前一段** — 从 `(current-1 → current)` 开始而不是从 `current`，扫描段数 `n → n+1`。循环路径下 `current==0` 时回绕到末段；非循环则留在首段。
 
-2. **`rcp_location` 调用 `path_restart()`**：新增 API 将 `path.current` 重置为 0、`path_complete` 重置为 false，防止之前路径已跑完导致 AUTO 输出零速。
+   不会把车往回拽：车辆已真正走过 `(current-1)` 那一段时，前视圆通常与它不相交（圆心已经过去了）；即使相交，取的也是较大根（段上更靠前的交点），方向仍沿路径前进。
+
+2. ✅ **新增 `path_restart()`，`rcp_location` 调用它** — 归零 `path.current`、清 `path_complete`、清速度斜坡，但不重新 `path_load`（航点数组和 `cyclic` 保持原样）。若当前是 `PATH_MODE_DIRECT`（被 `path_clear` 切回去过）则恢复 `PURSUIT`，否则 restart 之后 AUTO 仍然只透传恒为 0 的 `direct_v/omega`。
+
+   只改了 `location` 信号的**行为**，没有改协议（信号名、帧格式、注册表都没动）。
+
+**主机验证:** 首点与车辆位姿重合的路径 —
+修复前 6s 后车跑到 (北 0.21, 东 2.81) yaw 95°，往**东**冲了；
+修复后 (北 3.00, 东 0.00) yaw 0°，正确沿路径往北。
+
+> 维护者已用"把首点偏东 0.3m"（`control_user.c` 的 `kTestPath`）绕开了这个问题。
+> 那个绕法有效但脆弱：它只保证**那一条**路径不重合。录制回放的路径首点就在车
+> 当前位置附近，一样会踩到。所以根因仍然修掉了，两者不冲突。
 
 ---
 
@@ -157,4 +221,10 @@ path.current: 0 → 1
 |------|---------|--------|--------|------|
 | 2026-07-31 R1 | 5 | 1 | 1 | 2 |
 | 2026-07-31 R2 | 2 | 1 | 1 | 0 |
-| **合计** | **7** | **2** | **2** | **2** |
+| 2026-08-01 MIG | 1 (MIG-001 迁移) | 0 | 1 | 0 |
+| 2026-08-01 MIG-002 | 3 (迁移遗留) | 2 | 1 | 0 |
+| 2026-08-01 KI-003 | 2 (lookahead + path_restart) | 0 | 2 | 0 |
+| **合计** | **13** | **4** | **6** | **2** |
+
+> KI-003 的两项与 MIG-002 的三项均只做了主机侧闭环仿真验证，**尚未上板**。
+> 上板清单见 `claude修改说明.txt` 第四部分第 5.3 / 7.2 节。
