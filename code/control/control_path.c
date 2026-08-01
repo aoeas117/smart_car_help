@@ -168,13 +168,41 @@ static bool waypoint_passed(const path_t* p, uint16_t idx,
     dy = py - wp->y;
     if ((dx * dx + dy * dy) < (tol * tol)) return true;   /* 进了到达半径 */
 
-    /* 该点处的路径切向 */
-    if (idx + 1 < p->count) {
-        tx = p->points[idx + 1].x - wp->x;
-        ty = p->points[idx + 1].y - wp->y;
-    } else if (idx > 0) {
-        tx = wp->x - p->points[idx - 1].x;
+    /* ---- 过线判据的切向必须取 *入边* (上一点 → 本点), 不能取出边 ----
+     *
+     * 原来取的是 *出边* (本点 → 下一点), 那在拐角处量的是完全错误的轴, 结果是
+     * 航点被成片提前判"已通过":
+     *
+     *   以 kTestPath 为例, waypoint[1]=(北5,东0), 它的出边指向正东 (去 (5,5))。
+     *   于是 dot = (车−该点)·(0,5) 只反映车的 *东向* 分量, 完全不看车在北向上
+     *   还差 4.5 m。车只要有 1 cm 的东向偏差就判"已通过" —— 而实车的 EKF 位姿
+     *   横向噪声远大于 1 cm。
+     *
+     *   实测/仿真后果: 车刚走出 0.4 m, current 就从 0 跳到 5 (progress 83%),
+     *   之后随噪声正负在 5→3→2 之间来回跳, progress 甚至 *倒退*。
+     *   目标航点每拍乱换 → 前视点乱跳 → 轨迹乱走; 非循环路径下 current 一路
+     *   march 到 count 就置 path_complete, 车原地停死且不可恢复
+     *   ("走不完一条直线就停"、"prog 卡在中间某个值")。
+     *
+     * 取入边就对了: 判据变成"车在 *接近这个点的那个方向* 上是否已经越过它",
+     * 这才是"通过航点"的物理含义。
+     *   waypoint[1] 入边 = (5,0)−(0.3,0) = 正北 → 车必须真的开过北 5 m 才算通过 ✓
+     *
+     * 原本引入过线判据要解决的问题 (切弯时车从内侧抄过去, 进不了到达半径,
+     * 卡在同一个航点上打转) 依然解决 —— 车从内侧抄过拐角时, 它同样会越过
+     * "入边在该点处的垂线", 而且触发得比用出边更早更稳。 */
+    if (idx > 0) {
+        tx = wp->x - p->points[idx - 1].x;                /* 入边 */
         ty = wp->y - p->points[idx - 1].y;
+    } else if (p->cyclic && p->count > 1) {
+        tx = wp->x - p->points[p->count - 1].x;           /* 循环路径: 首点的入边来自末点 */
+        ty = wp->y - p->points[p->count - 1].y;
+    } else if (p->count > 1) {
+        /* 非循环路径的首点没有入边, 只能用出边。
+         * 语义是"车已经开过起点了", 配合 lookahead_point() 提前一段的扫描
+         * (见那里 KI-003 的说明) 是安全的。 */
+        tx = p->points[1].x - wp->x;
+        ty = p->points[1].y - wp->y;
     } else {
         return false;                                     /* 单点路径, 只看半径 */
     }
