@@ -59,7 +59,18 @@ IFX_INTERRUPT(cc60_pit_ch0_isr, 0, CCU6_0_CH0_ISR_PRIORITY)
     interrupt_global_enable(0);
     pit_clear_flag(CCU60_CH0);
 
-    control_isr_ctrl();
+    static uint32 count = 0;
+    count++;
+
+    /* ---- 4b. 传感器测量: 编码器 → 里程计 ---- */
+    chassis_measure(&g_chassis);
+
+    if(count%2==0)
+    {
+
+        control_isr_ctrl();
+    }
+
 }
 
 /* CPU1 — 500Hz 传感器节拍 (周期 = 1000/INS_IMU_ODR_HZ ms)。

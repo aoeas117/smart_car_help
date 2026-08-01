@@ -7,17 +7,17 @@
  *   逆解 (控制指令 → 执行器):
  *     R = v / ω                   转弯半径 [m]  (ω≈0 → δ=0, 直行)
  *     δ = atan(L / R)             前轮转向角 [rad]
- *     v_L = v - (W/2)·ω           左后轮线速度 [m/s]
- *     v_R = v + (W/2)·ω           右后轮线速度 [m/s]
+ *     v_L = v + (W/2)·ω           左后轮线速度 [m/s]  (ω>0=CW→左快右慢→右转)
+ *     v_R = v - (W/2)·ω           右后轮线速度 [m/s]
  *
  *   正解 (轮速 → 里程计, 中点积分):
  *     v     = (v_L + v_R) / 2     前向速度
- *     ω     = (v_R - v_L) / W     角速度
- *     Δθ    = ω · dt              航向增量
+ *     ω     = (v_L - v_R) / W     角速度 (NED yaw, CW 正)
+ *     Δθ    = ω · dt              航向增量 (NED yaw)
  *     Δs    = v · dt              弧长增量
- *     θ_mid = θ + Δθ/2           中点航向
- *     Δx    = Δs · cos(θ_mid)     x 增量
- *     Δy    = Δs · sin(θ_mid)     y 增量
+ *     θ_mid = θ + Δθ/2           中点航向 (NED yaw)
+ *     Δx    = Δs · cos(θ_mid)     x=北 增量
+ *     Δy    = Δs · sin(θ_mid)     y=东 增量
  *
  * 与阿克曼模型的区别:
  *   - 阿克曼: 内外侧前轮转角不同 (δ_i ≠ δ_o), 需计算等效转角
@@ -92,10 +92,10 @@ void bicycle_inverse(const bicycle_t* b, float v_cmd, float omega_cmd,
 
     steer = bicycle_clamp_steer(b, steer);
 
-    /* 后轮差速 */
+    /* 后轮差速: ω>0 (CW, 右转) → 左轮快、右轮慢 */
     float half_W = 0.5f * W;
-    cmd->speed_left     = v_cmd - half_W * omega_cmd;
-    cmd->speed_right    = v_cmd + half_W * omega_cmd;
+    cmd->speed_left     = v_cmd + half_W * omega_cmd;
+    cmd->speed_right    = v_cmd - half_W * omega_cmd;
 
     cmd->steer_angle    = steer;
     cmd->steer_angle_deg = steer * 57.29578f;
@@ -128,13 +128,9 @@ void bicycle_forward(bicycle_t* b,
     float vl_avg = 0.5f * (b->prev_speed_l + speed_l_ms);
     float vr_avg = 0.5f * (b->prev_speed_r + speed_r_ms);
 
-    /* 符号约定 ω = (v_R - v_L)/W (CCW 为正), 必须与 bicycle_inverse() 的
-     * v_L,R = v ∓ W/2·ω 严格互逆 —— 写成 (vl - vr) 会让里程计航向与实际转弯
-     * 方向相反, 而位置/速度看起来仍然正常 (Δs 与符号无关), 所以实车跑一圈很
-     * 难发现: MODE_AUTO 的位姿来自 EKF, bicycle_get_wheel_odom() 又只导出
-     * 速度, 里程计的 θ/ω 在控制链路上没有消费者。改这一行前先确认头文件、
-     * 本文件顶部公式和 bicycle_inverse() 三处一起改。 */
-    dtheta = (vr_avg - vl_avg) * dt / W;          /* Δθ [rad] */
+    /* 符号约定 ω = (v_L - v_R)/W (NED yaw, CW 为正), 必须与 bicycle_inverse()
+     * 的 v_L,R = v ± W/2·ω 严格互逆。 */
+    dtheta = (vl_avg - vr_avg) * dt / W;          /* Δθ [rad] (NED yaw) */
     ds     = (vl_avg + vr_avg) * 0.5f * dt;        /* Δs [m]   */
 
     theta_mid = b->odom.theta + 0.5f * dtheta;

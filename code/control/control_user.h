@@ -85,9 +85,9 @@ void      sensor_get_stats(uint32_t* overrun, uint32_t* max_us);
 /**
  * @brief  取 CPU1 发布的导航位姿 (CPU0 调用)。
  *
- * 坐标系: 平面 ENU —— x=东, y=北, theta 为数学角 (CCW 为正, [-π,π])。
+ * 坐标系: 平面 NED —— x=北, y=东, theta 为 NED yaw (CW 为正, [-π,π])。
  * 与 bicycle_forward() / path_update() 的约定一致, 调用方不要再转一次。
- * 由 EKF 的 NED 输出换算而来, 换算公式和验算见 control_user.c 的
+ * 直接取 EKF 的 NED 输出, 不再做 ENU 转换, 见 control_user.c 的
  * nav_pose_publish()。
  *
  * @return true  = 位姿有效 (EKF 已对准并在导航态), 输出参数已填
@@ -95,6 +95,10 @@ void      sensor_get_stats(uint32_t* overrun, uint32_t* max_us);
  *                 调用方必须当作没有位姿处理 (停车), 不能沿用上一次的值
  */
 bool      nav_pose_get(float* x, float* y, float* theta);
+
+/** 请求将当前导航位姿复位为零点 (CPU0 调用，CPU1 消费)。
+ *  由 RCP "location" 信号触发。 */
+void      nav_pose_reset(void);
 
 void      control_set_mode(app_mode_t mode);
 app_mode_t control_get_mode(void);

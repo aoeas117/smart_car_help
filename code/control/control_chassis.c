@@ -29,30 +29,30 @@ static const chassis_config_t kDefaultConfig = {
         .wheelbase          = 0.59f,        // m
         .track_width        = 0.60f,        // m
         .wheel_radius       = 0.1336f,      // m
-        .max_steer_angle    = 1.13f,         // rad 弧度制~65°
+        .max_steer_angle    = 1.3f,         // rad 弧度制~65°
         .max_steer_rate     = 3.0f,         // rad/s
     },
     .speed_cfg = {
-        [SPEED_CH_LEFT]  = { .kp = 5000.0f, .ki = 2000.0f, .kd = 0.0f,
+        [SPEED_CH_LEFT]  = { .kp = 5000.0f, .ki = 3500.0f, .kd = 0.0f,
                              .ff_gain = 0.0f, .friction_ff = 0.0f,
                              .min_output = 150.0f,
                              .output_limit = 2000.0f, .accel_limit = 0,
                              .deadzone = 0 },
-        [SPEED_CH_RIGHT] = { .kp = 5000.0f, .ki = 2000.0f, .kd = 0.0f,
+        [SPEED_CH_RIGHT] = { .kp = 5000.0f, .ki = 3500.0f, .kd = 0.0f,
                              .ff_gain = 0.0f, .friction_ff = 0.0f,
                              .min_output = 150.0f,
                              .output_limit = 2000.0f, .accel_limit = 0,
                              .deadzone = 0 },
     },
     .path_cfg = {
-        .mode = PATH_MODE_DIRECT, .lookahead_min = 0.5f, .lookahead_gain = 0.3f,
+        .mode = PATH_MODE_DIRECT, .lookahead_min = 0.4f, .lookahead_gain = 0.3f,
         .max_speed = 2.0f, .max_accel = 1.0f, .max_decel = 1.5f,
-        .max_omega = 3.0f, .goal_tolerance = 0.2f,
+        .max_omega = 3.0f, .goal_tolerance = 0.1f,
     },
     .steer_cfg = {
         .kp = 180.0f, .ki = 0.0f, .kd = 200.0f,
         .output_limit = 4000.0f, .integrator_limit = 1000.0f,
-        .deadzone_deg = 0.1f, .max_angle_deg = 70.0f,
+        .deadzone_deg = 0.1f, .max_angle_deg = 75.0f,
     },
     .loop_rate_hz       = 250.0f,
 };

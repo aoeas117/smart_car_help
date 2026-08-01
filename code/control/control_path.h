@@ -31,7 +31,7 @@ extern "C" {
  * ========================================================================= */
 
 typedef struct {
-    float x, y;                     /* Position in world frame    [m]      */
+    float x, y;                     /* NED: x=北 [m], y=东 [m]              */
     float target_speed;             /* Desired cruise speed       [m/s]    */
     float lookahead;                /* Per-point lookahead (0=use default) [m] */
 } waypoint_t;

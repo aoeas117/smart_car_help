@@ -440,14 +440,9 @@ void path_update(path_planner_t* planner, const bicycle_odom_t* pose,
              * 写成 v·κ' 就把角速度整个反了过来。
              *
              * 物理自检 (右后方库位): 目标点在车辆右后方 → 倒车时车尾甩向右
-             * → 车身逆时针转 → ω > 0。而 v<0, 所以 v·κ' 会给出 ω<0, 车往
-             * 反方向拧, 一路开出场地 —— test_park_geometry.c 的闭环仿真里
-             * 表现为航向跑到 −112° 然后带着车向前飞出去。
-             *
-             * 注: 上一轮的"Python 复刻验证"把期望值写成了"倒车时目标在右后方
-             * → omega 为负", 那个期望本身就是错的, 所以验证通过了但结论是错的。
-             * 现在的判据是闭环仿真真的把车倒进库位 (见 test_park_geometry.c)。 */
-            planner->omega_cmd = (reverse ? fabsf(v_track) : v_track) * kappa;
+             * → 车身逆时针转 → ω>0 (几何 CCW)。NED 下 CW 为正, 需取反。 */
+            float omega_geo = (reverse ? fabsf(v_track) : v_track) * kappa;
+            planner->omega_cmd = -omega_geo;      /* 几何 CCW → NED CW */
             if (planner->omega_cmd >  planner->config.max_omega)
                 planner->omega_cmd =  planner->config.max_omega;
             if (planner->omega_cmd < -planner->config.max_omega)

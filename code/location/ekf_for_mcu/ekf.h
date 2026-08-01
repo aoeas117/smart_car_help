@@ -506,6 +506,11 @@ public:
             nominal.q = Quat();
             P = initCovariance();
 
+            /* 对准期间 predict() 已跑了数千帧, 静止噪声积出了位置/速度漂移。
+             * 车辆静止对准, 真值就是零 —— 清零避免初始位姿不在原点。 */
+            nominal.p.setZero();
+            nominal.v.setZero();
+
             /* 重置 predict 时间基准: 确保导航阶段首帧不会因 dt 异常被丢弃 */
             last_imu_us = 0;
 

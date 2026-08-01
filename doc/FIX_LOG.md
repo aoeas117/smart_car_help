@@ -88,6 +88,32 @@ v += dv_ned                      ← 最后更新速度
 
 ---
 
+## 2026-08-01 — ENU→NED 坐标系统一迁移
+
+### MIG-001: 全局坐标系从 ENU 迁移到 NED
+
+**涉及文件:** `control_bicycle.c/h`, `control_path.c/h`, `control_user.c/h`, `control_park.c/h`, `control_chassis.h`, `control_remote.c`  
+**严重度:** 🟡 中等（符号翻转 + 坐标轴交换，纯内部约定变更，不影响外部接口协议）  
+**迁移时间:** 2026-08-01
+
+**背景:** EKF 内部使用 NED (北-东-地)，但 `nav_pose_publish()` 将其转换为 ENU 再发布。自行车模型里程计也用 ENU 约定。两套坐标系并存增加维护负担。
+
+**变更内容:**
+
+| 模块 | 变更 |
+|------|------|
+| `nav_pose_publish()` | 移除 π/2−yaw 转换，NED 直出: x=pn, y=pe, θ=yaw |
+| `bicycle_forward()` | ω 符号: `(vl−vr)/W` (CW+), fwd/left 基底向量匹配 NED yaw |
+| `bicycle_inverse()` | 轮速公式: `v_L=v+W/2·ω, v_R=v−W/2·ω` (ω>0=CW=右转) |
+| `path_update()` | ω 输出取反: `omega_ned = -omega_geo` |
+| `park_generate()` | NED yaw 入口→内部 CCW 角转换, th1 公式修正 |
+| `park_predict_final_pose()` | th 计算: `theta0 + sigma*PI/2` |
+| `kTestPath` | 坐标改为 NED: x=北, y=东 |
+
+**ω 符号约定 (NED):** ω>0 = CW (右转) = 左轮快、右轮慢。与 NED yaw (北=0, CW+) 一致。
+
+---
+
 ## 待处理 (Known Issues)
 
 ### KI-001: GPS PDOP 字段未从 u-blox 模块读取
@@ -95,6 +121,33 @@ v += dv_ned                      ← 最后更新速度
 
 ### KI-002: 纯 IMU 对准无绝对航向观测
 [ekf.h:508](code/location/ekf_for_mcu/ekf.h#L508) — `nominal.q = Quat()` 恒设 yaw=0。只有重力观测，yaw 不可观测。需 GPS/磁力计 或手动指定初始航向。
+
+### KI-003: location 复位后 waypoint[0] 被瞬间跳过导致路径跟踪方向错误
+
+**涉及文件:** [control_path.c](code/control/control_path.c#L81-L130), [control_user.c](code/control/control_user.c#L156-L161)  
+**严重度:** 🟡 中等（仅在 `location` 复位后路径首点与车辆位姿重合时触发）  
+**发现时间:** 2026-08-01
+
+**问题描述:**
+
+`kTestPath` 的 waypoint[0] 位于 `(0, 0)`。`location` 指令将当前 EKF 位姿复位为 `(0, 0, ~0)`，与 waypoint[0] 完全重合。`path_update()` 每拍第一步是航点推进：
+
+```c
+waypoint_passed() → 距离 0 < goal_tolerance(0.2m) → 立刻通过
+path.current: 0 → 1
+```
+
+随后 `lookahead_point()` 从 `current=1` 开始往前搜索前视圆交点。段 1→2 `(5,0)→(5,-5)` 距车 5m，前视圆 (r=0.5m) 够不着。最终命中段 3→4 `(0,-5)→(0,0)` 在 `(0, -0.5)` 处，前视点指向**南方**。而路径期望车辆从 (0,0) 往**东** (5,0) 行驶。
+
+**结果:** 车辆向南启动 → 横向偏差迅速超限 → 失控。
+
+**为什么没有 location 时正常:** EKF 绝对坐标不在 (0,0)，waypoint[0] 不会立即通过，车辆正常向 (0,0) 追踪，到达后平滑推进到 waypoint[1]。
+
+**修复方案 (待实施):**
+
+1. **`lookahead_point()` 增加前一段搜索** [control_path.c:92-130](code/control/control_path.c#L92-L130)：在主循环前先检查 segment `(current-1 → current)`。这样即使 current 已跳过 waypoint[0]，前视圆仍能命中 `(0,0)→(5,0)` 段，找到正确的前视点 `(0.5, 0)`。
+
+2. **`rcp_location` 调用 `path_restart()`**：新增 API 将 `path.current` 重置为 0、`path_complete` 重置为 false，防止之前路径已跑完导致 AUTO 输出零速。
 
 ---
 

@@ -13,7 +13,7 @@
  *   CPU1  主循环         消费节拍 sensor_solution()
  *                               500Hz ins_mw_predict()
  *                                25Hz ins_mw_vehicle_fuse()
- *                               100Hz ins_mw_odom_fuse()
+ *                               500Hz ins_mw_odom_fuse()
  *                                20Hz ins_mw_gps_fuse()
  *
  * \copyright BSD 3-Clause
@@ -96,10 +96,19 @@ static volatile float    g_wheel_speed_pub = 0.0f;
  *      DSPR 也保持这个顺序
  *  读方带重试上限, 保证 250Hz 中断不会被卡住 (超限就当位姿无效 → 停车)。 */
 static volatile uint32_t g_nav_seq   = 0;
-static volatile float    g_nav_x     = 0.0f;   /* ENU 东向 [m] */
-static volatile float    g_nav_y     = 0.0f;   /* ENU 北向 [m] */
-static volatile float    g_nav_theta = 0.0f;   /* 数学角, CCW 正 [rad] */
+static volatile float    g_nav_x     = 0.0f;   /* NED 北向 [m] */
+static volatile float    g_nav_y     = 0.0f;   /* NED 东向 [m] */
+static volatile float    g_nav_theta = 0.0f;   /* NED yaw, CW 正 [rad] */
 static volatile bool     g_nav_valid = false;
+
+/* ---- 导航位姿偏移量 (由 RCP "location" 指令触发) ----
+ * CPU0 写 g_nav_reset_request → CPU1 在 nav_pose_publish() 中消费:
+ * 捕获当前 EKF 位置作为偏移量, 之后发布的位姿 = EKF 位姿 − 偏移量,
+ * 效果就是发送指令那一刻的位置变为 (0, 0, θ)。*/
+static volatile bool  g_nav_reset_request = false;
+static volatile float g_nav_offset_x     = 0.0f;
+static volatile float g_nav_offset_y     = 0.0f;
+static volatile float g_nav_offset_theta = 0.0f;
 
 /* =========================================================================
  * 2. control_init  —  BLOCKING
@@ -144,12 +153,17 @@ void control_init(void)
     g_rc_link_seen    = false;
     g_rc_last_rx_tick = g_ctrl_tick;
 
+    /* 5×5m 方形测试路径 (NED: x=北, y=东). 入口偏东 0.3m 避免 location
+     * 复位后 waypoint[0] 与车辆 (0,0) 重合 (KI-003) */
     static const waypoint_t kTestPath[] = {
-        {0.0f,0.0f,0.3f,0.0f}, {2.0f,0.0f,0.3f,0.0f},
-        {4.0f,0.0f,0.3f,0.0f}, {4.0f,2.0f,0.3f,0.0f},
-        {4.0f,4.0f,0.3f,0.0f}, {0.0f,0.0f,0.3f,0.0f},
+        { 0.3f,  0.0f, 0.5f, 0.0f},   /* 入口: 北0, 东0.3              */
+        { 5.0f,  0.0f, 0.5f, 0.0f},   /* → 东 5m                       */
+        { 5.0f,  5.0f, 0.5f, 0.0f},   /* → 南 5m                       */
+        { 0.0f,  5.0f, 0.5f, 0.0f},   /* → 西 5m                       */
+        { 0.0f,  0.0f, 0.5f, 0.0f},   /* → 北 5m, 回原点               */
+        { 0.0f,  0.3f, 0.5f, 0.0f},   /* → 闭合到入口                   */
     };
-    chassis_load_path(&g_chassis, kTestPath, 6, false);
+    chassis_load_path(&g_chassis, kTestPath, 6, true);
 }
 
 /* =========================================================================
@@ -265,8 +279,8 @@ static void nav_pose_publish(void);
  *  sensor_solution  —  CPU1 主循环, 消费 500Hz 节拍
  *
  *  每个节拍处理一次, 分频派发各路融合。500Hz 基准下 (= INS_IMU_ODR_HZ):
+ *      ÷1  → 500Hz  轮速前向速度融合 (每拍压制 IMU 加速度计积分漂移)
  *      ÷20 →  25Hz  车辆运动约束 (静止检测 + 重力 + ZUPT + ZARU)
- *      ÷5  → 100Hz  轮速前向速度融合
  *      ÷25 →  20Hz  GPS 位置 + 速度 + 航向融合
  *      ÷5  → 100Hz  位姿发布给 CPU0
  *
@@ -275,15 +289,17 @@ static void nav_pose_publish(void);
  *       占解算一半以上时间 (关约束后 6000us → 3000us)。
  *    b) 100Hz 融合统计上不正确。ZUPT 相邻量测几乎完全相关,
  *       EKF 把每次当独立观测 → 协方差被压低 → 过度自信。
- *    ins_feed_vehicle_constraints() 内部按累计 dt 推进静止检测,
- *    降频不会让静止计时变慢, 只是运动检测延迟从 10ms 变 40ms。
  *
- *  各路融合刻意错开相位, 避免单拍峰值超时:
- *      vehicle  tick%20==3   →  3,23,43,63,83
- *      odom     tick%5 ==0   →  0,5,10,...
+ *  轮速为什么每拍 (500Hz) 融合:
+ *    IMU 加速度计两次 odom 修正之间自由积分 2ms → 漂移小;
+ *    CPU0 轮速发布 250Hz, 每两拍读到同一值, EKF 当作重复观测,
+ *    等效新息率仍是 250Hz, 但修正间隔从 4ms 降到 2ms。
+ *
+ *  相位:
+ *      odom     每拍         →  0,1,2,3,...
+ *      vehicle  tick%20==3   →  3,23,43,...
  *      gps      tick%25==11  →  11,36,61,86
- *      nav      tick%5 ==0   →  与 odom 同拍 (100Hz 够轻)
- *  100 拍内任意一拍最多 predict + 一路融合。
+ *      nav      tick%5 ==0   →  0,5,10,...
  * ------------------------------------------------------------------------- */
 void sensor_solution(void)
 {
@@ -312,10 +328,8 @@ void sensor_solution(void)
             ins_mw_vehicle_fuse();
         }
 
-        /* ---- 100 Hz: 轮速融合 (轮速由 CPU0 的 250Hz 控制中断发布) ---- */
-        if ((tick % 5u) == 0u) {
-          ins_mw_odom_fuse(g_wheel_speed_pub);
-        }
+        /* ---- 500 Hz: 轮速融合 (每拍压制加速度计积分漂移) ---- */
+        ins_mw_odom_fuse(g_wheel_speed_pub);
 
         /* ---- 20 Hz: GPS 位置 + 速度 + 航向融合 (与 NAV-PVT 输出率一致) ---- */
         if ((tick % 25u) == 11u) {
@@ -345,23 +359,22 @@ void sensor_solution(void)
 }
 
 /* -------------------------------------------------------------------------
- *  nav_pose_publish  —  CPU1 侧: EKF 的 NED 输出 → 平面 ENU 位姿
+ *  nav_pose_publish  —  CPU1 侧: EKF 的 NED 输出 → 平面 NED 位姿 (直通)
  *
- *  坐标系转换 (这是路径跟踪最容易搞错的一步, 写死在这里, 别在别处再转一次):
+ *  坐标系 (直接使用 NED, 不再做 ENU 转换):
  *
  *    EKF 输出       NED: pn=北, pe=东, pd=下
  *                   yaw: 北为 0, 顺时针为正 (航海约定)
- *    路径/自行车模型 平面直角: x=东, y=北, theta 为数学角 (CCW 为正)
+ *    路径/自行车模型 平面直角: x=北, y=东, theta 为 NED yaw (CW 为正)
  *                   bicycle_forward() 用的就是 Δx=Δs·cosθ, Δy=Δs·sinθ
  *
- *    x     = pe
- *    y     = pn
- *    theta = π/2 − yaw
+ *    x     = pn
+ *    y     = pe
+ *    theta = yaw
  *
  *  验算:
- *    yaw=0   (朝北) → theta=π/2 → 方向 (cos90°,sin90°)=(0,1)=+y=北  ✓
- *    yaw=π/2 (朝东) → theta=0   → 方向 (1,0)=+x=东                  ✓
- *    yaw 增大 (顺时针) → theta 减小 ✓ (数学系里顺时针就是负向)
+ *    yaw=0   (朝北) → theta=0   → 方向 (cos0,sin0)=(1,0)=+x=北    ✓
+ *    yaw=π/2 (朝东) → theta=π/2 → 方向 (0,1)=+y=东                ✓
  * ------------------------------------------------------------------------- */
 static void nav_pose_publish(void)
 {
@@ -370,14 +383,24 @@ static void nav_pose_publish(void)
 
     ins_mw_get_output(&nav);
 
+    /* ---- 位置复位请求 (由 CPU0 的 RCP "location" 信号触发) ----
+     * 捕获当前 EKF 位置作为偏移量, 之后发布的位姿 = EKF 位姿 − 偏移量。
+     * 不触碰 EKF 内部状态, 只需要一个 bool 的跨核通信。 */
+    if (g_nav_reset_request) {
+        g_nav_offset_x     = nav.pn;
+        g_nav_offset_y     = nav.pe;
+        g_nav_offset_theta = nav.euler[2];
+        g_nav_reset_request = false;
+    }
+
     /* 归一化到 [-π, π], 避免下游做角度差时跨越 ±π 出错 */
-    theta = 1.5707963f - nav.euler[2];
+    theta = nav.euler[2] - g_nav_offset_theta;
     while (theta >  3.14159265f) theta -= 6.28318531f;
     while (theta < -3.14159265f) theta += 6.28318531f;
 
     g_nav_seq++;                    /* 奇数: 写入中 */
-    g_nav_x     = nav.pe;
-    g_nav_y     = nav.pn;
+    g_nav_x     = nav.pn - g_nav_offset_x;
+    g_nav_y     = nav.pe - g_nav_offset_y;
     g_nav_theta = theta;
     g_nav_valid = nav.ready;
     g_nav_seq++;                    /* 偶数: 稳定 */
@@ -404,6 +427,11 @@ bool nav_pose_get(float* x, float* y, float* theta)
     } while (++retry < 8);
 
     return false;   /* 重试超限: 当作位姿无效, 上层会停车而不是用脏数据 */
+}
+
+void nav_pose_reset(void)
+{
+    g_nav_reset_request = true;
 }
 
 uint32_t sensor_get_overrun(void)
@@ -434,9 +462,6 @@ void control_isr_ctrl(void)
 {
     /* ---- 4a. 失控保护时基 (250Hz 递增, 供链路超时判定) ---- */
     g_ctrl_tick++;
-
-    /* ---- 4b. 传感器测量: 编码器 → 里程计 ---- */
-    chassis_measure(&g_chassis);
 
     /* ---- 4c. 发布轮速给 CPU1 的 EKF 轮速融合 (跨核 CPU0→CPU1) ---- */
     {
@@ -550,22 +575,22 @@ void control_loop_telemetry(void)
      *
      *  本函数在 CPU0 主循环里自由跑, 节拍由 250Hz 的 g_ctrl_tick 提供。 */
     {
-        static uint32_t last_report_tick = 0;
-        if ((uint32_t)(g_ctrl_tick - last_report_tick) >= CONTROL_CTRL_RATE_HZ) {
-            uint32_t ovr, max_us;
-            last_report_tick = g_ctrl_tick;
-            sensor_get_stats(&ovr, &max_us);
-            printf("[INS] max=%luus overrun=%lu\r\n",
-                   (unsigned long)max_us, (unsigned long)ovr);
+//        static uint32_t last_report_tick = 0;
+//        if ((uint32_t)(g_ctrl_tick - last_report_tick) >= CONTROL_CTRL_RATE_HZ) {
+//            uint32_t ovr, max_us;
+//            last_report_tick = g_ctrl_tick;
+//            sensor_get_stats(&ovr, &max_us);
+//            printf("[INS] max=%luus overrun=%lu\r\n",
+//                   (unsigned long)max_us, (unsigned long)ovr);
 
             /* 遥控 + 任务状态。这个函数原来没有任何调用点 (它想要的 1Hz 槽位
              * 被 ins_mw_print() 占着), 于是任务状态在串口上完全看不见 ——
              * 上板调试阶段 nav_valid / mission state / abort 原因是最需要看的。
              * printf 走调试口 UART0, 不占遥测用的 UART2 带宽; 1Hz 两行约 13ms,
              * 主循环负担可以接受。 */
-            remote_print_diag();
+//            remote_print_diag();
         }
-    }
+//    }
 
 
     // imu 原始数据
@@ -587,7 +612,7 @@ void control_loop_telemetry(void)
     //                       (double)raw.accel_body[1],
     //                       (double)raw.accel_body[2]);
     //            }
-    //        }
+//            }
 
 }
 

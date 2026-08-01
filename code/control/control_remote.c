@@ -23,6 +23,12 @@
 
 remote_s remote;
 
+/* PID push 挂起标志: "push" 信号回调置位, pid_push_if_changed() 消费。
+ * HMI 发 push 信号 → 再发 data 消息, 两者可能在同一批 UART 帧里,
+ * 也可能分两批。信号回调置标志位, pid_push_if_changed() 在下一次
+ * remote_task() 无条件强制下发并清标志 — 保证所有 data 都已被处理。 */
+static bool g_pending_push = false;
+
 /* 遥测节拍: CCU61_CH0 中断置位, 主循环消费。
  * 必须 volatile —— 中断写、主循环读, 否则编译器会把它缓存进寄存器。
  * (原来是非 volatile 的 uint8_t, 而且 extern 声明藏在 isr.c 的函数体里,
@@ -209,6 +215,59 @@ static void rcp_mission_reset(void* arg)
     printf("[RCP] mission reset -> IDLE\r\n");
 }
 
+/* ---- 位置复位: 强制当前位置为 (0,0,0) ---- */
+static void rcp_location(void* arg)
+{
+    (void)arg;
+    nav_pose_reset();
+    printf("[RCP] location reset -> (0,0,0)\r\n");
+}
+
+/* ---- PID 参数 pull / push ---- */
+
+/**
+ * @brief "pull" 信号回调: 从底盘读回当前生效的 PID 增益并写入 remote 字段。
+ *
+ * 协议序列: HMI → 车辆: signal "pull" → request data "speed_kp" / "speed_ki" /
+ *           "steer_kp" / "steer_kd" / "pid_now" / ...
+ * 回调在 signal 帧到达时触发, 此时后续的 request 帧可能尚未被处理。
+ * 因此回调负责把 remote.* 字段刷新为底盘当前真实值, 确保 request 应答
+ * 返回的是刚拉回的新值而非上一拍的旧值。
+ *
+ * 轮询路径 (pid_push_if_changed) 的 last_* 不在此处更新:
+ * pull 后 remote.* == 底盘真值, 不会再被检测为"变化", 不会误触发下发。
+ */
+static void rcp_pull(void* arg)
+{
+    (void)arg;
+
+    chassis_get_pid_gains(&g_chassis,
+                          &remote.speed_kp, &remote.speed_ki,
+                          &remote.steer_kp, &remote.steer_kd);
+
+    printf("[RCP] pull: PID synced from chassis "
+           "(spd_kp=%.1f spd_ki=%.1f steer_kp=%.1f steer_kd=%.1f)\r\n",
+           (double)remote.speed_kp, (double)remote.speed_ki,
+           (double)remote.steer_kp, (double)remote.steer_kd);
+}
+
+/**
+ * @brief "push" 信号回调: 通知车辆遥控端即将/已发送新 PID 参数。
+ *
+ * 协议序列: HMI → 车辆: signal "push" → data "speed_kp" / "speed_ki" / ...
+ * signal 帧 *先于* data 帧发送, 所以此回调触发时 remote.* 可能还未被
+ * 后续的 data 帧更新。因此回调只置 pending 标志, 由 remote_task() 末尾的
+ * pid_push_if_changed() 在 rcp_task_handler() 排空消息队列之后消费:
+ *   - 如果 data 帧已全部入队: 本轮 remote_task() 即生效
+ *   - 如果 data 帧尚未到齐: 下一轮 remote_task() 强制生效
+ */
+static void rcp_push(void* arg)
+{
+    (void)arg;
+    g_pending_push = true;
+    printf("[RCP] push signal received, pending apply...\r\n");
+}
+
 /* =========================================================================
  *  遥测: 车辆状态镜像到 RCP data 分类
  *
@@ -217,7 +276,7 @@ static void rcp_mission_reset(void* arg)
  *  注册成 data 而不是自己发 JSON, 是为了复用 RCP 已有的请求/应答机制。
  * ========================================================================= */
 
-static float g_tm_pose[3];       /* ENU: x[m], y[m], theta[rad]              */
+static float g_tm_pose[3];       /* NED: x=北[m], y=东[m], theta=yaw[rad]        */
 static float g_tm_euler[3];      /* roll, pitch, yaw [rad]                   */
 static float g_tm_vel[3];        /* NED: vn, ve, vd [m/s]                    */
 static float g_tm_wheel[3];      /* speed_left, speed_right [m/s], steer[deg]*/
@@ -281,6 +340,14 @@ void remote_init(void)
     /* 阶段 5: 任务中止 */
     rcp_Category_Signal_Register_Signal("abort",    "void", NULL, rcp_abort);
     rcp_Category_Signal_Register_Signal("m_reset",  "void", NULL, rcp_mission_reset);
+
+    /* 位置复位: 强制当前导航位姿为原点 */
+    rcp_Category_Signal_Register_Signal("location", "void", NULL, rcp_location);
+
+    /* PID 参数 pull / push: 配合遥控端 Page_parameter 的 Pull/Push 按钮 */
+    rcp_Category_Signal_Register_Signal("pull",     "void", NULL, rcp_pull);
+    rcp_Category_Signal_Register_Signal("push",     "void", NULL, rcp_push);
+
     printf("[remote 3/4] <<< rcp init is ok !\r\n");
 
     /* ---- RCP 参数通道 (可读可写) ---- */
@@ -363,12 +430,12 @@ void remote_update(void)
         break;
 
     case APP_MODE_CLOSE_REMOTE:
-        remote.speed_ms  = (float)thr * 0.005f;      /* ±0.5 m/s 满量程 */
+        remote.speed_ms  = (float)thr * 0.03f;      /* ±3 m/s 满量程 */
         remote.steer_deg = (float)steer;
         break;
 
     case APP_MODE_STATE_REMOTE:
-        remote.v_cmd     = (float)thr   * 0.005f;    /* ±0.5 m/s   */
+        remote.v_cmd     = (float)thr   * 0.05f;    /* ±3 m/s   */
         remote.omega_cmd = (float)steer * 0.01745f;  /* ±1.4 rad/s */
         break;
 
@@ -395,8 +462,11 @@ static void pid_push_if_changed(void)
     static float last_skp = -1.0f, last_ski = -1.0f;
     static float last_tkp = -1.0f, last_tkd = -1.0f;
 
-    if (remote.speed_kp != last_skp || remote.speed_ki != last_ski ||
-        remote.steer_kp != last_tkp || remote.steer_kd != last_tkd) {
+    bool changed = (remote.speed_kp != last_skp || remote.speed_ki != last_ski ||
+                    remote.steer_kp != last_tkp || remote.steer_kd != last_tkd);
+
+    if (g_pending_push || changed) {
+        g_pending_push = false;
 
         last_skp = remote.speed_kp;  last_ski = remote.speed_ki;
         last_tkp = remote.steer_kp;  last_tkd = remote.steer_kd;
@@ -405,9 +475,10 @@ static void pid_push_if_changed(void)
                               remote.speed_kp, remote.speed_ki,
                               remote.steer_kp, remote.steer_kd);
 
-        printf("[RCP] PID applied: spd(kp=%.1f ki=%.1f) steer(kp=%.1f kd=%.1f)\r\n",
+        printf("[RCP] PID applied: spd(kp=%.1f ki=%.1f) steer(kp=%.1f kd=%.1f)%s\r\n",
                (double)remote.speed_kp, (double)remote.speed_ki,
-               (double)remote.steer_kp, (double)remote.steer_kd);
+               (double)remote.steer_kp, (double)remote.steer_kd,
+               changed ? "" : " (force-push)");
     }
 }
 
@@ -562,7 +633,7 @@ void remote_task(void)
     /* 3. 遥测: 由 CCU61_CH0 定时中断定节拍 */
     if (remote_flag != 0) {
         remote_flag = 0;
-
+//        ins_mw_print();
         telemetry_refresh();   /* 刷新 RCP 可拉取的遥测变量 (纯内存操作) */
         telemetry_push();      /* 推一帧二进制遥测 (阻塞串口约 2~4ms) */
     }

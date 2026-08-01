@@ -42,13 +42,13 @@ int core0_main(void)
      *
      * CH1 中断会在 CPU1 还在做 EKF 对准时就开始触发, 但它只做
      * g_sensor_tick++ (见 control_user.c), 对对准过程无影响。 */
-    pit_ms_init(CCU60_CH0,4);       // 4ms  250Hz → control_isr_ctrl()  @CPU0
+    pit_ms_init(CCU60_CH0,2);       // 4ms  250Hz → control_isr_ctrl()  @CPU0   // 2ms odom
     pit_ms_init(CCU60_CH1,2);       // 2ms  500Hz → sensor_tick_isr()   @CPU1
                                     //   周期必须 = 1000 / INS_IMU_ODR_HZ,
                                     //   否则会漏采样(混叠)或重复读同一样本
                                     //   (这条注释属于 CH1, 原来错放在下面那行后面)
 
-    pit_ms_init(CCU61_CH0,50);      // 50ms 20Hz  → remote_flag=1 (遥测节拍) @CPU0
+    pit_ms_init(CCU61_CH0,100);      // 50ms 20Hz  → remote_flag=1 (遥测节拍) @CPU0
                                     //   原来是 1000ms(1Hz) 而注释/文档都写"100Hz"。
                                     //   遥测每拍只推一种报文 (四种轮转 → 每种 5Hz),
                                     //   一帧约 2~4ms 阻塞串口, 20Hz 下占用约 6%。
@@ -73,7 +73,7 @@ int core0_main(void)
          *   遥测推送            由 remote_flag (20Hz 定时中断) 门控
          *   [INS] 统计打印      由 g_ctrl_tick 门控 1Hz
          * 所以这里只需要一个很小的让步延时, 不需要限制循环频率。 */
-        system_delay_ms(1);
+        // system_delay_ms(1);
     }
 }
 

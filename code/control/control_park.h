@@ -94,7 +94,7 @@ void park_get_default_config(park_config_t* cfg);
  * @param out     [out] 航点数组, 调用方提供, 必须是 static/全局存储
  *                      (path_load 只存指针, 见 control_path.h)
  * @param cap     out 的容量 (航点个数)
- * @param x0,y0,theta0  触发瞬间的车辆位姿 (平面 ENU: x=东, y=北, θ 为数学角 CCW 正)
+ * @param x0,y0,theta0  触发瞬间的车辆位姿 (平面 NED: x=北, y=东, θ 为 NED yaw CW 正)
  * @param side    库位方位 (左后方 / 右后方)
  * @param cfg     入库参数, 传 NULL 用默认值
  *

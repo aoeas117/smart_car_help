@@ -66,9 +66,9 @@ typedef struct {
  * ========================================================================= */
 
 typedef struct {
-    float   x, y, theta;            /* 世界坐标系位姿           [m, m, rad] */
+    float   x, y, theta;            /* NED 位姿: x=北[m], y=东[m], yaw[rad] */
     float   v;                      /* 前向速度                  [m/s]     */
-    float   omega;                  /* 角速度 (CCW+)             [rad/s]   */
+    float   omega;                  /* 角速度 (NED yaw, CW+)     [rad/s]   */
     float   distance;               /* 累计行驶距离              [m]       */
 } bicycle_odom_t;
 

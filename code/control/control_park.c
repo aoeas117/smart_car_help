@@ -113,7 +113,7 @@ void park_predict_final_pose(float x0, float y0, float theta0,
     if (x1) *x1 = x0 + dxb * ct - dyb * st;
     if (y1) *y1 = y0 + dxb * st + dyb * ct;
 
-    th = theta0 - sigma * PARK_HALF_PI;
+    th = theta0 + sigma * PARK_HALF_PI;   /* NED yaw: sigma=−1→右後→yaw−90° */
     while (th >  M_PI) th -= 2.0f * M_PI;
     while (th < -M_PI) th += 2.0f * M_PI;
     if (theta1) *theta1 = th;
@@ -153,14 +153,17 @@ uint16_t park_generate(waypoint_t* out, uint16_t cap,
     sigma = (side == PARK_SIDE_LEFT_REAR) ? 1.0f : -1.0f;
     v_rev = -c.speed;                       /* 负速度 = 倒车, 见头文件 */
 
+    /* theta0 为 NED yaw (CW 正, 北=0). 内部几何使用 CCW 数学角:
+     *   fwd = (cos(-θ), sin(-θ)) = (cosθ, -sinθ)
+     *   left = rotate fwd by +90° CCW = (sinθ, cosθ) */
     ct = cosf(theta0);
     st = sinf(theta0);
 
-    fwd_x  =  ct;   fwd_y  =  st;
-    left_x = -st;   left_y =  ct;           /* 车身 +y 方向 */
+    fwd_x  =  ct;   fwd_y  = -st;
+    left_x =  st;   left_y =  ct;           /* 车身左向 (NED yaw 下) */
 
     arc_len      = c.turn_radius * PARK_HALF_PI;
-    dtheta_total = -sigma * PARK_HALF_PI;   /* 右后方 → +90°, 左后方 → −90° */
+    dtheta_total = -sigma * PARK_HALF_PI;   /* 内部 CCW 角: 右后→+90°, 左后→−90° */
 
     n1 = (uint32_t)(c.backup_before / c.step) + 1u;
     n2 = (uint32_t)(arc_len         / c.step) + 1u;
@@ -214,7 +217,7 @@ uint16_t park_generate(waypoint_t* out, uint16_t cap,
      * 阶段 3: 沿库位轴线直线倒入库内 d2
      * --------------------------------------------------------------- */
     {
-        float th1 = theta0 + dtheta_total;
+        float th1 = theta0 + sigma * PARK_HALF_PI;  /* NED yaw: sigma=−1→右后→CCW→yaw−90° */
         float f1x = cosf(th1), f1y = sinf(th1);
         float sx  = out[idx - 1].x, sy = out[idx - 1].y;
 
