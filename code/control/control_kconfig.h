@@ -20,6 +20,10 @@
 #ifndef CONTROL_KCONFIG_H_
 #define CONTROL_KCONFIG_H_
 
+/* ACK_MIN_TURN_RADIUS_M 用 tanf() 由舵角派生, 需要 math.h。
+ * 它只在运行期被求值 (park 参数消毒 / 曲率钳位), 不出现在静态初始化里。 */
+#include <math.h>
+
 /* =========================================================================
  * 1. Motor Drive — Left (rear-left wheel)
  * ========================================================================= */
@@ -91,7 +95,37 @@
 #define ACK_WHEEL_RADIUS_M       (0.1336f)   /* r: effective rolling radius */
 
 /* ---- Steering limits ---- */
-#define ACK_MAX_STEER_ANGLE_RAD  (1.13f)     /* ~65° mechanical limit       */
+/* ─────────────── 转向传动比: 电机轴 ↔ 路轮 (两个不同的角度域) ───────────────
+ *
+ * 绝对编码器装在 *电机轴* 上, abs_deg_per_count = 360/4096, 所以
+ * encoder_get_phy() 给出的 angle_deg 是 **电机轴角度**。
+ * 而 bicycle_inverse() 算出来的是 **路轮转角**。两者相差一个传动比:
+ *
+ *     ACK_STEER_GEAR_RATIO = 电机轴角度 / 路轮转角
+ *
+ * !!! 当前 1.0f 是"尚未标定"的占位值 !!!
+ *
+ * 取 1.0 让所有换算成为恒等变换, 行为与标定前完全一致 —— 这样"把两个域
+ * 显式分开"这件结构性改动是 *行为中性* 的, 拿到实测值后只改这一行。
+ *
+ * 实测方法: 前轮打死到一侧, 读串口 [RC] 里的舵角 (那是电机轴 deg),
+ *           再用量角器量路轮的实际转角, 两者相除。
+ *
+ * 不标定的后果 (这就是现在的状态): 舵机 PID 的目标在路轮域、反馈在电机轴域,
+ * PID 会一直调到"电机轴角 == 指令路轮角", 于是
+ *     实际路轮转角 = 指令路轮转角 / 传动比
+ * 也就是 **按传动比欠转向**。台架验证法: 给一个已知的 (v,ω), 量路轮实际转角,
+ * 与 atan(ω·L/v) 相比差几倍, 那个倍数就是传动比。
+ * ------------------------------------------------------------------------- */
+#define ACK_STEER_GEAR_RATIO     (1.0f)      /* TODO: 实测后填写 */
+#define ACK_STEER_MOTOR_MAX_DEG  (75.0f)     /* 电机轴机械行程 [deg] (实测)  */
+
+/* 路轮最大转角 —— 由电机轴行程和传动比派生。
+ * 原来这里写死 1.13f(65°), 而 chassis kDefaultConfig 写 1.3f, steer_cfg 写 75°,
+ * 三处互不一致, 且 65° 是改机械之前的旧值、75° 是电机轴角。现在统一由此派生。 */
+#define ACK_MAX_STEER_ANGLE_DEG  (ACK_STEER_MOTOR_MAX_DEG / ACK_STEER_GEAR_RATIO)
+#define ACK_MAX_STEER_ANGLE_RAD  (ACK_MAX_STEER_ANGLE_DEG * 0.01745329f)
+
 #define ACK_MAX_STEER_RATE_RADS  (3.0f)      /* Max steering rate [rad/s]   */
 
 /* 逆运动学 δ = atan(ω·L/v) 里 |v| 的下限, 防近零速除法爆掉。
@@ -99,12 +133,35 @@
  * (= 以最小转弯半径转), 这是近零速下的正确响应。 */
 #define BICYCLE_V_EPS_MS         (0.05f)
 
-/* 最小转弯半径 R_min = L / tan(δ_max)。倒车入库的圆弧半径必须 >= 这个值。
- * 默认几何: 0.59 / tan(65°) = 0.59 / 2.1445 ≈ 0.275 m */
-#define ACK_MIN_TURN_RADIUS_M    (ACK_WHEELBASE_M / 2.1445f)
+/* ─────────────────────── 最小可行转弯半径 ───────────────────────
+ *
+ * 有 *两个* 独立约束, 取更严的那个:
+ *
+ *   a) 转向机构:  R >= L / tan(δ_road_max)
+ *   b) 后轮差速:  R >= W/2
+ *      后轴 ICR 在轴线上距中心 R 处, 内侧轮速 v_inner = v·(1 − (W/2)/R)。
+ *      R < W/2 时 v_inner 变负 —— 差速要求内侧后轮 *反转*; 而且此时前内侧轮
+ *      需要的转角 atan(L/(R − W_f/2)) 分母为负, 阿克曼机构根本做不出来。
+ *      本车 W=0.60 → W/2=0.30 m, 这条约束很硬。
+ *      再乘 1.2 留余量: 贴着 W/2 转意味着内侧轮目标速度≈0, 落在电机死区和
+ *      PID min_output 区间里, 实际会走不动或抖。
+ *
+ * 原来写死 (ACK_WHEELBASE_M / 2.1445f), 2.1445 = tan(1.13rad):
+ * 既基于改机械之前的旧舵角, 又是 *电机轴域* 的角度 (路轮角要除以传动比),
+ * 而且完全没有考虑约束 b)。
+ * ------------------------------------------------------------------------- */
+#define ACK_MIN_TURN_RADIUS_STEER_M  (ACK_WHEELBASE_M / tanf(ACK_MAX_STEER_ANGLE_RAD))
+#define ACK_MIN_TURN_RADIUS_DIFF_M   (ACK_TRACK_WIDTH_M * 0.5f * 1.2f)
+#define ACK_MIN_TURN_RADIUS_M                                            \
+    (ACK_MIN_TURN_RADIUS_STEER_M > ACK_MIN_TURN_RADIUS_DIFF_M            \
+        ? ACK_MIN_TURN_RADIUS_STEER_M : ACK_MIN_TURN_RADIUS_DIFF_M)
 
-/* ---- Encoder ---- */
-#define ACK_ENC_COUNTS_PER_REV   (1320.0f)   /* 330 lines × 4 (quadrature)  */
+/* ---- Encoder ----
+ * !! 这个值已经没有任何代码引用, 而且是错的 !!
+ * 增量编码器的换算走 control_encoder.c 的 inc_speed_factor
+ * (= 2πr/counts_per_rev = 0.0000256366534 m/count → 实际约 32743 counts/rev)。
+ * 1320 是早期"330线×4"的旧值, 与实际相差 25 倍。保留只为提示别再引用它。 */
+#define ACK_ENC_COUNTS_PER_REV   (1320.0f)   /* DEPRECATED — 见上, 勿引用   */
 
 /* ---- Servo calibration ---- */
 #define ACK_STEER_DUTY_CENTER    (5000)      /* PWM duty at steer = 0°      */
@@ -138,7 +195,32 @@
 /* =========================================================================
  * 8. Path Planner Defaults
  * ========================================================================= */
-#define PATH_LOOKAHEAD_MIN_M     (0.4f)       /* Min lookahead distance      */
+/* ─────────────────────── 前视距离下限 ───────────────────────
+ *
+ * Pure Pursuit 的曲率上限是 κ = 2·sin(α)/Ld ≤ 2/Ld, 也就是说它 *能要求的
+ * 最小转弯半径就是 Ld/2*。要让车真的跟得上, 必须
+ *
+ *     Ld / 2  >=  R_min      →      Ld >= 2 · R_min
+ *
+ * 本车三条下限 (取最大):
+ *     内侧轮不反转:   Ld >= 2·(W/2)      = 0.60 m   ← 与舵角/传动比无关
+ *     经验值 >=1×轴距: Ld >= L            = 0.59 m   ← 与舵角/传动比无关
+ *     不超舵角限位:   Ld >= 2·R_min_steer          ← 取决于传动比
+ *
+ * 原来是 0.4 m, 意味着规划器会要求 R = 0.20 m —— 低于半轮距 0.30 m。
+ * 那不是"偶尔", 而是恰好在拐角和位姿受扰时触发, 也就是最需要它管用的时候:
+ * 舵角饱和 + 内侧轮反转 + 转向振荡。
+ *
+ * 取 0.75: 满足 Ld >= 2·R_min = 2 × (W/2 × 1.2) = 0.72 m。
+ * 这样 Pure Pursuit 在最坏情况 (α=±90°) 要求的半径 Ld/2 = 0.375 m 仍然大于
+ * R_min = 0.36 m —— 曲率钳位就退化成真正的"安全网", 而不是每拍都在起作用。
+ * 0.75 m ≈ 1.27 × 轴距, 落在 Pure Pursuit 的常规区间 (1~2 × 轴距)。
+ *
+ * 以上全部 *与传动比无关* (只用到 W 和 L)。
+ * !! 传动比标定出来后可能还要往上调 !!  若路轮 δmax 只有 30°,
+ * R_min 会变成 1.02 m, 那时 Ld 需要 >= 2.04 m。也就是说最终值可能在
+ * 1.4~3.2 m; 现在这个 0.75 是"在不知道传动比的前提下能确定的最优值"。 */
+#define PATH_LOOKAHEAD_MIN_M     (0.75f)      /* Min lookahead distance      */
 #define PATH_LOOKAHEAD_GAIN_S    (0.3f)       /* Speed-dependent gain [s]    */
 #define PATH_MAX_SPEED_MS        (2.0f)       /* Max forward speed           */
 #define PATH_MAX_ACCEL_MS2       (1.0f)       /* Max acceleration            */
@@ -177,11 +259,16 @@
 #define PARK_TURN_RADIUS_M       (ACK_MIN_TURN_RADIUS_M * 1.25f)
 
 /* d1: 打舵前先直线倒车的距离。给 Pure Pursuit 一段直线把航向误差收敛掉,
- * 再进圆弧。0 也合法, 但入库成功率会明显下降。 */
-#define PARK_BACKUP_BEFORE_M     (0.25f)
+ * 再进圆弧。0 也合法, 但入库成功率会明显下降。
+ * 0.25 → 0.50: 收敛一段航向误差至少要走过一个前视距离 (0.6 m) 的量级,
+ * 0.25 m 连半个前视距离都不到, 进圆弧时航向还没对正。 */
+#define PARK_BACKUP_BEFORE_M     (0.50f)
 
-/* d2: 转过 90° 后再往库内倒的深度 */
-#define PARK_SLOT_DEPTH_M        (0.30f)
+/* d2: 转过 90° 后再往库内倒的深度。
+ * 0.30 → 0.80: 必须 *大于车身长度*, 否则车尾进库了车头还在库外。
+ * 轴距就有 0.59 m, 加上前后悬整车约 0.8~0.9 m。
+ * (路径是按后轴中点生成的, 车身比路径大一圈, 这一点务必记住。) */
+#define PARK_SLOT_DEPTH_M        (0.80f)
 
 /* 航点间距。必须远小于前视距离 (倒车时前视距离 =
  * PATH_LOOKAHEAD_MIN_M × PATH_REVERSE_LD_SCALE = 0.20 m), 否则前视圆
@@ -191,10 +278,16 @@
 /* 倒车速度 (正数, 生成路径时取负)。倒车入库靠精度不靠速度。 */
 #define PARK_SPEED_MS            (0.25f)
 
-/* 入库时的航点到达半径。必须比巡线用的 PATH_GOAL_TOLERANCE_M (0.2) 小得多 ——
- * 0.2 m 的到达半径在 0.05 m 点距下会一次吞掉 4 个点, 车还在库口就判"到了"。
- * 取 0.5 × 点距, 保证只能靠"越过切向垂线"那一条判据推进。 */
-#define PARK_GOAL_TOLERANCE_M    (PARK_WAYPOINT_STEP_M * 0.5f)
+/* 入库时的航点到达半径。
+ *
+ * 原来取 0.5×点距 = 0.025 m。对 0.60 m 宽的车来说这个值不现实 ——
+ * EKF 位姿本身就有几厘米的漂移和噪声, 2.5 cm 的到达半径等于永远进不了,
+ * 只能靠过线判据推进; 而末点没有"下一点"可以做过线判据, 于是路径永远
+ * 判不完 (靠 ABORT 超时收场)。
+ *
+ * 现在取 0.10 m: 大于 EKF 噪声量级, 又远小于车宽, 仍然比巡线的 0.1 严格
+ * (因为入库点距只有 0.05 m, 相对点距仍是 2 倍)。 */
+#define PARK_GOAL_TOLERANCE_M    (0.10f)
 
 /* 入库路径航点缓冲区容量。默认参数下需要
  *   d1: 0.25/0.05+1=6, 弧: (0.34×π/2)/0.05+1≈12, d2: 0.30/0.05+1=7
@@ -208,8 +301,14 @@
 #define RECORD_MAX_POINTS        (1000)
 
 /* 按位移采样: 距上一个记录点超过这个距离才记一个新点。
- * 不用定时采样 —— 车停着的时候会把缓冲区灌满同一个点。 */
-#define RECORD_STEP_M            (0.10f)
+ * 不用定时采样 —— 车停着的时候会把缓冲区灌满同一个点。
+ *
+ * 必须 *大于* PATH_GOAL_TOLERANCE_M (0.1), 否则每个新航点一进入视野就落在
+ * 到达半径内、立刻判"已通过", 过点判据退化成"只看半径", 入边过线那一层
+ * 完全用不上。原来两者都是 0.10, 正好踩在这条线上。
+ *
+ * 0.25 对 0.59 m 轴距的车也更合适: 400 点可录 100 m (原来只有 40 m)。 */
+#define RECORD_STEP_M            (0.25f)
 
 /* 回放时给每个录制点的目标速度 */
 #define RECORD_REPLAY_SPEED_MS   (0.3f)

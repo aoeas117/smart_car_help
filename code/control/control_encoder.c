@@ -114,8 +114,14 @@ static int16_t read_inc_encoder(encoder_index_enum timer)
  * ========================================================================= */
 
 static const encoder_config_t kDefaultConfig = {
-    /* inc_speed_factor = 2πr / counts_per_rev
-     *   = 2 × 3.1416 × 0.1337 / (16385 * 2) ≈ 0.0000097638 m/count   */
+    /* inc_speed_factor = 2πr / counts_per_rev  [m/count]
+     *   = 2π × 0.1336 / 32768 ≈ 0.0000256 m/count
+     * (原注释写的 "≈0.0000097638" 与实际取值不符, 是早期算错留下的;
+     *  按实际值反推 counts_per_rev = 2π×0.1336/0.0000256366534 ≈ 32743。)
+     *
+     * 500Hz 下的速度量化 = factor / 0.002s = 0.0128 m/s, 够细, 不是瓶颈。
+     * 注意 control_kconfig.h 的 ACK_ENC_COUNTS_PER_REV(1320) 是过时死值,
+     * 与这里相差 25 倍, 没有任何代码引用它 —— 别拿它来算速度。 */
     .inc_speed_factor  = 0.0000256366534,
     .abs_deg_per_count =-0.0878906250f,      /* + → right turn = positive   */
     .abs_zero_offset   = 0,
