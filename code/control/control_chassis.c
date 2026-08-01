@@ -55,7 +55,7 @@ static const chassis_config_t kDefaultConfig = {
     },
     .path_cfg = {
         .mode           = PATH_MODE_DIRECT,
-        .lookahead_min  = PATH_LOOKAHEAD_MIN_M,   /* 0.4 → 0.75: 见 kconfig 的推导 */
+        .lookahead_min  = PATH_LOOKAHEAD_MIN_M,   /* 0.4 → 1.20: 见 kconfig 的实测扫描 */
         .lookahead_gain = PATH_LOOKAHEAD_GAIN_S,
         .max_speed      = PATH_MAX_SPEED_MS,
         .max_accel      = PATH_MAX_ACCEL_MS2,
@@ -342,10 +342,10 @@ void chassis_measure(chassis_t* ch)
      * (遥测上报 / bicycle_forward / 诊断打印) 拿到的都是同一个域, 不会再混。
      *
      * 舵机 PID 反过来留在 *电机轴域* (它的增益是在那个域标定的), 所以在
-     * chassis_control() 里喂 PID 之前会再乘回传动比。见那里的说明。
+     * chassis_control() 里喂 PID 之前会再换回电机轴域。见那里的说明。
      *
-     * ACK_STEER_GEAR_RATIO 当前是未标定的 1.0, 此时本行与改动前完全等价。 */
-    ch->state.steer_angle = enc_phy.angle_deg / ACK_STEER_GEAR_RATIO
+     * 实测 ACK_STEER_ROAD_PER_MOTOR = 0.375, 即电机轴 75° ↔ 路轮 28.125°。 */
+    ch->state.steer_angle = enc_phy.angle_deg * ACK_STEER_ROAD_PER_MOTOR
                           * (3.14159265f / 180.0f);
 
     /* ---- Forward kinematics ---- */
@@ -458,7 +458,7 @@ void chassis_control(chassis_t* ch)
         /* 反馈换回电机轴域喂 PID (见 chassis_measure 的说明)。
          * cmd_steer_deg 来自遥控摇杆的原始量, 本来就当电机轴度数用, 不换算。 */
         duty_s = steer_update(&ch->steer_ctrl,
-                              ch->state.steer_angle * 57.29578f * ACK_STEER_GEAR_RATIO);
+                              ch->state.steer_angle * 57.29578f / ACK_STEER_ROAD_PER_MOTOR);
     } else {
         /* 速度/自动模式: 逆解 + 速度PID + 舵机PID */
         bicycle_inverse(&ch->bike, v_cmd, omega_cmd, &bike_cmd);
@@ -480,13 +480,14 @@ void chassis_control(chassis_t* ch)
          *     实际路轮转角 = 指令路轮转角 / 传动比
          * 也就是 **按传动比欠转向** —— 方向永远打不够, 横向偏差回不来。
          *
-         * 现在把 PID 整体留在电机轴域: 目标和反馈都乘传动比换进去,
-         * 增益不用重标。ACK_STEER_GEAR_RATIO 当前是未标定的 1.0,
-         * 此时这两行与改动前完全等价。 */
+         * 现在把 PID 整体留在电机轴域: 目标和反馈都除以 (路轮/电机轴) 换进去,
+         * 增益不用重标。实测比值 0.375, 所以换算系数是 1/0.375 = 2.667。
+         *
+         * 改之前实际路轮转角只有指令的 37.5% —— 方向永远打不够。 */
         steer_set_target(&ch->steer_ctrl,
-                         bike_cmd.steer_angle_deg * ACK_STEER_GEAR_RATIO);
+                         bike_cmd.steer_angle_deg / ACK_STEER_ROAD_PER_MOTOR);
         duty_s = steer_update(&ch->steer_ctrl,
-                              ch->state.steer_angle * 57.29578f * ACK_STEER_GEAR_RATIO);
+                              ch->state.steer_angle * 57.29578f / ACK_STEER_ROAD_PER_MOTOR);
     }
 
     motor_set_all(&ch->motor, (int32_t)duty_l, (int32_t)duty_r, (int32_t)duty_s);
